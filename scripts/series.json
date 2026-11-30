@@ -1,6 +1,5 @@
 {
-  "_help": "List the MMA series you want on statistics.mv. Find IDs in the MMA query tool (database.mma.gov.mv/query). name, category and unit are optional overrides for how the series shows on your site.",
-  "series": [
-    { "id": 1122, "category": "Prices", "name": "CPI Malé, total excluding fish" }
-  ]
+  "_help": "statistics.mv takes EVERY series in the MMA Statistics Database. Once a day it scans all ids (1 up to the highest known id + margin) to find new series; other runs update only the series already found. Add {\"id\": N, \"name\": \"...\"} entries under series only to rename a series on the site.",
+  "discover": { "from": 1, "to": 5300, "margin": 500, "every_hours": 24 },
+  "series": []
 }
