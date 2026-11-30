@@ -1,0 +1,6 @@
+{
+  "_help": "List the MMA series you want on statistics.mv. Find IDs in the MMA query tool (database.mma.gov.mv/query). name, category and unit are optional overrides for how the series shows on your site.",
+  "series": [
+    { "id": 1122, "category": "Prices", "name": "CPI Malé, total excluding fish" }
+  ]
+}
