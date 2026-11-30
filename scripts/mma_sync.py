@@ -60,7 +60,8 @@ def get(url, token, retries=3):
     raise RuntimeError(f"Failed after {retries} attempts: {url}")
 
 
-def fetch_series(ids, token):
+def fetch_series(ids, token, quiet=None):
+    quiet = quiet or {}
     """Fetch series in batches of 10, following pagination links."""
     out = {}
     for i in range(0, len(ids), BATCH):
@@ -73,11 +74,15 @@ def fetch_series(ids, token):
             url = (page.get("links") or {}).get("next")
         # The docs don't say how to separate several ids. If the batch call didn't
         # return every series, fetch the missing ones one at a time (the documented form).
-        for x in [x for x in chunk if x not in out]:
+        got = sum(1 for x in chunk if x in out)
+        missing = [x for x in chunk if x not in out]
+        if len(chunk) > 1 and got >= 2:
+            continue          # several ids per request works; missing ones are gaps in the numbering
+        for x in missing:
             page = get(BASE + "?" + urllib.parse.urlencode({"ids": x}), token)
             for s in page.get("data", []):
                 out[s["id"]] = s
-            if x not in out:
+            if x not in out and not quiet.get(x):
                 print(f"  warning: no data returned for id {x}", file=sys.stderr)
     return out
 
@@ -91,7 +96,9 @@ def tidy(s, meta):
     return {
         "id": s["id"],
         "name": meta.get("name") or s.get("name"),
-        "category": meta.get("category") or (s.get("path") or [s.get("sector", "Other")])[0],
+        "category": meta.get("category") or ((s.get("path") or [])[1:2] or [s.get("sector", "Other")])[0],
+        "sector": ((s.get("path") or [])[:1] or [s.get("sector", "")])[0],
+        "group": " › ".join((s.get("path") or [])[2:4]),
         "path": s.get("path", []),
         "unit": meta.get("unit") or s.get("unit", ""),
         "frequency": s.get("frequency", ""),
@@ -110,6 +117,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default=here / "series.json", type=Path)
     ap.add_argument("--out", default=here.parent / "public" / "data", type=Path)
+    ap.add_argument("--discover", action="store_true", help="scan all ids now, ignoring the daily schedule")
     args = ap.parse_args()
 
     token = os.environ.get("MMA_API_TOKEN")
@@ -117,9 +125,49 @@ def main():
         sys.exit("Set the MMA_API_TOKEN environment variable first.")
 
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    wanted = {int(s["id"]): s for s in config["series"]}
-    print(f"Fetching {len(wanted)} series from MMA…")
-    raw = fetch_series(list(wanted), token)
+    # Each entry is either {"id": 123, ...} or {"range": [first, last], "path_prefix": [...]}.
+    # Ranges cover whole blocks (e.g. every CPI sub-index); gaps in the numbering are skipped quietly,
+    # and path_prefix keeps only series that really sit under that part of the MMA tree.
+    wanted, quiet, prefix = {}, {}, {}
+    for e in config["series"]:
+        if "range" in e:
+            a, b = e["range"]
+            for i in range(int(a), int(b) + 1):
+                wanted.setdefault(i, {k: v for k, v in e.items() if k not in ("range", "path_prefix", "note")})
+                quiet[i] = True
+                if e.get("path_prefix"):
+                    prefix[i] = e["path_prefix"]
+        else:
+            wanted[int(e["id"])] = e
+            quiet.pop(int(e["id"]), None)
+    # Discovery: once a day, scan every id from 1 to (highest known id + margin) so that every series
+    # in the MMA database is found, including ones MMA adds later. Other runs fetch only known ids.
+    disc = config.get("discover")
+    known_path = args.out / "known_ids.json"
+    known = json.loads(known_path.read_text()) if known_path.exists() else {"ids": [], "scanned_at": None}
+    do_scan = False
+    if disc:
+        last = known.get("scanned_at")
+        age_h = (datetime.now(timezone.utc) - datetime.fromisoformat(last)).total_seconds() / 3600 if last else 1e9
+        do_scan = args.discover or age_h >= float(disc.get("every_hours", 24)) or not known["ids"]
+        top = max(known["ids"] + [int(disc.get("to", 0))]) + int(disc.get("margin", 500))
+        scan_ids = range(int(disc.get("from", 1)), top + 1) if do_scan else known["ids"]
+        for i in scan_ids:
+            if i not in wanted:
+                wanted[i] = {}
+                quiet[i] = True
+        print("Discovery scan: ids 1-%d" % top if do_scan else f"Updating {len(known['ids'])} known series")
+    print(f"Fetching up to {len(wanted)} series from MMA…")
+    raw = fetch_series(list(wanted), token, quiet)
+    for i, p in prefix.items():
+        if i in raw and (raw[i].get("path") or [])[:len(p)] != p:
+            del raw[i]                                     # outside the expected part of the tree
+    wanted = {i: m for i, m in wanted.items() if i in raw or not quiet.get(i)}
+    if disc and do_scan:
+        args.out.mkdir(parents=True, exist_ok=True)
+        known_path.write_text(json.dumps({"scanned_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                          "ids": sorted(raw)}, separators=(",", ":")))
+        print(f"  discovery found {len(raw)} series")
 
     series_dir = args.out / "series"
     series_dir.mkdir(parents=True, exist_ok=True)
@@ -145,10 +193,22 @@ def main():
             what = "new series" if old is None else describe_change(old["data"], rec["data"])
             changed.append({"id": sid, "name": rec["name"], "category": rec["category"], "change": what, "at": rec["updated_at"]})
             print(f"  updated {sid}: {rec['name']} — {what}")
-        catalog.append({k: rec[k] for k in ("id", "name", "category", "path", "unit", "frequency", "discontinued", "updated_at")}
+        catalog.append({k: rec[k] for k in ("id", "name", "sector", "category", "group", "path", "unit", "frequency", "discontinued", "updated_at")}
                        | {"first": rec["data"][0]["date"] if rec["data"] else None,
                           "last": rec["data"][-1]["date"] if rec["data"] else None})
 
+    # the catalog lists every saved series, including ones not fetched in this run
+    seen = {c["id"] for c in catalog}
+    for p in sorted(series_dir.glob("*.json")):
+        try:
+            sid = int(p.stem)
+        except ValueError:
+            continue
+        if sid not in seen:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            catalog.append({k: rec.get(k) for k in ("id", "name", "sector", "category", "group", "path", "unit", "frequency", "discontinued", "updated_at")}
+                           | {"first": rec["data"][0]["date"] if rec["data"] else None,
+                              "last": rec["data"][-1]["date"] if rec["data"] else None})
     if changed or not (args.out / "catalog.json").exists():
         (args.out / "catalog.json").write_text(json.dumps({
             "generated_at": now,
