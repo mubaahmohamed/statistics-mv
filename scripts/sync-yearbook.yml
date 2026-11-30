@@ -1,0 +1,48 @@
+# Harvests all MBS Statistical Yearbook editions every week.
+# Older editions are downloaded once and cached; the two newest are rechecked each run.
+name: Sync MBS Yearbook
+
+on:
+  schedule:
+    - cron: "41 2 * * 1"      # Mondays 02:41 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: sync-yearbook
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180        # the first full run downloads ~5,000 files and can take about an hour
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore downloaded yearbook files
+        uses: actions/cache@v4
+        with:
+          path: .cache/yearbook
+          key: yearbook-${{ github.run_id }}
+          restore-keys: yearbook-
+
+      - run: pip install openpyxl==3.1.5 xlrd==2.0.2
+
+      - name: Harvest
+        id: harvest
+        run: python3 scripts/mbs_yearbook.py
+
+      - name: Commit changed data
+        if: steps.harvest.outputs.changed == 'true'
+        run: |
+          git config user.name  "statistics-mv-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/data/mbs
+          git commit -m "Data: MBS Yearbook series updated"
+          git push
