@@ -1,23 +1,22 @@
-# Harvests all MBS Statistical Yearbook editions every week.
-# Older editions are downloaded once and cached; the two newest are rechecked each run.
-name: Sync MBS Yearbook
+# Checks MMA every hour. Commits (and so redeploys the site) only when data changed.
+name: Sync MMA data
 
 on:
   schedule:
-    - cron: "41 2 * * 1"      # Mondays 02:41 UTC
-  workflow_dispatch:
+    - cron: "23 * * * *"      # every hour at :23 (GitHub may run it a few minutes late)
+  workflow_dispatch:           # "Run workflow" button for a manual check
 
 concurrency:
-  group: sync-yearbook
+  group: sync-mma
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: write              # needed to commit updated data files
 
 jobs:
-  harvest:
+  sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 180        # the first full run downloads ~5,000 files and can take about an hour
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -25,24 +24,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Restore downloaded yearbook files
-        uses: actions/cache@v4
-        with:
-          path: .cache/yearbook
-          key: yearbook-${{ github.run_id }}
-          restore-keys: yearbook-
-
-      - run: pip install openpyxl==3.1.5 xlrd==2.0.2
-
-      - name: Harvest
-        id: harvest
-        run: python3 scripts/mbs_yearbook.py
+      - name: Fetch series from MMA
+        id: sync
+        env:
+          MMA_API_TOKEN: ${{ secrets.MMA_API_TOKEN }}   # stored encrypted in repo Settings → Secrets
+        run: python3 scripts/mma_sync.py
 
       - name: Commit changed data
-        if: steps.harvest.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true'
         run: |
           git config user.name  "statistics-mv-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add public/data/mbs
-          git commit -m "Data: MBS Yearbook series updated"
+          git add public/data
+          git commit -m "Data: ${{ steps.sync.outputs.count }} series updated from MMA"
           git push
