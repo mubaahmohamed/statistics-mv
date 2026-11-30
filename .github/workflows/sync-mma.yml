@@ -16,7 +16,7 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40         # the daily discovery scan of all ~5,000 MMA series takes about 11 minutes
     steps:
       - uses: actions/checkout@v4
 
