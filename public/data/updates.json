@@ -1,9 +1,1402 @@
 [
  {
-  "id": 1122,
-  "name": "CPI Malé, total excluding fish",
-  "category": "Prices",
+  "id": 4,
+  "name": "GDP at Market price",
+  "category": "Annual National Accounts",
   "change": "new series",
-  "at": "2026-10-27 11:29:32"
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 5,
+  "name": "Taxes less subsidies",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 6,
+  "name": "Total GVA at basic prices",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 7,
+  "name": "Primary",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 8,
+  "name": "Agriculture",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 9,
+  "name": "Fisheries",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 10,
+  "name": "Secondary",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 11,
+  "name": "Manufacturing",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 12,
+  "name": "Fish preparation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 13,
+  "name": "Other manufacturing products",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 14,
+  "name": "Electricity and water",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 15,
+  "name": "Electricity",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 16,
+  "name": "Water and sewerage",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 17,
+  "name": "Construction",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 18,
+  "name": "Tertiary",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 19,
+  "name": "Wholesale and retail trade",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 20,
+  "name": "Tourism",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 21,
+  "name": "Resorts",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 22,
+  "name": "Other accomodation services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 23,
+  "name": "Food and beverage services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 24,
+  "name": "Transportation and communication",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 25,
+  "name": "Transportation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 26,
+  "name": "Travel agencies and support services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 27,
+  "name": "Postal and telecommunication",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 28,
+  "name": "Financial services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 29,
+  "name": "Financial intermediation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 30,
+  "name": "Insurance and auxiliary to financial intermediation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 31,
+  "name": "Real estate",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 32,
+  "name": "Professional, scientific and technical activities",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 33,
+  "name": "Public administration",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 34,
+  "name": "Education",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 35,
+  "name": "Human health and social work activities",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 36,
+  "name": "Entertainment, recreation and other services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 38,
+  "name": "GDP at Market price",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 39,
+  "name": "Taxes less subsidies",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-04-23 13:43:52"
+ },
+ {
+  "id": 40,
+  "name": "Total GVA at basic prices",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 41,
+  "name": "Primary",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 42,
+  "name": "Agriculture",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 43,
+  "name": "Fisheries",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 44,
+  "name": "Secondary",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 45,
+  "name": "Manufacturing",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 46,
+  "name": "Fish preparation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 47,
+  "name": "Other manufacturing products",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 48,
+  "name": "Electricity and water",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 49,
+  "name": "Electricity",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 50,
+  "name": "Water and sewerage",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 51,
+  "name": "Construction",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 52,
+  "name": "Tertiary",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 53,
+  "name": "Wholesale and retail trade",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 54,
+  "name": "Tourism",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 55,
+  "name": "Resorts",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 56,
+  "name": "Other accomodation services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 57,
+  "name": "Food and beverage services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 58,
+  "name": "Transportation and communication",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 59,
+  "name": "Transportation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 60,
+  "name": "Travel agencies and support services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 61,
+  "name": "Postal and telecommunication",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 62,
+  "name": "Financial services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 63,
+  "name": "Financial intermediation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 64,
+  "name": "Insurance and auxiliary to financial intermediation",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 65,
+  "name": "Real estate",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 66,
+  "name": "Professional, scientific and technical activities",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 67,
+  "name": "Public administration",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 68,
+  "name": "Education",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 69,
+  "name": "Human health and social work activities",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 70,
+  "name": "Entertainment, recreation and other services",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-09-03 11:19:30"
+ },
+ {
+  "id": 72,
+  "name": "Real GDP growth rate",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 73,
+  "name": "Real GDP (USD)",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 74,
+  "name": "Real GDP per capita (MVR)",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 75,
+  "name": "Real GDP per capita (USD)",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 76,
+  "name": "Nominal GDP (USD)",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 77,
+  "name": "Nominal GDP per capita (MVR)",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 78,
+  "name": "Nominal GDP per capita (USD)",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 79,
+  "name": "Population",
+  "category": "Annual National Accounts",
+  "change": "new series",
+  "at": "2026-10-28 16:09:39"
+ },
+ {
+  "id": 81,
+  "name": "GDP at market price",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 82,
+  "name": "Taxes less subsidies",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 83,
+  "name": "Total GVA at basic prices",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 84,
+  "name": "Primary",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 85,
+  "name": "Agriculture",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 86,
+  "name": "Fisheries",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 87,
+  "name": "Secondary",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 88,
+  "name": "Manufacturing",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 89,
+  "name": "Electricity, water and waste management",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 90,
+  "name": "Construction",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 91,
+  "name": "Tertiary",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 92,
+  "name": "Wholesale and retail trade",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 93,
+  "name": "Tourism",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 94,
+  "name": "Transportation and communication",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 95,
+  "name": "Financial services",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 96,
+  "name": "Real estate activities",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 97,
+  "name": "Professional, scientific and technical activities",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 98,
+  "name": "Public administration and defence; compulsory social security",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 99,
+  "name": "Education",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 100,
+  "name": "Human health and social work activities",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 101,
+  "name": "Arts, entertainment and recreation & Other service activities",
+  "category": "Quarterly National Accounts",
+  "change": "new series",
+  "at": "2026-09-06 11:15:16"
+ },
+ {
+  "id": 104,
+  "name": "Total tourist arrivals",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 105,
+  "name": "Tourist arrivals from Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 106,
+  "name": "Tourist arrivals from Central / Eastern Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 107,
+  "name": "Tourist arrivals from Belarus",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 108,
+  "name": "Tourist arrivals from Bulgaria",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 109,
+  "name": "Tourist arrivals from Czech Republic",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 110,
+  "name": "Tourist arrivals from Hungary",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 111,
+  "name": "Tourist arrivals from Kazakhstan",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 112,
+  "name": "Tourist arrivals from Latvia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 113,
+  "name": "Tourist arrivals from Lithuania",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 114,
+  "name": "Tourist arrivals from Poland",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 115,
+  "name": "Tourist arrivals from Romania",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 116,
+  "name": "Tourist arrivals from Russia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 117,
+  "name": "Tourist arrivals from Slovakia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 118,
+  "name": "Tourist arrivals from Ukraine",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 119,
+  "name": "Tourist arrivals from Uzbekistan",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 120,
+  "name": "Tourist arrivals from Other Central / Eastern Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 121,
+  "name": "Tourist arrivals from Northern Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 122,
+  "name": "Tourist arrivals from Denmark",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 123,
+  "name": "Tourist arrivals from Finland",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 124,
+  "name": "Tourist arrivals from Ireland",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 125,
+  "name": "Tourist arrivals from Norway",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 126,
+  "name": "Tourist arrivals from Sweden",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 127,
+  "name": "Tourist arrivals from United Kingdom",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 128,
+  "name": "Tourist arrivals from Other Northern Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 129,
+  "name": "Tourist arrivals from Southern Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 130,
+  "name": "Tourist arrivals from Croatia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 131,
+  "name": "Tourist arrivals from Greece",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 132,
+  "name": "Tourist arrivals from Italy",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 133,
+  "name": "Tourist arrivals from Portugal",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 134,
+  "name": "Tourist arrivals from Serbia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 135,
+  "name": "Tourist arrivals from Slovenia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 136,
+  "name": "Tourist arrivals from Spain",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 137,
+  "name": "Tourist arrivals from Other Southern Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 138,
+  "name": "Tourist arrivals from Western Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 139,
+  "name": "Tourist arrivals from Austria",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 140,
+  "name": "Tourist arrivals from Belgium",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 141,
+  "name": "Tourist arrivals from France",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 142,
+  "name": "Tourist arrivals from Germany",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 143,
+  "name": "Tourist arrivals from Netherlands / Holland",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 144,
+  "name": "Tourist arrivals from Switzerland",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 145,
+  "name": "Tourist arrivals from Other Western Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 146,
+  "name": "Tourist arrivals from East Mediterranean Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 147,
+  "name": "Tourist arrivals from Israel",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2025-01-28 13:55:27"
+ },
+ {
+  "id": 148,
+  "name": "Tourist arrivals from Turkey",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 149,
+  "name": "Tourist arrivals from Other East Mediterranean Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 150,
+  "name": "Tourist arrivals from Other Europe",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2025-05-21 10:54:30"
+ },
+ {
+  "id": 151,
+  "name": "Tourist arrivals from Asia and The Pacific",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 152,
+  "name": "Tourist arrivals from North East Asia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 153,
+  "name": "Tourist arrivals from China",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 154,
+  "name": "Tourist arrivals from Japan",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 155,
+  "name": "Tourist arrivals from Korea",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 157,
+  "name": "Tourist arrivals from Other North East Asia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 158,
+  "name": "Tourist arrivals from South East Asia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 159,
+  "name": "Tourist arrivals from Indonesia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 160,
+  "name": "Tourist arrivals from Malaysia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 161,
+  "name": "Tourist arrivals from Myanmar",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 162,
+  "name": "Tourist arrivals from Philippines",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 163,
+  "name": "Tourist arrivals from Singapore",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 164,
+  "name": "Tourist arrivals from Thailand",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 165,
+  "name": "Tourist arrivals from Vietnam",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 166,
+  "name": "Tourist arrivals from Other South East Asia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 167,
+  "name": "Tourist arrivals from South Asia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 168,
+  "name": "Tourist arrivals from Bangladesh",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 169,
+  "name": "Tourist arrivals from India",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 170,
+  "name": "Tourist arrivals from Iran",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 171,
+  "name": "Tourist arrivals from Pakistan",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 172,
+  "name": "Tourist arrivals from Sri lanka",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 173,
+  "name": "Tourist arrivals from Other South Asia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 174,
+  "name": "Tourist arrivals from Oceania",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 175,
+  "name": "Tourist arrivals from Australia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 176,
+  "name": "Tourist arrivals from New Zealand",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 177,
+  "name": "Tourist arrivals from Other Oceania",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 178,
+  "name": "Tourist arrivals from Other Asia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2025-05-21 10:54:30"
+ },
+ {
+  "id": 179,
+  "name": "Tourist arrivals from Americas",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 180,
+  "name": "Tourist arrivals from Argentina",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 181,
+  "name": "Tourist arrivals from Brazil",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 182,
+  "name": "Tourist arrivals from Canada",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 183,
+  "name": "Tourist arrivals from Mexico",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 184,
+  "name": "Tourist arrivals from U.S.A.",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 185,
+  "name": "Tourist arrivals from Other Americas",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 186,
+  "name": "Tourist arrivals from Middle East",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 187,
+  "name": "Tourist arrivals from Egypt",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 188,
+  "name": "Tourist arrivals from Jordan",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 189,
+  "name": "Tourist arrivals from Kuwait",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 190,
+  "name": "Tourist arrivals from Lebanon",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 191,
+  "name": "Tourist arrivals from Oman",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 192,
+  "name": "Tourist arrivals from Qatar",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 193,
+  "name": "Tourist arrivals from Saudi Arabia",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 194,
+  "name": "Tourist arrivals from Syria",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 195,
+  "name": "Tourist arrivals from United Arab Emirates",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 196,
+  "name": "Tourist arrivals from Other Middle East",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 197,
+  "name": "Tourist arrivals from Africa",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 198,
+  "name": "Tourist arrivals from Algeria",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 199,
+  "name": "Tourist arrivals from Morocco",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 200,
+  "name": "Tourist arrivals from South Africa",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 201,
+  "name": "Tourist arrivals from Other Africa",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 202,
+  "name": "Tourist arrivals from UN passport holders",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 203,
+  "name": "Tourist arrivals from Stateless/not stated",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 205,
+  "name": "Tourist bednights ",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 206,
+  "name": "Tourist bednights from Guest houses",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 207,
+  "name": "Tourist bednights from Hotels",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 208,
+  "name": "Tourist bednights from Resorts",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 209,
+  "name": "Tourist bednights from Safari vessels",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
+ },
+ {
+  "id": 210,
+  "name": "Average stay",
+  "category": "Tourism",
+  "change": "new series",
+  "at": "2026-11-22 15:24:49"
  }
 ]
