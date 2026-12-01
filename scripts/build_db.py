@@ -277,6 +277,7 @@ def table_topic(title):
     t = re.sub(r"\s+,", ",", t)
     t = re.sub(r",\s*(by|and|in)\b", r" \1", t)
     t = re.sub(r",(?=\S)", ", ", t)
+    t = re.sub(r",\s*(?=\()", " ", t)
     if sum(c.isupper() for c in t) > 0.6 * max(1, sum(c.isalpha() for c in t)):
         t = t.lower()
     return (t[:1].upper() + t[1:]) if t else title
@@ -515,16 +516,20 @@ def build(data, out, today):
         except (ValueError, IndexError):
             ch, sub = 0, 0
         theme = "Higher Education" if ch == 7 and sub >= 24 else MBS_CHAPTER.get(ch, "Population")
+        if d.get("theme") in THEME_ID:                 # Statistical Archive tables carry their theme
+            theme = d["theme"]
         title = d.get("title") or ""
         title = title if title and not is_dhivehi(title) else f"Table {tid}"
         label_parts = [p for p in (d.get("label") or "").split(" › ") if p and not is_dhivehi(clean(p))]
         label = " › ".join(clean(p) for p in label_parts) or title
         unit = "%" if re.search(r"\(%\)|\bper ?cent|percentage", f"{title} {label}", re.I) else ""
-        add(f"mbs-{d['id']}", "mbs", tid, theme, [title if title.startswith("Table ") else table_topic(title)],
+        ref = f"Archive {tid}" if d.get("archive") else tid
+        add(f"mbs-{d['id']}", "mbs", ref, theme, [title if title.startswith("Table ") else table_topic(title)],
             label, f"{title} › {label}", unit, "M" if d.get("frequency") == "Monthly" else "A",
             [(str(p["period"]), p.get("value"), p.get("edition")) for p in d.get("data", [])],
-            None, d.get("latest_edition"), "Maldives Bureau of Statistics", label_parts,
-            table=ytable(tid, theme, title, d.get("latest_edition")))
+            None, d.get("latest_edition"),
+            "Maldives Bureau of Statistics" + (", Statistical Archive" if d.get("archive") else ""), label_parts,
+            table=ytable(ref, theme, title, d.get("latest_edition")))
 
     # --- counts
     db.executescript("""

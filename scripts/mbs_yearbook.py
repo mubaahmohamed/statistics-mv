@@ -9,6 +9,10 @@ What it reads
     listed on category sub-pages (2017, 2018).
   - 2004-2015 editions: Excel files where offered, otherwise the table web pages (.htm, often
     "Excel saved as web page", including multi-sheet framesets).
+  - The Statistical Archive (yearbook/statisticalarchive/): long-run tables, e.g. climate from 1975,
+    census population from 1911, tourism from 1972. It uses the older chapter numbers, so each table is
+    mapped to today's theme, and archive series merge with the matching Yearbook series. For years
+    shown in both, a newer Yearbook edition wins; within the same edition the archive wins.
 
 How tables become series
   - Years across the top, or years down the side            -> one series per row / column
@@ -59,6 +63,42 @@ EDITIONS = {
     2004: f"{BASE}/publications_archive/yrb2004/intro.htm",
 }
 INDEX_URL = f"{BASE}/yearbook/"
+ARCHIVE_URL = f"{BASE}/yearbook/statisticalarchive/"
+ARCHIVE = "archive"                       # cache folder and meta key for the archive
+# archive chapter -> (theme, chapter number in today's Yearbook, used to merge with Yearbook series)
+ARCHIVE_CHAPTERS = {
+    1: ("Geography", 1), 2: ("Environment", 2), 3: ("Population", 3), 4: ("Housing & Public Infrastructure", 4),
+    5: ("Health", 6), 6: ("Education", 7), 7: ("Law & Order", 8), 8: ("Fisheries & Agriculture", 9),
+    9: ("Tourism", 10), 10: ("Transport & Communication", 11), 11: ("Electricity & Water", 12),
+    12: ("Public Finance", 13), 13: ("Public Finance", 13), 14: ("Foreign Trade & Balance of Payments", 15),
+    15: ("Foreign Trade & Balance of Payments", 15), 16: ("Prices", 17), 18: ("Money & Banking", 14),
+    20: ("National Accounts", 16), 21: ("Higher Education", 7), 22: ("Pension & Social Protection", 18),
+    23: ("Pension & Social Protection", 18), 24: ("Human Rights", 19), 25: ("Political Parties & Elections", 20)}
+THEME_WORDS = [(r"employ|occupation|labour|expatriate|workers?\b|economically active", "Employment", 5),
+               (r"pension|retirement|social protection|beneficiar", "Pension & Social Protection", 18),
+               (r"election|political part|candidate|voter", "Political Parties & Elections", 20),
+               (r"tourist|resort|bed.?nights?", "Tourism", 10), (r"\bfish|catch|agricultur|crop", "Fisheries & Agriculture", 9),
+               (r"electric|water|fuel", "Electricity & Water", 12), (r"gdp|gross domestic|deflator", "National Accounts", 16),
+               (r"consumer price|\bcpi\b|inflation", "Prices", 17), (r"interest rate|bank|monetary|insurance", "Money & Banking", 14),
+               (r"import|export|balance of payment", "Foreign Trade & Balance of Payments", 15),
+               (r"revenue|expenditure|government finance|debt|grant", "Public Finance", 13),
+               (r"student|school|teacher|enrol", "Education", 7), (r"patient|hospital|medical|immuni|disease", "Health", 6),
+               (r"court|sentenc|crime|case", "Law & Order", 8), (r"vessel|aircraft|passenger|cargo|telephone|internet", "Transport & Communication", 11),
+               (r"rainfall|temperature|sunshine|humidity|wind", "Geography", 1), (r"population|birth|death|marriage|divorce|census", "Population", 3)]
+
+
+def archive_theme(tid, title):
+    """Theme and merge-chapter for an archive table: by chapter number, corrected by title words
+    (the archive reuses 3.x for both population and government employees)."""
+    t = (title or "").lower()
+    ch = int(tid.split(".")[0]) if tid and tid.split(".")[0].isdigit() else 0
+    base = ARCHIVE_CHAPTERS.get(ch)
+    for pat, theme, ych in THEME_WORDS:
+        if re.search(pat, t):
+            if not base or theme in ("Employment", "Pension & Social Protection") or base[0] in ("Population", "Pension & Social Protection"):
+                return theme, ych
+            break
+    return base or ("Population", 3)
 UA = "statistics.mv-yearbook-harvester/2.0 (+https://statistics.mv)"
 CURRENT_EDITIONS_TO_RECHECK = 2
 
@@ -152,7 +192,7 @@ def good_axis(years):
     v = [yval(y) for y in years]
     inc = all(b > a for a, b in zip(v, v[1:]))
     dec = all(b < a for a, b in zip(v, v[1:]))
-    return (inc or dec) and max(abs(b - a) for a, b in zip(v, v[1:])) <= 11
+    return (inc or dec) and max(abs(b - a) for a, b in zip(v, v[1:])) <= 15   # censuses can be 15 years apart
 
 
 def table_id(name):
@@ -278,6 +318,41 @@ def find_tables(url, max_pages=120):
             elif ext in ("", "html", "htm", "php") and full not in seen and "wp-" not in path and "?" not in full:
                 queue.append(full)
     return tables
+
+
+def find_archive_tables(url=None):
+    """The archive is one page listing every table with PDF and Excel links. Table numbers repeat
+    (two different 3.1 tables), so each table is keyed by number + upload folder."""
+    got = fetch(url or ARCHIVE_URL, want_url=True)
+    if not got:
+        return {}, None
+    body, base = got
+    m = re.search(r"Statistical Yearbook\s+((?:19|20)\d{2})", body)
+    edition = int(m.group(1)) if m else None
+    p = LinkText()
+    p.feed(body)
+    root = edition_root(base)
+    tables = {}
+    for href, lt, before in p.items:
+        if not href:
+            continue
+        full = urllib.parse.urljoin(base, html.unescape(href)).split("#")[0]
+        if not full.startswith(root):
+            continue
+        path = urllib.parse.unquote(urllib.parse.urlparse(full).path)
+        name = path.rsplit("/", 1)[-1]
+        ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+        if ext not in ("xls", "xlsx"):                       # links labelled XLS sometimes point to PDFs
+            continue
+        tid = table_id(name) or next((table_id(b) for b in reversed(before) if table_id(b)), None)
+        if not tid:
+            continue
+        folder = re.search(r"/(20\d{2})/(\d{2})/[^/]+$", path)
+        key = f"{tid}_{folder.group(1)}{folder.group(2)}" if folder else tid
+        title = page_title_for(tid, lt, before)
+        theme, ych = archive_theme(tid, title)
+        tables[key] = {"url": full, "ext": ext, "page_title": title, "tid": tid, "theme": theme, "chapter": ych}
+    return tables, edition
 
 
 def download_table(t, dest):
@@ -617,15 +692,15 @@ def cluster(records):
     at most one record per edition, and overlapping years that agree. Newest edition wins."""
     groups = {}
     for (ed, nt, nl), r in records.items():
-        groups.setdefault((r["table"].split(".")[0], nl), []).append(r)
+        groups.setdefault((r.get("group") or r["table"].split(".")[0], nl), []).append(r)
     out = {}
     for (ch, nl), recs in groups.items():
         clusters = []
-        for r in sorted(recs, key=lambda r: -r["edition"]):
+        for r in sorted(recs, key=lambda r: (-r["edition"], -r.get("rank", 0))):
             tt = title_tokens(r["title"])
             best = None
             for c in clusters:
-                if r["edition"] in c["eds"]:
+                if r.get("ekey", r["edition"]) in c["eds"]:
                     continue
                 inter = len(tt & c["tok"])
                 sim = inter / max(1, len(tt | c["tok"]))
@@ -636,14 +711,21 @@ def cluster(records):
                 c = best[1]
             else:
                 c = {"title": r["title"], "label": r["label"], "table": r["table"], "edition": r["edition"],
-                     "nt": norm(r["title"]), "tok": tt, "eds": set(), "points": {}}
+                     "nt": norm(r["title"]), "tok": tt, "eds": set(), "points": {}, "theme": r.get("theme"),
+                     "archive": bool(r.get("rank"))}
                 clusters.append(c)
-            c["eds"].add(r["edition"])
+            c["eds"].add(r.get("ekey", r["edition"]))
+            c["theme"] = c.get("theme") or r.get("theme")
             for p, v in r["vals"].items():
                 if p not in c["points"] or r["edition"] > c["points"][p][1]:
                     c["points"][p] = (v, r["edition"])
         for c in clusters:
-            out[f"{ch}|{c['nt']}|{nl}"] = c
+            key = f"{ch}|{c['nt']}|{nl}" + ("|archive" if c["archive"] else "")
+            n = 2
+            while key in out:                                  # same title and label, different table
+                key = f"{ch}|{c['nt']}|{nl}|{n}"
+                n += 1
+            out[key] = c
     return out
 
 
@@ -660,20 +742,28 @@ def norm(s):
 
 def table_files(cache):
     for f in sorted(cache.glob("*/*")):
-        if f.suffix.lower() in (".xlsx", ".xls", ".htm") and ".sheet" not in f.name and f.parent.name.isdigit():
+        if f.suffix.lower() in (".xlsx", ".xls", ".htm") and ".sheet" not in f.name and (f.parent.name.isdigit() or f.parent.name == ARCHIVE):
             yield f
 
 
 def build(cache, out_dir, report):
     meta = json.loads((cache / "meta.json").read_text()) if (cache / "meta.json").exists() else {}
     merged, layouts = {}, {}
+    arch_ed = int(meta.get("_archive_edition") or 0)
     for f in table_files(cache):
-        edition, tid = int(f.parent.name), f.stem
-        info = meta.get(str(edition), {}).get(tid, {})
+        if f.parent.name == ARCHIVE:
+            info = meta.get(ARCHIVE, {}).get(f.stem, {})
+            if not info or not arch_ed:
+                continue
+            edition, tid, ekey, rank = arch_ed, info["tid"], f"a{arch_ed}", 1
+        else:
+            edition, tid = int(f.parent.name), f.stem
+            info = meta.get(str(edition), {}).get(tid, {})
+            ekey, rank = str(edition), 0
         try:
             grids = list(read_grids(f))
         except Exception as e:
-            report["failed"].append({"edition": edition, "table": tid, "reason": f"unreadable: {e.__class__.__name__}"})
+            report["failed"].append({"edition": ekey if rank else edition, "table": tid, "reason": f"unreadable: {e.__class__.__name__}"})
             continue
         got, kinds = 0, set()
         for grid in grids:
@@ -683,8 +773,10 @@ def build(cache, out_dir, report):
             kind, series = extract(grid, title)
             kinds.add(kind)
             for label, vals in series:
-                key = (edition, norm(title), norm(label))
-                rec = merged.setdefault(key, {"title": title, "label": label, "table": tid, "edition": edition, "vals": {}})
+                key = (ekey, norm(title), norm(label))
+                rec = merged.setdefault(key, {"title": title, "label": label, "table": tid, "edition": edition, "vals": {},
+                                              "ekey": ekey, "rank": rank, "theme": info.get("theme"),
+                                              "group": str(info.get("chapter") or tid.split(".")[0])})
                 for p, v in vals.items():
                     rec["vals"].setdefault(p, v)
                 got += 1
@@ -693,7 +785,7 @@ def build(cache, out_dir, report):
         if got:
             report["parsed"] += 1
         else:
-            report["failed"].append({"edition": edition, "table": tid,
+            report["failed"].append({"edition": ekey if rank else edition, "table": tid,
                                      "reason": "no data found (" + ", ".join(sorted(kinds)) + ")"})
     report["layouts"] = layouts
     merged = cluster(merged)
@@ -710,8 +802,14 @@ def build(cache, out_dir, report):
         freq = "Monthly" if all(len(p) == 7 and p[4] == "-" for p, _ in pts) else "Annual"
         doc = {"id": sid, "title": rec["title"], "label": rec["label"], "table": rec["table"],
                "chapter": rec["table"].split(".")[0], "frequency": freq, "latest_edition": rec["edition"],
-               "source": f"Maldives Bureau of Statistics, Statistical Yearbook {rec['edition']}, Table {rec['table']} (earlier years from earlier editions)",
+               "source": (f"Maldives Bureau of Statistics, Statistical Archive (Yearbook {rec['edition']}), Table {rec['table']}"
+                          if rec.get("archive") else
+                          f"Maldives Bureau of Statistics, Statistical Yearbook {rec['edition']}, Table {rec['table']} (earlier years from earlier editions)"),
                "data": [{"period": p, "value": v, "edition": e} for p, (v, e) in pts]}
+        if rec.get("theme"):
+            doc["theme"] = rec["theme"]
+        if rec.get("archive"):
+            doc["archive"] = True
         path = series_dir / f"{sid}.json"
         new = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if not path.exists() or path.read_text(encoding="utf-8") != new:
@@ -726,6 +824,7 @@ def build(cache, out_dir, report):
             old.unlink()
             report["changed"] += 1
     catalog.sort(key=lambda c: (int(c["chapter"]) if c["chapter"].isdigit() else 99, c["table"], c["label"]))
+    report["archive_series"] = sum(1 for r in merged.values() if r.get("archive") and len(r["points"]) >= 2)
     (out_dir / "catalog.json").write_text(json.dumps({"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                                       "series": catalog}, ensure_ascii=False, indent=1), encoding="utf-8")
     with open(out_dir / "all_points.csv", "w", newline="", encoding="utf-8") as fh:
@@ -763,7 +862,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cache", type=Path, default=here.parent / ".cache" / "yearbook")
     ap.add_argument("--out", type=Path, default=here.parent / "public" / "data" / "mbs")
-    ap.add_argument("--editions", type=int, nargs="*")
+    ap.add_argument("--editions", nargs="*", help="e.g. 2026 2012 archive")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--samples", nargs=2, metavar=("DIR", "N"), help="copy N failed + N parsed raw files per edition to DIR")
     args = ap.parse_args()
@@ -782,7 +881,8 @@ def main():
         for y in set(int(m) for m in re.findall(r"/yearbook/(20\d{2})/?", idx)):
             EDITIONS.setdefault(y, f"{BASE}/yearbook/{y}/")
         newest = sorted(EDITIONS, reverse=True)[:CURRENT_EDITIONS_TO_RECHECK]
-        for ed in sorted(args.editions or EDITIONS, reverse=True):
+        eds = [int(e) for e in args.editions if str(e).isdigit()] if args.editions else list(EDITIONS)
+        for ed in sorted(eds, reverse=True):
             known = meta.get(str(ed), {})
             if known and ed not in newest:
                 report["editions"][ed] = {"tables": len(known), "note": "cached"}
@@ -806,6 +906,28 @@ def main():
             print(f"  {len(tables)} tables found, {new} new or changed files", flush=True)
             meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 
+        if not args.editions or ARCHIVE in [str(e) for e in args.editions]:
+            print(f"Statistical archive: crawling {ARCHIVE_URL}", flush=True)
+            tables, ed = find_archive_tables()
+            known, new = meta.get(ARCHIVE, {}), 0
+            for key, t in sorted(tables.items()):
+                dest = args.cache / ARCHIVE / f"{key}.{t['ext']}"
+                if dest.exists() and dest.stat().st_size > 0 and known.get(key, {}).get("url") == t["url"]:
+                    continue
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                for old in dest.parent.glob(f"{key}.*"):
+                    old.unlink()
+                if download_table(t, dest):
+                    new += 1
+                else:
+                    report["failed"].append({"edition": ARCHIVE, "table": key, "reason": "download failed or not a table"})
+            if tables:
+                meta[ARCHIVE] = tables
+                meta["_archive_edition"] = ed or meta.get("_archive_edition") or max(EDITIONS) - 1
+            report["editions"][ARCHIVE] = {"tables": len(tables), "downloaded": new, "edition": meta.get("_archive_edition")}
+            print(f"  {len(tables)} archive tables found, {new} new or changed files", flush=True)
+            meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+
     build(args.cache, args.out, report)
     report["failed_by_reason"] = {}
     for f in report["failed"]:
@@ -814,7 +936,8 @@ def main():
     (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     if args.samples:
         save_samples(args.cache, report, args.samples[0], int(args.samples[1]))
-    print(f"Done: {report['series']} series ({report['multi_edition_series']} span several editions) "
+    print(f"Archive: {report.get('archive_series', 0)} series. "
+          f"Done: {report['series']} series ({report['multi_edition_series']} span several editions) "
           f"from {report['parsed']} tables; {len(report['failed'])} tables need attention; "
           f"{report['changed']} series files changed. Layouts: {report.get('layouts')}")
     gh = os.environ.get("GITHUB_OUTPUT")
