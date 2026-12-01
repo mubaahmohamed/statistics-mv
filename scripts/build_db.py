@@ -206,9 +206,10 @@ CREATE TABLE observations (
     atoll_id INTEGER NOT NULL DEFAULT 0,  -- place of the value: atolls.id (0 = not about a place)
     island_id INTEGER NOT NULL DEFAULT 0, -- islands.id (0 = whole atoll / no island)
     member_id INTEGER NOT NULL DEFAULT 0, -- members.id: breakdown item, e.g. "Fire incidents" (0 = none)
+    member2_id INTEGER NOT NULL DEFAULT 0,-- members.id: second breakdown, usually sex, e.g. "Female" (0 = none)
     value REAL, edition INTEGER REFERENCES editions(year),
     flag TEXT,                            -- p = projection / budget figure (period not over yet)
-    PRIMARY KEY (sid, period_id, atoll_id, island_id, member_id)) WITHOUT ROWID;
+    PRIMARY KEY (sid, period_id, atoll_id, island_id, member_id, member2_id)) WITHOUT ROWID;
 CREATE VIRTUAL TABLE series_search USING fts5(code UNINDEXED, series_id, name, full_name, category, place,
     tokenize = 'porter unicode61');
 """
@@ -237,10 +238,11 @@ CREATE VIEW series_full AS
 CREATE VIEW observations_full AS
   SELECT s.series_id, s.name, s.unit, p.code AS period, p.frequency, p.year, p.quarter, p.month, p.day,
          a.code AS atoll_code, a.name AS atoll, i.name AS island, d.name AS breakdown, m.name AS item,
-         o.value, o.edition, o.flag
+         d2.name AS breakdown2, m2.name AS item2, o.value, o.edition, o.flag
   FROM observations o JOIN series s ON s.sid = o.sid JOIN periods p ON p.id = o.period_id
   LEFT JOIN atolls a ON a.id = o.atoll_id LEFT JOIN islands i ON i.id = o.island_id
-  LEFT JOIN members m ON m.id = o.member_id LEFT JOIN dimensions d ON d.id = m.dimension_id;
+  LEFT JOIN members m ON m.id = o.member_id LEFT JOIN dimensions d ON d.id = m.dimension_id
+  LEFT JOIN members m2 ON m2.id = o.member2_id LEFT JOIN dimensions d2 ON d2.id = m2.dimension_id;
 CREATE VIEW series_dimensions AS
   SELECT sm.sid, s.series_id, s.code, sm.position, d.name AS dimension, m.name AS member
   FROM series_members sm JOIN members m ON m.id = sm.member_id JOIN dimensions d ON d.id = m.dimension_id
@@ -589,8 +591,8 @@ def build(data, out, today, ids_path=None, assign=False):
         if place in atoll_id:                          # the source says which atoll or region
             a, isl = place, (isl if isl and isl[0] == place else None)
         oa, oi = atoll_id.get(a, 0), (island_id.get(isl, 0) if isl else 0)
-        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?)",
-                       [(r[0], r[1], oa, oi, 0, r[2], r[3], r[4]) for r in rows])
+        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?,?)",
+                       [(r[0], r[1], oa, oi, 0, 0, r[2], r[3], r[4]) for r in rows])
         actual = [r for r in rows if not r[4]] or rows
         status = "discontinued" if flagged_disc or is_stale(actual[-1][5], freq, today) else "active"
         series_id = code                               # final ID is given once every series is in (see below)
@@ -626,26 +628,31 @@ def build(data, out, today, ids_path=None, assign=False):
     def add_curated(c):
         """One curated series: values for many periods and places."""
         nonlocal sid
-        obs = [o for o in c["obs"] if period_row(o[0]) and 1900 <= int(o[0][:4]) <= today.year + 5]
+        obs = [o for o in c["obs"] if period_row(o[0]) and 1900 <= int(o[0][:4]) <= today.year + c.get("horizon", 5)]
         if not obs:
             return
         sid += 1
-        rows, eds, items = [], set(), {}
-        dim = c.get("dim") or "Item"
-        for per, atoll, isl, mem, value, ed in obs:
+        rows, eds, items, items2 = [], set(), {}, {}
+        dim, dim2 = c.get("dim") or "Item", c.get("dim2") or "Sex"
+        tot = lambda n: int(bool(re.match(r"(all |both sexes$|total$)", n.lower())))
+        for per, atoll, isl, mem, mem2, value, ed in obs:
             if ed:
                 eds.add(ed)
             if mem and mem not in items:
-                items[mem] = member(dim, mem, int(mem.lower().startswith("all ")))
+                items[mem] = member(dim, mem, tot(mem))
+            if mem2 and mem2 not in items2:
+                items2[mem2] = member(dim2, mem2, tot(mem2))
             rows.append((sid, pid(per), atoll_id.get(atoll, 0) if atoll else 0,
-                         island_id.get((atoll, isl), 0) if isl else 0, items.get(mem, 0), value, ed, None))
+                         island_id.get((atoll, isl), 0) if isl else 0, items.get(mem, 0), items2.get(mem2, 0),
+                         value, ed, None))
         for ed in eds:
             db.execute("INSERT OR IGNORE INTO editions(year) VALUES (?)", (ed,))
-        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?)", rows)
-        for pos, m in enumerate(items.values(), 1):
+        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?,?)", rows)
+        for pos, m in enumerate(list(items.values()) + list(items2.values()), 1):
             db.execute("INSERT INTO series_members VALUES (?,?,?)", (sid, pos, m))
         freqs = sorted({period_row(o[0])[0] for o in obs}, key="DMQAF".index)
-        main = freqs[0]
+        cnt = {f: sum(1 for o in obs if period_row(o[0])[0] == f) for f in freqs}
+        main = max(freqs, key=lambda f: (cnt[f], -"DMQAF".index(f)))          # the frequency with most values
         mine = sorted((o for o in obs if period_row(o[0])[0] == main), key=lambda o: o[0])
         places_ = {(o[1], o[2]) for o in obs if o[1]}
         status = "discontinued" if is_stale(mine[-1][0], main, today) else "active"
@@ -716,6 +723,10 @@ def build(data, out, today, ids_path=None, assign=False):
 
     # --- curated series: one series per measure, values tied to period and place
     stats["curated"] = {}
+    for f in sorted((data / "portal" / "series").glob("*.json")):     # portal tables of curated themes
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("theme") in curated_docs:
+            curated_docs[d["theme"]].append(dict(d, portal=True))
     for theme, docs in curated_docs.items():
         made, report = curate(theme, docs) if docs else ([], {})
         for c in made:
@@ -726,6 +737,8 @@ def build(data, out, today, ids_path=None, assign=False):
     for f in sorted((data / "portal" / "series").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         theme = d.get("theme") if d.get("theme") in THEME_ID else "National Accounts"
+        if theme in curated_docs:
+            continue
         parts = [p for p in d["label"].split(" › ") if p]
         add(f"mbs-{d['id']}", "mbs", "Data portal", theme, [d["table"]], d["label"], f"{d['title']} › {d['label']}",
             d.get("unit") or "", d.get("frequency") or "A",

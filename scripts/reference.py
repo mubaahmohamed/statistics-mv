@@ -33,6 +33,9 @@ ATOLLS = [
     ("GDh", "Gaafu Dhaalu", "South Huvadhu Atoll", "atoll"),
     ("Gn", "Fuvahmulah City", "Fuvahmulah", "city"),
     ("S", "Addu City", "Seenu / Addu Atoll", "city"),
+    # areas used by the population projections (Malé + administrative islands + non-administrative islands = Republic)
+    ("ADM", "Administrative islands", "Inhabited administrative islands outside Malé", "aggregate"),
+    ("NAD", "Non-administrative islands", "Resort and industrial islands", "aggregate"),
 ]
 
 # Airport / weather-station islands (Kadhdhoo, S. Gan, Kaadedhdhoo) are added to their atolls as well.

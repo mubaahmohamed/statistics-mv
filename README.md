@@ -73,7 +73,7 @@ Facts:
 |---|---|
 | `series` | one row per series, with its permanent **series ID** (e.g. `GEO.0012`), pointing at its theme, category, source, atoll, island, Yearbook table and first/last period |
 | `series_members` | which dimension members each series is about (e.g. Sex = Female, Country = China) |
-| `observations` | every data point: series, period, location (atoll, island), breakdown item (`member_id`, e.g. "Fire incidents"), value, edition, flag (`p` = projection / budget figure) |
+| `observations` | every data point: series, period, location (atoll, island), breakdown item (`member_id`, e.g. "Fire incidents"), second breakdown (`member2_id`, usually sex), value, edition, flag (`p` = projection / budget figure) |
 | `series_search` | full-text search over names, categories and places |
 
 Views: `series_full`, `observations_full` (values with period, year, month, atoll, island and breakdown item spelled out),
@@ -103,7 +103,15 @@ reorganised this way one at a time (`scripts/curate.py`):
   affected, displaced people, by atoll), Waste (waste transported to Thilafushi by origin and by type,
   waste disposed, registrations for collection, islands with waste management centres), Protected
   areas and species, and Environmental issues (islands reporting severe erosion). Table 2.7 (Greater Malé monthly waste) is left out until its
-  column headings can be read. The build report lists values where sources disagree, year figures
+  column headings can be read.
+- Population: 12 series in 3 categories: Population size (census population by sex, growth rate, sex
+  ratio by atoll, population projections: 2022 census base to 2062 by atoll from the Data Explorer
+  Portal, and 2014 census base to 2030 by area; both by population group and sex), Births and
+  deaths (live births, deaths by age group, sex and atoll, natural increase, infant deaths, infant
+  mortality rate, life expectancy, accidental and violent deaths), and Marriages registered. Values carry
+  a second breakdown (`member2_id`, usually sex). Tables left out because their columns were misread:
+  marriages and divorces by island and by age, number of times married, population by island (archive)
+  and inhabited islands by size. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

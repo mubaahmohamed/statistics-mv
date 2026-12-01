@@ -11,7 +11,7 @@ series holding every type of incident for every atoll.
 Where the same value comes from several Yearbook editions or the Statistical Archive, the newest edition wins
 and disagreements are counted in the report.
 
-Themes are added one at a time: Geography, Environment. Raw series of a curated theme are not loaded as
+Themes are added one at a time: Geography, Environment, Population. Raw series of a curated theme are not loaded as
 separate series any more.
 """
 import re
@@ -44,6 +44,10 @@ def place_of(t):
     for c in ATOLL_CODES:
         if k == c.lower():
             return (c, None)
+    m = re.search(r"\(([A-Za-z.® ]+)\)\s*$", t or "")
+    if m:
+        code = m.group(1).replace(".", "").replace(" ", "").replace("®", "R").lower()
+        return next(((c, None) for c in ATOLL_CODES if c.lower() == code), None)
     return None
 
 
@@ -224,18 +228,237 @@ def environment(docs, put, report):
     return {k: dict(v, about=ENV_ABOUT) for k, v in ENV_SERIES.items()}, None
 
 
-CURATED = {"Geography": geography, "Environment": environment}
+# ------------------------------------------------------------------------------------------- Population
+POP_ABOUT = "As published in the Statistical Yearbook and Statistical Archive of the Maldives Bureau of Statistics."
+POP_SERIES = {
+    "census_pop": dict(name="Census population", unit="persons", category="Population size", dim2="Sex"),
+    "growth": dict(name="Population growth rate between censuses", unit="% per year", category="Population size"),
+    "sex_ratio": dict(name="Sex ratio", unit="males per 100 females", category="Population size"),
+    "projected22": dict(name="Population projections, 2022 census base", unit="persons",
+                        category="Population size", dim="Population group", dim2="Sex", horizon=40,
+                        about="Projections to 2062 from the 2022 census, by atoll. Maldives Bureau of Statistics, "
+                              "Data Explorer Portal."),
+    "projected": dict(name="Projected mid-year population, 2014 census base", unit="persons",
+                      category="Population size", dim="Population group", dim2="Sex"),
+    "births": dict(name="Live births", unit="births", category="Births and deaths", dim2="Sex", year_value="total", months_must_match=True),
+    "deaths": dict(name="Deaths", unit="deaths", category="Births and deaths", dim="Age group", dim2="Sex",
+                   year_value="total", months_must_match=True, zero_total_is_blank=True),
+    "natural": dict(name="Natural increase", unit="persons", category="Births and deaths", year_value="total", months_must_match=True),
+    "infant_deaths": dict(name="Infant deaths", unit="deaths", category="Births and deaths", dim="Age at death",
+                          dim2="Sex", zero_total_is_blank=True),
+    "imr": dict(name="Infant mortality rate", unit="per 1,000 live births", category="Births and deaths", dim2="Sex",
+                zero_total_is_blank=True),
+    "life_exp": dict(name="Life expectancy at birth", unit="years", category="Births and deaths", dim2="Sex"),
+    "accidental": dict(name="Accidental and violent deaths", unit="deaths", category="Births and deaths",
+                       dim="Cause of death"),
+    "marriages": dict(name="Marriages registered", unit="marriages", category="Marriages and divorces",
+                      dim="Type of marriage", dim2="Place of registration"),
+}
+
+
+def sex_of(t):
+    k = re.sub(r"[^a-z ]", "", (t or "").lower()).strip()
+    if k in ("both sexes", "both sex", "total", "both"):
+        return "Both sexes"
+    if k in ("male", "males"):
+        return "Male"
+    if k in ("female", "females"):
+        return "Female"
+    if k in ("not stated", "sex not stated"):
+        return "Not stated"
+    return None
+
+
+def age_of(t):
+    k = re.sub(r"[*]|\s+", " ", (t or "")).strip()
+    low = k.lower()
+    if low in ("all ages", "all age", "total"):
+        return "All ages"
+    if low in ("under 1", "less than 1 year", "under 1 year", "less than 1"):
+        return "Under 1 year"
+    if low in ("not stated",):
+        return "Not stated"
+    k = re.sub(r"\s*&\s*", " and ", k).replace("above", "Above")
+    return k[:1].upper() + k[1:].lower() if k else None
+
+
+def strip_table(parts):
+    """drop 'Table 3.9 : TITLE' and 'Age Groups' / 'Locality' heading parts"""
+    return [p for p in parts if not re.match(r"(?i)table\s*[\d.]+\s*:|age groups$|locality$", p)]
+
+
+def population(docs, put, report):
+    portal_groups = {"total": ("All residents", "Both sexes"), "male": ("All residents", "Male"),
+                     "female": ("All residents", "Female"), "maldivians": ("Resident Maldivians", "Both sexes"),
+                     "maldivian males": ("Resident Maldivians", "Male"), "maldivian females": ("Resident Maldivians", "Female"),
+                     "resident foreigners": ("Resident foreigners", "Both sexes"),
+                     "foreign males": ("Resident foreigners", "Male"), "foreign females": ("Resident foreigners", "Female")}
+    for d in docs:
+        if d.get("portal"):
+            g = portal_groups.get((d.get("label") or "").split(" › ")[-1].strip().lower())
+            if d.get("table") == "Population projections" and g and d.get("place"):
+                put("projected22", d, "A", (d["place"], None), *g)
+            else:
+                report["skipped"]["Data Explorer Portal: other table"] += 1
+            continue
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = strip_table([p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()])
+        last = parts[-1] if parts else ""
+        arch = bool(d.get("archive"))
+        lab = " › ".join(parts).lower()
+        mon = d.get("frequency") == "Monthly"
+        if ("population by sex, sex - ratio" in title or "census population by sex" in title) and not arch:
+            if "growth" in lab:
+                put("growth", d, "A", ("MV", None), None)
+            elif "sex ratio" in lab:
+                put("sex_ratio", d, "A", ("MV", None), None)
+            elif "percent" in lab or lab == "total":
+                report["skipped"]["census table: percentages"] += 1
+            elif sex_of(last):
+                put("census_pop", d, "A", ("MV", None), None, sex_of(last))
+            else:
+                report["skipped"]["census table: other row"] += 1
+        elif "sex ratio of population by locality" in title:
+            place = place_of(last)
+            if arch:
+                report["skipped"]["archive sex ratio by locality (1985 column misread)"] += 1
+            elif place:
+                put("sex_ratio", d, "A", place, None)
+            else:
+                report["skipped"]["sex ratio: unknown locality"] += 1
+        elif "projected mid-year population" in title and "2030" in title:
+            area = ("MLE", None) if "of male'" in title else ("ADM", None) if "administrative atoll" in title else \
+                ("NAD", None) if "non - administrative" in title else ("MV", None)
+            grp = "Resident Maldivians" if "maldivian" in lab and "republic residential" not in lab else \
+                "Resident foreigners" if "foreigner" in lab and "republic residential" not in lab else "All residents"
+            if "republic residential" in lab:
+                report["skipped"]["projection: duplicate heading row"] += 1
+            elif sex_of(last):
+                put("projected", d, "A", area, grp, sex_of(last))
+            else:
+                report["skipped"]["projection: other row"] += 1
+        elif "projected mid-year population" in title:
+            report["skipped"]["older projection (2006-2025), replaced by the 2014-2030 projection"] += 1
+        elif "records of births and deaths, 1979" in title:
+            key = "births" if last.lower() == "births" else "deaths" if last.lower() == "deaths" else \
+                "natural" if "natural" in last.lower() else None
+            if key == "deaths":
+                put(key, d, "A", ("MV", None), "All ages", "Both sexes")
+            elif key == "births":
+                put(key, d, "A", ("MV", None), None, "Both sexes")
+            elif key:
+                put(key, d, "A", ("MV", None), None)
+        elif "monthly records of births and deaths" in title:
+            if mon:
+                report["skipped"]["monthly table without a births/deaths heading (2010-2017)"] += 1
+                continue
+            month = MONTHS.get(parts[0][:3].lower()) if parts else None
+            key = {"births": "births", "deaths": "deaths", "natural increase": "natural"}.get(last.lower())
+            if not (month and key):
+                report["skipped"]["monthly births/deaths: other row"] += 1
+            elif key == "deaths":
+                put(key, d, ("month", month), ("MV", None), "All ages", "Both sexes")
+            elif key == "births":
+                put(key, d, ("month", month), ("MV", None), None, "Both sexes")
+            else:
+                put(key, d, ("month", month), ("MV", None), None)
+        elif "births and deaths, by sex and locality" in title:
+            # LOCALITY › Births|Deaths › Both Sexes. The female columns lost their Births/Deaths heading, so
+            # only "Both sexes" is used here; births and deaths by sex come from the national tables.
+            if len(parts) == 3 and parts[1].lower() in ("births", "deaths") and sex_of(parts[2]) == "Both sexes":
+                place = ("MV", None) if parts[0].lower().startswith("republic") else place_of(parts[0])
+                if not place:
+                    report["skipped"]["births/deaths: locality not a place (abroad, foreigners)"] += 1
+                elif parts[1].lower() == "births":
+                    put("births", d, "A", place, None, "Both sexes")
+                else:
+                    put("deaths", d, "A", place, "All ages", "Both sexes")
+            else:
+                report["skipped"]["births/deaths by locality: sex columns without heading"] += 1
+        elif "live births, infant deaths & infant mortality" in title:
+            sx = sex_of(last)
+            if "live births" in lab and sx:
+                put("births", d, "A", ("MV", None), None, sx)
+            elif "infant deaths" in lab and sx == "Both sexes":       # the archive's male/female split is unreliable
+                put("infant_deaths", d, "A", ("MV", None), "All infant deaths", sx)
+            elif re.search(r"mor\w*lity", lab) and sx == "Both sexes":
+                put("imr", d, "A", ("MV", None), None, sx)
+            else:
+                report["skipped"]["infant table: other row"] += 1
+        elif "live births and infant deaths" in title:
+            place = place_of(last)
+            if place:
+                put("imr", d, "A", place, None, "Both sexes")
+        elif "infant deaths by age and sex" in title:
+            if arch:
+                report["skipped"]["archive infant deaths (headings misread)"] += 1
+            elif sex_of(last):
+                put("infant_deaths", d, "A", ("MV", None), "All infant deaths", sex_of(last))
+            elif re.search(r"days", last.lower()):
+                put("infant_deaths", d, "A", ("MV", None), re.sub(r"(?i)^less", "Less", last.strip()), "Both sexes")
+            else:
+                report["skipped"]["infant deaths: other row"] += 1
+        elif "deaths by age group and sex" in title:
+            # yearbook: SEX › AGE;  archive: AGE › SEX
+            if "and sex" in lab or (len(parts) == 2 and sex_of(parts[0]) and sex_of(parts[1])):
+                report["skipped"]["deaths by age: misplaced infant-deaths rows"] += 1
+                continue
+            if len(parts) == 2 and sex_of(parts[0]) and not sex_of(parts[1]):
+                sx, age = sex_of(parts[0]), age_of(parts[1])
+            elif len(parts) == 2 and sex_of(parts[1]):
+                sx, age = sex_of(parts[1]), age_of(parts[0])
+            else:
+                report["skipped"]["deaths by age: row without age group"] += 1
+                continue
+            put("deaths", d, "A", ("MV", None), age, sx)
+        elif "deaths by age and sex, by major administrative units" in title:
+            if len(parts) == 3 and sex_of(parts[2]) and place_of(parts[1]):
+                put("deaths", d, "A", place_of(parts[1]), age_of(parts[0]), sex_of(parts[2]))
+            else:
+                report["skipped"]["deaths by unit: abroad / not stated / unreadable"] += 1
+        elif "abridge life table" in title or "life expectancy at birth" in title:
+            if "life expectancy" in lab and sex_of(last):
+                put("life_exp", d, "A", ("MV", None), None, sex_of(last))
+            else:
+                report["skipped"]["life table: unreadable"] += 1
+        elif "accidental deaths by cause" in title:
+            cause = "All causes" if last.lower() == "total" else last[:1].upper() + last[1:].lower()
+            put("accidental", d, "A", ("MV", None), cause.replace("/", " / "))
+        elif "performed locally and" in title or ("locals to foreign nationals" in title and "type of marriages" in lab):
+            kinds = [("between maldivian", "Between Maldivians"), ("with foreign", "Maldivians with foreign nationals"),
+                     ("foreign females", "With foreign women"), ("foreign males", "With foreign men")]
+            typ = next((n for w, n in kinds if w in lab), None)
+            where = "All" if last.lower() == "total" else "In the Maldives" if "in maldives" in last.lower() else \
+                "Overseas" if "overseas" in last.lower() else None
+            if typ and where:
+                put("marriages", d, "A", ("MV", None), typ, where)
+            else:
+                report["skipped"]["marriage types: other row"] += 1
+        elif "persons married & divorce by age" in title:
+            report["skipped"]["persons married/divorced by age (age columns misread; totals far too low)"] += 1
+        elif "marriage" in title or "married" in title or "divorce" in title:
+            report["skipped"]["marriage tables with unreadable columns (Column N) or repeated values"] += 1
+        elif "population by sex and locality" in title:
+            report["skipped"]["population by island (atoll names misread in the archive table)"] += 1
+        elif "inhabited islands by size" in title:
+            report["skipped"]["inhabited islands by size (most size classes missing)"] += 1
+        else:
+            report["skipped"]["not a known table"] += 1
+    return {k: dict({"about": POP_ABOUT}, **v) for k, v in POP_SERIES.items()}, None
+
+
+CURATED = {"Geography": geography, "Environment": environment, "Population": population}
 
 
 # ------------------------------------------------------------------------------------------- engine
 def curate(theme, docs):
     """docs: raw harvested series of this theme. Returns (series list, report).
-    Each series' obs are (period, atoll code, island, breakdown item, value, edition)."""
-    cands = defaultdict(list)       # (key, atoll, island, item, period) -> [(edition, archive?, value)]
+    Each series' obs are (period, atoll code, island, breakdown item, second breakdown item, value, edition)."""
+    cands = defaultdict(list)       # (key, atoll, island, item, item2, period) -> [(edition, archive?, value)]
     sources = defaultdict(lambda: defaultdict(int))
     report = {"raw_series": len(docs), "used": 0, "skipped": defaultdict(int), "conflicts": 0, "conflict_examples": []}
 
-    def put(key, d, kind, place, item):
+    def put(key, d, kind, place, item, item2=None):
         report["used"] += 1
         if d.get("table_source"):
             sources[key][fix_source(d["table_source"])] += 1
@@ -248,37 +471,62 @@ def curate(theme, docs):
                 per = f"{per[:4]}-{kind[1]:02d}"
             elif kind == "A":
                 per = per[:4]
-            cands[(key, atoll, island, item, per)].append((p.get("edition") or 0, bool(d.get("archive")), v))
+            cands[(key, atoll, island, item, item2, per)].append((p.get("edition") or 0, bool(d.get("archive")), v))
 
     defs, default_source = CURATED[theme](docs, put, report)
     values = defaultdict(list)
-    for (key, atoll, island, item, per), cs in cands.items():
+    for (key, atoll, island, item, item2, per), cs in cands.items():
         cs.sort(key=lambda c: (c[0], not c[1]), reverse=True)        # newest edition; Yearbook before archive
         best = cs[0]
         others = {round(c[2], 1) for c in cs[1:]}
         if others and any(abs(o - best[2]) > max(0.15, abs(best[2]) * 0.01) for o in others):
             report["conflicts"] += 1
             if len(report["conflict_examples"]) < 8:
-                where = " ".join(x for x in (atoll, island, item) if x)
+                where = " ".join(x for x in (atoll, island, item, item2) if x)
                 report["conflict_examples"].append(f"{key} {where} {per}: kept {best[2]:.2f} (edition {best[0]}), "
                                                    f"others {sorted(others)}")
-        values[key].append((per, atoll, island, item, best[2], best[0] or None))
+        values[key].append((per, atoll, island, item, item2, best[2], best[0] or None))
     out = []
     for key, spec in defs.items():
         if not values.get(key):
             continue
         src = max(sources[key].items(), key=lambda kv: kv[1])[0] if sources.get(key) else default_source
         out.append(dict(spec, key=key, theme=theme, source=src,
-                        obs=sorted(values[key], key=lambda o: (o[1] or "", o[2] or "", o[3] or "", o[0]))))
+                        obs=sorted(values[key], key=lambda o: (o[1] or "", o[2] or "", o[3] or "", o[4] or "", o[0]))))
 
+    # a total of 0 deaths (or a 0 rate) for a whole year is an empty column read as zeros: drop that year
+    report["zero_years_dropped"] = []
+    is_tot = lambda x: x is None or bool(re.match(r"(all |all$|both sexes$|total$)", x.lower()))
+    for s in out:
+        if not s.get("zero_total_is_blank"):
+            continue
+        zero = {(o[1], o[2], o[0]) for o in s["obs"] if is_tot(o[3]) and is_tot(o[4]) and o[5] == 0}
+        if zero:
+            report["zero_years_dropped"] += sorted(f"{s['name']} {a or ''} {p}" for a, i, p in zero)
+            s["obs"] = [o for o in s["obs"] if (o[1], o[2], o[0]) not in zero]
+    # tables whose month columns are known to carry misread year headings: keep a year's months only when
+    # they add up to the published year figure
+    report["months_dropped"] = []
+    for s in out:
+        if not s.get("months_must_match"):
+            continue
+        yr = {(o[1], o[2], o[3], o[4], o[0]): o[5] for o in s["obs"] if len(o[0]) == 4}
+        mo = defaultdict(list)
+        for o in s["obs"]:
+            if len(o[0]) == 7:
+                mo[(o[1], o[2], o[3], o[4], o[0][:4])].append(o[5])
+        bad = {k for k, v in mo.items() if k in yr and (len(v) != 12 or abs(sum(v) - yr[k]) > max(1, abs(yr[k]) * 0.02))}
+        if bad:
+            report["months_dropped"] += [f"{s['name']} {k[4]}" for k in sorted(bad)]
+            s["obs"] = [o for o in s["obs"] if not (len(o[0]) == 7 and (o[1], o[2], o[3], o[4], o[0][:4]) in bad)]
     # check: does each year figure match its 12 months (sum for totals, mean for averages)?
     report["year_checks"], report["year_mismatches"] = 0, []
     for s in out:
         if not s.get("year_value"):
             continue
         months, years = defaultdict(list), {}
-        for per, atoll, isl, item, v, ed in s["obs"]:
-            k = (atoll, isl, item)
+        for per, atoll, isl, item, item2, v, ed in s["obs"]:
+            k = (atoll, isl, item, item2)
             (months[k + (per[:4],)].append(v) if len(per) == 7 else years.__setitem__(k + (per,), v))
         for k, v in years.items():
             m = months.get(k, [])
@@ -292,9 +540,9 @@ def curate(theme, docs):
     report["unusual_years"] = []
     for s in out:
         by = defaultdict(dict)
-        for per, atoll, isl, item, v, ed in s["obs"]:
+        for per, atoll, isl, item, item2, v, ed in s["obs"]:
             if len(per) == 4:
-                by[(atoll, isl, item)][per] = v
+                by[(atoll, isl, item, item2)][per] = v
         for k, ys in by.items():
             if len(ys) < 8:
                 continue
