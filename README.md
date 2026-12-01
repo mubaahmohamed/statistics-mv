@@ -81,15 +81,23 @@ Views: `series_full`, `observations_full` (values with period, year, month, atol
 
 Text in Dhivehi script, and Dhivehi typed in legacy Latin-mapped fonts, is ignored.
 
-**Series IDs.** Every series has a permanent ID made of a theme code and a number, e.g. `GEO.0165`
-(Malé monthly rainfall) or `TOU.5650` (total tourist arrivals). The register is
-`public/data/series_ids.json`; the "Assign series IDs" workflow adds new series to it after each sync.
-An ID is never changed or reused, even if the source renames or re-codes the series. Theme codes:
-GEO Geography, ENV Environment, POP Population, HOU Housing, EMP Employment, HEA Health, EDU Education,
-HED Higher Education, LAW Law & Order, FIS Fisheries & Agriculture, TOU Tourism, TRA Transport &
-Communication, ELW Electricity & Water, PFI Public Finance, MON Money & Banking, TRD Foreign Trade & BoP,
-NAC National Accounts, PRI Prices, PEN Pension & Social Protection, HRT Human Rights, POL Political
-Parties & Elections.
+**IDs.** Every category and every series has a permanent ID, kept in `public/data/ids.json`:
+themes have a three-letter code (`GEO`), categories add a two-digit number (`GEO.01` = Climate) and
+series add a three-digit number to their category (`GEO.01.003` = Rainfall). The "Assign series IDs"
+workflow registers new categories and series after each sync. An ID is never changed or reused.
+Theme codes: GEO Geography, ENV Environment, POP Population, HOU Housing, EMP Employment, HEA Health,
+EDU Education, HED Higher Education, LAW Law & Order, FIS Fisheries & Agriculture, TOU Tourism,
+TRA Transport & Communication, ELW Electricity & Water, PFI Public Finance, MON Money & Banking,
+TRD Foreign Trade & BoP, NAC National Accounts, PRI Prices, PEN Pension & Social Protection,
+HRT Human Rights, POL Political Parties & Elections.
+
+**Series and values.** A series is one measure with one unit (e.g. Rainfall, millimetres). Each value
+in `observations` is tied to a period (`periods`: year, quarter, month or day) and, where relevant, a
+place (`atoll_id`, `island_id`). So Rainfall is one series holding every station, every month and each
+year's total. Themes are being reorganised this way one at a time (`scripts/curate.py`); Geography is
+done: 6 series (rainfall, sunshine, maximum and minimum temperature, humidity, wind speed) for the
+five weather stations, back to 1975. The build report lists values where sources disagree, year figures
+that do not match their months, and unusual years.
 
 Example queries:
 
@@ -97,8 +105,9 @@ Example queries:
     SELECT s.code, s.full_name FROM series s JOIN islands i ON i.id = s.island_id WHERE i.name = 'Kalaidhoo';
 
     -- monthly values for 2025
-    SELECT p.code, o.value FROM observations o JOIN periods p ON p.id = o.period_id
-    WHERE o.sid = (SELECT sid FROM series WHERE code = 'mma-1139') AND p.year = 2025 ORDER BY p.code;
+    SELECT p.code, a.name AS place, o.value FROM observations o JOIN periods p ON p.id = o.period_id
+    LEFT JOIN atolls a ON a.id = o.atoll_id
+    WHERE o.sid = (SELECT sid FROM series WHERE series_id = 'GEO.01.003') AND p.year = 2025 ORDER BY place, p.code;
 
     -- search
     SELECT s.code, s.full_name FROM series_search JOIN series s USING (code)

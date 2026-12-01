@@ -41,6 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reference import ATOLLS, ISLANDS, WEAK_CODES, atoll_lookup, island_key  # noqa: E402
+from curate import CURATED, curate  # noqa: E402
 
 THEMES = [
     (1, "Geography"), (2, "Environment"), (3, "Population"), (4, "Housing & Public Infrastructure"),
@@ -60,52 +61,65 @@ THEME_CODE = {"Geography": "GEO", "Environment": "ENV", "Population": "POP", "Ho
               "Pension & Social Protection": "PEN", "Human Rights": "HRT", "Political Parties & Elections": "POL"}
 
 
-class SeriesIds:
-    """Permanent, human-readable series IDs such as GEO.0012 or TOU.0145.
+class Registry:
+    """Permanent IDs for categories and series, kept in public/data/ids.json.
 
-    The register (public/data/series_ids.json) keeps every ID ever given out, so an ID always means
-    the same series and is never reused. A series keeps its ID when its source code changes (Yearbook
-    codes are hashes that change when the harvester improves) as long as its fingerprint - source,
-    theme, topic, full name, frequency - stays the same."""
+    Category IDs follow the tree:  GEO (theme)  ->  GEO.01 (Climate)  ->  GEO.01.02 ...
+    Series IDs add a number to their category's ID:  GEO.01.001 (Rainfall).
+    An ID, once given, always means the same category or series and is never reused. A series keeps its ID
+    when its source code changes, as long as its fingerprint (source, theme, topic, name, frequency) is the
+    same. New categories and series take the next free number."""
 
     def __init__(self, path):
-        self.path, self.entries, self.next = path, {}, {}
-        if path and path.exists():
-            reg = json.loads(path.read_text(encoding="utf-8"))
-            self.next = reg.get("next", {})
-            self.entries = {e[0]: [e[1], e[2]] for e in reg.get("ids", [])}
-        self.by_code = {c: i for i, (c, _) in self.entries.items()}
+        self.path = path
+        reg = json.loads(path.read_text(encoding="utf-8")) if path and path.exists() else {}
+        self.cat_by_path = {p: c for c, p in reg.get("categories", [])}
+        self.cats = {c: p for c, p in reg.get("categories", [])}
+        self.series = {e[0]: [e[1], e[2]] for e in reg.get("series", [])}
+        self.by_code = {c: i for i, (c, _) in self.series.items()}
         self.by_key = {}
-        for i, (_, k) in sorted(self.entries.items()):
+        for i, (_, k) in sorted(self.series.items()):
             self.by_key.setdefault(k, i)
-        self.used, self.new = set(), 0
+        self.used, self.new_series, self.new_cats = set(), 0, 0
 
     @staticmethod
     def fingerprint(source, theme, cat_parts, full_name, freq):
         t = "|".join([source, theme, " › ".join(cat_parts), full_name or "", freq or ""]).lower()
         return hashlib.sha1(re.sub(r"\s+", " ", t).encode()).hexdigest()[:12]
 
-    def get(self, code, theme, key):
+    def _next(self, prefix, taken, width):
+        n = 1
+        while f"{prefix}.{n:0{width}d}" in taken:
+            n += 1
+        return f"{prefix}.{n:0{width}d}"
+
+    def category(self, path, parent_code):
+        if path in self.cat_by_path:
+            return self.cat_by_path[path]
+        code = self._next(parent_code, self.cats, 2)
+        self.cats[code], self.cat_by_path[path] = path, code
+        self.new_cats += 1
+        return code
+
+    def series_id(self, code, key, cat_code):
         for i in (self.by_code.get(code), self.by_key.get(key)):
-            if i and i not in self.used:
+            if i and i not in self.used and i.rsplit(".", 1)[0] == cat_code:
                 break
         else:
-            pfx = THEME_CODE[theme]
-            n = int(self.next.get(pfx, 1))
-            while f"{pfx}.{n:04d}" in self.entries:
-                n += 1
-            i = f"{pfx}.{n:04d}"
-            self.next[pfx] = n + 1
-            self.new += 1
+            i = self._next(cat_code, self.series, 3)
+            self.new_series += 1
         self.used.add(i)
-        self.entries[i] = [code, key]
+        self.series[i] = [code, key]
         return i
 
     def save(self):
-        lines = [json.dumps([i, c, k], ensure_ascii=False) for i, (c, k) in sorted(self.entries.items())]
-        self.path.write_text('{"about": "Permanent statistics.mv series IDs. Never edit or reuse an ID.",\n'
-                             f'"next": {json.dumps(dict(sorted(self.next.items())))},\n'
-                             '"ids": [\n' + ",\n".join(lines) + "\n]}\n", encoding="utf-8")
+        cats = [json.dumps([c, p], ensure_ascii=False) for c, p in sorted(self.cats.items())]
+        ser = [json.dumps([i, c, k], ensure_ascii=False) for i, (c, k) in sorted(self.series.items())]
+        self.path.write_text('{"about": "Permanent statistics.mv IDs for categories and series. Never edit or reuse an ID.",\n'
+                             '"categories": [\n' + ",\n".join(cats) + '\n],\n"series": [\n' + ",\n".join(ser) + "\n]}\n",
+                             encoding="utf-8")
+
+
 MBS_CHAPTER = {1: "Geography", 2: "Environment", 3: "Population", 4: "Housing & Public Infrastructure",
                5: "Employment", 6: "Health", 7: "Education", 8: "Law & Order", 9: "Fisheries & Agriculture",
                10: "Tourism", 11: "Transport & Communication", 12: "Electricity & Water", 13: "Public Finance",
@@ -133,9 +147,10 @@ PRAGMA page_size = 4096;
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE sources (id TEXT PRIMARY KEY, name TEXT, url TEXT, terms_url TEXT, attribution TEXT);
 CREATE TABLE editions (year INTEGER PRIMARY KEY, url TEXT);
-CREATE TABLE themes (id INTEGER PRIMARY KEY, name TEXT NOT NULL, n_series INTEGER DEFAULT 0);
+CREATE TABLE themes (id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, n_series INTEGER DEFAULT 0);
 CREATE TABLE categories (
-    id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES categories(id), theme_id INTEGER REFERENCES themes(id),
+    id INTEGER PRIMARY KEY, code TEXT UNIQUE,  -- permanent ID, e.g. GEO.01 (see public/data/ids.json)
+    parent_id INTEGER REFERENCES categories(id), theme_id INTEGER REFERENCES themes(id),
     source_id TEXT REFERENCES sources(id), name TEXT NOT NULL, depth INTEGER, path TEXT NOT NULL UNIQUE,
     n_series INTEGER DEFAULT 0);
 CREATE TABLE periods (
@@ -164,17 +179,20 @@ CREATE TABLE members (
     is_total INTEGER DEFAULT 0, n_series INTEGER DEFAULT 0, UNIQUE (dimension_id, name));
 CREATE TABLE series (
     sid INTEGER PRIMARY KEY,
-    series_id TEXT NOT NULL UNIQUE,       -- permanent public ID, e.g. GEO.0012 (see public/data/series_ids.json)
+    series_id TEXT NOT NULL UNIQUE,       -- permanent ID: category ID + number, e.g. GEO.01.001 (public/data/ids.json)
     code TEXT NOT NULL UNIQUE,            -- source code: mma-410, mbs-c6202ee3dd
     source_id TEXT NOT NULL REFERENCES sources(id),
     source_ref TEXT,                      -- MMA series id or Yearbook table number
     theme_id INTEGER REFERENCES themes(id),
     category_id INTEGER REFERENCES categories(id),
     table_id INTEGER REFERENCES yearbook_tables(id),
-    atoll_id INTEGER REFERENCES atolls(id),
+    atoll_id INTEGER REFERENCES atolls(id),     -- set when the whole series is about one place
     island_id INTEGER REFERENCES islands(id),
-    name TEXT NOT NULL, full_name TEXT, unit TEXT,
-    frequency TEXT,                       -- A Q M D
+    name TEXT NOT NULL, full_name TEXT, unit TEXT, description TEXT,
+    frequency TEXT,                       -- main frequency: A Q M D
+    frequencies TEXT,                     -- every frequency the series has values for, e.g. "M,A"
+    year_value TEXT,                      -- for monthly series that also give a year figure: total | average
+    n_places INTEGER DEFAULT 1,           -- number of atolls/islands the values cover
     first_period_id INTEGER REFERENCES periods(id), last_period_id INTEGER REFERENCES periods(id),
     n_obs INTEGER, last_value REAL, prev_value REAL,
     updated_at TEXT, latest_edition INTEGER REFERENCES editions(year),
@@ -185,9 +203,11 @@ CREATE TABLE series_members (
     member_id INTEGER NOT NULL REFERENCES members(id), PRIMARY KEY (sid, position)) WITHOUT ROWID;
 CREATE TABLE observations (
     sid INTEGER NOT NULL REFERENCES series(sid), period_id INTEGER NOT NULL REFERENCES periods(id),
+    atoll_id INTEGER NOT NULL DEFAULT 0,  -- place of the value: atolls.id (0 = not about a place)
+    island_id INTEGER NOT NULL DEFAULT 0, -- islands.id (0 = whole atoll / no island)
     value REAL, edition INTEGER REFERENCES editions(year),
     flag TEXT,                            -- p = projection / budget figure (period not over yet)
-    PRIMARY KEY (sid, period_id)) WITHOUT ROWID;
+    PRIMARY KEY (sid, period_id, atoll_id, island_id)) WITHOUT ROWID;
 CREATE VIRTUAL TABLE series_search USING fts5(code UNINDEXED, series_id, name, full_name, category, place,
     tokenize = 'porter unicode61');
 """
@@ -201,10 +221,11 @@ CREATE INDEX series_freq ON series(frequency, status);
 CREATE INDEX categories_parent ON categories(parent_id);
 CREATE INDEX islands_atoll ON islands(atoll_id);
 CREATE INDEX periods_ymd ON periods(frequency, year, month);
+CREATE INDEX observations_place ON observations(atoll_id, island_id) WHERE atoll_id <> 0;
 CREATE INDEX members_dim ON members(dimension_id);
 CREATE INDEX series_members_member ON series_members(member_id);
 CREATE VIEW series_full AS
-  SELECT s.*, t.name AS theme, c.path AS category_path, src.name AS source_name, src.attribution,
+  SELECT s.*, t.code AS theme_code, t.name AS theme, c.code AS category_code, c.path AS category_path, src.name AS source_name, src.attribution,
          a.name AS atoll, i.name AS island, y.number AS table_number,
          pf.code AS first_period, pl.code AS last_period
   FROM series s
@@ -213,10 +234,10 @@ CREATE VIEW series_full AS
   LEFT JOIN islands i ON i.id = s.island_id LEFT JOIN yearbook_tables y ON y.id = s.table_id
   LEFT JOIN periods pf ON pf.id = s.first_period_id LEFT JOIN periods pl ON pl.id = s.last_period_id;
 CREATE VIEW observations_full AS
-  SELECT s.series_id, s.code, s.name, p.code AS period, p.frequency, p.year, p.quarter, p.month, p.day,
-         o.value, o.edition, o.flag, a.name AS atoll, i.name AS island
+  SELECT s.series_id, s.name, s.unit, p.code AS period, p.frequency, p.year, p.quarter, p.month, p.day,
+         a.code AS atoll_code, a.name AS atoll, i.name AS island, o.value, o.edition, o.flag
   FROM observations o JOIN series s ON s.sid = o.sid JOIN periods p ON p.id = o.period_id
-  LEFT JOIN atolls a ON a.id = s.atoll_id LEFT JOIN islands i ON i.id = s.island_id;
+  LEFT JOIN atolls a ON a.id = o.atoll_id LEFT JOIN islands i ON i.id = o.island_id;
 CREATE VIEW series_dimensions AS
   SELECT sm.sid, s.series_id, s.code, sm.position, d.name AS dimension, m.name AS member
   FROM series_members sm JOIN members m ON m.id = sm.member_id JOIN dimensions d ON d.id = m.dimension_id
@@ -497,7 +518,7 @@ def build(data, out, today, ids_path=None, assign=False):
         tmp.unlink()
     db = sqlite3.connect(tmp)
     db.executescript(SCHEMA)
-    db.executemany("INSERT INTO themes(id, name) VALUES (?,?)", THEMES)
+    db.executemany("INSERT INTO themes(id, code, name) VALUES (?,?,?)", [(i, THEME_CODE[n], n) for i, n in THEMES])
     db.executemany("INSERT INTO sources VALUES (?,?,?,?,?)", [
         ("mma", "Maldives Monetary Authority Statistics Database", "https://database.mma.gov.mv/",
          "https://database.mma.gov.mv/api/terms", "Data: Maldives Monetary Authority Statistics Database"),
@@ -514,7 +535,7 @@ def build(data, out, today, ids_path=None, assign=False):
                                               (atoll_id[code], n, "ward" if code == "MLE" else "island")).lastrowid
     places = Places()
     tree = Tree(db)
-    ids = SeriesIds(ids_path)
+    ids = Registry(ids_path)
     pending, search_rows = [], {}
     period_id, dims_id, mem_id, ytables = {}, {}, {}, {}
 
@@ -561,22 +582,24 @@ def build(data, out, today, ids_path=None, assign=False):
             if ed:
                 db.execute("INSERT OR IGNORE INTO editions(year) VALUES (?)", (ed,))
             rows.append((sid, pid(period), value, ed, flag, period))
-        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?)", [r[:5] for r in rows])
-        actual = [r for r in rows if not r[4]] or rows
-        status = "discontinued" if flagged_disc or is_stale(actual[-1][5], freq, today) else "active"
         a, isl, dims = facets(facet_parts, source, places)
         if place in atoll_id:                          # the source says which atoll or region
             a, isl = place, (isl if isl and isl[0] == place else None)
+        oa, oi = atoll_id.get(a, 0), (island_id.get(isl, 0) if isl else 0)
+        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?)",
+                       [(r[0], r[1], oa, oi, r[2], r[3], r[4]) for r in rows])
+        actual = [r for r in rows if not r[4]] or rows
+        status = "discontinued" if flagged_disc or is_stale(actual[-1][5], freq, today) else "active"
         series_id = code                               # final ID is given once every series is in (see below)
         pending.append((THEME_ID[theme], " › ".join(cat_parts).lower(), source != "mma",
                         int(code[4:]) if code[4:].isdigit() else 0, (a or "~"), name.lower(), code, theme,
-                        SeriesIds.fingerprint(source, theme, cat_parts, full_name, freq)))
+                        Registry.fingerprint(source, theme, cat_parts, full_name, freq), sid))
         db.execute("""INSERT INTO series(sid, series_id, code, source_id, source_ref, theme_id, category_id, table_id, atoll_id,
                       island_id, name, full_name, unit, frequency, first_period_id, last_period_id, n_obs, last_value,
                       prev_value, updated_at, latest_edition, status, has_projection, original_source)
                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                    (sid, series_id, code, source, ref, THEME_ID[theme], tree.get(theme, source, cat_parts), table,
-                    atoll_id.get(a), island_id.get(isl) if isl else None, name, full_name, unit, freq,
+                    atoll_id.get(a), island_id.get(isl) if isl else None, name, full_name, unit or None, freq,
                     rows[0][1], rows[-1][1], len(rows), actual[-1][2], actual[-2][2] if len(actual) > 1 else None,
                     updated, edition, status, int(proj), orig))
         seen = []
@@ -597,6 +620,45 @@ def build(data, out, today, ids_path=None, assign=False):
         stats["with_place"] += a is not None
         stats["with_island"] += isl is not None
 
+    def add_curated(c):
+        """One curated series: values for many periods and places."""
+        nonlocal sid
+        obs = [o for o in c["obs"] if period_row(o[0]) and 1900 <= int(o[0][:4]) <= today.year + 5]
+        if not obs:
+            return
+        sid += 1
+        rows, eds = [], set()
+        for per, atoll, isl, value, ed in obs:
+            if ed:
+                eds.add(ed)
+            rows.append((sid, pid(per), atoll_id.get(atoll, 0), island_id.get((atoll, isl), 0) if isl else 0, value, ed, None))
+        for ed in eds:
+            db.execute("INSERT OR IGNORE INTO editions(year) VALUES (?)", (ed,))
+        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?)", rows)
+        freqs = sorted({period_row(o[0])[0] for o in obs}, key="DMQAF".index)
+        main = freqs[0]
+        mine = sorted((o for o in obs if period_row(o[0])[0] == main), key=lambda o: o[0])
+        places_ = {(o[1], o[2]) for o in obs}
+        status = "discontinued" if is_stale(mine[-1][0], main, today) else "active"
+        code = f"cur-{THEME_CODE[c['theme']].lower()}-{c['key']}"
+        cat_parts = [c["category"]]
+        one = next(iter(places_)) if len(places_) == 1 else None
+        db.execute("""INSERT INTO series(sid, series_id, code, source_id, source_ref, theme_id, category_id, atoll_id,
+                      island_id, name, full_name, unit, description, frequency, frequencies, year_value, n_places,
+                      first_period_id, last_period_id, n_obs, updated_at, latest_edition, status, has_projection,
+                      original_source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   (sid, code, code, "mbs", "Curated", THEME_ID[c["theme"]], tree.get(c["theme"], "mbs", cat_parts),
+                    atoll_id.get(one[0]) if one else None, island_id.get(one) if one and one[1] else None,
+                    c["name"], f"{c['category']} › {c['name']}", c["unit"], c.get("about"), main, ",".join(freqs),
+                    c.get("year_value"), len(places_), pid(mine[0][0]), pid(mine[-1][0]), len(rows), None,
+                    max(eds) if eds else None, status, 0, "Maldives Bureau of Statistics"))
+        pending.append((THEME_ID[c["theme"]], c["category"].lower(), False, 0, "", c["name"].lower(), code, c["theme"],
+                        Registry.fingerprint("curated", c["theme"], cat_parts, c["name"], main), sid))
+        pl = " ".join(sorted({dict((a, n) for a, n, *_ in ATOLLS).get(a, "") + (" " + i if i else "") for a, i in places_}))
+        search_rows[code] = [code, None, c["name"], f"{c['category']} › {c['name']}", f"{c['category']} {c['theme']}", pl]
+        stats["mbs"] += 1
+        stats["obs"] += len(rows)
+
     # --- MMA
     for f in sorted((data / "series").glob("*.json"), key=lambda p: int(p.stem) if p.stem.isdigit() else 0):
         d = json.loads(f.read_text(encoding="utf-8"))
@@ -610,6 +672,7 @@ def build(data, out, today, ids_path=None, assign=False):
             [x for x in path[2:] if x] + [name], bool(d.get("discontinued")))
 
     # --- MBS Yearbook
+    curated_docs = {t: [] for t in CURATED}
     for f in sorted((data / "mbs" / "series").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         tid = str(d.get("table", ""))
@@ -620,6 +683,9 @@ def build(data, out, today, ids_path=None, assign=False):
         theme = "Higher Education" if ch == 7 and sub >= 24 else MBS_CHAPTER.get(ch, "Population")
         if d.get("theme") in THEME_ID:                 # Statistical Archive tables carry their theme
             theme = d["theme"]
+        if theme in curated_docs:                      # built as curated series below
+            curated_docs[theme].append(d)
+            continue
         title = d.get("title") or ""
         title = title if title and not is_dhivehi(title) else f"Table {tid}"
         title, tplaces, tunit = title_places(title, places)
@@ -638,6 +704,14 @@ def build(data, out, today, ids_path=None, assign=False):
             "Maldives Bureau of Statistics" + (", Statistical Archive" if d.get("archive") else ""), label_parts,
             table=ytable(ref, theme, title, d.get("latest_edition")))
 
+    # --- curated series: one series per measure, values tied to period and place
+    stats["curated"] = {}
+    for theme, docs in curated_docs.items():
+        made, report = curate(theme, docs) if docs else ([], {})
+        for c in made:
+            add_curated(c)
+        stats["curated"][theme] = report
+
     # --- MBS Data Explorer Portal
     for f in sorted((data / "portal" / "series").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
@@ -650,15 +724,22 @@ def build(data, out, today, ids_path=None, assign=False):
             None, None, d.get("source") or "Maldives Bureau of Statistics, Data Explorer Portal", parts, place=d.get("place"),
             horizon=60 if "projection" in d["table"].lower() else 5)
 
-    # --- permanent IDs: series already in the register keep theirs; new ones are numbered in topic order
+    # --- permanent IDs. Categories first (in tree order), then series inside their category.
+    cat_code = {}
+    for cid, parent, theme_id_, path in db.execute(
+            "SELECT id, parent_id, theme_id, path FROM categories ORDER BY theme_id, depth, path").fetchall():
+        parent_code = cat_code.get(parent) or THEME_CODE[THEMES[theme_id_ - 1][1]]
+        cat_code[cid] = ids.category(path, parent_code)
+    db.executemany("UPDATE categories SET code = ? WHERE id = ?", [(c, i) for i, c in cat_code.items()])
+    series_cat = dict(db.execute("SELECT sid, category_id FROM series").fetchall())
     known = [p for p in pending if p[6] in ids.by_code]
     for p in known + sorted(p for p in pending if p[6] not in ids.by_code):
-        sid_pub = ids.get(p[6], p[7], p[8])
-        db.execute("UPDATE series SET series_id = ? WHERE code = ?", (sid_pub, p[6]))
+        sid_pub = ids.series_id(p[6], p[8], cat_code[series_cat[p[9]]])
+        db.execute("UPDATE series SET series_id = ? WHERE sid = ?", (sid_pub, p[9]))
         search_rows[p[6]][1] = sid_pub
     db.executemany("INSERT INTO series_search(code, series_id, name, full_name, category, place) VALUES (?,?,?,?,?,?)",
                    search_rows.values())
-    stats["new_series_ids"] = ids.new
+    stats["new_ids"] = {"categories": ids.new_cats, "series": ids.new_series}
     if assign and ids_path:
         ids.save()
 
@@ -673,15 +754,15 @@ def build(data, out, today, ids_path=None, assign=False):
       UPDATE members SET n_series = (SELECT COUNT(*) FROM series_members WHERE member_id = members.id);
       UPDATE dimensions SET n_members = (SELECT COUNT(*) FROM members WHERE dimension_id = dimensions.id);
       UPDATE atolls SET n_islands = (SELECT COUNT(*) FROM islands WHERE atoll_id = atolls.id),
-                        n_series = (SELECT COUNT(*) FROM series WHERE atoll_id = atolls.id);
-      UPDATE islands SET n_series = (SELECT COUNT(*) FROM series WHERE island_id = islands.id);
+                        n_series = (SELECT COUNT(DISTINCT sid) FROM observations o WHERE o.atoll_id = atolls.id);
+      UPDATE islands SET n_series = (SELECT COUNT(DISTINCT sid) FROM observations o WHERE o.island_id = islands.id);
     """)
     db.executemany("UPDATE editions SET url = ? WHERE year = ?",
                    [(f"https://statisticsmaldives.gov.mv/yearbook/{y}/" if y >= 2016 else None, y)
                     for (y,) in db.execute("SELECT year FROM editions").fetchall()])
     db.executescript(INDEXES)
     built = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    db.executemany("INSERT INTO meta VALUES (?,?)", [("built_at", built), ("schema_version", "3"),
+    db.executemany("INSERT INTO meta VALUES (?,?)", [("built_at", built), ("schema_version", "4"),
                    ("series", str(stats["mma"] + stats["mbs"])), ("observations", str(stats["obs"]))])
     db.commit()
     db.execute("INSERT INTO series_search(series_search) VALUES ('optimize')")
@@ -730,8 +811,8 @@ def main():
     ap.add_argument("--data", type=Path, default=here.parent / "public" / "data")
     ap.add_argument("--out", type=Path, default=here.parent / "public" / "db")
     ap.add_argument("--today", help="pretend today is this date (YYYY-MM-DD), for testing")
-    ap.add_argument("--ids", type=Path, default=here.parent / "public" / "data" / "series_ids.json",
-                    help="register of permanent series IDs")
+    ap.add_argument("--ids", type=Path, default=here.parent / "public" / "data" / "ids.json",
+                    help="register of permanent category and series IDs")
     ap.add_argument("--assign-ids", action="store_true",
                     help="save IDs given to new series back to the register (run by the 'Assign series IDs' workflow)")
     args = ap.parse_args()
