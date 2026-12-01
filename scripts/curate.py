@@ -584,6 +584,14 @@ def tidy(n):
     return n[:1].upper() + n[1:]
 
 
+def composition_names(d):
+    """names of a MMA series' child series, in the MMA database's order (the API's `composition` field:
+    {"date": ..., "data": [{"name": ..., "amount": ...}, ...]})"""
+    comp = d.get("composition") or {}
+    rows = comp.get("data") if isinstance(comp, dict) else comp
+    return [tidy(c.get("name")) for c in rows or [] if isinstance(c, dict) and c.get("name")]
+
+
 def public_finance(docs, put, report):
     scale = lambda d, k=1e-6: dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None])
     plan = []                                         # (key, doc, item, item2, parent)
@@ -667,14 +675,19 @@ def public_finance(docs, put, report):
         rows = [(d, item, parent) for k, d, item, item2, parent in plan if k == key and item]
         kids = defaultdict(list)                      # parent's full path -> children (names can repeat, e.g. "Other")
         full = lambda d: tuple(tidy(x) for x in (d.get("path") or [])[2:]) + (tidy(d.get("name")),)
-        nodes = {full(d) for d, item, parent in rows}
+        nodes = {full(d): d for d, item, parent in rows}
         for d, item, parent in rows:
             par = full(d)[:-1]
             kids[par if par in nodes else None].append(d)
         done = set()
 
+        def place(par):
+            """children in the order the MMA database lists them (the parent's composition), else by MMA number"""
+            pos = {n: i for i, n in enumerate(composition_names(nodes[par]))} if par in nodes else {}
+            return lambda d: (pos.get(tidy(d.get("name")), 10 ** 6), int(d.get("id") or 0))
+
         def walk(par):
-            for d in sorted(kids.get(par, []), key=lambda d: int(d.get("id") or 0)):
+            for d in sorted(kids.get(par, []), key=place(par)):
                 if id(d) in done:                      # e.g. "Other" under "Other"
                     continue
                 done.add(id(d))
