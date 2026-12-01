@@ -1,65 +1,65 @@
 {
- "generated_at": "2026-11-30T23:13:36+00:00",
+ "generated_at": "2026-12-01T00:44:58+00:00",
  "editions": {
   "2026": {
-   "tables": 247,
-   "downloaded": 246
+   "tables": 239,
+   "downloaded": 238
   },
   "2025": {
-   "tables": 246,
-   "downloaded": 242
+   "tables": 228,
+   "downloaded": 224
   },
   "2024": {
-   "tables": 290,
-   "downloaded": 288
+   "tables": 291,
+   "downloaded": 1
   },
   "2023": {
-   "tables": 268,
-   "downloaded": 266
+   "tables": 269,
+   "downloaded": 1
   },
   "2022": {
-   "tables": 235,
-   "downloaded": 235
+   "tables": 234,
+   "downloaded": 0
   },
   "2021": {
-   "tables": 305,
-   "downloaded": 302
+   "tables": 304,
+   "downloaded": 0
   },
   "2020": {
    "tables": 281,
-   "downloaded": 276
+   "downloaded": 0
   },
   "2019": {
-   "tables": 235,
-   "downloaded": 235
+   "tables": 266,
+   "downloaded": 31
   },
   "2018": {
-   "tables": 0,
-   "downloaded": 0
+   "tables": 270,
+   "downloaded": 266
   },
   "2017": {
-   "tables": 0,
-   "downloaded": 0
+   "tables": 234,
+   "downloaded": 231
   },
   "2016": {
-   "tables": 221,
-   "downloaded": 221
+   "tables": 222,
+   "downloaded": 1
   },
   "2015": {
    "tables": 208,
-   "downloaded": 207
+   "downloaded": 0
   },
   "2014": {
    "tables": 215,
-   "downloaded": 141
+   "downloaded": 0
   },
   "2013": {
    "tables": 250,
-   "downloaded": 199
+   "downloaded": 0
   },
   "2012": {
-   "tables": 0,
-   "downloaded": 0
+   "tables": 188,
+   "downloaded": 187
   },
   "2011": {
    "tables": 0,
@@ -70,8 +70,8 @@
    "downloaded": 0
   },
   "2009": {
-   "tables": 0,
-   "downloaded": 0
+   "tables": 163,
+   "downloaded": 162
   },
   "2008": {
    "tables": 0,
@@ -94,5549 +94,3282 @@
    "downloaded": 0
   }
  },
- "parsed": 1893,
- "changed": 14952,
+ "parsed": 3238,
+ "changed": 65698,
  "failed": [
   {
    "edition": 2026,
    "table": "16.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2025,
    "table": "16.13",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2025,
    "table": "16.14",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2025,
    "table": "16.15",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2025,
    "table": "16.17",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2024,
    "table": "16.13",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2024,
    "table": "16.14",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2023,
    "table": "12.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2023,
    "table": "6.14",
-   "reason": "download failed or not a spreadsheet"
-  },
-  {
-   "edition": 2021,
-   "table": "10.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2021,
    "table": "7.11",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2021,
    "table": "9.12",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2020,
    "table": "17.14",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2020,
    "table": "18.16",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2020,
    "table": "18.17",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2020,
    "table": "5.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2020,
    "table": "5.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2018,
+   "table": "12.20",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2018,
+   "table": "8.18",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2018,
+   "table": "8.49",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2018,
+   "table": "8.51",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2017,
+   "table": "3.10",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2017,
+   "table": "3.12",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2017,
+   "table": "3.9",
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2015,
    "table": "6.0",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.10",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.11",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "10.9",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "13.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.10",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.13",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "17.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.10",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.11",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.12",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.13",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.14",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.16",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.18",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.19",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.20",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.21",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.22",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "3.9",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "6.22",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.10",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.11",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.12",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.13",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.14",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.15",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.16",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.17",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.18",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.19",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.22",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.23",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.24",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.25",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.26",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.28",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.29",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2014,
    "table": "8.9",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.10",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.11",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "13.9",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.10",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.13",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "17.9",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.1",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.10",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.11",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.12",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.13",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.14",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.15",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.16",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.17",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.18",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.19",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.2",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.20",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.21",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.22",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.23",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.24",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.25",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.26",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.27",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.28",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.29",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.3",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.4",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.5",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.6",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.7",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.8",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
    "edition": 2013,
    "table": "8.9",
-   "reason": "download failed or not a spreadsheet"
+   "reason": "download failed or not a table"
   },
   {
-   "edition": 2013,
+   "edition": 2012,
+   "table": "13.8",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2009,
+   "table": "9.8",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2009,
+   "table": "1.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
    "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "1.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "10.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "10.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "10.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "10.9",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "11.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "11.19",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "11.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "11.20",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "11.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "12.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "12.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "12.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "12.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "13.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "13.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "13.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "13.9",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "14.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "15.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "15.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "15.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "17.2",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2009,
+   "table": "17.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "17.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "2.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "2.2",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "2.6",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "2.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "2.8",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "2.9",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "3.1",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "3.14",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "3.15",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "3.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "3.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2009,
+   "table": "3.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "3.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "3.6",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "3.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "3.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "4.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "5.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "5.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "5.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "5.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "5.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "5.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "6.12",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "6.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "7.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "7.13",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "7.15",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "7.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "8.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "8.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "8.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "8.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "8.6",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "9.10",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "9.11",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "9.13",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "9.14",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2009,
+   "table": "9.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "9.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2009,
+   "table": "9.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "1.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "1.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "1.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "1.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "10.11",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "10.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "10.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "10.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "11.14",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "11.15",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "12.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "12.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "15.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "15.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "16.7",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "17.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "17.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "17.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "17.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "17.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "18.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "2.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "2.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "2.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "2.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "2.8",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "3.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "3.12",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "3.13",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "3.14",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "3.15",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "3.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "3.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2012,
+   "table": "3.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "3.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "3.6",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "3.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "3.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "4.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "4.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "4.5",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "4.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "5.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "5.10",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "5.4",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "5.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "5.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "5.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "6.7",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "7.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "7.11",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "7.12",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2012,
+   "table": "7.14",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "7.17",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "7.18",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "7.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "7.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "8.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "8.13",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "8.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "8.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "8.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "8.8",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "8.9",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2012,
+   "table": "9.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "9.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2012,
+   "table": "9.7",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2013,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "1.5",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2013,
    "table": "1.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2013,
    "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "10.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "11.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2013,
    "table": "12.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "12.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2013,
    "table": "16.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
-   "table": "18.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
-   "table": "18.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
-   "table": "18.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.14",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2013,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.15",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2013,
-   "table": "18.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
-   "table": "18.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2013,
-   "table": "18.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.6",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
-   "table": "18.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "18.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "18.30",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "18.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "19.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "2.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "2.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "2.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "20.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "20.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "20.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "3.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "4.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "4.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "4.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "4.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "4.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "4.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "4.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "5.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "4.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
    "table": "5.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "5.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "5.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
    "table": "6.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2013,
-   "table": "6.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "6.17",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2013,
-   "table": "6.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "6.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "6.22",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2013,
    "table": "7.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2013,
    "table": "7.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "7.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "9.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "9.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "9.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "9.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2013,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2014,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "1.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2014,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "1.5",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2014,
    "table": "1.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "11.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "12.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2014,
    "table": "12.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2014,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "12.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "14.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2014,
    "table": "16.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2014,
-   "table": "18.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.25",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2014,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.3",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2014,
-   "table": "18.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "18.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "18.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "20.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "20.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "5.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "5.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2014,
    "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2014,
    "table": "6.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "9.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "9.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "9.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "9.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2014,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "10.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "10.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2015,
    "table": "11.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "11.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2015,
    "table": "12.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2015,
    "table": "12.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "12.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2015,
    "table": "16.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "17.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2015,
    "table": "18.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2015,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.3",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2015,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "18.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "20.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2015,
    "table": "4.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2015,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "6.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "7.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "8.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.12",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2015,
    "table": "8.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "9.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "9.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2015,
    "table": "9.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "9.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2015,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
    "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "10.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "11.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "15.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2016,
    "table": "16.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "17.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2016,
    "table": "17.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2016,
-   "table": "18.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
-   "table": "18.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.3",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2016,
-   "table": "18.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2016,
-   "table": "18.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.9",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2016,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.14",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
-   "table": "20.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2016,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "20.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "3.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "3.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "3.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "5.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
    "table": "6.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "6.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2016,
-   "table": "7.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
    "table": "7.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2016,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.16",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "1.5",
+   "reason": "no data found (no-year)"
   },
   {
-   "edition": 2016,
-   "table": "7.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "7.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "16.7",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "7.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "8.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "18.23",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "9.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
-   "edition": 2016,
-   "table": "9.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
-   "edition": 2016,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "3.16",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
-   "edition": 2016,
-   "table": "9.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
-   "edition": 2016,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "4.8",
+   "reason": "no data found (single-year)"
   },
   {
-   "edition": 2016,
-   "table": "9.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "edition": 2017,
+   "table": "4.9",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2017,
+   "table": "5.10",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2017,
+   "table": "6.16",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2017,
+   "table": "7.14",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2017,
+   "table": "8.13",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2017,
+   "table": "8.16",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "1.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "15.8",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "16.7",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "18.1",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "18.2",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "2.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "20.5",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "3.13",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "3.14",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "3.15",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "3.16",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "3.17",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "3.2",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2018,
+   "table": "3.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "6.16",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "6.17",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "7.14",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "7.21",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.13",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.16",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.22",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.26",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.45",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.46",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.48",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.52",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "8.53",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2018,
+   "table": "9.10",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "1.5",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2019,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
    "table": "11.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "11.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
    "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2019,
-   "table": "15.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
    "table": "16.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "17.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "18.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "19.3",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2019,
-   "table": "18.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2019,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2019,
-   "table": "3.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "3.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "3.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "3.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.6",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2019,
    "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "6.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
    "table": "6.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
    "table": "6.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.21",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
-   "table": "7.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "7.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "7.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "7.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "7.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "7.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
    "table": "8.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "8.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "8.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2019,
    "table": "8.34",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2019,
-   "table": "8.46",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.51",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2019,
-   "table": "8.47",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "8.58",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "8.59",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.52",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2019,
    "table": "9.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2019,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
    "table": "1.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2020,
    "table": "10.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "10.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "11.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "12.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "12.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "15.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
    "table": "16.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "17.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.15",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "19.3",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2020,
-   "table": "18.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2020,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2020,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "20.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "3.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "3.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "3.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "3.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "4.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "5.10",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2020,
    "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "6.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
    "table": "7.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
    "table": "7.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.31",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2020,
-   "table": "7.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "7.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.29",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.30",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "7.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "8.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.19",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
    "table": "8.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.24",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2020,
-   "table": "8.46",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.51",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2020,
+   "table": "8.52",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2020,
    "table": "8.55",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2020,
    "table": "8.56",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "8.59",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "8.61",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "9.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "9.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "9.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "9.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2020,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
    "table": "1.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2021,
-   "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "10.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "10.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "11.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
    "table": "12.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "14.11",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "14.14",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "14.15",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.5",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "15.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2021,
+   "table": "16.10",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2021,
+   "table": "16.12",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2021,
    "table": "16.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.9",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2021,
-   "table": "17.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "18.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "18.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "18.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "18.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "19.3",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
    "table": "2.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2021,
-   "table": "2.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
-   "table": "20.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2021,
-   "table": "20.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.6a",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
-   "table": "3.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "3.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "3.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "6.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "6.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "6.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "5.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
    "table": "7.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
    "table": "7.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.24",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "7.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.31",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
-   "table": "7.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "7.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "7.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.29",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.30",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "7.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "8.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "8.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.19",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
    "table": "8.32",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2021,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.64",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2021,
-   "table": "8.40",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "8.62",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "8.63",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2021,
-   "table": "9.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.65",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
    "table": "1.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2022,
-   "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "10.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "10.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.10",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2022,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.12",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2022,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.9",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2022,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "11.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "17.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "18.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "18.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "18.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "18.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "19.3",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
    "table": "2.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2022,
-   "table": "2.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2022,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2022,
+   "table": "3.6a",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
    "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "5.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.25",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "5.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.31",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "7.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "7.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "7.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "7.29",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "7.30",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.19",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
    "table": "8.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
    "table": "8.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
    "table": "8.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.29",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
    "table": "8.32",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2022,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.64",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
-   "table": "8.52",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.62",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.63",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "8.69",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "9.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2022,
-   "table": "9.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.65",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2023,
    "table": "1.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2023,
-   "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "10.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "10.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "10.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "10.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "11.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "11.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "12.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.10",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2023,
+   "table": "16.11",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2023,
+   "table": "16.12",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2023,
    "table": "16.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "17.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.9",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2023,
-   "table": "17.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "17.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "18.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "18.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2023,
-   "table": "18.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "18.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "18.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.5",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2023,
+   "table": "18.6",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "19.3",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2023,
-   "table": "3.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2023,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "3.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2023,
-   "table": "3.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.6a",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2023,
    "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "5.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "5.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "5.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "6.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "6.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "6.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "6.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "6.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "6.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2023,
    "table": "7.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
    "table": "7.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2023,
-   "table": "8.52",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.64",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2023,
-   "table": "8.62",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "8.63",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "8.69",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2023,
-   "table": "9.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.65",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
    "table": "1.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2024,
-   "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "10.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "10.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "14.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "11.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "12.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "12.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "15.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "15.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "17.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.15",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2024,
-   "table": "17.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.16",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2024,
-   "table": "17.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "16.17",
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2024,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "18.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "18.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2024,
+   "table": "18.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "18.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
-   "table": "18.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "18.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2024,
+   "table": "18.4",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2024,
+   "table": "18.5",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2024,
+   "table": "18.6",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2024,
+   "table": "18.7",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2024,
+   "table": "19.3",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
    "table": "2.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "2.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "2.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2024,
    "table": "20.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "20.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
-   "table": "21.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.9",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "21.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "21.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "21.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "21.8",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
-   "table": "21.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
-   "table": "21.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "3.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2024,
-   "table": "3.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.6",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
-   "table": "3.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "5.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "5.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "5.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "6.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "6.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "6.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "6.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "6.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "7.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
-   "table": "7.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2024,
    "table": "8.32",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.49",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.59",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.60",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "8.66",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "9.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "9.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2024,
-   "table": "9.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "1.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "10.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2025,
    "table": "11.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2025,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "11.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "12.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "12.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "15.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2025,
-   "table": "15.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "17.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "17.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "17.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.11",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "18.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "18.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "18.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "18.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "18.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.5",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.6",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "2.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.7",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "19.3",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2025,
+   "table": "20.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2025,
    "table": "20.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2025,
-   "table": "21.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.9",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "21.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "21.8",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2025,
-   "table": "21.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2025,
-   "table": "21.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "21.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2025,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "3.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "3.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "3.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "5.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "5.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "6.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "6.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "7.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
    "table": "7.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2025,
-   "table": "8.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2025,
-   "table": "8.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "8.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "8.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "9.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "9.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2025,
-   "table": "9.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "1.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "1.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "1.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.19",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
    "table": "1.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (no-year)"
   },
   {
    "edition": 2026,
-   "table": "10.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "11.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "10.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.12",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.22",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.24",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "11.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "12.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "12.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "12.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "12.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "12.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
    "table": "15.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
-   "table": "15.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "17.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "15.8",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
    "table": "17.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
    "table": "17.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
    "table": "17.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "18.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.1",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "18.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.2",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "18.15",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "18.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "18.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "19.3",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
-   "table": "18.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "18.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "18.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "2.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "2.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "2.7",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "20.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
    "table": "20.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "20.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "20.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
-   "table": "3.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.1",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
-   "table": "3.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.15",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "3.21",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.16",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "3.23",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "3.25",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.18",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "5.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2026,
-   "table": "5.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.3",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "5.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.4",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
-   "table": "5.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.5",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
-   "table": "6.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "3.8a",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
-   "table": "6.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "5.4",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "6.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "6.17",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "6.18",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "6.19",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "6.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "6.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "7.1",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "7.2",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "6.20",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
    "table": "7.26",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "7.27",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "7.28",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "7.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "7.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "7.33",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": 2026,
    "table": "7.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "7.6",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "7.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
    "table": "7.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "8.16",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.13",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "8.20",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.17",
+   "reason": "no data found (too-large)"
   },
   {
    "edition": 2026,
-   "table": "8.4",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.10",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.11",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.13",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.14",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.3",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.5",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.8",
-   "reason": "no year axis found (cross-section or monthly layout)"
-  },
-  {
-   "edition": 2026,
-   "table": "9.9",
-   "reason": "no year axis found (cross-section or monthly layout)"
+   "table": "8.19",
+   "reason": "no data found (too-large)"
   }
  ],
- "series": 14952
+ "layouts": {
+  "single-year": 1943,
+  "no-year": 86,
+  "years-across": 1211,
+  "years-down": 237,
+  "too-large": 236,
+  "empty": 4
+ },
+ "series": 50746,
+ "multi_edition_series": 46624,
+ "failed_by_reason": {
+  "download failed or not a table": 151,
+  "no data found": 501
+ }
 }
