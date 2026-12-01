@@ -29,6 +29,7 @@ Usage:  python3 scripts/build_db.py [--data public/data] [--out public/db]
 """
 import argparse
 import gzip
+import hashlib
 import json
 import re
 import shutil
@@ -50,6 +51,61 @@ THEMES = [
     (19, "Pension & Social Protection"), (20, "Human Rights"), (21, "Political Parties & Elections"),
 ]
 THEME_ID = {n: i for i, n in THEMES}
+# Prefix of the permanent series ID (e.g. GEO.0012) for each theme
+THEME_CODE = {"Geography": "GEO", "Environment": "ENV", "Population": "POP", "Housing & Public Infrastructure": "HOU",
+              "Employment": "EMP", "Health": "HEA", "Education": "EDU", "Higher Education": "HED", "Law & Order": "LAW",
+              "Fisheries & Agriculture": "FIS", "Tourism": "TOU", "Transport & Communication": "TRA",
+              "Electricity & Water": "ELW", "Public Finance": "PFI", "Money & Banking": "MON",
+              "Foreign Trade & Balance of Payments": "TRD", "National Accounts": "NAC", "Prices": "PRI",
+              "Pension & Social Protection": "PEN", "Human Rights": "HRT", "Political Parties & Elections": "POL"}
+
+
+class SeriesIds:
+    """Permanent, human-readable series IDs such as GEO.0012 or TOU.0145.
+
+    The register (public/data/series_ids.json) keeps every ID ever given out, so an ID always means
+    the same series and is never reused. A series keeps its ID when its source code changes (Yearbook
+    codes are hashes that change when the harvester improves) as long as its fingerprint - source,
+    theme, topic, full name, frequency - stays the same."""
+
+    def __init__(self, path):
+        self.path, self.entries, self.next = path, {}, {}
+        if path and path.exists():
+            reg = json.loads(path.read_text(encoding="utf-8"))
+            self.next = reg.get("next", {})
+            self.entries = {e[0]: [e[1], e[2]] for e in reg.get("ids", [])}
+        self.by_code = {c: i for i, (c, _) in self.entries.items()}
+        self.by_key = {}
+        for i, (_, k) in sorted(self.entries.items()):
+            self.by_key.setdefault(k, i)
+        self.used, self.new = set(), 0
+
+    @staticmethod
+    def fingerprint(source, theme, cat_parts, full_name, freq):
+        t = "|".join([source, theme, " › ".join(cat_parts), full_name or "", freq or ""]).lower()
+        return hashlib.sha1(re.sub(r"\s+", " ", t).encode()).hexdigest()[:12]
+
+    def get(self, code, theme, key):
+        for i in (self.by_code.get(code), self.by_key.get(key)):
+            if i and i not in self.used:
+                break
+        else:
+            pfx = THEME_CODE[theme]
+            n = int(self.next.get(pfx, 1))
+            while f"{pfx}.{n:04d}" in self.entries:
+                n += 1
+            i = f"{pfx}.{n:04d}"
+            self.next[pfx] = n + 1
+            self.new += 1
+        self.used.add(i)
+        self.entries[i] = [code, key]
+        return i
+
+    def save(self):
+        lines = [json.dumps([i, c, k], ensure_ascii=False) for i, (c, k) in sorted(self.entries.items())]
+        self.path.write_text('{"about": "Permanent statistics.mv series IDs. Never edit or reuse an ID.",\n'
+                             f'"next": {json.dumps(dict(sorted(self.next.items())))},\n'
+                             '"ids": [\n' + ",\n".join(lines) + "\n]}\n", encoding="utf-8")
 MBS_CHAPTER = {1: "Geography", 2: "Environment", 3: "Population", 4: "Housing & Public Infrastructure",
                5: "Employment", 6: "Health", 7: "Education", 8: "Law & Order", 9: "Fisheries & Agriculture",
                10: "Tourism", 11: "Transport & Communication", 12: "Electricity & Water", 13: "Public Finance",
@@ -108,7 +164,8 @@ CREATE TABLE members (
     is_total INTEGER DEFAULT 0, n_series INTEGER DEFAULT 0, UNIQUE (dimension_id, name));
 CREATE TABLE series (
     sid INTEGER PRIMARY KEY,
-    code TEXT NOT NULL UNIQUE,            -- mma-410, mbs-c6202ee3dd
+    series_id TEXT NOT NULL UNIQUE,       -- permanent public ID, e.g. GEO.0012 (see public/data/series_ids.json)
+    code TEXT NOT NULL UNIQUE,            -- source code: mma-410, mbs-c6202ee3dd
     source_id TEXT NOT NULL REFERENCES sources(id),
     source_ref TEXT,                      -- MMA series id or Yearbook table number
     theme_id INTEGER REFERENCES themes(id),
@@ -131,7 +188,7 @@ CREATE TABLE observations (
     value REAL, edition INTEGER REFERENCES editions(year),
     flag TEXT,                            -- p = projection / budget figure (period not over yet)
     PRIMARY KEY (sid, period_id)) WITHOUT ROWID;
-CREATE VIRTUAL TABLE series_search USING fts5(code UNINDEXED, name, full_name, category, place,
+CREATE VIRTUAL TABLE series_search USING fts5(code UNINDEXED, series_id, name, full_name, category, place,
     tokenize = 'porter unicode61');
 """
 INDEXES = """
@@ -156,12 +213,12 @@ CREATE VIEW series_full AS
   LEFT JOIN islands i ON i.id = s.island_id LEFT JOIN yearbook_tables y ON y.id = s.table_id
   LEFT JOIN periods pf ON pf.id = s.first_period_id LEFT JOIN periods pl ON pl.id = s.last_period_id;
 CREATE VIEW observations_full AS
-  SELECT s.code, s.name, p.code AS period, p.frequency, p.year, p.quarter, p.month, p.day,
+  SELECT s.series_id, s.code, s.name, p.code AS period, p.frequency, p.year, p.quarter, p.month, p.day,
          o.value, o.edition, o.flag, a.name AS atoll, i.name AS island
   FROM observations o JOIN series s ON s.sid = o.sid JOIN periods p ON p.id = o.period_id
   LEFT JOIN atolls a ON a.id = s.atoll_id LEFT JOIN islands i ON i.id = s.island_id;
 CREATE VIEW series_dimensions AS
-  SELECT sm.sid, s.code, sm.position, d.name AS dimension, m.name AS member
+  SELECT sm.sid, s.series_id, s.code, sm.position, d.name AS dimension, m.name AS member
   FROM series_members sm JOIN members m ON m.id = sm.member_id JOIN dimensions d ON d.id = m.dimension_id
   JOIN series s ON s.sid = sm.sid;
 """
@@ -433,7 +490,7 @@ class Tree:
         return cid
 
 
-def build(data, out, today):
+def build(data, out, today, ids_path=None, assign=False):
     tmp = out / "statistics.db.tmp"
     out.mkdir(parents=True, exist_ok=True)
     if tmp.exists():
@@ -457,6 +514,8 @@ def build(data, out, today):
                                               (atoll_id[code], n, "ward" if code == "MLE" else "island")).lastrowid
     places = Places()
     tree = Tree(db)
+    ids = SeriesIds(ids_path)
+    pending, search_rows = [], {}
     period_id, dims_id, mem_id, ytables = {}, {}, {}, {}
 
     def pid(code):
@@ -508,11 +567,15 @@ def build(data, out, today):
         a, isl, dims = facets(facet_parts, source, places)
         if place in atoll_id:                          # the source says which atoll or region
             a, isl = place, (isl if isl and isl[0] == place else None)
-        db.execute("""INSERT INTO series(sid, code, source_id, source_ref, theme_id, category_id, table_id, atoll_id,
+        series_id = code                               # final ID is given once every series is in (see below)
+        pending.append((THEME_ID[theme], " › ".join(cat_parts).lower(), source != "mma",
+                        int(code[4:]) if code[4:].isdigit() else 0, (a or "~"), name.lower(), code, theme,
+                        SeriesIds.fingerprint(source, theme, cat_parts, full_name, freq)))
+        db.execute("""INSERT INTO series(sid, series_id, code, source_id, source_ref, theme_id, category_id, table_id, atoll_id,
                       island_id, name, full_name, unit, frequency, first_period_id, last_period_id, n_obs, last_value,
                       prev_value, updated_at, latest_edition, status, has_projection, original_source)
-                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                   (sid, code, source, ref, THEME_ID[theme], tree.get(theme, source, cat_parts), table,
+                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   (sid, series_id, code, source, ref, THEME_ID[theme], tree.get(theme, source, cat_parts), table,
                     atoll_id.get(a), island_id.get(isl) if isl else None, name, full_name, unit, freq,
                     rows[0][1], rows[-1][1], len(rows), actual[-1][2], actual[-2][2] if len(actual) > 1 else None,
                     updated, edition, status, int(proj), orig))
@@ -526,8 +589,7 @@ def build(data, out, today):
             for ed in {r[3] for r in rows if r[3]}:
                 db.execute("INSERT OR IGNORE INTO table_editions VALUES (?,?)", (table, ed))
         place = " ".join(x for x in ([dict((c, n) for c, n, *_ in ATOLLS).get(a, "")] + ([isl[1]] if isl else [])) if x)
-        db.execute("INSERT INTO series_search(code, name, full_name, category, place) VALUES (?,?,?,?,?)",
-                   (code, name, full_name, " ".join(cat_parts) + " " + theme, place))
+        search_rows[code] = [code, None, name, full_name, " ".join(cat_parts) + " " + theme, place]
         stats[source] += 1
         stats["obs"] += len(rows)
         stats["projected_series"] += proj
@@ -587,6 +649,18 @@ def build(data, out, today):
               p.get("value"), None) for p in d.get("data", [])],
             None, None, d.get("source") or "Maldives Bureau of Statistics, Data Explorer Portal", parts, place=d.get("place"),
             horizon=60 if "projection" in d["table"].lower() else 5)
+
+    # --- permanent IDs: series already in the register keep theirs; new ones are numbered in topic order
+    known = [p for p in pending if p[6] in ids.by_code]
+    for p in known + sorted(p for p in pending if p[6] not in ids.by_code):
+        sid_pub = ids.get(p[6], p[7], p[8])
+        db.execute("UPDATE series SET series_id = ? WHERE code = ?", (sid_pub, p[6]))
+        search_rows[p[6]][1] = sid_pub
+    db.executemany("INSERT INTO series_search(code, series_id, name, full_name, category, place) VALUES (?,?,?,?,?,?)",
+                   search_rows.values())
+    stats["new_series_ids"] = ids.new
+    if assign and ids_path:
+        ids.save()
 
     # --- counts
     db.executescript("""
@@ -656,8 +730,13 @@ def main():
     ap.add_argument("--data", type=Path, default=here.parent / "public" / "data")
     ap.add_argument("--out", type=Path, default=here.parent / "public" / "db")
     ap.add_argument("--today", help="pretend today is this date (YYYY-MM-DD), for testing")
+    ap.add_argument("--ids", type=Path, default=here.parent / "public" / "data" / "series_ids.json",
+                    help="register of permanent series IDs")
+    ap.add_argument("--assign-ids", action="store_true",
+                    help="save IDs given to new series back to the register (run by the 'Assign series IDs' workflow)")
     args = ap.parse_args()
-    stats = build(args.data, args.out, date.fromisoformat(args.today) if args.today else date.today())
+    stats = build(args.data, args.out, date.fromisoformat(args.today) if args.today else date.today(),
+                  args.ids, args.assign_ids)
     print("Database built:", json.dumps(stats))
 
 

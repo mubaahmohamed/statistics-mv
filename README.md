@@ -71,7 +71,7 @@ Facts:
 
 | Table | What it holds |
 |---|---|
-| `series` | one row per series, pointing at its theme, category, source, atoll, island, Yearbook table and first/last period |
+| `series` | one row per series, with its permanent **series ID** (e.g. `GEO.0012`), pointing at its theme, category, source, atoll, island, Yearbook table and first/last period |
 | `series_members` | which dimension members each series is about (e.g. Sex = Female, Country = China) |
 | `observations` | every data point: series, period, value, edition, flag (`p` = projection / budget figure) |
 | `series_search` | full-text search over names, categories and places |
@@ -80,6 +80,16 @@ Views: `series_full`, `observations_full` (values with period, year, month, atol
 `series_dimensions`.
 
 Text in Dhivehi script, and Dhivehi typed in legacy Latin-mapped fonts, is ignored.
+
+**Series IDs.** Every series has a permanent ID made of a theme code and a number, e.g. `GEO.0165`
+(Malé monthly rainfall) or `TOU.5650` (total tourist arrivals). The register is
+`public/data/series_ids.json`; the "Assign series IDs" workflow adds new series to it after each sync.
+An ID is never changed or reused, even if the source renames or re-codes the series. Theme codes:
+GEO Geography, ENV Environment, POP Population, HOU Housing, EMP Employment, HEA Health, EDU Education,
+HED Higher Education, LAW Law & Order, FIS Fisheries & Agriculture, TOU Tourism, TRA Transport &
+Communication, ELW Electricity & Water, PFI Public Finance, MON Money & Banking, TRD Foreign Trade & BoP,
+NAC National Accounts, PRI Prices, PEN Pension & Social Protection, HRT Human Rights, POL Political
+Parties & Elections.
 
 Example queries:
 

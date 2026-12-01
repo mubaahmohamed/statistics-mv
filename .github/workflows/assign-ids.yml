@@ -1,0 +1,46 @@
+# Gives every new series a permanent ID (e.g. GEO.0012) after each data sync and saves it in
+# public/data/series_ids.json. IDs already given out never change and are never reused.
+name: Assign series IDs
+
+on:
+  workflow_run:
+    workflows: ["Sync MMA data", "Sync MBS Yearbook"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: assign-ids
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  assign:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Assign IDs to new series
+        run: python3 scripts/build_db.py --out /tmp/db --assign-ids
+
+      - name: Save the register
+        run: |
+          if git diff --quiet -- public/data/series_ids.json; then echo "No new series"; exit 0; fi
+          git config user.name  "statistics-mv-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/data/series_ids.json
+          git commit -m "Series IDs: new series registered"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            echo "Push rejected, retrying in $((i*10))s"; sleep $((i*10))
+          done
+          exit 1
