@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T14:45:33+00:00",
+ "generated_at": "2026-12-01T16:30:10+00:00",
  "editions": {
   "2026": {
    "tables": 239,
@@ -100,7 +100,7 @@
   }
  },
  "parsed": 3410,
- "changed": 60259,
+ "changed": 10976,
  "failed": [
   {
    "edition": 2026,
@@ -2851,9 +2851,9 @@
   "too-large": 251,
   "empty": 4
  },
- "archive_series": 3045,
- "series": 60839,
- "multi_edition_series": 52098,
+ "archive_series": 3050,
+ "series": 67432,
+ "multi_edition_series": 58130,
  "failed_by_reason": {
   "download failed or not a table": 5,
   "no data found": 543
