@@ -108,6 +108,8 @@ def tidy(s, meta):
         "attribution": "Data: Maldives Monetary Authority Statistics Database (" + ", ".join(s.get("source", [])) + ")",
         "terms": TERMS_URL,
         "last_updated_at": s.get("last_updated_at"),
+        # child series in the MMA's own order (used to order breakdowns as the MMA database does)
+        **({"composition": s["composition"]} if s.get("composition") else {}),
         "data": points,
     }
 
@@ -172,7 +174,7 @@ def main():
     series_dir = args.out / "series"
     series_dir.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    catalog, changed = [], []
+    catalog, changed, meta_only = [], [], 0
     for sid, meta in wanted.items():
         if sid not in raw:
             continue
@@ -190,9 +192,12 @@ def main():
             tmp = path.with_suffix(".json.tmp")
             tmp.write_text(json.dumps(rec, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             tmp.replace(path)                             # atomic swap: site never reads a half file
-            what = "new series" if old is None else describe_change(old["data"], rec["data"])
-            changed.append({"id": sid, "name": rec["name"], "category": rec["category"], "change": what, "at": rec["updated_at"]})
-            print(f"  updated {sid}: {rec['name']} — {what}")
+            if old is not None and old.get("data") == rec["data"]:
+                meta_only += 1                            # description only (e.g. a new field): not logged as an update
+            else:
+                what = "new series" if old is None else describe_change(old["data"], rec["data"])
+                changed.append({"id": sid, "name": rec["name"], "category": rec["category"], "change": what, "at": rec["updated_at"]})
+                print(f"  updated {sid}: {rec['name']} — {what}")
         catalog.append({k: rec[k] for k in ("id", "name", "sector", "category", "group", "path", "unit", "frequency", "discontinued", "updated_at")}
                        | {"first": rec["data"][0]["date"] if rec["data"] else None,
                           "last": rec["data"][-1]["date"] if rec["data"] else None})
@@ -209,7 +214,9 @@ def main():
             catalog.append({k: rec.get(k) for k in ("id", "name", "sector", "category", "group", "path", "unit", "frequency", "discontinued", "updated_at")}
                            | {"first": rec["data"][0]["date"] if rec["data"] else None,
                               "last": rec["data"][-1]["date"] if rec["data"] else None})
-    if changed or not (args.out / "catalog.json").exists():
+    if meta_only:
+        print(f"  {meta_only} series files refreshed (metadata only)")
+    if changed or meta_only or not (args.out / "catalog.json").exists():
         (args.out / "catalog.json").write_text(json.dumps({
             "generated_at": now,
             "terms": TERMS_URL,
@@ -218,7 +225,7 @@ def main():
         # Keep a running log of updates for a "Latest updates" section on the site.
         log_path = args.out / "updates.json"
         log = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else []
-        log = (changed + log)[:200]
+        log = (changed + log)[:200]                    # metadata-only refreshes are not logged
         log_path.write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"Done. {len(changed)} of {len(catalog)} series changed.")
@@ -226,7 +233,7 @@ def main():
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:
         with open(gh_out, "a", encoding="utf-8") as f:
-            f.write(f"changed={'true' if changed else 'false'}\ncount={len(changed)}\n")
+            f.write(f"changed={'true' if changed or meta_only else 'false'}\ncount={len(changed)}\n")
 
 
 def describe_change(old_pts, new_pts):
