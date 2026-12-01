@@ -101,8 +101,8 @@ reorganised this way one at a time (`scripts/curate.py`):
   the five weather stations, back to 1975.
 - Environment: 13 series in 4 categories: Natural disasters (incidents by type, people and households
   affected, displaced people, by atoll), Waste (waste transported to Thilafushi by origin and by type,
-  waste disposed, registrations for collection), Protected areas and species, and Islands (severe
-  erosion, waste management centres). Table 2.7 (Greater Malé monthly waste) is left out until its
+  waste disposed, registrations for collection, islands with waste management centres), Protected
+  areas and species, and Environmental issues (islands reporting severe erosion). Table 2.7 (Greater Malé monthly waste) is left out until its
   column headings can be read. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 

@@ -137,8 +137,8 @@ ENV_SERIES = {
     "protected_species": dict(name="Protected species", unit="species", category="Protected areas and species",
                               dim="Group of species"),
     "trees": dict(name="Protected trees", unit="trees", category="Protected areas and species"),
-    "erosion": dict(name="Islands reporting severe erosion", unit="islands", category="Islands"),
-    "wmc": dict(name="Islands with waste management centres", unit="islands", category="Islands"),
+    "erosion": dict(name="Islands reporting severe erosion", unit="islands", category="Environmental issues"),
+    "wmc": dict(name="Islands with waste management centres", unit="islands", category="Waste"),
 }
 
 
