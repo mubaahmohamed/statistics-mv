@@ -263,6 +263,25 @@ def is_dhivehi(t):
     return bool(toks) and sum(bool(LEGACY_DV.search(x)) for x in toks) / len(toks) >= 0.5
 
 
+YEARS = re.compile(r"(?:\b(?:as at end(?: of)?|as at|as of|end of|at end|dec(?:ember)?|jan(?:uary)?|june?|by)\s+)?\b(?:19|20)\d{2}"
+                   r"(?:\s*(?:[-–/]|to)\s*(?:(?:19|20)?\d{2}))?(?:\s*(?:end|\(end[^)]*\)?|\(p\)|p))?", re.I)
+
+
+def table_topic(title):
+    """'Table 10.1: FLOW OF TOURISTS BY NATIONALITY, 2019 - 2024' -> 'Flow of tourists by nationality'
+    so the same table from different editions (and renumbered) shares one category."""
+    t = re.sub(r"^table\s*[\d.a-z]*\s*[:.-]?\s*", "", title, flags=re.I)
+    t = YEARS.sub(" ", t)
+    t = re.sub(r"\(\s*\)|\(\s*e(?:n|nd)?\b[^)]*$", " ", t)
+    t = re.sub(r"\s+", " ", t).strip(" ,;:-–(")
+    t = re.sub(r"\s+,", ",", t)
+    t = re.sub(r",\s*(by|and|in)\b", r" \1", t)
+    t = re.sub(r",(?=\S)", ", ", t)
+    if sum(c.isupper() for c in t) > 0.6 * max(1, sum(c.isalpha() for c in t)):
+        t = t.lower()
+    return (t[:1].upper() + t[1:]) if t else title
+
+
 def header_dim(t):
     low = t.lower()
     for pat, dim in HEADER_DIMS:
@@ -501,7 +520,7 @@ def build(data, out, today):
         label_parts = [p for p in (d.get("label") or "").split(" › ") if p and not is_dhivehi(clean(p))]
         label = " › ".join(clean(p) for p in label_parts) or title
         unit = "%" if re.search(r"\(%\)|\bper ?cent|percentage", f"{title} {label}", re.I) else ""
-        add(f"mbs-{d['id']}", "mbs", tid, theme, [title if title.startswith("Table ") else f"Table {tid}: {title}"],
+        add(f"mbs-{d['id']}", "mbs", tid, theme, [title if title.startswith("Table ") else table_topic(title)],
             label, f"{title} › {label}", unit, "M" if d.get("frequency") == "Monthly" else "A",
             [(str(p["period"]), p.get("value"), p.get("edition")) for p in d.get("data", [])],
             None, d.get("latest_edition"), "Maldives Bureau of Statistics", label_parts,
