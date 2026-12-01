@@ -25,8 +25,8 @@ about 4 API requests per hour, far below MMA's limit of 60 requests per minute.
    (find IDs in the MMA query tool).
 4. **Run it once by hand:** Actions tab → "Sync MMA data" → Run workflow. Check that
    `public/data/` fills up.
-5. **Host the site:** in Cloudflare Pages (or Netlify), connect the repository, set the output
-   directory to `public`, no build command. Then add the custom domain `statistics.mv`.
+5. **Host the site:** in Cloudflare Pages, connect the repository, set the build command to
+   `python3 scripts/build_site.py` and the output directory to `dist`. Then add the custom domain `statistics.mv`.
 
 ## MBS Statistical Yearbook (all editions, 2004 onwards)
 
@@ -49,6 +49,58 @@ Run it yourself:
 
 Not read automatically yet (listed in report.json): tables with no year axis (e.g. by atoll or island
 for a single year), month-by-month layouts, and editions that only publish PDFs.
+
+## The database (all series in one place)
+
+`scripts/build_db.py` combines everything the syncs collect (MMA + MBS Yearbook) into one relational
+SQLite database. It is **not stored in git**: Cloudflare Pages rebuilds it on every deploy
+(`scripts/build_site.py`). `scripts/reference.py` holds the atoll and island lists (MBS Yearbook 2026, Table 3.5).
+
+Shared reference tables, used by every series:
+
+| Table | What it holds |
+|---|---|
+| `periods` | one row per year, quarter, month or day: code (`2025`, `2025-Q3`, `2025-09`, `2025-09-30`, `2019/20`), frequency, year, quarter, month, day, start and end date |
+| `atolls` | Republic, all atolls, Malé City, the 20 administrative atolls and cities (code, name, official name, kind) |
+| `islands` | the 188 inhabited islands and Malé's wards, each linked to its atoll |
+| `themes` / `categories` | 21 themes (the Yearbook chapters) and the topic tree under each |
+| `dimensions` / `members` | other breakdowns: sex, country, world region, industry, age group, item… |
+| `sources`, `editions`, `yearbook_tables`, `table_editions` | where data comes from; which Yearbook tables exist and in which editions |
+
+Facts:
+
+| Table | What it holds |
+|---|---|
+| `series` | one row per series, pointing at its theme, category, source, atoll, island, Yearbook table and first/last period |
+| `series_members` | which dimension members each series is about (e.g. Sex = Female, Country = China) |
+| `observations` | every data point: series, period, value, edition, flag (`p` = projection / budget figure) |
+| `series_search` | full-text search over names, categories and places |
+
+Views: `series_full`, `observations_full` (values with period, year, month, atoll and island spelled out),
+`series_dimensions`.
+
+Text in Dhivehi script, and Dhivehi typed in legacy Latin-mapped fonts, is ignored.
+
+Example queries:
+
+    -- every series about one island
+    SELECT s.code, s.full_name FROM series s JOIN islands i ON i.id = s.island_id WHERE i.name = 'Kalaidhoo';
+
+    -- monthly values for 2025
+    SELECT p.code, o.value FROM observations o JOIN periods p ON p.id = o.period_id
+    WHERE o.sid = (SELECT sid FROM series WHERE code = 'mma-1139') AND p.year = 2025 ORDER BY p.code;
+
+    -- search
+    SELECT s.code, s.full_name FROM series_search JOIN series s USING (code)
+    WHERE series_search MATCH 'inflation male' ORDER BY rank LIMIT 10;
+
+Build it yourself: `python3 scripts/build_db.py` → `public/db/statistics.db` (open it with
+"DB Browser for SQLite").
+
+### Cloudflare Pages settings
+
+- Build command: `python3 scripts/build_site.py`
+- Build output directory: `dist`
 
 ## Rules from the MMA API terms
 
