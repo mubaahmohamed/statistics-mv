@@ -841,14 +841,15 @@ def save_samples(cache, report, dest, n):
     dest = Path(dest)
     if dest.exists():
         shutil.rmtree(dest)
-    failed = {(f["edition"], f["table"]) for f in report["failed"]}
+    failed = {(str(f["edition"]), f["table"]) for f in report["failed"]}
+    failed |= {(ARCHIVE, f["table"]) for f in report["failed"] if str(f["edition"]).startswith("a")}
     rnd = random.Random(42)
     by_ed = {}
     for f in table_files(cache):
-        by_ed.setdefault(int(f.parent.name), []).append(f)
+        by_ed.setdefault(f.parent.name, []).append(f)            # a year, or "archive"
     for ed, files in by_ed.items():
-        bad = [f for f in files if (ed, f.stem) in failed]
-        good = [f for f in files if (ed, f.stem) not in failed]
+        bad = [f for f in files if (ed, f.stem) in failed or (ed == ARCHIVE and (ed, f.stem.split("_")[0]) in failed)]
+        good = [f for f in files if f not in bad]
         for f in rnd.sample(bad, min(n, len(bad))) + rnd.sample(good, min(n, len(good))):
             (dest / str(ed)).mkdir(parents=True, exist_ok=True)
             for g in [f] + sorted(f.parent.glob(f"{f.stem}.sheet*.htm")):
