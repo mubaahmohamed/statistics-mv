@@ -536,7 +536,13 @@ def title_year(title):
     return ys[-1] if ys else None
 
 
+# Atoll codes are short (HA, N, Sh, AA...) and would fail the "three letters" English test
+ATOLL_CODE_RE = re.compile(r"^\s*(ha|hdh|sh|n|r|b|lh|k|aa|adh|v|m|f|dh|th|l|ga|gdh|gn|s|rep)\s*\.?\s*$", re.I)
+
+
 def good_label(t):
+    if t and ATOLL_CODE_RE.match(t):
+        return True
     return bool(t) and is_english(t) and not FOOTNOTE_RE.match(t) and len(t) <= 150
 
 
