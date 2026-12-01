@@ -496,6 +496,11 @@ def industry(n):
 
 
 def national_accounts(docs, put, report):
+    levels = {}
+    for d in docs:
+        if d.get("mma") and len(d.get("path") or []) > 3 and d["path"][3] in ("Nominal GDP", "Real GDP"):
+            levels.setdefault(industry(d.get("name")), len(d["path"]) - 4)
+    levels.setdefault("Electricity, water and waste management", 2)
     def scaled(d, k):
         return dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None])
     for d in docs:
@@ -526,8 +531,8 @@ def national_accounts(docs, put, report):
                 report["skipped"]["Portal quarterly GDP (the MMA holds the same, newer release)"] += 1
         else:
             report["skipped"]["Yearbook tables (older base years, or unreadable quarterly columns)"] += 1
-    return {k: dict({"about": NAC_ABOUT, "source_id": "mma", "via": "MMA Statistics Database and MBS Data Explorer Portal"},
-                    **v) for k, v in NAC_SERIES.items()}, "Maldives Bureau of Statistics"
+    return {k: dict({"about": NAC_ABOUT, "source_id": "mma", "via": "MMA Statistics Database and MBS Data Explorer Portal",
+                     "levels": levels if v.get("order") else {}}, **v) for k, v in NAC_SERIES.items()}, "Maldives Bureau of Statistics"
 
 
 # ------------------------------------------------------------------------------------------- Public Finance
@@ -582,10 +587,12 @@ def tidy(n):
 def public_finance(docs, put, report):
     scale = lambda d, k=1e-6: dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None])
     plan = []                                         # (key, doc, item, item2, parent)
+    depth = {}                                        # doc id -> depth in its tree (0 = the total)
     for d in sorted((d for d in docs if d.get("mma")), key=lambda d: int(d.get("id") or 0)):
         path, name = d.get("path") or [], tidy(d.get("name"))
         block = path[1] if len(path) > 1 else ""
         parent = tidy(path[-1]) if len(path) > 2 else None
+        depth[id(d)] = max(0, len(path) - 2)
         low = name.lower()
         if block == "Government Finance Statistics":
             branch = path[2] if len(path) > 2 else ""
@@ -649,12 +656,42 @@ def public_finance(docs, put, report):
     seen = defaultdict(set)
     for key, d, item, item2, parent in plan:
         seen[(key, item)].add(parent)
-    order = defaultdict(list)
+    order, levels = defaultdict(list), defaultdict(dict)
+    shown = {}                                        # doc -> name shown
     for key, d, item, item2, parent in plan:
-        if item and len(seen[(key, item)]) > 1 and parent:
-            item = f"{item} ({parent.lower()})"
-        if item and item not in order[key]:
-            order[key].append(item)
+        if item:
+            shown[id(d)] = (f"{item} ({parent.lower()})" if parent != item else f"{item} (other non-tax revenue)") \
+                if len(seen[(key, item)]) > 1 and parent else item
+    for key in {k for k, *_ in plan}:
+        # walk each breakdown tree parents-first (the MMA numbers some later additions after their siblings)
+        rows = [(d, item, parent) for k, d, item, item2, parent in plan if k == key and item]
+        kids = defaultdict(list)                      # parent's full path -> children (names can repeat, e.g. "Other")
+        full = lambda d: tuple(tidy(x) for x in (d.get("path") or [])[2:]) + (tidy(d.get("name")),)
+        nodes = {full(d) for d, item, parent in rows}
+        for d, item, parent in rows:
+            par = full(d)[:-1]
+            kids[par if par in nodes else None].append(d)
+        done = set()
+
+        def walk(par):
+            for d in sorted(kids.get(par, []), key=lambda d: int(d.get("id") or 0)):
+                if id(d) in done:                      # e.g. "Other" under "Other"
+                    continue
+                done.add(id(d))
+                n = shown[id(d)]
+                if n not in order[key]:
+                    order[key].append(n)
+                    if key in ("rev_a", "rev_m", "exp_a", "exp_m"):
+                        levels[key][n] = depth[id(d)]
+                walk(full(d))
+        walk(None)
+        for d, item, parent in rows:                  # anything the walk missed keeps its place at the end
+            n = shown[id(d)]
+            if n not in order[key]:
+                order[key].append(n)
+    for key, d, item, item2, parent in plan:
+        if item:
+            item = shown[id(d)]
         pct = (d.get("unit") or "").lower() == "percent"
         # the MMA publishes these percentages as fractions (1.24 = 124%)
         frac = pct and max((abs(p["value"]) for p in d.get("data", []) if p.get("value") is not None), default=0) < 5
@@ -667,7 +704,8 @@ def public_finance(docs, put, report):
     defs = {}
     for k, v in PFI_SERIES.items():
         defs[k] = dict({"about": "Ministry of Finance and Planning figures, from the MMA Statistics Database.",
-                        "source_id": "mma", "via": "MMA Statistics Database"}, **v, order=order.get(k, []))
+                        "source_id": "mma", "via": "MMA Statistics Database"}, **v, order=order.get(k, []),
+                       levels=levels.get(k, {}))
     return defs, "Ministry of Finance and Planning"
 
 

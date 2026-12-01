@@ -200,7 +200,9 @@ CREATE TABLE series (
     has_projection INTEGER DEFAULT 0, original_source TEXT);
 CREATE TABLE series_members (
     sid INTEGER NOT NULL REFERENCES series(sid), position INTEGER NOT NULL,
-    member_id INTEGER NOT NULL REFERENCES members(id), PRIMARY KEY (sid, position)) WITHOUT ROWID;
+    member_id INTEGER NOT NULL REFERENCES members(id),
+    level INTEGER NOT NULL DEFAULT 0,     -- depth in the breakdown tree (0 = total), e.g. Tax revenue > Import duty
+    PRIMARY KEY (sid, position)) WITHOUT ROWID;
 CREATE TABLE observations (
     sid INTEGER NOT NULL REFERENCES series(sid), period_id INTEGER NOT NULL REFERENCES periods(id),
     atoll_id INTEGER NOT NULL DEFAULT 0,  -- place of the value: atolls.id (0 = not about a place)
@@ -612,7 +614,7 @@ def build(data, out, today, ids_path=None, assign=False):
             m = member(dim, mem, tot)
             if m not in seen:
                 seen.append(m)
-                db.execute("INSERT INTO series_members VALUES (?,?,?)", (sid, len(seen), m))
+                db.execute("INSERT INTO series_members VALUES (?,?,?,0)", (sid, len(seen), m))
         if table:
             for ed in {r[3] for r in rows if r[3]}:
                 db.execute("INSERT OR IGNORE INTO table_editions VALUES (?,?)", (table, ed))
@@ -653,8 +655,9 @@ def build(data, out, today, ids_path=None, assign=False):
         for ed in eds:
             db.execute("INSERT OR IGNORE INTO editions(year) VALUES (?)", (ed,))
         db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?,?)", rows)
-        for pos, m in enumerate(list(items.values()) + list(items2.values()), 1):
-            db.execute("INSERT INTO series_members VALUES (?,?,?)", (sid, pos, m))
+        lv = c.get("levels") or {}
+        for pos, (n, m) in enumerate(list(items.items()) + list(items2.items()), 1):
+            db.execute("INSERT INTO series_members VALUES (?,?,?,?)", (sid, pos, m, lv.get(n, 0)))
         freqs = sorted({period_row(o[0])[0] for o in obs}, key="DMQAF".index)
         cnt = {f: sum(1 for o in obs if period_row(o[0])[0] == f) for f in freqs}
         main = max(freqs, key=lambda f: (cnt[f], -"DMQAF".index(f)))          # the frequency with most values
