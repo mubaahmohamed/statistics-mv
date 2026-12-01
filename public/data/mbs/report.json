@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T11:53:47+00:00",
+ "generated_at": "2026-12-01T14:45:33+00:00",
  "editions": {
   "2026": {
    "tables": 239,
@@ -100,7 +100,7 @@
   }
  },
  "parsed": 3410,
- "changed": 23761,
+ "changed": 60259,
  "failed": [
   {
    "edition": 2026,
