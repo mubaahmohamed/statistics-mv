@@ -26,7 +26,7 @@ jobs:
           python-version: "3.12"
 
       - name: Restore downloaded yearbook files
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .cache/yearbook
           key: yearbook-${{ github.run_id }}
@@ -36,13 +36,25 @@ jobs:
 
       - name: Harvest
         id: harvest
-        run: python3 scripts/mbs_yearbook.py
+        run: python3 scripts/mbs_yearbook.py --samples debug/yearbook-samples 3
+
+      - name: Keep downloaded files for next time (even if a later step fails)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/yearbook
+          key: yearbook-${{ github.run_id }}
 
       - name: Commit changed data
         if: steps.harvest.outputs.changed == 'true'
         run: |
           git config user.name  "statistics-mv-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add public/data/mbs
+          git add public/data/mbs debug
           git commit -m "Data: MBS Yearbook series updated"
-          git push
+          # Another workflow (or you) may have saved changes while this one ran: replay ours on top and retry.
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            echo "Push rejected, retrying in $((i*10))s"; sleep $((i*10))
+          done
+          exit 1
