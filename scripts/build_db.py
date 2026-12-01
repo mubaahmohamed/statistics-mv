@@ -3,7 +3,8 @@
 Build ONE relational database (SQLite) holding every statistics.mv series, from the files the
 sync scripts save:
     public/data/series/*.json        MMA Statistics Database (mma_sync.py)
-    public/data/mbs/series/*.json    MBS Statistical Yearbook  (mbs_yearbook.py)
+    public/data/mbs/series/*.json    MBS Statistical Yearbook and Statistical Archive (mbs_yearbook.py)
+    public/data/portal/series/*.json MBS Data Explorer Portal (mbs_dataportal.py)
 
 Shared reference tables, used by every series
     periods        one row per year, quarter, month or day (year, quarter, month, day, start, end)
@@ -450,9 +451,9 @@ def build(data, out, today):
     stats = {"mma": 0, "mbs": 0, "obs": 0, "projected_series": 0, "discontinued": 0, "with_place": 0, "with_island": 0}
 
     def add(code, source, ref, theme, cat_parts, name, full_name, unit, freq, obs, updated, edition, orig,
-            facet_parts, flagged_disc=False, table=None):
+            facet_parts, flagged_disc=False, table=None, place=None, horizon=5):
         nonlocal sid
-        obs = sorted(o for o in obs if o[1] is not None and period_row(o[0]) and 1900 <= int(o[0][:4]) <= today.year + 5)
+        obs = sorted(o for o in obs if o[1] is not None and period_row(o[0]) and 1900 <= int(o[0][:4]) <= today.year + horizon)
         if not obs:
             return
         sid += 1
@@ -468,6 +469,8 @@ def build(data, out, today):
         actual = [r for r in rows if not r[4]] or rows
         status = "discontinued" if flagged_disc or is_stale(actual[-1][5], freq, today) else "active"
         a, isl, dims = facets(facet_parts, source, places)
+        if place in atoll_id:                          # the source says which atoll or region
+            a, isl = place, (isl if isl and isl[0] == place else None)
         db.execute("""INSERT INTO series(sid, code, source_id, source_ref, theme_id, category_id, table_id, atoll_id,
                       island_id, name, full_name, unit, frequency, first_period_id, last_period_id, n_obs, last_value,
                       prev_value, updated_at, latest_edition, status, has_projection, original_source)
@@ -530,6 +533,18 @@ def build(data, out, today):
             None, d.get("latest_edition"),
             "Maldives Bureau of Statistics" + (", Statistical Archive" if d.get("archive") else ""), label_parts,
             table=ytable(ref, theme, title, d.get("latest_edition")))
+
+    # --- MBS Data Explorer Portal
+    for f in sorted((data / "portal" / "series").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        theme = d.get("theme") if d.get("theme") in THEME_ID else "National Accounts"
+        parts = [p for p in d["label"].split(" › ") if p]
+        add(f"mbs-{d['id']}", "mbs", "Data portal", theme, [d["table"]], d["label"], f"{d['title']} › {d['label']}",
+            d.get("unit") or "", d.get("frequency") or "A",
+            [(norm_period(str(p["period"]).replace("Q", "-Q") if re.fullmatch(r"\d{4}Q[1-4]", str(p["period"])) else str(p["period"]), d.get("frequency")),
+              p.get("value"), None) for p in d.get("data", [])],
+            None, None, d.get("source") or "Maldives Bureau of Statistics, Data Explorer Portal", parts, place=d.get("place"),
+            horizon=60 if "projection" in d["table"].lower() else 5)
 
     # --- counts
     db.executescript("""
