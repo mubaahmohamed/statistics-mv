@@ -18,7 +18,7 @@ Shared reference tables, used by every series
 Facts
     series         one row per series, pointing at its theme, category, source, atoll, island,
                    Yearbook table and first/last period
-    observations   (series, period, value, edition, flag) - about a million rows
+    observations   (series, period, location, breakdown item, value, edition, flag) - about a million rows
 
 Text in Dhivehi script, and Dhivehi typed in legacy Latin-mapped fonts, is ignored.
 
@@ -205,9 +205,10 @@ CREATE TABLE observations (
     sid INTEGER NOT NULL REFERENCES series(sid), period_id INTEGER NOT NULL REFERENCES periods(id),
     atoll_id INTEGER NOT NULL DEFAULT 0,  -- place of the value: atolls.id (0 = not about a place)
     island_id INTEGER NOT NULL DEFAULT 0, -- islands.id (0 = whole atoll / no island)
+    member_id INTEGER NOT NULL DEFAULT 0, -- members.id: breakdown item, e.g. "Fire incidents" (0 = none)
     value REAL, edition INTEGER REFERENCES editions(year),
     flag TEXT,                            -- p = projection / budget figure (period not over yet)
-    PRIMARY KEY (sid, period_id, atoll_id, island_id)) WITHOUT ROWID;
+    PRIMARY KEY (sid, period_id, atoll_id, island_id, member_id)) WITHOUT ROWID;
 CREATE VIRTUAL TABLE series_search USING fts5(code UNINDEXED, series_id, name, full_name, category, place,
     tokenize = 'porter unicode61');
 """
@@ -235,9 +236,11 @@ CREATE VIEW series_full AS
   LEFT JOIN periods pf ON pf.id = s.first_period_id LEFT JOIN periods pl ON pl.id = s.last_period_id;
 CREATE VIEW observations_full AS
   SELECT s.series_id, s.name, s.unit, p.code AS period, p.frequency, p.year, p.quarter, p.month, p.day,
-         a.code AS atoll_code, a.name AS atoll, i.name AS island, o.value, o.edition, o.flag
+         a.code AS atoll_code, a.name AS atoll, i.name AS island, d.name AS breakdown, m.name AS item,
+         o.value, o.edition, o.flag
   FROM observations o JOIN series s ON s.sid = o.sid JOIN periods p ON p.id = o.period_id
-  LEFT JOIN atolls a ON a.id = o.atoll_id LEFT JOIN islands i ON i.id = o.island_id;
+  LEFT JOIN atolls a ON a.id = o.atoll_id LEFT JOIN islands i ON i.id = o.island_id
+  LEFT JOIN members m ON m.id = o.member_id LEFT JOIN dimensions d ON d.id = m.dimension_id;
 CREATE VIEW series_dimensions AS
   SELECT sm.sid, s.series_id, s.code, sm.position, d.name AS dimension, m.name AS member
   FROM series_members sm JOIN members m ON m.id = sm.member_id JOIN dimensions d ON d.id = m.dimension_id
@@ -586,8 +589,8 @@ def build(data, out, today, ids_path=None, assign=False):
         if place in atoll_id:                          # the source says which atoll or region
             a, isl = place, (isl if isl and isl[0] == place else None)
         oa, oi = atoll_id.get(a, 0), (island_id.get(isl, 0) if isl else 0)
-        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?)",
-                       [(r[0], r[1], oa, oi, r[2], r[3], r[4]) for r in rows])
+        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?)",
+                       [(r[0], r[1], oa, oi, 0, r[2], r[3], r[4]) for r in rows])
         actual = [r for r in rows if not r[4]] or rows
         status = "discontinued" if flagged_disc or is_stale(actual[-1][5], freq, today) else "active"
         series_id = code                               # final ID is given once every series is in (see below)
@@ -627,18 +630,24 @@ def build(data, out, today, ids_path=None, assign=False):
         if not obs:
             return
         sid += 1
-        rows, eds = [], set()
-        for per, atoll, isl, value, ed in obs:
+        rows, eds, items = [], set(), {}
+        dim = c.get("dim") or "Item"
+        for per, atoll, isl, mem, value, ed in obs:
             if ed:
                 eds.add(ed)
-            rows.append((sid, pid(per), atoll_id.get(atoll, 0), island_id.get((atoll, isl), 0) if isl else 0, value, ed, None))
+            if mem and mem not in items:
+                items[mem] = member(dim, mem, int(mem.lower().startswith("all ")))
+            rows.append((sid, pid(per), atoll_id.get(atoll, 0) if atoll else 0,
+                         island_id.get((atoll, isl), 0) if isl else 0, items.get(mem, 0), value, ed, None))
         for ed in eds:
             db.execute("INSERT OR IGNORE INTO editions(year) VALUES (?)", (ed,))
-        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?)", rows)
+        db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?)", rows)
+        for pos, m in enumerate(items.values(), 1):
+            db.execute("INSERT INTO series_members VALUES (?,?,?)", (sid, pos, m))
         freqs = sorted({period_row(o[0])[0] for o in obs}, key="DMQAF".index)
         main = freqs[0]
         mine = sorted((o for o in obs if period_row(o[0])[0] == main), key=lambda o: o[0])
-        places_ = {(o[1], o[2]) for o in obs}
+        places_ = {(o[1], o[2]) for o in obs if o[1]}
         status = "discontinued" if is_stale(mine[-1][0], main, today) else "active"
         code = f"cur-{THEME_CODE[c['theme']].lower()}-{c['key']}"
         cat_parts = [c["category"]]

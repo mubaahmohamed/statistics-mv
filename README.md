@@ -73,10 +73,10 @@ Facts:
 |---|---|
 | `series` | one row per series, with its permanent **series ID** (e.g. `GEO.0012`), pointing at its theme, category, source, atoll, island, Yearbook table and first/last period |
 | `series_members` | which dimension members each series is about (e.g. Sex = Female, Country = China) |
-| `observations` | every data point: series, period, value, edition, flag (`p` = projection / budget figure) |
+| `observations` | every data point: series, period, location (atoll, island), breakdown item (`member_id`, e.g. "Fire incidents"), value, edition, flag (`p` = projection / budget figure) |
 | `series_search` | full-text search over names, categories and places |
 
-Views: `series_full`, `observations_full` (values with period, year, month, atoll and island spelled out),
+Views: `series_full`, `observations_full` (values with period, year, month, atoll, island and breakdown item spelled out),
 `series_dimensions`.
 
 Text in Dhivehi script, and Dhivehi typed in legacy Latin-mapped fonts, is ignored.
@@ -93,10 +93,17 @@ HRT Human Rights, POL Political Parties & Elections.
 
 **Series and values.** A series is one measure with one unit (e.g. Rainfall, millimetres). Each value
 in `observations` is tied to a period (`periods`: year, quarter, month or day) and, where relevant, a
-place (`atoll_id`, `island_id`). So Rainfall is one series holding every station, every month and each
-year's total. Themes are being reorganised this way one at a time (`scripts/curate.py`); Geography is
-done: 6 series (rainfall, sunshine, maximum and minimum temperature, humidity, wind speed) for the
-five weather stations, back to 1975. The build report lists values where sources disagree, year figures
+location (`atoll_id`, `island_id`) and a breakdown item (`member_id` → `members`, e.g. Type of incident =
+Fire incidents). So Rainfall is one series holding every station, every month and each year's total, and
+Disaster incidents one series holding every type of incident for every atoll. Themes are being
+reorganised this way one at a time (`scripts/curate.py`):
+- Geography: 6 series (rainfall, sunshine, maximum and minimum temperature, humidity, wind speed) for
+  the five weather stations, back to 1975.
+- Environment: 13 series in 4 categories: Natural disasters (incidents by type, people and households
+  affected, displaced people, by atoll), Waste (waste transported to Thilafushi by origin and by type,
+  waste disposed, registrations for collection), Protected areas and species, and Islands (severe
+  erosion, waste management centres). Table 2.7 (Greater Malé monthly waste) is left out until its
+  column headings can be read. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:
