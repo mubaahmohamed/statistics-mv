@@ -691,7 +691,7 @@ def cluster(records):
     """Join the same series across editions: same chapter and row label, similar table title,
     at most one record per edition, and overlapping years that agree. Newest edition wins."""
     groups = {}
-    for (ed, nt, nl), r in records.items():
+    for (ed, _tab, nt, nl), r in records.items():
         groups.setdefault((r.get("group") or r["table"].split(".")[0], nl), []).append(r)
     out = {}
     for (ch, nl), recs in groups.items():
@@ -729,12 +729,19 @@ def cluster(records):
     return out
 
 
+UNIT_NOTE = re.compile(r"\d|%|\b(millimet|centimet|degree|celsius|hour|day|number|percent|per ?cent|mvr|rufiyaa|us\$|usd|"
+                       r"million|thousand|billion|tonne|gwh|kwh|litre|index|provisional|revised|estimate|excl|incl|cont)|"
+                       r"\b(kg|mt|rate|end|p|r|e)\b", re.I)
+
+
 def norm(s):
     s = (s or "").lower().replace("&", " and ")
     s = re.sub(r"^\s*table\s*[\d.]+[a-z]?\s*[:.\-–]?\s*", " ", s)
     s = re.sub(r"\b(19|20)\d{2}\s*(?:[-–/]|to)\s*(19|20)?\d{2}\b", " ", s)
     s = re.sub(r"\b(19|20)\d{2}\b", " ", s)
-    s = re.sub(r"\([^)]*\)", " ", s)
+    # brackets holding units or notes are dropped, but a place in brackets is kept: "Rainfall (Malé)" and
+    # "Rainfall (S. Gan)" are different tables
+    s = re.sub(r"\(([^)]*)\)", lambda m: " " if UNIT_NOTE.search(m.group(1)) or not m.group(1).strip() else f" {m.group(1)} ", s)
     s = re.sub(r"[^a-z0-9]+", " ", s)
     s = re.sub(r"\b(the|of|and|by|in|for|a)\b", " ", s)
     return " ".join(s.split())
@@ -773,7 +780,7 @@ def build(cache, out_dir, report):
             kind, series = extract(grid, title)
             kinds.add(kind)
             for label, vals in series:
-                key = (ekey, norm(title), norm(label))
+                key = (ekey, f.stem, norm(title), norm(label))   # never mix two different tables
                 rec = merged.setdefault(key, {"title": title, "label": label, "table": tid, "edition": edition, "vals": {},
                                               "ekey": ekey, "rank": rank, "theme": info.get("theme"),
                                               "group": str(info.get("chapter") or tid.split(".")[0])})

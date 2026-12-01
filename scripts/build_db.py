@@ -284,6 +284,43 @@ def table_topic(title):
     return (t[:1].upper() + t[1:]) if t else title
 
 
+UNIT_WORDS = re.compile(r"\d|%|\b(millimet|centimet|degree|celsius|hour|day|number|percent|per ?cent|mvr|rufiyaa|us\$|"
+                        r"usd|million|thousand|billion|tonne|gwh|kwh|litre|index)", re.I)
+
+
+def title_places(title, places):
+    """'Rainfall by month, 1975-2025 (HDh. Hanimaadhoo) - (Millimetres)'
+       -> ('Rainfall by month, 1975-2025', ['HDh. Hanimaadhoo'], 'Millimetres').
+    A place in brackets is taken out of the table title so every station's table shares one topic;
+    the place goes onto each series instead."""
+    found, unit = [], ""
+    def repl(m):
+        nonlocal unit
+        inner = re.sub(r"\s+", " ", m.group(1)).strip()
+        if not inner:
+            return " "
+        if UNIT_WORDS.search(inner) and not re.search(r"[A-Z][a-z]*\.\s*[A-Z]", inner):
+            unit = unit or inner
+            return " "
+        a, isl, _ = facets([inner], "mbs", places)
+        m2 = re.fullmatch(r"([A-Za-z]{1,3})\s*\.\s*(\S.*)", inner)
+        if not a and m2:                               # 'GDH. KAADEDHDHOO', 'S.GAN', 'L . KADHDHOO'
+            code = next((c for c, *_ in ATOLLS if c.lower() == m2.group(1).lower()), None)
+            if code:
+                a = code
+        if a and a not in ("MV",):
+            pretty = re.sub(r"\s*\.\s*", ". ", inner).strip()
+            pretty = " ".join(w if (len(w) <= 3 and w.rstrip(".").isalpha() and not w.rstrip(".").isupper()) else w.capitalize()
+                              for w in pretty.split()) if inner.isupper() else pretty
+            pretty = re.sub(r"^([A-Za-z]{1,3})\.", lambda x: next((c for c, *_ in ATOLLS if c.lower() == x.group(1).lower()), x.group(1)) + ".", pretty)
+            found.append(pretty.replace("Male", "Malé").replace("MalÉ", "Malé").replace("Malé'", "Malé"))
+            return " "
+        return m.group(0)
+    rest = re.sub(r"\(([^()]*)\)", repl, title)
+    rest = re.sub(r"\s+", " ", re.sub(r"\s*[-–]\s*(?=[-–]|$)", "", rest)).strip(" -–,")
+    return rest, found, unit
+
+
 def header_dim(t):
     low = t.lower()
     for pat, dim in HEADER_DIMS:
@@ -523,9 +560,13 @@ def build(data, out, today):
             theme = d["theme"]
         title = d.get("title") or ""
         title = title if title and not is_dhivehi(title) else f"Table {tid}"
+        title, tplaces, tunit = title_places(title, places)
         label_parts = [p for p in (d.get("label") or "").split(" › ") if p and not is_dhivehi(clean(p))]
         label = " › ".join(clean(p) for p in label_parts) or title
-        unit = "%" if re.search(r"\(%\)|\bper ?cent|percentage", f"{title} {label}", re.I) else ""
+        unit = "%" if re.search(r"\(%\)|\bper ?cent|percentage", f"{title} {label}", re.I) else tunit.lower()
+        if tplaces:                                    # the place from the title leads the series name
+            label_parts = tplaces + label_parts
+            label = " › ".join(tplaces + [label])
         ref = f"Archive {tid}" if d.get("archive") else tid
         add(f"mbs-{d['id']}", "mbs", ref, theme, [title if title.startswith("Table ") else table_topic(title)],
             label, f"{title} › {label}", unit, "M" if d.get("frequency") == "Monthly" else "A",

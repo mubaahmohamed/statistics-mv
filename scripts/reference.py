@@ -35,6 +35,7 @@ ATOLLS = [
     ("S", "Addu City", "Seenu / Addu Atoll", "city"),
 ]
 
+# Airport / weather-station islands (Kadhdhoo, S. Gan, Kaadedhdhoo) are added to their atolls as well.
 ISLANDS = {
     "MLE": "Henveiru, Galolhu, Machchangolhi, Maafannu, Vilimaale, Hulhumaale, Dhafthar",
     "HA": "Baarah, Dhidhdhoo, Filladhoo, Hoarafushi, Ihavandhoo, Kelaa, Maarandhoo, Mulhadhoo, Muraidhoo, Thakandhoo, Thuraakunu, Uligamu, Utheemu, Vashafaru",
@@ -52,11 +53,11 @@ ISLANDS = {
     "F": "Biledhdhoo, Dharaboodhoo, Feeali, Magoodhoo, Nilandhoo",
     "Dh": "Badidhoo, Hulhudheli, Kudahuvadhoo, Maaeboodhoo, Meedhoo, Ribudhoo, Vaani",
     "Th": "Buruni, Dhiyamigili, Gaadhiffushi, Guraidhoo, Hirilandhoo, Kadoodhoo, Kibidhoo, Madifushi, Omadhoo, Thimarafushi, Vandhoo, Veymandoo, Vilufushi",
-    "L": "Dhabidhoo, Fonadhoo, Gamu, Hithadhoo, Isdhoo, Kalaidhoo, Kunahandhoo, Maabaidhoo, Maamendhoo, Maavah, Mundoo",
+    "L": "Dhabidhoo, Fonadhoo, Gamu, Hithadhoo, Isdhoo, Kalaidhoo, Kunahandhoo, Maabaidhoo, Maamendhoo, Maavah, Mundoo, Kadhdhoo",
     "GA": "Dhaandhoo, Dhevvadhoo, Gemanafushi, Kanduhulhudhoo, Kodey, Kolamaafushi, Maamendhoo, Nilandhoo, Viligili",
-    "GDh": "Fares-Maathodaa, Fiyoari, Gadhdhoo, Hoadedhdhoo, Madaveli, Nadallaa, Rathafandhoo, Thinadhoo, Vaadhoo",
+    "GDh": "Fares-Maathodaa, Fiyoari, Gadhdhoo, Hoadedhdhoo, Madaveli, Nadallaa, Rathafandhoo, Thinadhoo, Vaadhoo, Kaadedhdhoo",
     "Gn": "Fuvahmulah",
-    "S": "Feydhoo, Hithadhoo, Hulhudhoo, Maradhoo, Maradhoo-Feydhoo, Meedhoo",
+    "S": "Feydhoo, Hithadhoo, Hulhudhoo, Maradhoo, Maradhoo-Feydhoo, Meedhoo, Gan",
 }
 
 # other names for atolls seen in tables and in the MMA database -> code
