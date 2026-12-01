@@ -530,8 +530,159 @@ def national_accounts(docs, put, report):
                     **v) for k, v in NAC_SERIES.items()}, "Maldives Bureau of Statistics"
 
 
+# ------------------------------------------------------------------------------------------- Public Finance
+# From the MMA Statistics Database (annual government finance statistics, monthly fiscal developments, quarterly
+# public debt, borrowing by holder, treasury bills) and, for expenditure by function, the MBS Data Explorer Portal.
+# Annual and monthly fiscal figures use different classifications, so they are separate series.
+PFI_SERIES = {
+    "rev_a": dict(name="Revenue and grants, annual", unit="MVR million", category="Revenue and grants",
+                  dim="Revenue item"),
+    "rev_m": dict(name="Revenue and grants, monthly", unit="MVR million", category="Revenue and grants",
+                  dim="Revenue item", year_value="total"),
+    "exp_a": dict(name="Expenditure and net lending, annual", unit="MVR million", category="Expenditure",
+                  dim="Expenditure item"),
+    "exp_m": dict(name="Expenditure, monthly", unit="MVR million", category="Expenditure", dim="Expenditure item",
+                  year_value="total"),
+    "exp_fn": dict(name="Expenditure by function, monthly", unit="MVR million", category="Expenditure",
+                   dim="Function", year_value="total",
+                   about="Classification of the functions of government (COFOG). MBS Data Explorer Portal."),
+    "bal_a": dict(name="Fiscal balance, annual", unit="MVR million", category="Fiscal balance and financing",
+                  dim="Balance"),
+    "bal_m": dict(name="Fiscal balance, monthly", unit="MVR million", category="Fiscal balance and financing",
+                  dim="Balance", year_value="total"),
+    "bal_gdp": dict(name="Overall fiscal balance, % of GDP", unit="% of GDP", category="Fiscal balance and financing"),
+    "fin_a": dict(name="Financing, annual", unit="MVR million", category="Fiscal balance and financing",
+                  dim="Financing item"),
+    "memo_m": dict(name="Other fiscal flows, monthly", unit="MVR million", category="Fiscal balance and financing",
+                   dim="Item", year_value="total"),
+    "debt": dict(name="Public and publicly guaranteed debt", unit="MVR million", category="Public debt",
+                 dim="Debt"),
+    "debt_gdp": dict(name="Public debt, % of GDP", unit="% of GDP", category="Public debt", dim="Debt"),
+    "claims": dict(name="Claims on central government by holder", unit="MVR million",
+                   category="Government securities and borrowing", dim="Instrument", dim2="Holder"),
+    "tb_out": dict(name="Treasury bills outstanding", unit="MVR million",
+                   category="Government securities and borrowing", dim="Maturity"),
+    "tb_iss": dict(name="Treasury bills issued", unit="MVR million", category="Government securities and borrowing",
+                   dim="Maturity", year_value="total"),
+    "tb_mat": dict(name="Treasury bills matured", unit="MVR million",
+                   category="Government securities and borrowing", dim="Maturity", year_value="total"),
+}
+HOLDERS = [("central bank", "Central bank"), ("commercial bank", "Commercial banks"),
+           ("other financial", "Other financial corporations"), ("public nonfinancial", "Public nonfinancial corporations"),
+           ("public non-financial", "Public nonfinancial corporations"), ("private", "Private sector")]
+
+
+def tidy(n):
+    n = re.sub(r"\s+", " ", (n or "").strip())
+    n = {"Nontax revenue": "Non-tax revenue", "Gst on tourism": "GST on tourism",
+         "Overall balance (surplus/deficit)": "Overall balance", "Overall balance (surplus / deficit)": "Overall balance",
+         "Primary balance (surplus/deficit)": "Primary balance", "Primary balance (surplus / deficit)": "Primary balance",
+         "Foreign loan -financed": "Foreign loan-financed", "Thilafushi Corperation Limited": "Thilafushi Corporation Limited",
+         "Land acquisition and conversion Fee": "Land acquisition and conversion fee"}.get(n, n)
+    return n[:1].upper() + n[1:]
+
+
+def public_finance(docs, put, report):
+    scale = lambda d, k=1e-6: dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None])
+    plan = []                                         # (key, doc, item, item2, parent)
+    for d in sorted((d for d in docs if d.get("mma")), key=lambda d: int(d.get("id") or 0)):
+        path, name = d.get("path") or [], tidy(d.get("name"))
+        block = path[1] if len(path) > 1 else ""
+        parent = tidy(path[-1]) if len(path) > 2 else None
+        low = name.lower()
+        if block == "Government Finance Statistics":
+            branch = path[2] if len(path) > 2 else ""
+            if branch == "Total revenue and grants" or name == "Total revenue and grants":
+                plan.append(("rev_a", d, name, None, parent))
+            elif branch == "Total expenditure and net lending" or name == "Total expenditure and net lending":
+                plan.append(("exp_a", d, name, None, parent))
+            elif "in percent of gdp" in low:
+                plan.append(("bal_gdp", d, None, None, None))
+            elif "balance" in low:
+                plan.append(("bal_a", d, name, None, None))
+            elif branch == "Financing" or name == "Financing" or "loan repayment" in low:
+                plan.append(("fin_a", d, "Total financing" if name == "Financing" else name, None, None))
+            else:
+                report["skipped"]["MMA annual: " + name] += 1
+        elif block == "Monthly Fiscal Developments":
+            branch = path[2] if len(path) > 2 else ""
+            if branch == "Total revenue and grants" or name == "Total revenue and grants":
+                plan.append(("rev_m", d, name, None, parent))
+            elif branch == "Total recurrent and capital expenditure" or name == "Total recurrent and capital expenditure":
+                plan.append(("exp_m", d, name, None, parent))
+            elif "balance" in low:
+                plan.append(("bal_m", d, name, None, None))
+            else:
+                plan.append(("memo_m", d, name, None, None))
+        elif block == "Public and Publicly Guaranteed Debt of Central Government":
+            if "percent of gdp" in low:
+                kind = re.sub(r"\s*(debt )?in percent of gdp", "", low).replace("total outstanding", "total").strip()
+                m = re.match(r"(central government|guaranteed)?\s*(domestic|external|total)", kind)
+                item = "Total" if kind.startswith("total") else \
+                    (m.group(2).capitalize() + (": " + m.group(1) if m and m.group(1) else "")) if m else kind.capitalize()
+                plan.append(("debt_gdp", d, item, None, None))
+            else:
+                item = "Total" if name == "Total outstanding" else \
+                    f"{parent}: {low}" if parent in ("Domestic", "External") else name
+                plan.append(("debt", d, item, None, None))
+        elif block == "Borrowings of the Central Government by Ownership":
+            if low == "claims on central government":
+                inst = "All instruments"
+            elif "bills" in low:
+                inst = "Treasury bills and Islamic instruments"
+            elif "listed treasury bonds" in low:
+                inst = "Listed treasury bonds"
+            elif "bonds" in low:
+                inst = "Treasury bonds"
+            elif "loans and advances" in low:
+                inst = "Loans and advances"
+            else:
+                report["skipped"]["MMA borrowing: " + name] += 1
+                continue
+            holder = next((h for w, h in HOLDERS if w in low), "All holders")
+            plan.append(("claims", d, inst, holder, None))
+        elif block == "Summary of Treasury Bills and Islamic Instruments":
+            key = "tb_iss" if "issu" in low else "tb_mat" if "matur" in low else "tb_out"
+            m = re.search(r"(\d+) (month|year)", low)
+            item = f"{m.group(1)} {m.group(2)}{'s' if m.group(1) != '1' else ''}" if m else "All maturities"
+            plan.append((key, d, item, None, None))
+        else:
+            report["skipped"]["MMA: " + block] += 1
+    # the same name under two parents (e.g. "Other") gets its parent added
+    seen = defaultdict(set)
+    for key, d, item, item2, parent in plan:
+        seen[(key, item)].add(parent)
+    order = defaultdict(list)
+    for key, d, item, item2, parent in plan:
+        if item and len(seen[(key, item)]) > 1 and parent:
+            item = f"{item} ({parent.lower()})"
+        if item and item not in order[key]:
+            order[key].append(item)
+        pct = (d.get("unit") or "").lower() == "percent"
+        # the MMA publishes these percentages as fractions (1.24 = 124%)
+        frac = pct and max((abs(p["value"]) for p in d.get("data", []) if p.get("value") is not None), default=0) < 5
+        put(key, scale(d, 100) if frac else d if pct else scale(d), d.get("frequency"), None, item, item2)
+    for d in docs:
+        if d.get("portal"):
+            if "function" in (d.get("table") or "").lower():
+                fn = (d.get("label") or "").split(" › ")[-1].strip()
+                order["exp_fn"].append(fn)
+                put("exp_fn", d, "M", None, fn)
+            else:
+                report["skipped"]["Portal monthly fiscal tables (the MMA holds the same, to a later month)"] += 1
+        elif not d.get("mma"):
+            report["skipped"]["Yearbook tables (budget and actual columns mixed, unreadable headings)"] += 1
+    defs = {}
+    for k, v in PFI_SERIES.items():
+        defs[k] = dict({"about": "Ministry of Finance and Planning figures, from the MMA Statistics Database.",
+                        "source_id": "mma", "via": "MMA Statistics Database"}, **v, order=order.get(k, []))
+        if k == "exp_fn":
+            defs[k].update(source_id="mbs", via="MBS Data Explorer Portal")
+    return defs, "Ministry of Finance and Planning"
+
+
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "National Accounts": national_accounts}
+           "National Accounts": national_accounts, "Public Finance": public_finance}
 
 
 # ------------------------------------------------------------------------------------------- engine

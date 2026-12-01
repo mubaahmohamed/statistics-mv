@@ -634,7 +634,7 @@ def build(data, out, today, ids_path=None, assign=False):
         sid += 1
         rows, eds, items, items2 = [], set(), {}, {}
         dim, dim2 = c.get("dim") or "Item", c.get("dim2") or "Sex"
-        tot = lambda n: int(bool(re.match(r"(all |both sexes$|total$|gdp at market prices$)", n.lower())))
+        tot = lambda n: int(bool(re.match(r"(all |both sexes$|total|gdp at market prices$)", n.lower())))
         used = {o[3] for o in obs}
         for n in c.get("order") or []:                     # breakdown items in a set order (e.g. industry tree)
             if n in used and n not in items:
