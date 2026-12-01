@@ -531,8 +531,8 @@ def national_accounts(docs, put, report):
 
 
 # ------------------------------------------------------------------------------------------- Public Finance
-# From the MMA Statistics Database (annual government finance statistics, monthly fiscal developments, quarterly
-# public debt, borrowing by holder, treasury bills) and, for expenditure by function, the MBS Data Explorer Portal.
+# Fiscal data comes from the MMA Statistics Database only (annual government finance statistics, monthly fiscal
+# developments, quarterly public debt, borrowing by holder, treasury bills).
 # Annual and monthly fiscal figures use different classifications, so they are separate series.
 PFI_SERIES = {
     "rev_a": dict(name="Revenue and grants, annual", unit="MVR million", category="Revenue and grants",
@@ -543,9 +543,6 @@ PFI_SERIES = {
                   dim="Expenditure item"),
     "exp_m": dict(name="Expenditure, monthly", unit="MVR million", category="Expenditure", dim="Expenditure item",
                   year_value="total"),
-    "exp_fn": dict(name="Expenditure by function, monthly", unit="MVR million", category="Expenditure",
-                   dim="Function", year_value="total",
-                   about="Classification of the functions of government (COFOG). MBS Data Explorer Portal."),
     "bal_a": dict(name="Fiscal balance, annual", unit="MVR million", category="Fiscal balance and financing",
                   dim="Balance"),
     "bal_m": dict(name="Fiscal balance, monthly", unit="MVR million", category="Fiscal balance and financing",
@@ -662,22 +659,15 @@ def public_finance(docs, put, report):
         # the MMA publishes these percentages as fractions (1.24 = 124%)
         frac = pct and max((abs(p["value"]) for p in d.get("data", []) if p.get("value") is not None), default=0) < 5
         put(key, scale(d, 100) if frac else d if pct else scale(d), d.get("frequency"), None, item, item2)
-    for d in docs:
+    for d in docs:                                     # fiscal data comes from the MMA database only
         if d.get("portal"):
-            if "function" in (d.get("table") or "").lower():
-                fn = (d.get("label") or "").split(" › ")[-1].strip()
-                order["exp_fn"].append(fn)
-                put("exp_fn", d, "M", None, fn)
-            else:
-                report["skipped"]["Portal monthly fiscal tables (the MMA holds the same, to a later month)"] += 1
+            report["skipped"]["Data Explorer Portal fiscal tables (fiscal data is taken from the MMA only)"] += 1
         elif not d.get("mma"):
             report["skipped"]["Yearbook tables (budget and actual columns mixed, unreadable headings)"] += 1
     defs = {}
     for k, v in PFI_SERIES.items():
         defs[k] = dict({"about": "Ministry of Finance and Planning figures, from the MMA Statistics Database.",
                         "source_id": "mma", "via": "MMA Statistics Database"}, **v, order=order.get(k, []))
-        if k == "exp_fn":
-            defs[k].update(source_id="mbs", via="MBS Data Explorer Portal")
     return defs, "Ministry of Finance and Planning"
 
 

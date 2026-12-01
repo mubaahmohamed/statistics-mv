@@ -118,13 +118,12 @@ reorganised this way one at a time (`scripts/curate.py`):
   Portal; implicit price deflator by industry; real GDP growth rate) and GDP in US dollars and per
   person. Values for a period that has not ended are flagged as projections. Yearbook national accounts
   tables (older base years, unreadable quarterly columns) are left out.
-- Public Finance: 16 series in 5 categories from the MMA Statistics Database (Ministry of Finance and
-  Planning figures): revenue and grants and expenditure (annual government finance statistics and
-  monthly fiscal developments kept apart, as their classifications differ), expenditure by function
-  (monthly, MBS Data Explorer Portal), fiscal balance and financing, public and publicly guaranteed debt
+- Public Finance: 15 series in 5 categories, all from the MMA Statistics Database (Ministry of Finance
+  and Planning figures): revenue and grants and expenditure (annual government finance statistics and
+  monthly fiscal developments kept apart, as their classifications differ), fiscal balance and financing, public and publicly guaranteed debt
   (quarterly, also as % of GDP), claims on central government by instrument and holder, and treasury
-  bills by maturity. Percentages the MMA publishes as fractions are shown as percentages. Yearbook public
-  finance tables (budget and actual columns mixed, unreadable headings) are left out. The build report lists values where sources disagree, year figures
+  bills by maturity. Percentages the MMA publishes as fractions are shown as percentages. Fiscal data
+  is taken from the MMA only: Yearbook and Data Explorer Portal fiscal tables are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:
