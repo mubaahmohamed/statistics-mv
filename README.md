@@ -111,7 +111,13 @@ reorganised this way one at a time (`scripts/curate.py`):
   mortality rate, life expectancy, accidental and violent deaths), and Marriages registered. Values carry
   a second breakdown (`member2_id`, usually sex). Tables left out because their columns were misread:
   marriages and divorces by island and by age, number of times married, population by island (archive)
-  and inhabited islands by size. The build report lists values where sources disagree, year figures
+  and inhabited islands by size.
+- National Accounts: 7 series in 2 categories, all from the latest MBS release (2019 base year):
+  Gross domestic product (GDP at current prices and at constant 2019 prices by industry, annual and
+  quarterly from the MMA Statistics Database, monthly constant-price GDP from the MBS Data Explorer
+  Portal; implicit price deflator by industry; real GDP growth rate) and GDP in US dollars and per
+  person. Values for a period that has not ended are flagged as projections. Yearbook national accounts
+  tables (older base years, unreadable quarterly columns) are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

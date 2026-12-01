@@ -447,7 +447,91 @@ def population(docs, put, report):
     return {k: dict({"about": POP_ABOUT}, **v) for k, v in POP_SERIES.items()}, None
 
 
-CURATED = {"Geography": geography, "Environment": environment, "Population": population}
+# ------------------------------------------------------------------------------------------- National Accounts
+# Current figures follow the latest MBS release (2019 base year): annual and quarterly GDP from the MMA Statistics
+# Database, monthly GDP from the MBS Data Explorer Portal. Yearbook tables use older base years and are left out.
+INDUSTRY_ORDER = [
+    "GDP at market prices", "Taxes less subsidies", "Gross value added at basic prices",
+    "Primary", "Agriculture", "Fisheries",
+    "Secondary", "Manufacturing", "Fish preparation", "Other manufacturing", "Electricity, water and waste management",
+    "Electricity", "Water and sewerage", "Construction",
+    "Tertiary", "Wholesale and retail trade", "Tourism", "Resorts", "Other accommodation services",
+    "Food and beverage services", "Transportation and communication", "Transportation",
+    "Travel agencies and support services", "Postal and telecommunication", "Financial services",
+    "Financial intermediation", "Insurance and auxiliary financial services", "Real estate",
+    "Professional, scientific and technical activities", "Public administration", "Education",
+    "Human health and social work activities", "Arts, entertainment, recreation and other services"]
+INDUSTRY_NAMES = {
+    "gdp at market price": "GDP at market prices", "total gva at basic prices": "Gross value added at basic prices",
+    "electricity and water": "Electricity, water and waste management",
+    "other manufacturing products": "Other manufacturing", "other accomodation services": "Other accommodation services",
+    "insurance and auxiliary to financial intermediation": "Insurance and auxiliary financial services",
+    "real estate activities": "Real estate",
+    "public administration and defence; compulsory social security": "Public administration",
+    "entertainment, recreation and other services": "Arts, entertainment, recreation and other services",
+    "arts, entertainment and recreation & other service activities": "Arts, entertainment, recreation and other services",
+    "accommodation and food services": "Tourism"}
+NAC_ABOUT = ("Latest MBS release, 2019 base year. Annual and quarterly figures from the MMA Statistics Database; "
+             "monthly figures from the MBS Data Explorer Portal.")
+NAC_SERIES = {
+    "gdp_current": dict(name="GDP at current prices", unit="MVR million", category="Gross domestic product",
+                        dim="Industry", year_value="total", order=INDUSTRY_ORDER),
+    "gdp_constant": dict(name="GDP at constant 2019 prices", unit="MVR million", category="Gross domestic product",
+                         dim="Industry", year_value="total", order=INDUSTRY_ORDER),
+    "growth": dict(name="Real GDP growth rate", unit="%", category="Gross domestic product"),
+    "deflator": dict(name="Implicit price deflator", unit="index (2019 = 100)", category="Gross domestic product",
+                     dim="Industry", order=INDUSTRY_ORDER),
+    "gdp_usd": dict(name="GDP in US dollars", unit="US$ million", category="GDP in US dollars and per person",
+                    dim="Prices", year_value="total"),
+    "pc_mvr": dict(name="GDP per person, in rufiyaa", unit="MVR", category="GDP in US dollars and per person",
+                   dim="Prices"),
+    "pc_usd": dict(name="GDP per person, in US dollars", unit="US$", category="GDP in US dollars and per person",
+                   dim="Prices"),
+}
+
+
+def industry(n):
+    n = (n or "").strip()
+    return INDUSTRY_NAMES.get(n.lower(), n[:1].upper() + n[1:])
+
+
+def national_accounts(docs, put, report):
+    def scaled(d, k):
+        return dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None])
+    for d in docs:
+        if d.get("mma"):
+            path, name, f = d.get("path") or [], d.get("name") or "", d.get("frequency")
+            kind = "A" if f == "A" else f
+            block = path[3] if len(path) > 3 else ""
+            if block in ("Nominal GDP", "Quarterly Nominal GDP"):
+                put("gdp_current", scaled(d, 1e-6), kind, None, industry(name))
+            elif block in ("Real GDP", "Quarterly Real GDP"):
+                put("gdp_constant", scaled(d, 1e-6), kind, None, industry(name))
+            elif block == "Implicit price deflator":
+                put("deflator", d, kind, None, industry(name))
+            elif name == "Real GDP growth rate":                   # published as a fraction (0.0387 = 3.87%)
+                put("growth", scaled(d, 100), kind, None, None)
+            elif re.match(r"(quarterly )?(nominal|real) gdp( at market price)? \(usd\)", name.lower()):
+                put("gdp_usd", scaled(d, 1e-6), kind, None,
+                    "Current prices" if "nominal" in name.lower() else "Constant 2019 prices")
+            elif "per capita" in name.lower():
+                put("pc_usd" if "usd" in name.lower() else "pc_mvr", d, kind, None,
+                    "Current prices" if "nominal" in name.lower() else "Constant 2019 prices")
+            else:
+                report["skipped"]["MMA: " + name] += 1
+        elif d.get("portal"):
+            if d.get("table", "").startswith("Monthly GDP"):
+                put("gdp_constant", d, "M", None, industry((d.get("label") or "").split(" › ")[-1]))
+            else:
+                report["skipped"]["Portal quarterly GDP (the MMA holds the same, newer release)"] += 1
+        else:
+            report["skipped"]["Yearbook tables (older base years, or unreadable quarterly columns)"] += 1
+    return {k: dict({"about": NAC_ABOUT, "source_id": "mma", "via": "MMA Statistics Database and MBS Data Explorer Portal"},
+                    **v) for k, v in NAC_SERIES.items()}, "Maldives Bureau of Statistics"
+
+
+CURATED = {"Geography": geography, "Environment": environment, "Population": population,
+           "National Accounts": national_accounts}
 
 
 # ------------------------------------------------------------------------------------------- engine
@@ -471,6 +555,8 @@ def curate(theme, docs):
                 per = f"{per[:4]}-{kind[1]:02d}"
             elif kind == "A":
                 per = per[:4]
+            elif kind == "Q" and re.fullmatch(r"\d{4}Q[1-4]", per):
+                per = per[:4] + "-" + per[4:]
             cands[(key, atoll, island, item, item2, per)].append((p.get("edition") or 0, bool(d.get("archive")), v))
 
     defs, default_source = CURATED[theme](docs, put, report)

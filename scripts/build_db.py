@@ -634,7 +634,11 @@ def build(data, out, today, ids_path=None, assign=False):
         sid += 1
         rows, eds, items, items2 = [], set(), {}, {}
         dim, dim2 = c.get("dim") or "Item", c.get("dim2") or "Sex"
-        tot = lambda n: int(bool(re.match(r"(all |both sexes$|total$)", n.lower())))
+        tot = lambda n: int(bool(re.match(r"(all |both sexes$|total$|gdp at market prices$)", n.lower())))
+        used = {o[3] for o in obs}
+        for n in c.get("order") or []:                     # breakdown items in a set order (e.g. industry tree)
+            if n in used and n not in items:
+                items[n] = member(dim, n, tot(n))
         for per, atoll, isl, mem, mem2, value, ed in obs:
             if ed:
                 eds.add(ed)
@@ -642,9 +646,10 @@ def build(data, out, today, ids_path=None, assign=False):
                 items[mem] = member(dim, mem, tot(mem))
             if mem2 and mem2 not in items2:
                 items2[mem2] = member(dim2, mem2, tot(mem2))
+            end = period_row(per)[6]
             rows.append((sid, pid(per), atoll_id.get(atoll, 0) if atoll else 0,
                          island_id.get((atoll, isl), 0) if isl else 0, items.get(mem, 0), items2.get(mem2, 0),
-                         value, ed, None))
+                         value, ed, "p" if end and end > today.isoformat() else None))
         for ed in eds:
             db.execute("INSERT OR IGNORE INTO editions(year) VALUES (?)", (ed,))
         db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?,?)", rows)
@@ -663,11 +668,12 @@ def build(data, out, today, ids_path=None, assign=False):
                       island_id, name, full_name, unit, description, frequency, frequencies, year_value, n_places,
                       first_period_id, last_period_id, n_obs, updated_at, latest_edition, status, has_projection,
                       original_source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                   (sid, code, code, "mbs", "Curated", THEME_ID[c["theme"]], tree.get(c["theme"], "mbs", cat_parts),
+                   (sid, code, code, c.get("source_id", "mbs"), c.get("via", "Curated"), THEME_ID[c["theme"]], tree.get(c["theme"], "mbs", cat_parts),
                     atoll_id.get(one[0]) if one else None, island_id.get(one) if one and one[1] else None,
                     c["name"], f"{c['category']} › {c['name']}", c["unit"], c.get("about"), main, ",".join(freqs),
                     c.get("year_value"), len(places_), pid(mine[0][0]), pid(mine[-1][0]), len(rows), None,
-                    max(eds) if eds else None, status, 0, c.get("source") or "Maldives Bureau of Statistics"))
+                    max(eds) if eds else None, status, int(any(r[-1] == "p" for r in rows)),
+                    c.get("source") or "Maldives Bureau of Statistics"))
         pending.append((THEME_ID[c["theme"]], c["category"].lower(), False, 0, "", c["name"].lower(), code, c["theme"],
                         Registry.fingerprint("curated", c["theme"], cat_parts, c["name"], main), sid))
         pl = " ".join(sorted({dict((a, n) for a, n, *_ in ATOLLS).get(a, "") + (" " + i if i else "") for a, i in places_}))
@@ -676,10 +682,16 @@ def build(data, out, today, ids_path=None, assign=False):
         stats["obs"] += len(rows)
 
     # --- MMA
+    curated_docs = {t: [] for t in CURATED}
     for f in sorted((data / "series").glob("*.json"), key=lambda p: int(p.stem) if p.stem.isdigit() else 0):
         d = json.loads(f.read_text(encoding="utf-8"))
         path = d.get("path") or [d.get("sector", ""), d.get("category", "")]
         freq = FREQ.get((d.get("frequency") or "").lower(), "M")
+        if mma_theme(path) in curated_docs:                          # MMA series of a curated theme
+            curated_docs[mma_theme(path)].append(dict(
+                d, mma=True, frequency=freq, table_source=", ".join(d.get("source") or []) or "Maldives Monetary Authority",
+                data=[{"period": norm_period(p["date"], freq), "value": p.get("value")} for p in d.get("data", [])]))
+            continue
         name = re.sub(r"\)s$", ")", d.get("name") or f"Series {d['id']}")
         add(f"mma-{d['id']}", "mma", str(d["id"]), mma_theme(path), [x for x in path[1:] if x] or ["Other"], name,
             " › ".join([x for x in path[1:] if x] + [name]), d.get("unit") or "", freq,
@@ -688,7 +700,6 @@ def build(data, out, today, ids_path=None, assign=False):
             [x for x in path[2:] if x] + [name], bool(d.get("discontinued")))
 
     # --- MBS Yearbook
-    curated_docs = {t: [] for t in CURATED}
     for f in sorted((data / "mbs" / "series").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         tid = str(d.get("table", ""))
@@ -725,8 +736,9 @@ def build(data, out, today, ids_path=None, assign=False):
     stats["curated"] = {}
     for f in sorted((data / "portal" / "series").glob("*.json")):     # portal tables of curated themes
         d = json.loads(f.read_text(encoding="utf-8"))
-        if d.get("theme") in curated_docs:
-            curated_docs[d["theme"]].append(dict(d, portal=True))
+        th = d.get("theme") if d.get("theme") in THEME_ID else "National Accounts"
+        if th in curated_docs:
+            curated_docs[th].append(dict(d, portal=True))
     for theme, docs in curated_docs.items():
         made, report = curate(theme, docs) if docs else ([], {})
         for c in made:
