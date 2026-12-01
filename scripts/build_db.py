@@ -561,7 +561,8 @@ def build(data, out, today):
         title = d.get("title") or ""
         title = title if title and not is_dhivehi(title) else f"Table {tid}"
         title, tplaces, tunit = title_places(title, places)
-        label_parts = [p for p in (d.get("label") or "").split(" › ") if p and not is_dhivehi(clean(p))]
+        label_parts = [p for p in (d.get("label") or "").split(" › ") if p and not is_dhivehi(clean(p))
+                       and not re.match(r"(?i)^\s*table\s*[\d.]+[a-z]?\s*[:.\-–]", p)]   # a repeated table heading
         label = " › ".join(clean(p) for p in label_parts) or title
         unit = "%" if re.search(r"\(%\)|\bper ?cent|percentage", f"{title} {label}", re.I) else tunit.lower()
         if tplaces:                                    # the place from the title leads the series name

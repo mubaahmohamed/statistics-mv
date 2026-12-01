@@ -5,7 +5,7 @@ output directory: dist).
 
     dist/index.html, dist/... every file in public/ except the raw data folders
     dist/db/                  the database: chunks for the browser, tree.json, config.json,
-                              statistics.db.gz (download). The uncompressed .db is left out
+                              statistics.db.gz (download, left out once it passes 24 MiB). The uncompressed .db is left out
                               because hosts limit single files to 25 MiB.
 
 Only a few dozen files are deployed, well under the 20,000-file limit of the free plan.
@@ -23,6 +23,10 @@ shutil.copytree(root / "public", dist, ignore=shutil.ignore_patterns("data", "db
 subprocess.run([sys.executable, str(root / "scripts" / "build_db.py"), "--data", str(root / "public" / "data"),
                 "--out", str(dist / "db")], check=True)
 (dist / "db" / "statistics.db").unlink()
+gz = dist / "db" / "statistics.db.gz"
+if gz.exists() and gz.stat().st_size > 24 * 1024 * 1024:     # the site reads the 10 MB chunks; the download is optional
+    gz.unlink()
+    print("note: statistics.db.gz left out (over 24 MiB); the website does not need it")
 files = [p for p in dist.rglob("*") if p.is_file()]
 big = [p for p in files if p.stat().st_size > 25 * 1024 * 1024]
 print(f"dist/ ready: {len(files)} files, {sum(p.stat().st_size for p in files) / 1048576:.1f} MB")
