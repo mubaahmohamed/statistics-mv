@@ -1,0 +1,22 @@
+{
+ "generated_at": "2026-12-01T11:00:08+00:00",
+ "failed": {},
+ "gdp": {
+  "monthly_series": 21,
+  "nominal_series": 21,
+  "months": "2014-01..2026-03"
+ },
+ "population": {
+  "regions": 23,
+  "series": 207
+ },
+ "ecpi": {
+  "series": 171
+ },
+ "finance": {
+  "series": 94,
+  "latest_update": "21 July 2026"
+ },
+ "series": 514,
+ "changed": 514
+}

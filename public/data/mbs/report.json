@@ -1,65 +1,65 @@
 {
- "generated_at": "2026-12-01T00:44:58+00:00",
+ "generated_at": "2026-12-01T10:49:36+00:00",
  "editions": {
   "2026": {
    "tables": 239,
-   "downloaded": 238
+   "downloaded": 0
   },
   "2025": {
    "tables": 228,
-   "downloaded": 224
+   "downloaded": 0
   },
   "2024": {
    "tables": 291,
-   "downloaded": 1
+   "note": "cached"
   },
   "2023": {
    "tables": 269,
-   "downloaded": 1
+   "note": "cached"
   },
   "2022": {
    "tables": 234,
-   "downloaded": 0
+   "note": "cached"
   },
   "2021": {
    "tables": 304,
-   "downloaded": 0
+   "note": "cached"
   },
   "2020": {
    "tables": 281,
-   "downloaded": 0
+   "note": "cached"
   },
   "2019": {
    "tables": 266,
-   "downloaded": 31
+   "note": "cached"
   },
   "2018": {
    "tables": 270,
-   "downloaded": 266
+   "note": "cached"
   },
   "2017": {
    "tables": 234,
-   "downloaded": 231
+   "note": "cached"
   },
   "2016": {
    "tables": 222,
-   "downloaded": 1
+   "note": "cached"
   },
   "2015": {
    "tables": 208,
-   "downloaded": 0
+   "note": "cached"
   },
   "2014": {
    "tables": 215,
-   "downloaded": 0
+   "note": "cached"
   },
   "2013": {
    "tables": 250,
-   "downloaded": 0
+   "note": "cached"
   },
   "2012": {
    "tables": 188,
-   "downloaded": 187
+   "note": "cached"
   },
   "2011": {
    "tables": 0,
@@ -71,7 +71,7 @@
   },
   "2009": {
    "tables": 163,
-   "downloaded": 162
+   "note": "cached"
   },
   "2008": {
    "tables": 0,
@@ -92,10 +92,15 @@
   "2004": {
    "tables": 0,
    "downloaded": 0
+  },
+  "archive": {
+   "tables": 214,
+   "downloaded": 214,
+   "edition": 2025
   }
  },
- "parsed": 3238,
- "changed": 65698,
+ "parsed": 3410,
+ "changed": 7899,
  "failed": [
   {
    "edition": 2026,
@@ -120,736 +125,6 @@
   {
    "edition": 2025,
    "table": "16.17",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2024,
-   "table": "16.13",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2024,
-   "table": "16.14",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2023,
-   "table": "12.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2023,
-   "table": "6.14",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2021,
-   "table": "7.11",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2021,
-   "table": "9.12",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2020,
-   "table": "17.14",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2020,
-   "table": "18.16",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2020,
-   "table": "18.17",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2020,
-   "table": "5.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2020,
-   "table": "5.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2018,
-   "table": "12.20",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2018,
-   "table": "8.18",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2018,
-   "table": "8.49",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2018,
-   "table": "8.51",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2017,
-   "table": "3.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2017,
-   "table": "3.12",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2017,
-   "table": "3.9",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2015,
-   "table": "6.0",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.11",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "10.9",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "13.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.13",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "17.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.11",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.12",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.13",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.14",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.16",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.18",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.19",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.20",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.21",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.22",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "3.9",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "6.22",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.11",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.12",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.13",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.14",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.15",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.16",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.17",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.18",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.19",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.22",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.23",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.24",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.25",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.26",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.28",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.29",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2014,
-   "table": "8.9",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.11",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "13.9",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.13",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "17.9",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.1",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.11",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.12",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.13",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.14",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.15",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.16",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.17",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.18",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.19",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.2",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.20",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.21",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.22",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.23",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.24",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.25",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.26",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.27",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.28",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.29",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.3",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.4",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.5",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.6",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.7",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2013,
-   "table": "8.9",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2012,
-   "table": "13.8",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2009,
-   "table": "9.8",
    "reason": "download failed or not a table"
   },
   {
@@ -1016,11 +291,6 @@
    "edition": 2009,
    "table": "2.9",
    "reason": "no data found (no-year)"
-  },
-  {
-   "edition": 2009,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
   },
   {
    "edition": 2009,
@@ -1569,11 +839,6 @@
   },
   {
    "edition": 2013,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2013,
    "table": "3.14",
    "reason": "no data found (too-large)"
   },
@@ -1779,11 +1044,6 @@
   },
   {
    "edition": 2016,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2016,
    "table": "3.14",
    "reason": "no data found (too-large)"
   },
@@ -1850,11 +1110,6 @@
   {
    "edition": 2017,
    "table": "20.5",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2017,
-   "table": "3.1",
    "reason": "no data found (single-year)"
   },
   {
@@ -2099,11 +1354,6 @@
   },
   {
    "edition": 2019,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2019,
    "table": "3.17",
    "reason": "no data found (too-large)"
   },
@@ -2225,11 +1475,6 @@
   {
    "edition": 2020,
    "table": "20.5",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2020,
-   "table": "3.1",
    "reason": "no data found (single-year)"
   },
   {
@@ -2404,11 +1649,6 @@
   },
   {
    "edition": 2021,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2021,
    "table": "3.17",
    "reason": "no data found (too-large)"
   },
@@ -2541,11 +1781,6 @@
    "edition": 2022,
    "table": "2.1",
    "reason": "no data found (no-year)"
-  },
-  {
-   "edition": 2022,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
@@ -2735,11 +1970,6 @@
   {
    "edition": 2023,
    "table": "19.3",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2023,
-   "table": "3.1",
    "reason": "no data found (single-year)"
   },
   {
@@ -2954,11 +2184,6 @@
   },
   {
    "edition": 2024,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2024,
    "table": "3.17",
    "reason": "no data found (too-large)"
   },
@@ -3134,11 +2359,6 @@
   },
   {
    "edition": 2025,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2025,
    "table": "3.17",
    "reason": "no data found (too-large)"
   },
@@ -3264,11 +2484,6 @@
   },
   {
    "edition": 2026,
-   "table": "3.1",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2026,
    "table": "3.15",
    "reason": "no data found (too-large)"
   },
@@ -3356,20 +2571,291 @@
    "edition": 2026,
    "table": "8.19",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "10.1",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "10.3",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "10.4",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "10.5",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "10.6",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "10.7",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "11.2",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "11.3",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "16.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "16.4",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.13",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.14",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.15",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.16",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.17",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.18",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.19",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.20",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.21",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "20.22",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "21.2",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "21.8",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "22.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "22.5",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "22.6",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "22.7",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "22.8",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "24.3",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "25.1",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "25.4",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "25.5",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "25.9",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.17",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.18",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.1",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.21",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.2",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.3",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.6",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.8",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "4.2",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "4.3",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "4.4",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "5.2",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "6.12",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "6.13",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": "a2025",
+   "table": "6.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "6.5",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "6.7",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "7.3",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "8.1",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "8.8",
+   "reason": "no data found (too-large, years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "9.6",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": "a2025",
+   "table": "9.7",
+   "reason": "no data found (single-year)"
   }
  ],
  "layouts": {
-  "single-year": 1943,
-  "no-year": 86,
-  "years-across": 1211,
-  "years-down": 237,
-  "too-large": 236,
+  "single-year": 1981,
+  "no-year": 96,
+  "years-across": 1279,
+  "years-down": 324,
+  "too-large": 251,
   "empty": 4
  },
- "series": 50746,
- "multi_edition_series": 46624,
+ "archive_series": 3039,
+ "series": 55238,
+ "multi_edition_series": 48979,
  "failed_by_reason": {
-  "download failed or not a table": 151,
-  "no data found": 501
+  "download failed or not a table": 5,
+  "no data found": 543
  }
 }
