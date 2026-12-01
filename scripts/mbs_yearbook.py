@@ -20,7 +20,7 @@ How tables become series
   - Single-year tables (e.g. by atoll, year only in title)  -> one point per edition; merged across
                                                                editions these become time series
   - Text in Dhivehi fonts or Thaana script is set aside so English titles and labels are used,
-    and series match across editions. Footnotes ("Source:", "Note:") are skipped.
+    and series match across editions. Footnotes ("Source:", "Note:") are not read as data; the "Source:" line is kept as the series' source.
 
 Usage
   pip install openpyxl xlrd
@@ -549,6 +549,22 @@ def rowlabel(r, upto):
     return " ".join(parts)
 
 
+SOURCE_RE = re.compile(r"^\s*sources?\s*[:：\-–]\s*(.+)$", re.I | re.S)
+
+
+def table_source(grid):
+    """The 'Source: ...' line printed under a table, e.g. 'Maldives Meteorological Service'."""
+    for r in grid:
+        for v in r or []:
+            if isinstance(v, str):
+                m = SOURCE_RE.match(v.strip())
+                if m and is_english(m.group(1)):
+                    src = re.sub(r"\s+", " ", m.group(1)).strip(" .;,")
+                    if 3 <= len(src) <= 200:
+                        return src
+    return None
+
+
 def extract(grid, title):
     """Return (layout, [(label, {period: value})])."""
     grid = [list(r) for r in grid if r is not None]
@@ -712,10 +728,11 @@ def cluster(records):
             else:
                 c = {"title": r["title"], "label": r["label"], "table": r["table"], "edition": r["edition"],
                      "nt": norm(r["title"]), "tok": tt, "eds": set(), "points": {}, "theme": r.get("theme"),
-                     "archive": bool(r.get("rank"))}
+                     "archive": bool(r.get("rank")), "table_source": r.get("table_source")}
                 clusters.append(c)
             c["eds"].add(r.get("ekey", r["edition"]))
             c["theme"] = c.get("theme") or r.get("theme")
+            c["table_source"] = c.get("table_source") or r.get("table_source")     # newest edition that names one
             for p, v in r["vals"].items():
                 if p not in c["points"] or r["edition"] > c["points"][p][1]:
                     c["points"][p] = (v, r["edition"])
@@ -778,12 +795,14 @@ def build(cache, out_dir, report):
             st = sheet_title(grid)
             title = st if len(st.split()) >= 2 else (page if len(page.split()) >= 3 else (st or page or f"Table {tid}"))
             kind, series = extract(grid, title)
+            tsrc = table_source(grid)
             kinds.add(kind)
             for label, vals in series:
                 key = (ekey, f.stem, norm(title), norm(label))   # never mix two different tables
                 rec = merged.setdefault(key, {"title": title, "label": label, "table": tid, "edition": edition, "vals": {},
                                               "ekey": ekey, "rank": rank, "theme": info.get("theme"),
-                                              "group": str(info.get("chapter") or tid.split(".")[0])})
+                                              "group": str(info.get("chapter") or tid.split(".")[0]),
+                                              "table_source": tsrc})
                 for p, v in vals.items():
                     rec["vals"].setdefault(p, v)
                 got += 1
@@ -817,6 +836,8 @@ def build(cache, out_dir, report):
             doc["theme"] = rec["theme"]
         if rec.get("archive"):
             doc["archive"] = True
+        if rec.get("table_source"):
+            doc["table_source"] = rec["table_source"]             # as printed under the table
         path = series_dir / f"{sid}.json"
         new = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if not path.exists() or path.read_text(encoding="utf-8") != new:

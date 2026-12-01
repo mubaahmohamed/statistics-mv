@@ -26,6 +26,7 @@ STATIONS = [(r"hanimaadhoo", ("HDh", "Hanimaadhoo")), (r"kadhdhoo", ("L", "Kadhd
 GEOGRAPHY = {
     "theme": "Geography",
     "category": "Climate",
+    "source": "Maldives Meteorological Service",          # used when the tables do not name one
     "about": "Weather station records of the Maldives Meteorological Service, as published by the Maldives Bureau "
              "of Statistics (Statistical Yearbook and Statistical Archive).",
     "series": [
@@ -68,6 +69,7 @@ def curate(theme, docs):
     """docs: raw harvested series of this theme. Returns (series list, report)."""
     spec = CURATED[theme]
     cands = defaultdict(list)            # (key, atoll, island, period) -> [(edition, archive?, value)]
+    sources = defaultdict(lambda: defaultdict(int))     # key -> source printed under the tables -> count
     report = {"raw_series": len(docs), "used": 0, "skipped": defaultdict(int), "conflicts": 0, "conflict_examples": []}
     for d in docs:
         title, label = d.get("title") or "", d.get("label") or ""
@@ -90,6 +92,8 @@ def curate(theme, docs):
             report["skipped"]["unreadable column (" + last[:20] + ")"] += 1
             continue
         report["used"] += 1
+        if d.get("table_source"):
+            sources[s[0]][d["table_source"]] += 1
         arch = bool(d.get("archive"))
         for p in d.get("data", []):
             per, v = str(p["period"]), p.get("value")
@@ -114,7 +118,9 @@ def curate(theme, docs):
     out = []
     for key, name, unit, agg, *_ in spec["series"]:
         if values.get(key):
+            src = max(sources[key].items(), key=lambda kv: kv[1])[0] if sources.get(key) else spec.get("source")
             out.append({"key": key, "name": name, "unit": unit, "year_value": agg, "category": spec["category"],
+                        "source": src,
                         "theme": spec["theme"], "about": spec["about"],
                         "obs": sorted(values[key], key=lambda o: (o[1], o[2] or "", o[0]))})
     # check: does each year figure match its 12 months (sum for totals, mean for averages)?

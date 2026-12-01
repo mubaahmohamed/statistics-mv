@@ -651,7 +651,7 @@ def build(data, out, today, ids_path=None, assign=False):
                     atoll_id.get(one[0]) if one else None, island_id.get(one) if one and one[1] else None,
                     c["name"], f"{c['category']} › {c['name']}", c["unit"], c.get("about"), main, ",".join(freqs),
                     c.get("year_value"), len(places_), pid(mine[0][0]), pid(mine[-1][0]), len(rows), None,
-                    max(eds) if eds else None, status, 0, "Maldives Bureau of Statistics"))
+                    max(eds) if eds else None, status, 0, c.get("source") or "Maldives Bureau of Statistics"))
         pending.append((THEME_ID[c["theme"]], c["category"].lower(), False, 0, "", c["name"].lower(), code, c["theme"],
                         Registry.fingerprint("curated", c["theme"], cat_parts, c["name"], main), sid))
         pl = " ".join(sorted({dict((a, n) for a, n, *_ in ATOLLS).get(a, "") + (" " + i if i else "") for a, i in places_}))
@@ -701,7 +701,8 @@ def build(data, out, today, ids_path=None, assign=False):
             label, f"{title} › {label}", unit, "M" if d.get("frequency") == "Monthly" else "A",
             [(str(p["period"]), p.get("value"), p.get("edition")) for p in d.get("data", [])],
             None, d.get("latest_edition"),
-            "Maldives Bureau of Statistics" + (", Statistical Archive" if d.get("archive") else ""), label_parts,
+            d.get("table_source") or ("Maldives Bureau of Statistics" + (", Statistical Archive" if d.get("archive") else "")),
+            label_parts,
             table=ytable(ref, theme, title, d.get("latest_edition")))
 
     # --- curated series: one series per measure, values tied to period and place
