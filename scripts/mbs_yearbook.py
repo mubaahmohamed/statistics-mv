@@ -1,34 +1,39 @@
 #!/usr/bin/env python3
 """
-Harvest every MBS Statistical Yearbook (2004-2026 and future editions) into one set of
-time series for statistics.mv. Where editions overlap, the MOST RECENT edition's figure wins;
-older editions only fill in years the newer ones no longer show.
+Harvest every MBS Statistical Yearbook edition (2004 onwards) into one set of time series for
+statistics.mv. Where editions overlap, the MOST RECENT edition's figure wins; older editions
+fill in years that newer ones no longer show. Every value records the edition it came from.
 
-What it does
-  1. Crawls each yearbook edition page and finds every table's Excel file (.xlsx / .xls).
-  2. Downloads them into a local cache (old editions are downloaded once and kept).
-  3. Reads each sheet, finds the year axis (years across the top, or down the side), and
-     turns every row/column into a series: table title + row label -> {year: value}.
-  4. Merges the same series across editions (matched by table title and row label), keeping
-     the newest edition's value for each year, and records which edition each value came from.
-  5. Writes public/data/mbs/catalog.json, one JSON file per series, all_points.csv and a
-     report.json listing tables that could not be read automatically.
+What it reads
+  - 2016+ editions (WordPress): the Excel (.xlsx/.xls) file of every table, including tables
+    listed on category sub-pages (2017, 2018).
+  - 2004-2015 editions: Excel files where offered, otherwise the table web pages (.htm, often
+    "Excel saved as web page", including multi-sheet framesets).
+
+How tables become series
+  - Years across the top, or years down the side            -> one series per row / column
+  - Months across or down, with years on the other axis     -> monthly series (YYYY-MM)
+  - Single-year tables (e.g. by atoll, year only in title)  -> one point per edition; merged across
+                                                               editions these become time series
+  - Text in Dhivehi fonts or Thaana script is set aside so English titles and labels are used,
+    and series match across editions. Footnotes ("Source:", "Note:") are skipped.
 
 Usage
   pip install openpyxl xlrd
-  python3 scripts/mbs_yearbook.py                 # crawl, download new files, rebuild outputs
-  python3 scripts/mbs_yearbook.py --offline       # rebuild from the cache only
-  python3 scripts/mbs_yearbook.py --editions 2026 2025
-
-Only the Python standard library plus openpyxl (xlsx) and xlrd (xls) are needed.
+  python3 scripts/mbs_yearbook.py                       # crawl, download new files, rebuild
+  python3 scripts/mbs_yearbook.py --offline             # rebuild from the cache only
+  python3 scripts/mbs_yearbook.py --editions 2026 2012
+  python3 scripts/mbs_yearbook.py --samples debug/yearbook-samples 3   # keep a few raw files
 """
 import argparse
 import csv
 import hashlib
 import html
 import json
+import os
+import random
 import re
-import sys
+import shutil
 import time
 import urllib.error
 import urllib.parse
@@ -37,6 +42,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
+CRAWLER_VERSION = 2          # bump to force every edition to be crawled again
 BASE = "https://statisticsmaldives.gov.mv"
 EDITIONS = {
     2026: f"{BASE}/yearbook/2026/", 2025: f"{BASE}/yearbook/2025/", 2024: f"{BASE}/yearbook/2024/",
@@ -53,116 +59,57 @@ EDITIONS = {
     2004: f"{BASE}/publications_archive/yrb2004/intro.htm",
 }
 INDEX_URL = f"{BASE}/yearbook/"
-UA = "statistics.mv-yearbook-harvester/1.0 (+https://statistics.mv)"
-TABLE_RE = re.compile(r"(?:^|/)(\d{1,2}\.\d{1,3}[a-z]?)\.(xlsx|xls)$", re.I)
-PAGE_RE = re.compile(r"\.(html?|php)$|/$", re.I)
-YEAR_RE = re.compile(r"^\s*((?:19[5-9]|20[0-4])\d)(?:\s*[/\-–]\s*(\d{2,4}))?\s*(?:[\*†‡a-zA-Z()\s]{0,8})?$")
-MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
-MISSING = {"", "-", "–", "—", "..", "...", "n.a", "n.a.", "na", "n/a", "x", "*", "(*)", "nil"}
-CURRENT_EDITIONS_TO_RECHECK = 2   # newest editions keep changing during the year; older ones are fixed
+UA = "statistics.mv-yearbook-harvester/2.0 (+https://statistics.mv)"
+CURRENT_EDITIONS_TO_RECHECK = 2
+
+TID_RE = re.compile(r"(?<![\d])(\d{1,2})\s*(?:\.|\s-)\s*(\d{1,3})([a-z])?(?![\d])", re.I)
+SKIP_EXT = re.compile(r"\.(pdf|jpe?g|png|gif|svg|zip|docx?|pptx?|css|js|ico|xml|mp4)$", re.I)
+TABLE_EXT = {"xlsx": 3, "xls": 2, "htm": 1, "html": 1}          # preference when a table has several files
+YEAR_RE = re.compile(r"^\s*((?:19[0-9]|20[0-4])\d)(?:\s*[/\-–]\s*(\d{2,4}))?\s*(?:\(?[a-zA-Z*†‡]{0,3}\)?\s*\*?)?$")
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+MISSING = {"", "-", "–", "—", "..", "...", "n.a", "n.a.", "na", "n/a", "x", "*", "(*)", "nil", "…"}
+FOOTNOTE_RE = re.compile(r"^\s*(source|sources|note|notes|footnote|\*|\(\d\)|\d\)|figures? (in|are)|data (for|are|is)|"
+                         r"p\s*[:=-]|r\s*[:=-]|provisional|revised|preliminary\b.*:|excludes?|includes?\b.*:)", re.I)
+DV_FONTS = ("faruma", "waheed", "faseyha", "randhoo", "bismi", "thaana", "reethi", "samee", "iyyu", "eamaan",
+            "dhivehi", "mv boli", "a_", "mv ", "utheemu", "kamal", "fehi")
+THAANA = re.compile(r"[ހ-޿]")
 
 
-# ----------------------------------------------------------------------------- network
-_last = 0.0
-def fetch(url, binary=False, tries=3):
-    global _last
-    for attempt in range(1, tries + 1):
-        wait = 0.6 - (time.monotonic() - _last)          # be polite: ~1-2 requests per second
-        if wait > 0:
-            time.sleep(wait)
-        _last = time.monotonic()
-        try:
-            req = urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%#+@,;~"), headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                data = r.read()
-                return data if binary else data.decode("utf-8", "replace")
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return None
-            time.sleep(3 * attempt)
-        except Exception:
-            time.sleep(3 * attempt)
-    return None
+# ----------------------------------------------------------------------------- helpers
+def is_dv_font(name):
+    n = (name or "").strip().lower()
+    return bool(n) and any(n.startswith(f) if f in ("a_", "mv ") else f in n for f in DV_FONTS)
 
 
-# ----------------------------------------------------------------------------- crawling
-class LinkText(HTMLParser):
-    """Collects links in page order together with the nearest text before each link."""
-    def __init__(self):
-        super().__init__()
-        self.items, self._text, self._href, self._link_text = [], [], None, []
-    def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            self._href = dict(attrs).get("href")
-            self._link_text = []
-        if tag in ("tr", "li", "p", "h1", "h2", "h3", "h4", "div"):
-            self._text.append("\n")
-    def handle_endtag(self, tag):
-        if tag == "a" and self._href:
-            before = " ".join("".join(self._text).split("\n")[-3:]).strip()
-            self.items.append((self._href, " ".join(self._link_text).strip(), before))
-            self._href = None
-    def handle_data(self, d):
-        (self._link_text if self._href else self._text).append(d)
+def looks_legacy_dv(s):
+    """Dhivehi typed in a legacy Latin-mapped font shows up as gibberish like 'egcnirevurutwf'."""
+    toks = [t for t in re.findall(r"[A-Za-z]{4,}", s)]
+    if not toks:
+        return False
+    def weird(t):
+        return bool(re.search(r"[a-z][A-Z]", t)) or t.count("w") + t.count("W") >= 2 or \
+            bool(re.search(r"(wq|qw|^cn|^cf|^cm|^cS|^cw|uw|wu)", t))
+    return sum(weird(t) for t in toks) / len(toks) >= 0.4
 
 
-def find_tables(edition, url, max_pages=40):
-    """Return {table_id: {"url":..., "title":...}} for one edition (follows section sub-pages)."""
-    root = url.rsplit("/", 1)[0] + "/" if not url.endswith("/") else url
-    seen, queue, tables = set(), [url], {}
-    while queue and len(seen) < max_pages:
-        page = queue.pop(0)
-        if page in seen:
-            continue
-        seen.add(page)
-        body = fetch(page)
-        if not body:
-            continue
-        p = LinkText()
-        p.feed(body)
-        for href, text, before in p.items:
-            full = urllib.parse.urljoin(page, html.unescape(href))
-            m = TABLE_RE.search(urllib.parse.urlparse(full).path)
-            if m:
-                tid, ext = m.group(1), m.group(2).lower()
-                title = re.sub(r"\s+", " ", before).strip(" -|:")
-                prev = tables.get(tid)
-                if not prev or (ext == "xlsx" and prev["url"].endswith(".xls")):
-                    tables[tid] = {"url": full, "page_title": title[-160:]}
-            elif full.startswith(root) and PAGE_RE.search(urllib.parse.urlparse(full).path) and full not in seen:
-                if not any(x in full.lower() for x in ("#", "wp-json", "feed", "login", "?")):
-                    queue.append(full)
-    return tables
+def is_english(s):
+    s = s or ""
+    return bool(re.search(r"[A-Za-z]{3,}", s)) and not THAANA.search(s) and not looks_legacy_dv(s)
 
 
-# ----------------------------------------------------------------------------- reading workbooks
-def read_grids(path):
-    """Yield (sheet_name, grid) with merged cells filled, values as python objects."""
-    if path.suffix.lower() == ".xlsx":
-        import openpyxl
-        wb = openpyxl.load_workbook(path, data_only=True, read_only=False)
-        for ws in wb.worksheets:
-            if ws.sheet_state != "visible":
-                continue
-            grid = [[c for c in row] for row in ws.iter_rows(values_only=True)]
-            for rng in ws.merged_cells.ranges:
-                v = ws.cell(rng.min_row, rng.min_col).value
-                for r in range(rng.min_row - 1, min(rng.max_row, len(grid))):
-                    for c in range(rng.min_col - 1, rng.max_col):
-                        if c < len(grid[r]) and grid[r][c] is None:
-                            grid[r][c] = v
-            yield ws.title, grid
-    else:
-        import xlrd
-        wb = xlrd.open_workbook(path, formatting_info=False)
-        for sh in wb.sheets():
-            grid = [[sh.cell_value(r, c) if sh.cell_value(r, c) != "" else None for c in range(sh.ncols)] for r in range(sh.nrows)]
-            yield sh.name, grid
+def text(v):
+    if v is None:
+        return ""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    return re.sub(r"\s+", " ", str(v).replace(" ", " ")).strip()
 
 
 def as_year(v):
-    if isinstance(v, (int, float)) and not isinstance(v, bool):
-        return str(int(v)) if float(v).is_integer() and 1950 <= v <= 2049 else None
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return str(int(v)) if float(v).is_integer() and 1900 <= v <= 2049 else None
     if isinstance(v, str):
         m = YEAR_RE.match(v.replace(" ", " "))
         if m:
@@ -176,7 +123,8 @@ def as_num(v):
         return None
     if isinstance(v, (int, float)):
         return float(v)
-    t = str(v).strip().replace(",", "").replace(" ", "").rstrip("*†‡r p").strip()
+    t = str(v).strip().replace(",", "").replace(" ", "").replace(" ", "")
+    t = t.rstrip("*†‡").rstrip("rpRP").rstrip("%").strip()
     if t.lower() in MISSING:
         return None
     if re.fullmatch(r"\(?-?\d+(\.\d+)?\)?", t):
@@ -186,135 +134,597 @@ def as_num(v):
     return None
 
 
-def text(v):
-    if v is None:
-        return ""
-    if isinstance(v, float) and v.is_integer():
-        v = int(v)
-    return re.sub(r"\s+", " ", str(v)).strip()
+def month_of(v):
+    t = text(v).lower().strip(" .*")
+    if 3 <= len(t) <= 10 and t[:3] in MONTHS and re.fullmatch(r"[a-z]+", t):
+        return MONTHS.index(t[:3]) + 1
+    return None
 
 
-def table_title(grid, fallback):
-    for row in grid[:6]:
+def yval(y):
+    return int(y[:4])
+
+
+def good_axis(years):
+    """Years along a header must be distinct and in order (up or down) with modest gaps."""
+    if len(years) < 3 or len(set(years)) != len(years):
+        return False
+    v = [yval(y) for y in years]
+    inc = all(b > a for a, b in zip(v, v[1:]))
+    dec = all(b < a for a, b in zip(v, v[1:]))
+    return (inc or dec) and max(abs(b - a) for a, b in zip(v, v[1:])) <= 11
+
+
+def table_id(name):
+    m = TID_RE.search(name)
+    return f"{int(m.group(1))}.{int(m.group(2))}{(m.group(3) or '').lower()}" if m else None
+
+
+def clean_title(t):
+    t = text(t)
+    t = re.sub(r"^\s*(table|tab\.?)\s*[\d.]+[a-z]?\s*[:.\-–]?\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*\d{1,2}\.\d{1,3}[a-z]?\s*[:.\-–]?\s+", "", t)
+    return t.strip(" :-–")
+
+
+# ----------------------------------------------------------------------------- network
+_last = 0.0
+def fetch(url, binary=False, tries=3, want_url=False):
+    global _last
+    for attempt in range(1, tries + 1):
+        wait = 0.6 - (time.monotonic() - _last)
+        if wait > 0:
+            time.sleep(wait)
+        _last = time.monotonic()
+        try:
+            req = urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%#+@,;~"), headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data, final = r.read(), urllib.parse.unquote(r.geturl())
+                if binary:
+                    return data
+                body = None
+                for enc in ("utf-8", "cp1252"):
+                    try:
+                        body = data.decode(enc)
+                        break
+                    except UnicodeDecodeError:
+                        pass
+                body = body if body is not None else data.decode("utf-8", "replace")
+                return (body, final) if want_url else body
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404, 410):
+                return None
+            time.sleep(3 * attempt)
+        except Exception:
+            time.sleep(3 * attempt)
+    return None
+
+
+# ----------------------------------------------------------------------------- crawling
+class LinkText(HTMLParser):
+    """Links in page order, each with the text that came just before it (for table titles)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.items, self._text, self._href, self._lt, self.frames = [], [], None, [], []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "a":
+            self._href, self._lt = a.get("href"), []
+        elif tag in ("frame", "iframe") and a.get("src"):
+            self.frames.append(a["src"])
+        if tag in ("tr", "li", "p", "h1", "h2", "h3", "h4", "h5", "div", "br", "td"):
+            self._text.append("\n")
+    def handle_endtag(self, tag):
+        if tag == "a" and self._href:
+            before = [l.strip() for l in "".join(self._text).split("\n") if l.strip()][-3:]
+            self.items.append((self._href, text(" ".join(self._lt)), before))
+            self._href = None
+    def handle_data(self, d):
+        (self._lt if self._href else self._text).append(d)
+
+
+def edition_root(url):
+    p = urllib.parse.urlparse(url)
+    path = p.path if p.path.endswith("/") else p.path.rsplit("/", 1)[0] + "/"
+    return f"{p.scheme}://{p.netloc}{path}"
+
+
+def page_title_for(tid, link_text, before):
+    """Pick the English title nearest to the link; prefer one that mentions this table number."""
+    cands = [link_text] + list(reversed(before))
+    for c in cands:
+        if table_id(c) == tid and is_english(c) and len(clean_title(c)) > 6:
+            return clean_title(c)
+    for c in cands:
+        c2 = clean_title(c)
+        if is_english(c2) and len(c2) > 10 and c2.lower() not in ("pdf", "xls", "xlsx", "excel", "download"):
+            return c2
+    return ""
+
+
+def find_tables(url, max_pages=120):
+    root = edition_root(url)
+    seen, queue, tables = set(), [url], {}
+    while queue and len(seen) < max_pages:
+        page = queue.pop(0)
+        if page in seen:
+            continue
+        seen.add(page)
+        got = fetch(page, want_url=True)
+        if not got:
+            continue
+        body, base = got
+        seen.add(base)
+        p = LinkText()
+        try:
+            p.feed(body)
+        except Exception:
+            continue
+        for href, lt, before in p.items:
+            if not href or href.startswith(("mailto:", "javascript:", "#", "tel:")):
+                continue
+            full = urllib.parse.urljoin(base, html.unescape(href)).split("#")[0]
+            path = urllib.parse.unquote(urllib.parse.urlparse(full).path)
+            name = path.rsplit("/", 1)[-1]
+            ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+            if not full.startswith(root) or SKIP_EXT.search(name):
+                continue
+            tid = table_id(name) if ext in TABLE_EXT and not name.lower().startswith(("fig", "key")) else None
+            if tid:
+                prev = tables.get(tid)
+                if not prev or TABLE_EXT[ext] > TABLE_EXT[prev["ext"]]:
+                    tables[tid] = {"url": full, "ext": "htm" if ext == "html" else ext,
+                                   "page_title": page_title_for(tid, lt, before) or (prev or {}).get("page_title", "")}
+            elif ext in ("", "html", "htm", "php") and full not in seen and "wp-" not in path and "?" not in full:
+                queue.append(full)
+    return tables
+
+
+def download_table(t, dest):
+    """Save the table file. For web-page tables that are framesets, also save each sheet page."""
+    data = fetch(t["url"], binary=True)
+    if not data:
+        return False
+    if t["ext"] in ("xlsx", "xls"):
+        if data[:2] not in (b"PK", b"\xd0\xcf"):
+            return False
+        dest.write_bytes(data)
+        return True
+    low = data[:200000].lower()
+    if b"<table" not in low and b"<frame" not in low:
+        return False
+    dest.write_bytes(data)
+    if b"<frame" in low:
+        p = LinkText()
+        p.feed(data.decode("cp1252", "replace"))
+        sheets = []
+        for src in p.frames:
+            u = urllib.parse.urljoin(t["url"], src)
+            if "tabstrip" in src.lower():
+                tab = fetch(u) or ""
+                tp = LinkText()
+                tp.feed(tab)
+                sheets += [urllib.parse.urljoin(u, h) for h, _, _ in tp.items if re.search(r"sheet\d+\.html?$", h, re.I)]
+            elif re.search(r"sheet\d+\.html?$", src, re.I):
+                sheets.append(u)
+        for n, u in enumerate(dict.fromkeys(sheets), 1):
+            body = fetch(u, binary=True)
+            if body:
+                (dest.parent / f"{dest.stem}.sheet{n:03d}.htm").write_bytes(body)
+    return True
+
+
+# ----------------------------------------------------------------------------- reading files
+class HtmlTables(HTMLParser):
+    """Turns HTML tables (incl. Excel 'save as web page') into grids; Dhivehi-font cells become None."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.grids, self.css, self._css_buf, self._in_style = [], {}, [], False
+        self._grid = None; self._row = None; self._cell = None; self._dv = 0; self._span = (1, 1); self._pending = {}
+    def handle_starttag(self, tag, attrs):
+        a = {k: (v or "") for k, v in attrs}
+        if tag == "style":
+            self._in_style = True
+        elif tag == "table":
+            self._grid, self._pending = [], {}
+        elif tag == "tr" and self._grid is not None:
+            self._row = []
+        elif tag in ("td", "th") and self._row is not None:
+            self._cell, self._span = [], (int(a.get("colspan") or 1), int(a.get("rowspan") or 1))
+            fonts = [self.css.get(c, "") for c in a.get("class", "").split()] + [a.get("style", "")]
+            self._dv = int(any(is_dv_font(m) for f in fonts for m in re.findall(r"font-family:\s*([^;\"]+)", f, re.I)))
+        elif tag == "font" and self._cell is not None and is_dv_font(a.get("face", "")):
+            self._dv = 1
+        elif tag == "span" and self._cell is not None:
+            if any(is_dv_font(m) for m in re.findall(r"font-family:\s*([^;\"]+)", a.get("style", ""), re.I)):
+                self._dv = 1
+    def handle_endtag(self, tag):
+        if tag == "style":
+            self._in_style = False
+            for sel, body in re.findall(r"\.([\w-]+)\s*\{([^}]*)\}", "".join(self._css_buf)):
+                self.css[sel] = body
+        elif tag in ("td", "th") and self._cell is not None:
+            v = text("".join(self._cell))
+            if self._dv or THAANA.search(v):
+                v = None
+            col = len(self._row)
+            while (len(self._grid), col) in self._pending:
+                self._row.append(self._pending.pop((len(self._grid), col))); col += 1
+            cs, rs = self._span
+            for k in range(cs):
+                self._row.append(v)
+                for r in range(1, rs):
+                    self._pending[(len(self._grid) + r, col + k)] = v
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            r, col = len(self._grid), len(self._row)
+            while (r, col) in self._pending:
+                self._row.append(self._pending.pop((r, col))); col += 1
+            self._grid.append([x if x != "" else None for x in self._row]); self._row = None
+        elif tag == "table" and self._grid is not None:
+            if any(any(c is not None for c in r) for r in self._grid):
+                self.grids.append(self._grid)
+            self._grid = None
+    def handle_data(self, d):
+        if self._in_style:
+            self._css_buf.append(d)
+        elif self._cell is not None:
+            self._cell.append(d)
+
+
+def read_grids(path):
+    """Yield grids (lists of rows) with merged cells filled and Dhivehi text set to None."""
+    suf = path.suffix.lower()
+    if suf == ".xlsx":
+        import openpyxl
+        wb = openpyxl.load_workbook(path, data_only=True)
+        for ws in wb.worksheets:
+            if ws.sheet_state != "visible":
+                continue
+            grid = []
+            for row in ws.iter_rows():
+                out = []
+                for c in row:
+                    v = c.value
+                    if isinstance(v, str) and (THAANA.search(v) or is_dv_font(getattr(c.font, "name", ""))):
+                        v = None
+                    out.append(v)
+                grid.append(out)
+            for rng in ws.merged_cells.ranges:
+                v = grid[rng.min_row - 1][rng.min_col - 1] if rng.min_row - 1 < len(grid) and rng.min_col - 1 < len(grid[rng.min_row - 1]) else None
+                for r in range(rng.min_row - 1, min(rng.max_row, len(grid))):
+                    for c in range(rng.min_col - 1, min(rng.max_col, len(grid[r]))):
+                        if grid[r][c] is None:
+                            grid[r][c] = v
+            yield grid
+    elif suf == ".xls":
+        import xlrd
+        try:
+            wb = xlrd.open_workbook(path, formatting_info=True)
+        except Exception:
+            wb = xlrd.open_workbook(path)
+        for sh in wb.sheets():
+            grid = []
+            for r in range(sh.nrows):
+                row = []
+                for c in range(sh.ncols):
+                    v = sh.cell_value(r, c)
+                    if v == "":
+                        v = None
+                    elif isinstance(v, str):
+                        dv = bool(THAANA.search(v))
+                        try:
+                            if wb.formatting_info:
+                                dv = dv or is_dv_font(wb.font_list[wb.xf_list[sh.cell_xf_index(r, c)].font_index].name)
+                        except Exception:
+                            pass
+                        v = None if dv else v
+                    row.append(v)
+                grid.append(row)
+            for r1, r2, c1, c2 in getattr(sh, "merged_cells", []):
+                v = grid[r1][c1] if r1 < len(grid) and c1 < len(grid[r1]) else None
+                for r in range(r1, min(r2, len(grid))):
+                    for c in range(c1, min(c2, len(grid[r]))):
+                        if grid[r][c] is None:
+                            grid[r][c] = v
+            yield grid
+    else:
+        files = [path] + sorted(path.parent.glob(f"{path.stem}.sheet*.htm"))
+        for f in files:
+            raw = f.read_bytes()
+            m = re.search(rb"charset=[\"']?([\w-]+)", raw[:3000], re.I)
+            enc = (m.group(1).decode() if m else "cp1252")
+            try:
+                body = raw.decode(enc, "replace")
+            except LookupError:
+                body = raw.decode("cp1252", "replace")
+            p = HtmlTables()
+            try:
+                p.feed(body)
+            except Exception:
+                continue
+            yield from p.grids
+
+
+# ----------------------------------------------------------------------------- tables -> series
+def sheet_title(grid):
+    for row in grid[:8]:
         for v in row:
             t = text(v)
-            if len(t) > 12 and not as_num(t):
-                return re.sub(r"^\s*table\s*\d{1,2}\.\d{1,3}[a-z]?\s*[:.\-–]?\s*", "", t, flags=re.I)
-    return fallback
+            if len(t) > 12 and as_num(t) is None and is_english(t) and not FOOTNOTE_RE.match(t):
+                return clean_title(t)
+    return ""
 
 
-def extract(grid):
-    """Turn one sheet into [(label, {period: value})]. Handles years across or years down."""
+def title_year(title):
+    ys = re.findall(r"\b(19[5-9]\d|20[0-4]\d)\b", title or "")
+    return ys[-1] if ys else None
+
+
+def good_label(t):
+    return bool(t) and is_english(t) and not FOOTNOTE_RE.match(t) and len(t) <= 150
+
+
+def rowlabel(r, upto):
+    parts = []
+    for v in r[:upto]:
+        t = text(v)
+        if t and as_num(t) is None and as_year(t) is None and good_label(t) and t not in parts:
+            parts.append(t)
+    return " ".join(parts)
+
+
+def extract(grid, title):
+    """Return (layout, [(label, {period: value})])."""
     grid = [list(r) for r in grid if r is not None]
     if not grid:
-        return []
+        return "empty", []
     width = max(len(r) for r in grid)
     grid = [r + [None] * (width - len(r)) for r in grid]
-    # candidate header rows (years across) and header columns (years down)
-    rows = [(i, [j for j, v in enumerate(r) if as_year(v)]) for i, r in enumerate(grid)]
-    rows = [(i, js) for i, js in rows if len(js) >= 3]
-    cols = [(j, [i for i in range(len(grid)) if as_year(grid[i][j])]) for j in range(width)]
-    cols = [(j, is_) for j, is_ in cols if len(is_) >= 3]
-    best_row = max((len(js) for _, js in rows), default=0)
-    best_col = max((len(is_) for _, is_ in cols), default=0)
+    n = len(grid)
+
+    # header rows with years across
+    hrows = []
+    for i, r in enumerate(grid):
+        js = [j for j, v in enumerate(r) if as_year(v)]
+        ys = [as_year(r[j]) for j in js]
+        other_nums = sum(1 for j, v in enumerate(r) if j not in js and as_num(v) is not None)
+        if good_axis(ys) and other_nums <= 1:
+            hrows.append((i, js))
+    # header columns with years down
+    hcols = []
+    for j in range(width):
+        is_ = [i for i in range(n) if as_year(grid[i][j])]
+        if good_axis([as_year(grid[i][j]) for i in is_]):
+            hcols.append((j, is_))
+    best_r = max((len(js) for _, js in hrows), default=0)
+    best_c = max((len(is_) for _, is_ in hcols), default=0)
     out = []
-    if best_row >= best_col and rows:
-        # years across: each header row starts a block that runs until the next header row
-        for k, (hi, ycols) in enumerate(rows):
-            end = rows[k + 1][0] if k + 1 < len(rows) else len(grid)
+
+    if hrows and best_r >= best_c:
+        for k, (hi, ycols) in enumerate(hrows):
+            end = hrows[k + 1][0] if k + 1 < len(hrows) else n
             first = min(ycols)
-            block = text(grid[hi - 1][0]) if hi > 0 and not any(as_num(v) for v in grid[hi - 1]) and len(rows) > 1 else ""
-            parent = ""
+            block = ""
+            if len(hrows) > 1 and hi > 0:
+                block = rowlabel(grid[hi - 1], width) if not any(as_num(v) is not None for v in grid[hi - 1]) else ""
+            parent, rows = "", []
             for i in range(hi + 1, end):
                 r = grid[i]
-                label = " ".join(t for t in (text(v) for v in r[:first]) if t and not as_num(t))
+                label = rowlabel(r, first)
                 vals = {as_year(grid[hi][j]): as_num(r[j]) for j in ycols}
                 vals = {p: x for p, x in vals.items() if x is not None}
                 if not label:
                     continue
-                if not vals:                       # a heading row: becomes the parent of the rows below
+                if not vals:
                     parent = label
                     continue
-                full = " › ".join(x for x in (block, parent if parent != label else "", label) if x)
-                out.append((full, vals))
-    elif cols:
-        # years down: each other numeric column is a series, labelled by the header cells above
-        yc, yrows = max(cols, key=lambda c: len(c[1]))
+                rows.append((parent, label, vals))
+            mrows = [x for x in rows if month_of(x[1])]
+            if len(mrows) >= 6:                                   # months down, years across
+                series = {}
+                for parent, label, vals in mrows:
+                    key = " › ".join(x for x in (block, parent) if x) or "Monthly"
+                    for y, v in vals.items():
+                        if len(y) == 4:
+                            series.setdefault(key, {})[f"{y}-{month_of(label):02d}"] = v
+                out += list(series.items())
+                rows = [x for x in rows if not month_of(x[1])]
+            for parent, label, vals in rows:
+                out.append((" › ".join(x for x in (block, parent if parent != label else "", label) if x), vals))
+        return "years-across", out
+
+    if hcols:
+        yc, yrows = max(hcols, key=lambda c: len(c[1]))
         top = min(yrows)
+        heads = {}
         for j in range(width):
             if j == yc:
                 continue
+            h = [text(grid[i][j]) for i in range(max(0, top - 4), top)]
+            heads[j] = " › ".join(dict.fromkeys(x for x in h if x and as_num(x) is None and good_label(x)))
+        mcols = [j for j, h in heads.items() if month_of(h.split(" › ")[-1])]
+        if len(mcols) >= 6:                                       # years down, months across
+            s = {}
+            for i in yrows:
+                y = as_year(grid[i][yc])
+                for j in mcols:
+                    v = as_num(grid[i][j])
+                    if v is not None and len(y) == 4:
+                        s[f"{y}-{month_of(heads[j].split(' › ')[-1]):02d}"] = v
+            if s:
+                out.append(("Monthly", s))
+        for j, h in heads.items():
+            if j in mcols:
+                continue
             vals = {as_year(grid[i][yc]): as_num(grid[i][j]) for i in yrows}
             vals = {p: x for p, x in vals.items() if x is not None}
-            if len(vals) < 2:
-                continue
-            head = [text(grid[i][j]) for i in range(max(0, top - 3), top)]
-            label = " › ".join(dict.fromkeys(h for h in head if h and not as_num(h))) or f"Column {j + 1}"
-            out.append((label, vals))
-    return out
+            if len(vals) >= 2 and h:
+                out.append((h, vals))
+        return "years-down", out
+
+    # single-year table: year from the title, rows x columns become one point each
+    y = title_year(title)
+    if not y:
+        return "no-year", []
+    hdr = None
+    for i in range(min(n, 12)):
+        texts = [j for j, v in enumerate(grid[i]) if text(v) and as_num(v) is None and good_label(text(v))]
+        below = sum(1 for r in grid[i + 1:i + 6] if sum(as_num(v) is not None for v in r) >= 1)
+        if len(texts) >= 2 and below >= 1:
+            hdr = i
+    if hdr is None:
+        return "no-year", []
+    numeric_cols = [j for j in range(width) if any(as_num(grid[i][j]) is not None for i in range(hdr + 1, n))]
+    if not numeric_cols or len(numeric_cols) * (n - hdr) > 3000:
+        return "too-large", []
+    first = min(numeric_cols)
+    heads = {}
+    for j in numeric_cols:
+        h = [text(grid[i][j]) for i in range(max(0, hdr - 2), hdr + 1)]
+        heads[j] = " › ".join(dict.fromkeys(x for x in h if x and as_num(x) is None and good_label(x))) or f"Column {j + 1}"
+    parent = ""
+    for i in range(hdr + 1, n):
+        label = rowlabel(grid[i], first)
+        vals = {j: as_num(grid[i][j]) for j in numeric_cols}
+        vals = {j: v for j, v in vals.items() if v is not None}
+        if not label:
+            continue
+        if not vals:
+            parent = label
+            continue
+        for j, v in vals.items():
+            out.append((" › ".join(x for x in (parent, label, heads[j]) if x), {y: v}))
+    return "single-year", out
 
 
 # ----------------------------------------------------------------------------- merging
+def title_tokens(t):
+    return {w[:-1] if len(w) > 3 and w.endswith("s") else w for w in norm(t).split() if len(w) > 2}
+
+
+def agree(a, b):
+    """Overlapping periods of two series must mostly agree (revisions of a few % are fine)."""
+    common = set(a) & set(b)
+    if not common:
+        return True
+    ok = sum(1 for p in common if abs(a[p] - b[p]) <= max(0.05 * max(abs(a[p]), abs(b[p])), 0.051))
+    return ok >= 0.6 * len(common)
+
+
+def cluster(records):
+    """Join the same series across editions: same chapter and row label, similar table title,
+    at most one record per edition, and overlapping years that agree. Newest edition wins."""
+    groups = {}
+    for (ed, nt, nl), r in records.items():
+        groups.setdefault((r["table"].split(".")[0], nl), []).append(r)
+    out = {}
+    for (ch, nl), recs in groups.items():
+        clusters = []
+        for r in sorted(recs, key=lambda r: -r["edition"]):
+            tt = title_tokens(r["title"])
+            best = None
+            for c in clusters:
+                if r["edition"] in c["eds"]:
+                    continue
+                inter = len(tt & c["tok"])
+                sim = inter / max(1, len(tt | c["tok"]))
+                if (sim >= 0.5 and inter >= 2 or norm(r["title"]) == c["nt"]) and agree(r["vals"], {p: v for p, (v, e) in c["points"].items()}):
+                    if not best or sim > best[0]:
+                        best = (sim, c)
+            if best:
+                c = best[1]
+            else:
+                c = {"title": r["title"], "label": r["label"], "table": r["table"], "edition": r["edition"],
+                     "nt": norm(r["title"]), "tok": tt, "eds": set(), "points": {}}
+                clusters.append(c)
+            c["eds"].add(r["edition"])
+            for p, v in r["vals"].items():
+                if p not in c["points"] or r["edition"] > c["points"][p][1]:
+                    c["points"][p] = (v, r["edition"])
+        for c in clusters:
+            out[f"{ch}|{c['nt']}|{nl}"] = c
+    return out
+
+
 def norm(s):
-    s = s.lower()
-    s = re.sub(r"\b(19|20)\d{2}\s*[-–/to ]+\s*(19|20)?\d{2}\b", " ", s)   # drop year ranges in titles
+    s = (s or "").lower().replace("&", " and ")
+    s = re.sub(r"^\s*table\s*[\d.]+[a-z]?\s*[:.\-–]?\s*", " ", s)
+    s = re.sub(r"\b(19|20)\d{2}\s*(?:[-–/]|to)\s*(19|20)?\d{2}\b", " ", s)
     s = re.sub(r"\b(19|20)\d{2}\b", " ", s)
+    s = re.sub(r"\([^)]*\)", " ", s)
     s = re.sub(r"[^a-z0-9]+", " ", s)
+    s = re.sub(r"\b(the|of|and|by|in|for|a)\b", " ", s)
     return " ".join(s.split())
 
 
+def table_files(cache):
+    for f in sorted(cache.glob("*/*")):
+        if f.suffix.lower() in (".xlsx", ".xls", ".htm") and ".sheet" not in f.name and f.parent.name.isdigit():
+            yield f
+
+
 def build(cache, out_dir, report):
-    files = sorted(cache.glob("*/*.xls*"))
     meta = json.loads((cache / "meta.json").read_text()) if (cache / "meta.json").exists() else {}
-    merged = {}                                    # key -> series record
-    for f in files:
+    merged, layouts = {}, {}
+    for f in table_files(cache):
         edition, tid = int(f.parent.name), f.stem
         info = meta.get(str(edition), {}).get(tid, {})
         try:
-            sheets = list(read_grids(f))
+            grids = list(read_grids(f))
         except Exception as e:
             report["failed"].append({"edition": edition, "table": tid, "reason": f"unreadable: {e.__class__.__name__}"})
             continue
-        got = 0
-        for sheet, grid in sheets:
-            title = table_title(grid, info.get("page_title") or f"Table {tid}")
-            for label, vals in extract(grid):
-                key = norm(title) + "|" + norm(label)
-                rec = merged.setdefault(key, {"title": title, "label": label, "table": tid, "edition": edition,
-                                              "chapter": tid.split(".")[0], "points": {}})
-                if edition >= rec["edition"]:          # newest edition names the series
-                    rec.update(title=title, label=label, table=tid, edition=edition, chapter=tid.split(".")[0])
+        got, kinds = 0, set()
+        for grid in grids:
+            page = info.get("page_title", "") if is_english(info.get("page_title", "")) else ""
+            st = sheet_title(grid)
+            title = st if len(st.split()) >= 2 else (page if len(page.split()) >= 3 else (st or page or f"Table {tid}"))
+            kind, series = extract(grid, title)
+            kinds.add(kind)
+            for label, vals in series:
+                key = (edition, norm(title), norm(label))
+                rec = merged.setdefault(key, {"title": title, "label": label, "table": tid, "edition": edition, "vals": {}})
                 for p, v in vals.items():
-                    old = rec["points"].get(p)
-                    if old is None or edition > old[1]:
-                        rec["points"][p] = (v, edition)
+                    rec["vals"].setdefault(p, v)
                 got += 1
-        if not got:
-            report["failed"].append({"edition": edition, "table": tid, "reason": "no year axis found (cross-section or monthly layout)"})
-        else:
+        for k in kinds:
+            layouts[k] = layouts.get(k, 0) + 1
+        if got:
             report["parsed"] += 1
+        else:
+            report["failed"].append({"edition": edition, "table": tid,
+                                     "reason": "no data found (" + ", ".join(sorted(kinds)) + ")"})
+    report["layouts"] = layouts
+    merged = cluster(merged)
 
     series_dir = out_dir / "series"
     series_dir.mkdir(parents=True, exist_ok=True)
-    catalog, rows = [], []
+    keep, catalog, rows = set(), [], []
     for key, rec in merged.items():
         if len(rec["points"]) < 2:
             continue
         sid = hashlib.sha1(key.encode()).hexdigest()[:10]
+        keep.add(sid)
         pts = sorted(rec["points"].items())
+        freq = "Monthly" if all(len(p) == 7 and p[4] == "-" for p, _ in pts) else "Annual"
         doc = {"id": sid, "title": rec["title"], "label": rec["label"], "table": rec["table"],
-               "chapter": rec["chapter"], "latest_edition": rec["edition"],
-               "source": f"Maldives Bureau of Statistics, Statistical Yearbook (table {rec['table']}, {rec['edition']} edition and earlier editions)",
+               "chapter": rec["table"].split(".")[0], "frequency": freq, "latest_edition": rec["edition"],
+               "source": f"Maldives Bureau of Statistics, Statistical Yearbook {rec['edition']}, Table {rec['table']} (earlier years from earlier editions)",
                "data": [{"period": p, "value": v, "edition": e} for p, (v, e) in pts]}
         path = series_dir / f"{sid}.json"
         new = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if not path.exists() or path.read_text(encoding="utf-8") != new:
             path.write_text(new, encoding="utf-8")
             report["changed"] += 1
-        catalog.append({k: doc[k] for k in ("id", "title", "label", "table", "chapter", "latest_edition")}
+        catalog.append({k: doc[k] for k in ("id", "title", "label", "table", "chapter", "frequency", "latest_edition")}
                        | {"first": pts[0][0], "last": pts[-1][0], "n": len(pts),
                           "editions": sorted({e for _, (_, e) in pts})})
         rows += [(sid, rec["table"], rec["title"], rec["label"], p, v, e) for p, (v, e) in pts]
+    for old in series_dir.glob("*.json"):                     # remove series that no longer exist
+        if old.stem not in keep:
+            old.unlink()
+            report["changed"] += 1
     catalog.sort(key=lambda c: (int(c["chapter"]) if c["chapter"].isdigit() else 99, c["table"], c["label"]))
     (out_dir / "catalog.json").write_text(json.dumps({"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                                       "series": catalog}, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -323,7 +733,28 @@ def build(cache, out_dir, report):
         w.writerow(["series_id", "table", "title", "label", "period", "value", "edition"])
         w.writerows(rows)
     report["series"] = len(catalog)
+    report["multi_edition_series"] = sum(1 for c in catalog if len(c["editions"]) > 1)
     return catalog
+
+
+def save_samples(cache, report, dest, n):
+    """Copy a few raw files per edition (some that failed, some that worked) for inspection."""
+    dest = Path(dest)
+    if dest.exists():
+        shutil.rmtree(dest)
+    failed = {(f["edition"], f["table"]) for f in report["failed"]}
+    rnd = random.Random(42)
+    by_ed = {}
+    for f in table_files(cache):
+        by_ed.setdefault(int(f.parent.name), []).append(f)
+    for ed, files in by_ed.items():
+        bad = [f for f in files if (ed, f.stem) in failed]
+        good = [f for f in files if (ed, f.stem) not in failed]
+        for f in rnd.sample(bad, min(n, len(bad))) + rnd.sample(good, min(n, len(good))):
+            (dest / str(ed)).mkdir(parents=True, exist_ok=True)
+            for g in [f] + sorted(f.parent.glob(f"{f.stem}.sheet*.htm")):
+                if g.stat().st_size < 3_000_000:
+                    shutil.copy2(g, dest / str(ed) / g.name)
 
 
 # ----------------------------------------------------------------------------- main
@@ -332,18 +763,21 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cache", type=Path, default=here.parent / ".cache" / "yearbook")
     ap.add_argument("--out", type=Path, default=here.parent / "public" / "data" / "mbs")
-    ap.add_argument("--editions", type=int, nargs="*", help="only these editions (default: all)")
-    ap.add_argument("--offline", action="store_true", help="don't download, rebuild from cache")
+    ap.add_argument("--editions", type=int, nargs="*")
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--samples", nargs=2, metavar=("DIR", "N"), help="copy N failed + N parsed raw files per edition to DIR")
     args = ap.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     args.out.mkdir(parents=True, exist_ok=True)
     meta_path = args.cache / "meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    if meta.get("_crawler") != CRAWLER_VERSION:
+        meta = {k: v for k, v in meta.items() if k == "_crawler"}   # new crawler: recrawl every edition
+        meta["_crawler"] = CRAWLER_VERSION
     report = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "editions": {}, "parsed": 0, "changed": 0, "failed": []}
 
     if not args.offline:
-        # pick up editions added after this script was written (e.g. 2027)
         idx = fetch(INDEX_URL) or ""
         for y in set(int(m) for m in re.findall(r"/yearbook/(20\d{2})/?", idx)):
             EDITIONS.setdefault(y, f"{BASE}/yearbook/{y}/")
@@ -351,35 +785,39 @@ def main():
         for ed in sorted(args.editions or EDITIONS, reverse=True):
             known = meta.get(str(ed), {})
             if known and ed not in newest:
-                report["editions"][ed] = {"tables": len(known), "note": "cached (older edition, not rechecked)"}
+                report["editions"][ed] = {"tables": len(known), "note": "cached"}
                 continue
-            print(f"Edition {ed}: crawling {EDITIONS[ed]}")
-            tables = find_tables(ed, EDITIONS[ed])
+            print(f"Edition {ed}: crawling {EDITIONS[ed]}", flush=True)
+            tables = find_tables(EDITIONS[ed])
             new = 0
             for tid, t in sorted(tables.items()):
-                ext = t["url"].rsplit(".", 1)[-1].lower()
-                dest = args.cache / str(ed) / f"{tid}.{ext}"
-                if dest.exists() and known.get(tid, {}).get("url") == t["url"]:
-                    continue                                  # same file as last time
-                data = fetch(t["url"], binary=True)
-                if data and data[:2] in (b"PK", b"\xd0\xcf"):  # real xlsx / xls, not an error page
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    for old in dest.parent.glob(f"{tid}.xls*"):
-                        old.unlink()
-                    dest.write_bytes(data)
+                dest = args.cache / str(ed) / f"{tid}.{t['ext']}"
+                if dest.exists() and dest.stat().st_size > 0 and (known.get(tid, {}).get("url") == t["url"] or ed not in newest):
+                    continue                                  # already downloaded (older editions never change)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                for old in dest.parent.glob(f"{tid}.*"):
+                    old.unlink()
+                if download_table(t, dest):
                     new += 1
                 else:
-                    report["failed"].append({"edition": ed, "table": tid, "reason": "download failed or not a spreadsheet"})
+                    report["failed"].append({"edition": ed, "table": tid, "reason": "download failed or not a table"})
             meta[str(ed)] = tables
             report["editions"][ed] = {"tables": len(tables), "downloaded": new}
-            print(f"  {len(tables)} tables found, {new} new or changed files")
+            print(f"  {len(tables)} tables found, {new} new or changed files", flush=True)
             meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 
     build(args.cache, args.out, report)
+    report["failed_by_reason"] = {}
+    for f in report["failed"]:
+        r = f["reason"].split(" (")[0]
+        report["failed_by_reason"][r] = report["failed_by_reason"].get(r, 0) + 1
     (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Done: {report['series']} series from {report['parsed']} tables; "
-          f"{len(report['failed'])} tables need attention (see report.json); {report['changed']} series files changed.")
-    gh = __import__("os").environ.get("GITHUB_OUTPUT")
+    if args.samples:
+        save_samples(args.cache, report, args.samples[0], int(args.samples[1]))
+    print(f"Done: {report['series']} series ({report['multi_edition_series']} span several editions) "
+          f"from {report['parsed']} tables; {len(report['failed'])} tables need attention; "
+          f"{report['changed']} series files changed. Layouts: {report.get('layouts')}")
+    gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
         with open(gh, "a") as fh:
             fh.write(f"changed={'true' if report['changed'] else 'false'}\n")
