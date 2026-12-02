@@ -726,6 +726,55 @@ CURATED = {"Geography": geography, "Environment": environment, "Population": pop
            "National Accounts": national_accounts, "Public Finance": public_finance}
 
 
+# ------------------------------------------------------------------------------------------- natural order
+SEXES = ["both sexes", "male", "female", "not stated"]
+
+
+def is_total(n):
+    return bool(re.match(r"(all$|all |both sexes$|total)", (n or "").lower()))
+
+
+def age_key(n):
+    """sort key for age groups: days (infants) under "Under 1 year", then years youngest to oldest"""
+    k = (n or "").lower()
+    m = re.match(r"(less than |under )?(\d+)(?:\s*[-–]\s*(\d+))?\s*(days?|months?)", k)
+    if m:
+        return (1, 0 if m.group(1) else int(m.group(2)))
+    if re.match(r"(under|less than) 1 year", k):
+        return (1, -1)
+    m = re.match(r"(under |less than )?(\d+)", k)
+    if m:
+        return (2, -1 if m.group(1) else int(m.group(2)))
+    return None
+
+
+def natural_order(items, first_seen):
+    """totals first, sexes in the usual order, age groups youngest to oldest, 'not stated' and 'other' last,
+    everything else in the order the source tables give it"""
+    def key(n):
+        low = n.lower()
+        if is_total(n):
+            return (0,)
+        if low in SEXES[:3]:
+            return (1, SEXES.index(low))
+        if re.match(r"(not stated|others?$|other )", low):
+            return (8, first_seen.get(n, 0))
+        a = age_key(n)
+        if a:
+            return (2,) + a
+        return (5, first_seen.get(n, 0))
+    return sorted(items, key=key)
+
+
+def natural_levels(order):
+    """with a total present: the total at level 0, the rest at 1, infant age bands (days) at 2 under 'Under 1 year'"""
+    if not any(is_total(n) for n in order) or len(order) < 2:
+        return {}
+    under1 = any(age_key(n) == (1, -1) for n in order)
+    return {n: 0 if is_total(n) else 2 if under1 and (age_key(n) or (0,))[0] == 1 and age_key(n) != (1, -1) else 1
+            for n in order}
+
+
 # ------------------------------------------------------------------------------------------- engine
 def curate(theme, docs):
     """docs: raw harvested series of this theme. Returns (series list, report).
@@ -734,8 +783,13 @@ def curate(theme, docs):
     sources = defaultdict(lambda: defaultdict(int))
     report = {"raw_series": len(docs), "used": 0, "skipped": defaultdict(int), "conflicts": 0, "conflict_examples": []}
 
+    first_seen = defaultdict(dict)                    # (key, dim) -> item -> position it first appeared
+
     def put(key, d, kind, place, item, item2=None):
         report["used"] += 1
+        for dim, it in ((1, item), (2, item2)):
+            if it is not None:
+                first_seen[(key, dim)].setdefault(it, len(first_seen[(key, dim)]))
         if d.get("table_source"):
             sources[key][fix_source(d["table_source"])] += 1
         atoll, island = place if place else (None, None)
@@ -769,8 +823,15 @@ def curate(theme, docs):
         if not values.get(key):
             continue
         src = max(sources[key].items(), key=lambda kv: kv[1])[0] if sources.get(key) else default_source
-        out.append(dict(spec, key=key, theme=theme, source=src,
-                        obs=sorted(values[key], key=lambda o: (o[1] or "", o[2] or "", o[3] or "", o[4] or "", o[0]))))
+        s = dict(spec, key=key, theme=theme, source=src,
+                 obs=sorted(values[key], key=lambda o: (o[1] or "", o[2] or "", o[3] or "", o[4] or "", o[0])))
+        # breakdowns without a set order (e.g. the industry tree, the MMA's own order) get a natural one
+        if not s.get("order"):
+            s["order"] = natural_order(list(first_seen[(key, 1)]), first_seen[(key, 1)])
+            s.setdefault("levels", natural_levels(s["order"]))
+        if not s.get("order2"):
+            s["order2"] = natural_order(list(first_seen[(key, 2)]), first_seen[(key, 2)])
+        out.append(s)
 
     # a total of 0 deaths (or a 0 rate) for a whole year is an empty column read as zeros: drop that year
     report["zero_years_dropped"] = []

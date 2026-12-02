@@ -641,6 +641,10 @@ def build(data, out, today, ids_path=None, assign=False):
         for n in c.get("order") or []:                     # breakdown items in a set order (e.g. industry tree)
             if n in used and n not in items:
                 items[n] = member(dim, n, tot(n))
+        used2 = {o[4] for o in obs}
+        for n in c.get("order2") or []:                    # second breakdown (e.g. sex) in its order
+            if n in used2 and n not in items2:
+                items2[n] = member(dim2, n, tot(n))
         for per, atoll, isl, mem, mem2, value, ed in obs:
             if ed:
                 eds.add(ed)
