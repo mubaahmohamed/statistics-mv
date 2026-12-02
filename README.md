@@ -123,7 +123,11 @@ reorganised this way one at a time (`scripts/curate.py`):
   monthly fiscal developments kept apart, as their classifications differ), fiscal balance and financing, public and publicly guaranteed debt
   (quarterly, also as % of GDP), claims on central government by instrument and holder, and treasury
   bills by maturity. Percentages the MMA publishes as fractions are shown as percentages. Fiscal data
-  is taken from the MMA only: Yearbook and Data Explorer Portal fiscal tables are left out. The build report lists values where sources disagree, year figures
+  is taken from the MMA only: Yearbook and Data Explorer Portal fiscal tables are left out.
+- Housing & Public Infrastructure: 7 series in 3 categories: building construction in Malé (floor area
+  of buildings authorised, annual from 1999 and monthly, and completed, by residential and
+  non-residential; dwellings authorised and completed), housing loans from the Housing Development
+  Finance Corporation (number and value by loan size) and housing units supplied in Hulhumalé. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

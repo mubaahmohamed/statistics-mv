@@ -19,7 +19,8 @@ from collections import defaultdict
 
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 ATOLL_CODES = ["HA", "HDh", "Sh", "N", "R", "B", "Lh", "K", "AA", "ADh", "V", "M", "F", "Dh", "Th", "L", "GA", "GDh", "Gn", "S"]
-SOURCE_FIX = [(r"\bDissaster\b", "Disaster"), (r"\bOfffices\b", "Offices"), (r"\s+", " ")]
+SOURCE_FIX = [(r"\bDissaster\b", "Disaster"), (r"\bOfffices\b", "Offices"), (r'Male"', "Male'"),
+              (r"\bMunicipalty\b", "Municipality"), (r"\s+", " ")]
 
 
 def fix_source(s):
@@ -722,7 +723,74 @@ def public_finance(docs, put, report):
     return defs, "Ministry of Finance and Planning"
 
 
+# ------------------------------------------------------------------------------------------- Housing
+HOU_SERIES = {
+    "auth_area": dict(name="Floor area of buildings authorised for construction", unit="square metres",
+                      category="Building construction in Malé", dim="Type of building", year_value="total"),
+    "auth_dwell": dict(name="Dwellings in buildings authorised for construction", unit="dwellings",
+                       category="Building construction in Malé"),
+    "done_area": dict(name="Floor area of buildings completed", unit="square metres",
+                      category="Building construction in Malé", dim="Type of building"),
+    "done_dwell": dict(name="Dwellings in buildings completed", unit="dwellings", category="Building construction in Malé"),
+    "loans_n": dict(name="Housing loans provided", unit="loans", category="Housing finance", dim="Loan size"),
+    "loans_v": dict(name="Value of housing loans provided", unit="MVR million", category="Housing finance",
+                    dim="Loan size"),
+    "hulhumale": dict(name="Housing units supplied in Hulhumalé", unit="housing units", category="Housing supply"),
+}
+
+
+def housing(docs, put, report):
+    mill = lambda d: dict(d, data=[dict(p, value=p["value"] / 1e6) for p in d.get("data", []) if p.get("value") is not None])
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        lab = " › ".join(parts).lower()
+        last = parts[-1].lower() if parts else ""
+        if "buildings authorised for construction and completed" in title:
+            done = "completed" in lab
+            if done or "authori" in lab or "2010" in title:       # the 2010 edition's columns are the authorised ones
+                key = "done" if done else "auth"
+                if "dwelling" in last:
+                    put(key + "_dwell", d, "A", ("MLE", None), None)
+                elif "non- residential" in last or "non-residential" in last:
+                    put(key + "_area", d, "A", ("MLE", None), "Non-residential")
+                elif last == "residential":
+                    put(key + "_area", d, "A", ("MLE", None), "Residential")
+                elif "floor area" in last or last in ("authorized buildings", "authorised buildings", "completed buildings"):
+                    put(key + "_area", d, "A", ("MLE", None), "All buildings")
+                else:
+                    report["skipped"]["buildings table: other column"] += 1
+            else:
+                report["skipped"]["buildings table: other column"] += 1
+        elif "area of buildings authorised for construction by month" in title:
+            if d.get("frequency") == "Monthly":
+                put("auth_area", d, "M", ("MLE", None), "All buildings")
+            else:
+                put("auth_area", d, "A", ("MLE", None), "All buildings")
+        elif "housing finance/loans provided" in title:
+            size = "All loans" if last == "total" else "MVR 1 million and over" if "plus" in last else \
+                "Under MVR 1 million" if "<" in last else None
+            if not size:
+                report["skipped"]["housing loans: other column"] += 1
+            elif lab.startswith("no."):
+                put("loans_n", d, "A", None, size)
+            else:
+                put("loans_v", mill(d), "A", None, size)            # published in rufiyaa
+        elif "supply of housing units in hulhumale" in title:
+            if last == "number":
+                put("hulhumale", d, "A", ("MLE", "Hulhumaale"), None)
+            else:
+                report["skipped"]["Hulhumalé housing: downpayments, area and rent columns (mixed units)"] += 1
+        elif "road projects" in title:
+            report["skipped"]["road projects (one-off project list)"] += 1
+        else:
+            report["skipped"]["not a known table"] += 1
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in HOU_SERIES.items()}, None
+
+
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
+           "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
 
 
