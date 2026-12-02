@@ -540,8 +540,12 @@ def title_year(title):
 ATOLL_CODE_RE = re.compile(r"^\s*(ha|hdh|sh|n|r|b|lh|k|aa|adh|v|m|f|dh|th|l|ga|gdh|gn|s|rep)\s*\.?\s*$", re.I)
 
 
+# Age groups and other numeric ranges ("15 - 19", "65+", "0-4", "100 and over") have no letters but are real rows
+RANGE_RE = re.compile(r"^\s*\d{1,3}\s*(?:[-–—]\s*\d{1,3}|\+|\s*(?:&|and)\s*(?:over|above|older))\s*(?:years?|yrs?)?\s*$", re.I)
+
+
 def good_label(t):
-    if t and ATOLL_CODE_RE.match(t):
+    if t and (ATOLL_CODE_RE.match(t) or RANGE_RE.match(t)):
         return True
     return bool(t) and is_english(t) and not FOOTNOTE_RE.match(t) and len(t) <= 150
 
