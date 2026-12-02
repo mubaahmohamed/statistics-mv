@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T16:30:10+00:00",
+ "generated_at": "2026-12-02T09:36:03+00:00",
  "editions": {
   "2026": {
    "tables": 239,
@@ -99,8 +99,8 @@
    "edition": 2025
   }
  },
- "parsed": 3410,
- "changed": 10976,
+ "parsed": 3417,
+ "changed": 4799,
  "failed": [
   {
    "edition": 2026,
@@ -859,11 +859,6 @@
   },
   {
    "edition": 2013,
-   "table": "3.6",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2013,
    "table": "4.5",
    "reason": "no data found (single-year)"
   },
@@ -1369,11 +1364,6 @@
   },
   {
    "edition": 2019,
-   "table": "3.6",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2019,
    "table": "6.1",
    "reason": "no data found (too-large)"
   },
@@ -1664,11 +1654,6 @@
   },
   {
    "edition": 2021,
-   "table": "3.6a",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2021,
    "table": "5.4",
    "reason": "no data found (too-large)"
   },
@@ -1791,11 +1776,6 @@
    "edition": 2022,
    "table": "3.3",
    "reason": "no data found (too-large)"
-  },
-  {
-   "edition": 2022,
-   "table": "3.6a",
-   "reason": "no data found (single-year)"
   },
   {
    "edition": 2022,
@@ -1981,11 +1961,6 @@
    "edition": 2023,
    "table": "3.2",
    "reason": "no data found (years-down)"
-  },
-  {
-   "edition": 2023,
-   "table": "3.6a",
-   "reason": "no data found (single-year)"
   },
   {
    "edition": 2023,
@@ -2196,11 +2171,6 @@
    "edition": 2024,
    "table": "3.3",
    "reason": "no data found (too-large)"
-  },
-  {
-   "edition": 2024,
-   "table": "3.6",
-   "reason": "no data found (single-year)"
   },
   {
    "edition": 2024,
@@ -2520,11 +2490,6 @@
   {
    "edition": 2026,
    "table": "3.5",
-   "reason": "no data found (single-year)"
-  },
-  {
-   "edition": 2026,
-   "table": "3.8a",
    "reason": "no data found (single-year)"
   },
   {
@@ -2851,11 +2816,11 @@
   "too-large": 251,
   "empty": 4
  },
- "archive_series": 3050,
- "series": 67432,
- "multi_edition_series": 58130,
+ "archive_series": 3281,
+ "series": 69408,
+ "multi_edition_series": 59505,
  "failed_by_reason": {
   "download failed or not a table": 5,
-  "no data found": 543
+  "no data found": 536
  }
 }
