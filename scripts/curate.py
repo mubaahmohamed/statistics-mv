@@ -1140,10 +1140,193 @@ def education(docs, put, report):
             for k, v in EDU_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Health
+HEA_SERIES = {
+    "cases": dict(name="Reported cases of selected diseases", unit="cases", category="Diseases", dim="Disease",
+                  dim2="Age"),
+    "tb": dict(name="Tuberculosis cases", unit="cases", category="Diseases", dim="Status", dim2="Sex"),
+    "tb_age": dict(name="Tuberculosis cases by age group", unit="cases", category="Diseases", dim="Age group",
+                   dim2="Status"),
+    "filaria": dict(name="Filaria cases", unit="cases", category="Diseases", dim="Status", dim2="Sex"),
+    "thal": dict(name="Thalassaemia patients", unit="persons", category="Diseases", dim="Group"),
+    "thal_age": dict(name="Registered thalassaemia cases by age group", unit="persons", category="Diseases",
+                     dim="Age group", dim2="Sex"),
+    "thal_screen": dict(name="Persons screened for thalassaemia", unit="persons", category="Diseases"),
+    "thal_result": dict(name="Thalassaemia screening results", unit="% of persons screened", category="Diseases",
+                        dim="Result"),
+    "drug": dict(name="Drug abuse cases reported", unit="cases", category="Drug abuse", dim="Age group"),
+    "drug_arrest": dict(name="Arrests in drug abuse cases", unit="arrests", category="Drug abuse", dim="Age group"),
+    "staff": dict(name="Health personnel", unit="persons", category="Health workforce", dim="Category",
+                  dim2="Sex"),
+    "staff_origin": dict(name="Health personnel by origin", unit="persons", category="Health workforce",
+                         dim="Category", dim2="Origin"),
+    "inpat": dict(name="Hospital in-patients", unit="patients", category="Hospital services", dim="Hospital"),
+    "inpat_days": dict(name="In-patient days", unit="days", category="Hospital services", dim="Hospital"),
+    "stay": dict(name="Average length of hospital stay", unit="days", category="Hospital services", dim="Hospital"),
+    "occupancy": dict(name="Bed occupancy rate", unit="%", category="Hospital services", dim="Hospital"),
+    "outpat": dict(name="Hospital out-patients", unit="patients", category="Hospital services", dim="Hospital"),
+    "beds": dict(name="Inpatient beds", unit="beds", category="Hospital services", dim="Facility"),
+    "op_spec": dict(name="Out-patients at IGMH by speciality", unit="patients", category="Hospital services",
+                    dim="Speciality", dim2="Sex"),
+    "ip_spec": dict(name="In-patients at IGMH by speciality", unit="patients", category="Hospital services",
+                    dim="Speciality", dim2="Sex"),
+    "surgery": dict(name="Patients undergoing surgery at IGMH", unit="patients", category="Hospital services",
+                    dim="Type of surgery"),
+    "surgery_age": dict(name="Patients undergoing surgery at IGMH by age group", unit="patients",
+                        category="Hospital services", dim="Age group"),
+    "dental": dict(name="Dental services at IGMH", unit="services", category="Hospital services", dim="Service"),
+    "dhamana": dict(name="Out-patient services at Dhamana Veshi", unit="services", category="Hospital services",
+                    dim="Service"),
+    "vaccine": dict(name="Vaccine doses given", unit="doses", category="Immunisation and family planning",
+                    dim="Vaccine"),
+    "contra": dict(name="Contraceptive user rate", unit="%", category="Immunisation and family planning", dim2="Sex"),
+}
+VACCINES = [(r"polio", "Polio (OPV)"), (r"dipth|diphth|dpt", "DPT"), (r"tetanus", "Tetanus toxoid"),
+            (r"mmr", "MMR"), (r"measles", "Measles"), (r"hepatitis", "Hepatitis B"), (r"bacillus|guerin|bcg", "BCG")]
+
+
+def clean(t):
+    """drop footnote markers ('General OPD1_/', 'Relapse Cases *') and tidy case"""
+    t = re.sub(r"\d*_/|\s*\*+\s*$", "", t or "").strip()
+    return title_name(t)
+
+
+def health(docs, put, report):
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.match(r"(?i)table\s*[\d.]+\s*:|age groups$|locality$|sex$|type of operation$|"
+                                                   r"in percent$|categories of health personnel$", p)]
+        if re.search(r"column \d", " ".join(parts).lower()):
+            report["skipped"]["tables with unreadable column headings (Column N)"] += 1
+            continue
+        if not parts:
+            report["skipped"]["tables read as a single cell"] += 1
+            continue
+        low = [p.lower() for p in parts]
+        last = parts[-1]
+        sx = sex_of(last)
+        if "reported cases by selected diseases by island" in title:
+            report["skipped"]["disease cases by island (island names lost)"] += 1
+        elif "reported cases by selected diseases by locality" in title:
+            if len(parts) == 3 and low[-1] in ("under 5 years", "above 5 years"):
+                place = ("ATL", None) if low[0] == "atoll" else place_of(parts[0])
+                if place:
+                    put("cases", d, "A", place, title_name(parts[1]), "Under 5" if "under" in low[-1] else "5 and over")
+            else:
+                report["skipped"]["disease cases: rows without a disease"] += 1
+        elif "tuberculosis cases by sex" in title:
+            if len(parts) == 2 and sex_of(parts[0]):
+                st = re.sub(r"^[\d.]+\s*", "", parts[1])
+                put("tb", d, "A", None, clean(st), sex_of(parts[0]))
+        elif "tuberculosis" in title and "age group" in title:
+            st = ("Newly detected" if "newly detected" in title else "Under treatment" if "under treatment" in title else
+                  "Released from control" if "released" in title else "Deaths" if "mortality" in title else
+                  "All cases" if title.startswith("tuberculosis cases, by age") else None)
+            if st:
+                age = "All ages" if low[-1] in ("total", "all ages") else age_of(last)
+                put("tb_age", d, "A", None, age, st)
+        elif "registered cases of filaria" in title:
+            if len(parts) == 2 and sex_of(parts[0]):
+                put("filaria", d, "A", None, clean(parts[1]), sex_of(parts[0]))
+        elif "registered thalassaemia cases by age group" in title:
+            if len(parts) == 2:
+                age = "All ages" if low[-1] == "total" else "Under 1 year" if "less than 1" in low[-1] else age_of(last)
+                put("thal_age", d, "A", None, age, sex_of(parts[0]) or "Both sexes")
+        elif "registered thalassaemia cases in male' and atolls" in title or "persons screened for thalassaemia" in title:
+            k = low[-1]
+            if "number screened" in k:
+                put("thal_screen", d, "A", None, None)
+            elif "(%)" in k:
+                put("thal_result", d, "A", None, re.sub(r"\s*\(%\)", "", last).replace(" - ", "-"))
+            elif k in ("number of cases registered", "total new cases", "number of thalassaemics taking treatment",
+                       "total deaths"):
+                put("thal", d, "A", None, {"number of cases registered": "All registered cases",
+                                            "total new cases": "New cases",
+                                            "number of thalassaemics taking treatment": "Taking treatment",
+                                            "total deaths": "Deaths"}[k])
+            else:
+                report["skipped"]["thalassaemia: breakdowns without a heading"] += 1
+        elif "drug abuse cases" in title:
+            age = "All ages" if low[-1] == "total" else "Not stated" if "not stated" in low[-1] else \
+                "Under 16" if "under 16" in low[-1] else "40 and over" if low[-1] == "40+" else age_of(last)
+            put("drug_arrest" if "arrests" in title else "drug", d, "A", None, age)
+        elif "distribution of medical staff" in title:
+            if len(parts) == 2 and sx:
+                put("staff", d, "A", ("MV", None), clean(parts[0]).replace("Total", "All health personnel"), sx)
+            elif len(parts) == 3 and sx and place_of(parts[1]):
+                cat = "All health personnel" if low[0] == "total" else clean(parts[0])
+                put("staff", d, "A", place_of(parts[1]), cat, sx)
+        elif "health personnel by locals and expatriates" in title:
+            origin = {"total": "All", "local": "Locals", "locals": "Locals", "expat": "Expatriates",
+                      "expatriates": "Expatriates"}.get(low[-1])
+            cat = clean(parts[0]).replace("Pharmacists / Pharmacy Asst.", "Pharmacists and pharmacy assistants")
+            cat = "All health personnel" if cat.lower() == "total" else cat
+            if origin and (len(parts) == 2 or (len(parts) == 3 and low[1] == "total")):
+                put("staff_origin", d, "A", None, cat, origin)
+        elif "in - patient health care in indira gandhi" in title:
+            hosp = "Villingili Health Centre" if "villingili" in " ".join(low) else "IGMH"
+            k = low[-1]
+            key = ("inpat" if k == "in-patients" else "inpat_days" if k == "in-patient days" else
+                   "stay" if "duration of stay" in k else "occupancy" if "occupancy" in k else
+                   "outpat" if k == "out-patients" else "beds" if "beds" in k else None)
+            if key:
+                put(key, d, "A", ("MLE", None), hosp)
+        elif "out- patient flow, inpatient flow and bed occupancy" in title:
+            report["skipped"]["government hospitals flow 2010-2014 (rows unclear)"] += 1
+        elif "inpatient beds in health facilities" in title:
+            name = parts[0].strip()
+            k = name.lower()
+            place = place_of(name) if not re.search(r"hosp|igmh|gmh|medica|dhamana|imdc|adk", k) else None
+            if k in ("total public", "total private"):
+                put("beds", d, "A", ("MV", None), "Public" if "public" in k else "Private")
+            elif k in ("male'", "atolls"):
+                put("beds", d, "A", ("MLE", None) if k == "male'" else ("ATL", None), "All facilities")
+            elif place:
+                put("beds", d, "A", place, "All facilities")
+            else:
+                put("beds", d, "A", ("MLE", None) if k not in ("imdc (addu)",) else ("S", None), title_name(name))
+        elif "outpatients by speciality and sex" in title or "inpatients by speciality and sex" in title:
+            spec = [p for p in parts[:-1] if p.lower() not in ("outpatients", "inpatients")]
+            if spec and sx:
+                put("op_spec" if "outpatients" in title else "ip_spec", d, "A", ("MLE", None), clean(spec[-1]), sx)
+        elif "patients by type of surgical intervention" in title:
+            put("surgery", d, "A", ("MLE", None), "All types" if low[-1] == "all parts" else clean(last))
+        elif "surgical intervention by age group" in title:
+            age = "All ages" if low[-1] == "all ages" else "Not stated" if "not stated" in low[-1] else age_of(last)
+            put("surgery_age", d, "A", ("MLE", None), age)
+        elif "dental care services" in title:
+            svc = clean(last)
+            if len(parts) == 2:
+                svc = f"{svc} ({'orthodontist' if 'ortho' in low[0] else 'dental lab' if 'lab' in low[0] else 'surgery'})" \
+                    if svc.lower() in ("radiographs", "others", "extractions", "total number of patients consulted") else svc
+            put("dental", d, "A", ("MLE", None), svc)
+        elif "out - patient health care in dhamana veshi" in title:
+            put("dhamana", d, "A", ("MLE", None), clean(last))
+        elif "estimated immunization coverage" in title:
+            vac = next((n for pat, n in VACCINES if re.search(pat, " ".join(low))), None)
+            place = ("MV", None) if low[0] == "children vaccinated" else place_of(parts[0])
+            if vac and place:
+                put("vaccine", d, "A", place, vac)
+            else:
+                report["skipped"]["immunisation: rows without a vaccine"] += 1
+        elif "contraceptive user rate" in title:
+            if len(parts) == 2 and sx and place_of(parts[0]):
+                put("contra", d, "A", place_of(parts[0]), None, sx)
+            elif len(parts) == 1 and place_of(last):
+                put("contra", d, "A", place_of(last), None, "Both sexes")
+            else:
+                report["skipped"]["contraceptive rate: other row"] += 1
+        else:
+            report["skipped"]["other tables (archive flows, leprosy, Malé health centre)"] += 1
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in HEA_SERIES.items()}, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education,
+           "Education": education, "Health": health,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}

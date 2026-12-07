@@ -138,7 +138,14 @@ reorganised this way one at a time (`scripts/curate.py`):
   schools, teachers by training, origin and sex, teachers by level, students per teacher; examinations)
   and 4 Higher Education series (technical education by course and sex, higher education institutions,
   enrolment in universities and colleges, scholarships). Technical education figures copied into
-  several years of the Polytechnic tables are dropped. The build report lists values where sources disagree, year figures
+  several years of the Polytechnic tables are dropped.
+- Health: 26 series in 5 categories: diseases (reported cases of selected diseases by atoll and age,
+  tuberculosis by status, sex and age, filaria, thalassaemia patients, cases by age, screening and
+  results), drug abuse (cases and arrests by age group), health workforce (personnel by category, sex
+  and locality; by origin), hospital services (IGMH in-patients, in-patient days, length of stay, bed
+  occupancy, out-patients, beds, out- and in-patients by speciality and sex, surgery by type and age,
+  dental services, Dhamana Veshi services) and immunisation and family planning (vaccine doses by atoll,
+  contraceptive user rate). Disease cases by island (island names lost) and Column N tables are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:
