@@ -1151,6 +1151,13 @@ CURATED = {"Geography": geography, "Environment": environment, "Population": pop
 
 # ------------------------------------------------------------------------------------------- natural order
 SEXES = ["both sexes", "male", "female", "not stated"]
+# known lists that have their own order (school levels, types of school and teacher, exam results, ...)
+KNOWN_ORDER = [n.lower() for n in [
+    "Pre-primary", "Primary (grades 1-7)", "Lower secondary (grades 8-10)", "Higher secondary (grades 11-12)",
+    "Special classes", "Government", "Private", "Community", "Trained", "Untrained", "Local", "Expatriate",
+    "Sat", "Passed", "Permanent", "Contract", "Maldivians", "Foreigners", "Resident Maldivians",
+    "Resident foreigners", "In the Maldives", "Overseas", "Residential", "Non-residential",
+    "Secondary (O'level)", "Higher secondary", "A'level", "Diploma", "Degree", "MBBS", "Masters", "PhD"]]
 
 
 def is_total(n):
@@ -1180,6 +1187,8 @@ def natural_order(items, first_seen):
             return (0,)
         if low in SEXES[:3]:
             return (1, SEXES.index(low))
+        if low in KNOWN_ORDER:
+            return (3, KNOWN_ORDER.index(low))
         if re.match(r"(not stated|others?$|other )", low):
             return (8, first_seen.get(n, 0))
         a = age_key(n)
