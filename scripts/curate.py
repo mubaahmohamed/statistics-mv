@@ -1188,6 +1188,7 @@ VACCINES = [(r"polio", "Polio (OPV)"), (r"dipth|diphth|dpt", "DPT"), (r"tetanus"
 def clean(t):
     """drop footnote markers ('General OPD1_/', 'Relapse Cases *') and tidy case"""
     t = re.sub(r"\d*_/|\s*\*+\s*$", "", t or "").strip()
+    t = re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", t))
     return title_name(t)
 
 
@@ -1411,6 +1412,9 @@ def curate(theme, docs):
         for p in d.get("data", []):
             per, v = str(p["period"]), p.get("value")
             if v is None:
+                continue
+            if re.fullmatch(r"(19|20)\d\d", per[:4]) and v == int(per[:4]) and re.fullmatch(r"\d{4}.*", per):
+                report["year_read_as_value"] = report.get("year_read_as_value", 0) + 1   # header row read as data
                 continue
             if isinstance(kind, tuple):
                 per = f"{per[:4]}-{kind[1]:02d}"
