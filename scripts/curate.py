@@ -45,9 +45,12 @@ def place_of(t):
     for c in ATOLL_CODES:
         if k == c.lower():
             return (c, None)
+    if re.match(r"(republic|maldives)\b", k):                  # "Republic 1_/"
+        return ("MV", None)
     m = re.search(r"\(([A-Za-z.® ]+)\)\s*$", t or "")
     if m:
         code = m.group(1).replace(".", "").replace(" ", "").replace("®", "R").lower()
+        code = {"d": "dh", "a": "aa"}.get(code, code)            # "South Nilandhe Atoll (D)", "Ari Atoll (A)"
         return next(((c, None) for c in ATOLL_CODES if c.lower() == code), None)
     return None
 
@@ -259,7 +262,7 @@ POP_SERIES = {
 
 def sex_of(t):
     k = re.sub(r"[^a-z ]", "", (t or "").lower()).strip()
-    if k in ("both sexes", "both sex", "total", "both"):
+    if k in ("both sexes", "both sex", "bothe sex", "total", "both"):
         return "Both sexes"
     if k in ("male", "males"):
         return "Male"
@@ -789,7 +792,359 @@ def housing(docs, put, report):
             for k, v in HOU_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Employment
+EMP_SERIES = {
+    "civil": dict(name="Civil servants", unit="persons", category="Civil service", dim2="Sex"),
+    "civil_rank": dict(name="Civil servants by job rank", unit="persons", category="Civil service", dim="Job rank",
+                       dim2="Sex"),
+    "civil_occ": dict(name="Civil servants by occupation", unit="persons", category="Civil service",
+                      dim="Occupation", dim2="Sex"),
+    "civil_nat": dict(name="Civil servants by nationality", unit="persons", category="Civil service",
+                      dim="Nationality", dim2="Sex"),
+    "civil_sector": dict(name="Civil servants by sector", unit="persons", category="Civil service",
+                         dim="Sector"),
+    "civil_type": dict(name="Civil servants by type of contract", unit="persons", category="Civil service",
+                       dim="Type of contract", dim2="Sex"),
+    "civil_pay": dict(name="Civil servants by basic salary", unit="persons", category="Civil service",
+                      dim="Basic salary (MVR a month)", dim2="Sex"),
+    "political": dict(name="Employment in political posts", unit="persons", category="Civil service", dim2="Sex"),
+    "expat_nat": dict(name="Expatriate employment by nationality", unit="persons", category="Expatriate employment",
+                      dim="Nationality", dim2="Sex"),
+    "expat_ind": dict(name="Expatriate employment by industry", unit="persons", category="Expatriate employment",
+                      dim="Industry", dim2="Sex"),
+    "expat_occ": dict(name="Expatriate employment by occupation", unit="persons", category="Expatriate employment",
+                      dim="Occupation"),
+    "vacancies": dict(name="Job vacancies", unit="jobs", category="Labour market", dim="Sector"),
+    "seekers": dict(name="Job seekers registered", unit="persons", category="Labour market", dim2="Sex"),
+}
+
+
+def title_name(t):
+    """'CIVIL SERVICE 9-1' -> 'Civil Service 9-1'; keeps names already in mixed case"""
+    t = re.sub(r"\s+", " ", (t or "").strip()).strip(" ›")
+    if t.isupper():
+        t = " ".join(w if re.match(r"^[\dA-Z]{1,3}$", w) and not w.isalpha() else w.capitalize() for w in t.split())
+    return t[:1].upper() + t[1:]
+
+
+def loc_of(t):
+    """Republic / Male' / Atolls / an atoll"""
+    return place_of(t)
+
+
+def employment(docs, put, report):
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.match(r"(?i)table\s*[\d.]+\s*:", p) and p.lower() != "job type"]
+        if re.search(r"column \d", " ".join(parts).lower()):
+            report["skipped"]["tables with unreadable column headings (Column N)"] += 1
+            continue
+        last = parts[-1] if parts else ""
+        sx = sex_of(last)
+        if "civil servants by atoll and sex" in title:
+            place = loc_of(parts[0]) if len(parts) == 2 else None
+            if place and sx:
+                put("civil", d, "A", place, None, sx)
+            else:
+                report["skipped"]["civil servants by atoll: 'All atoll' row of 2015"] += 1
+        elif "civil servants classified by age and sex" in title:      # only totals by locality survive
+            if len(parts) == 2 and loc_of(parts[0]) and sx:
+                put("civil", d, "A", loc_of(parts[0]), None, sx)
+        elif "classified by job rank and sex" in title:
+            if len(parts) == 3 and loc_of(parts[1]) and sx:
+                rank = "All job ranks" if parts[0].lower() == "total" else title_name(parts[0])
+                put("civil_rank", d, "A", loc_of(parts[1]), rank, sx)
+            else:
+                report["skipped"]["job rank: other row"] += 1
+        elif "classified by occupation, nationality and sex" in title:
+            if len(parts) == 3 and parts[0].lower() == "total" and sx:
+                nat = {"total": "All civil servants", "locals": "Maldivians", "foreigners": "Foreigners"}.get(parts[1].lower())
+                if nat:
+                    put("civil_nat", d, "A", ("MV", None), nat, sx)
+            else:
+                report["skipped"]["occupation by nationality (occupations are in the occupation series)"] += 1
+        elif "classified by occupation and sex" in title:
+            if len(parts) == 3 and loc_of(parts[1]) and sx:
+                occ = "All occupations" if parts[0].lower() == "total" else title_name(parts[0])
+                put("civil_occ", d, "A", loc_of(parts[1]), occ, sx)
+        elif "civil servants classified by sector" in title:
+            place = loc_of(parts[0]) if parts else None
+            if place is None and parts and parts[0].strip().upper() in ("ATOLL", "ATOLLS"):
+                place = ("ATL", None)
+            if place and len(parts) == 2:
+                sector = "All sectors" if last.lower() == "total" else last[:1].upper() + last[1:]
+                put("civil_sector", d, "A", place, sector.replace("other offices", "Other offices"))
+            else:
+                report["skipped"]["sector: unknown locality"] += 1
+        elif "classified by job type and sex" in title:
+            if len(parts) == 3 and loc_of(parts[1]) and sx:
+                kind = {"total": "All contracts", "permanent": "Permanent", "contract": "Contract"}.get(parts[0].lower())
+                if kind:
+                    put("civil_type", d, "A", loc_of(parts[1]), kind, sx)
+                    if kind == "All contracts":
+                        put("civil", d, "A", loc_of(parts[1]), None, sx)
+        elif "classified by basic salary" in title:
+            if len(parts) == 3 and loc_of(parts[1]) and sx:
+                band = "All salary bands" if parts[0].lower() == "total" else parts[0].replace("Less than", "Under")
+                put("civil_pay", d, "A", loc_of(parts[1]), band, sx)
+        elif "political posts" in title:
+            if sx:
+                put("political", d, "A", ("MV", None), None, sx)
+        elif "expatriate employment by nationality and sex" in title:
+            nat = parts[0] if len(parts) == 2 else None
+            sx2 = sex_of(last)
+            if nat and sx2:
+                put("expat_nat", d, "A", None, "All nationalities" if nat.lower() == "total" else title_name(nat), sx2)
+            else:
+                report["skipped"]["expatriates by nationality: % share column"] += 1
+        elif "expatriate employment by nationality" in title:           # archive, 1990-2011
+            nat = "All nationalities" if last.lower().startswith("all") else title_name(last)
+            put("expat_nat", d, "A", None, nat, "Both sexes")
+        elif "expatriate employment by industry" in title:
+            if len(parts) == 2 and sex_of(last):
+                ind = "All industries" if parts[0].lower() == "total" else title_name(parts[0])
+                put("expat_ind", d, "A", None, ind, sex_of(last))
+            elif len(parts) == 1:
+                put("expat_ind", d, "A", None, title_name(last), "Both sexes")
+            else:
+                report["skipped"]["expatriates by industry: % share column"] += 1
+        elif "expatriate employment by occupation" in title:
+            put("expat_occ", d, "A", None, "All occupations" if last.lower() == "total" else title_name(last))
+        elif "vacant jobs" in title:
+            if len(parts) == 1 and last.lower() in ("total", "government", "private", "tourism"):
+                put("vacancies", d, "A", None, "All sectors" if last.lower() == "total" else last)
+            else:
+                report["skipped"]["vacant jobs 2012-2013 (rows misread)"] += 1
+        elif "job seekers" in title:
+            if sx:
+                put("seekers", d, "A", None, None, sx)
+        else:
+            report["skipped"]["census or sector tables without readable columns"] += 1
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in EMP_SERIES.items()}, None
+
+
+# ------------------------------------------------------------------------------------------- Education
+EDU_SERIES = {
+    "enrol": dict(name="Student enrolment", unit="students", category="Students", dim="Level", dim2="Sex"),
+    "enrol_gov": dict(name="Enrolment in government schools of the atolls", unit="students", category="Students",
+                      dim="Level", dim2="Sex"),
+    "enrol_type": dict(name="Student enrolment by type of school", unit="students", category="Students",
+                       dim="Type of school"),
+    "ger": dict(name="Gross enrolment ratio", unit="%", category="Students", dim="Level", dim2="Sex"),
+    "ner": dict(name="Net enrolment ratio", unit="%", category="Students", dim="Level", dim2="Sex"),
+    "schools": dict(name="Schools", unit="schools", category="Schools and teachers", dim="Type of school"),
+    "schools_lvl": dict(name="Schools by level", unit="schools", category="Schools and teachers", dim="Level"),
+    "single": dict(name="Single-session schools", unit="schools", category="Schools and teachers"),
+    "teachers": dict(name="Teachers", unit="teachers", category="Schools and teachers", dim="Type of teacher",
+                     dim2="Sex"),
+    "teachers_lvl": dict(name="Teachers by level", unit="teachers", category="Schools and teachers", dim="Level"),
+    "ratio": dict(name="Students per teacher", unit="students per teacher", category="Schools and teachers",
+                  dim="Teachers counted"),
+    "sat": dict(name="Candidates sitting school-leaving exams", unit="candidates", category="Examinations",
+                dim="Exam"),
+    "o_pass": dict(name="O'level pass rate", unit="%", category="Examinations"),
+    "o_subjects": dict(name="O'level results by number of subjects passed", unit="% of candidates",
+                       category="Examinations", dim="Subjects passed"),
+    "o_subject": dict(name="O'level candidates by subject", unit="candidates", category="Examinations",
+                      dim="Subject", dim2="Result"),
+    "a_subject": dict(name="A'level candidates by subject", unit="candidates", category="Examinations",
+                      dim="Subject", dim2="Result"),
+    # Higher Education theme
+    "tech": dict(name="Enrolment in technical education", unit="students", category="Technical and vocational education",
+                 dim="Course", dim2="Sex", theme="Higher Education", repeats_are_copies=True),
+    "hei": dict(name="Higher education institutions", unit="institutions", category="Universities and colleges",
+                dim="Type of institution", dim2="Ownership", theme="Higher Education"),
+    "uni": dict(name="Enrolment in universities and colleges", unit="students", category="Universities and colleges",
+                dim="Institution", theme="Higher Education"),
+    "scholar": dict(name="Students who received scholarships", unit="students", category="Scholarships",
+                    dim="Level of study", dim2="Sex", theme="Higher Education"),
+}
+LEVELS = [(r"pre\s*-?\s*primary", "Pre-primary"), (r"^primary|primary level|primary \(", "Primary (grades 1-7)"),
+          (r"lower secondary", "Lower secondary (grades 8-10)"), (r"higher secondary", "Higher secondary (grades 11-12)"),
+          (r"special", "Special classes"), (r"^total$|all levels", "All levels")]
+
+
+def level_of(t):
+    k = (t or "").lower().strip()
+    return next((n for pat, n in LEVELS if re.search(pat, k)), None)
+
+
+def education(docs, put, report):
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.match(r"(?i)table\s*[\d.]+\s*:", p)]
+        if re.search(r"column \d", " ".join(parts).lower()):
+            report["skipped"]["tables with unreadable column headings (Column N)"] += 1
+            continue
+        if not parts:                                   # a whole table read as one cell
+            report["skipped"]["tables read as a single cell"] += 1
+            continue
+        last = parts[-1]
+        low = [p.lower() for p in parts]
+        sx = sex_of(last)
+        if "student enrolment in male' and atolls 1988" in title:          # archive, by atoll
+            place = place_of(last) or (("K", None) if "(k)" in last.lower() else None)
+            if place:
+                put("enrol", d, "A", place, "All levels", "Both sexes")
+        elif "student enrolment in educational institutions, 1979" in title:  # archive, by type of school
+            place = place_of(parts[0]) if len(parts) == 2 else None
+            if place:
+                kind = {"total": "All schools", "government schools": "Government", "private schools": "Private",
+                        "community schools": "Community"}.get(low[-1])
+                put("enrol_type", d, "A", place, kind)
+                if kind == "All schools":
+                    put("enrol", d, "A", place, "All levels", "Both sexes")
+        elif "number of educational institutions, 1983" in title:
+            place = place_of(parts[0]) if len(parts) == 2 else None
+            kind = {"total": "All schools", "government schools": "Government", "private schools": "Private",
+                    "community schools": "Community"}.get(low[-1])
+            if place and kind:
+                put("schools", d, "A", place, kind)
+        elif "student enrolment and schools in male' and atolls by type of educational" in title:
+            place = place_of(parts[0]) if len(parts) == 2 else None
+            kind = {"total": "All schools", "government": "Government", "private": "Private",
+                    "community": "Community"}.get(low[-1])
+            if place and kind:
+                put("schools", d, "A", place, kind)
+        elif "by type of level and institution" in title:
+            # ATOLL › Level › Both Sexes | Females | No. of students | No. of schools
+            place = place_of(parts[0]) if len(parts) == 3 else None
+            lvl = level_of(parts[1]) if len(parts) == 3 else None
+            if not (place and lvl):
+                report["skipped"]["enrolment by level and institution: other row"] += 1
+            elif "schools" in low[-1]:
+                put("schools_lvl", d, "A", place, lvl)
+            elif low[-1] == "both sexes":
+                put("enrol", d, "A", place, lvl, "Both sexes")
+            elif low[-1] == "females":
+                put("enrol", d, "A", place, lvl, "Female")
+        elif "government schools of atolls, by educational level and sex" in title:
+            place = place_of(parts[0]) if len(parts) == 3 else None
+            lvl = level_of(parts[1]) if len(parts) == 3 else None
+            if place and lvl and sx:
+                put("enrol_gov", d, "A", place, lvl, sx)
+            else:
+                report["skipped"]["government schools: rows without an atoll"] += 1
+        elif "student enrolment by educational level and sex" in title:
+            lvl = level_of(parts[0]) if len(parts) == 2 else None
+            if lvl and sx and sx != "Both sexes":
+                put("enrol", d, "A", ("MV", None), lvl, sx)
+        elif "student enrolment in male' and atolls by sex" in title:
+            place = place_of(parts[0]) if len(parts) == 2 else None
+            if place and sx:
+                put("enrol", d, "A", place, "All levels", sx)
+        elif "teachers and students of educational institutions, by locality" in title:
+            place = place_of(parts[0]) if len(parts) == 3 else None
+            if not place:
+                continue
+            if low[1] == "student enrolment" and sx:
+                put("enrol", d, "A", place, "All levels", sx)
+            elif low[1] == "teachers" and low[2] in ("total", "trained", "un-trained"):
+                put("teachers", d, "A", place, {"total": "All teachers", "trained": "Trained",
+                                                "un-trained": "Untrained"}[low[2]], "Both sexes")
+            elif low[1] == "student teacher ratio" and low[2] in ("total", "trained"):
+                put("ratio", d, "A", place, "All teachers" if low[2] == "total" else "Trained teachers only")
+        elif "students and teachers serving at different levels" in title:
+            place = place_of(parts[0]) if parts else None
+            lvl = level_of(parts[0]) if parts else None
+            k = " ".join(low[1:])
+            if place:
+                if k.startswith("no. of students"):
+                    put("enrol", d, "A", place, "All levels", "Both sexes")
+                elif k == "teachers total":
+                    put("teachers", d, "A", place, "All teachers", "Both sexes")
+                elif k in ("trained", "untrained", "local", "expatriate"):
+                    put("teachers", d, "A", place, k.capitalize(), "Both sexes")
+                elif k in ("student teacher ratio total", "student teacher ratio trained"):
+                    put("ratio", d, "A", place, "All teachers" if k.endswith("total") else "Trained teachers only")
+            elif lvl:
+                if k.startswith("no. of students"):
+                    put("enrol", d, "A", ("MV", None), lvl, "Both sexes")
+                elif k == "teachers total":
+                    put("teachers_lvl", d, "A", ("MV", None), lvl)
+        elif "teachers serving in schools of male' and atolls by locality and sex" in title:
+            place = place_of(parts[0]) if parts else None
+            k = " › ".join(low[1:])
+            if not place or "%" in k:
+                continue
+            if k in ("male › trained", "female › trained", "male › untrained", "female › untrained"):
+                put("teachers", d, "A", place, low[2].capitalize(), sex_of(low[1]))
+            elif k in ("male › total male › teachers", "female › total female › teachers"):
+                put("teachers", d, "A", place, "All teachers", sex_of(low[1]))
+            elif k == "total › teachers":
+                put("teachers", d, "A", place, "All teachers", "Both sexes")
+        elif "local and expatriate teachers" in title:
+            place = place_of(parts[0]) if parts else None
+            k = " › ".join(low[1:])
+            kind = {"total local › teachers": "Local", "total expatriate › teachers": "Expatriate",
+                    "total": "All teachers"}.get(k)
+            if place and kind:
+                put("teachers", d, "A", place, kind, "Both sexes")
+        elif "enrolment ratio by level and sex" in title:
+            key = "ner" if "net enrolment" in title or "net enrolment" in " ".join(low) else "ger"
+            sxx = next((sex_of(p) for p in parts if sex_of(p)), None)
+            lvl = level_of(last)
+            if sxx and lvl:
+                put(key, d, "A", ("MV", None), lvl, sxx)
+        elif "single session schools" in title:
+            place = place_of(last)
+            if "by atoll" in title and place:
+                put("single", d, "A", place, None)
+            else:
+                report["skipped"]["single-session schools nationally (rows misread)"] += 1
+        elif "number of candidates sat in" in title:
+            exam = "Higher secondary" if "higher secondary" in title else "A'level" if "a'level" in title else "Secondary (O'level)"
+            place = place_of(last)
+            if place:
+                put("sat", d, "A", place, None) if False else put("sat", d, "A", place, exam)
+        elif "sat and passed in the o'level examination by atolls" in title:
+            place = place_of(last)
+            if place:
+                put("o_pass", d, "A", place, None)
+        elif "pass percentage of students in o'level" in title:
+            n = re.sub(r"\s+", " ", last.lower()).replace("mores", "more").replace("subject", "subjects")
+            put("o_subjects", d, "A", None, n[:1].upper() + n[1:])
+        elif "sat and passed in o'level by subject" in title or "sat and passed in a 'level by subject" in title:
+            if len(parts) == 3 and low[-1] in ("candidates", "passed"):
+                put("o_subject" if "o'level" in title else "a_subject", d, "A", None, parts[1],
+                    "Sat" if low[-1] == "candidates" else "Passed")
+        elif "technical education" in title:
+            if len(parts) >= 1 and sx:
+                course = parts[-2] if len(parts) >= 2 else None
+                if course:
+                    course = "All courses" if course.lower() in ("grand total", "total") else course
+                    put("tech", d, "A", None, course, sx)
+            else:
+                report["skipped"]["technical education: rows without sex"] += 1
+        elif "number of higher education institutions" in title:
+            if len(parts) == 2 and low[-1] in ("government", "private"):
+                put("hei", d, "A", None, parts[0], last)
+        elif "enrollment in universities and colleges" in title:
+            if len(parts) == 2 and "enrol" in low[-1]:
+                put("uni", d, "A", None, "All institutions" if low[0] == "total" else parts[0])
+        elif "scholarships" in title:
+            lvl = parts[0] if len(parts) == 2 else ("All levels" if low[-1] == "total" and len(parts) == 1 else None)
+            if lvl and lvl.lower() == "total":
+                lvl = "All levels"
+            sxx = sex_of(last) if len(parts) == 2 else "Both sexes"
+            if lvl and sxx:
+                put("scholar", d, "A", None, lvl, sxx)
+        elif "enrolment and graduate output in higher education" in title:
+            report["skipped"]["higher education enrolment and graduates (Column N)"] += 1
+        else:
+            report["skipped"]["other tables (by grade, misread rows or a single total)"] += 1
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in EDU_SERIES.items()}, None
+
+
+CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
+
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
+           "Education": education,
+           "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
 
@@ -891,7 +1246,7 @@ def curate(theme, docs):
         if not values.get(key):
             continue
         src = max(sources[key].items(), key=lambda kv: kv[1])[0] if sources.get(key) else default_source
-        s = dict(spec, key=key, theme=theme, source=src,
+        s = dict(spec, key=key, theme=spec.get("theme", theme), source=src,
                  obs=sorted(values[key], key=lambda o: (o[1] or "", o[2] or "", o[3] or "", o[4] or "", o[0])))
         # breakdowns without a set order (e.g. the industry tree, the MMA's own order) get a natural one
         if not s.get("order"):
@@ -911,6 +1266,19 @@ def curate(theme, docs):
         if zero:
             report["zero_years_dropped"] += sorted(f"{s['name']} {a or ''} {p}" for a, i, p in zero)
             s["obs"] = [o for o in s["obs"] if (o[1], o[2], o[0]) not in zero]
+    # tables known to copy one year's figure into other years: the same count (100 or more) in three or more
+    # years of one row is a copy, not data
+    report["repeats_dropped"] = []
+    for s in out:
+        if not s.get("repeats_are_copies"):
+            continue
+        rows = defaultdict(lambda: defaultdict(list))
+        for o in s["obs"]:
+            rows[(o[1], o[2], o[3], o[4])][o[5]].append(o[0])
+        bad = {(k, p) for k, vals in rows.items() for v, ps in vals.items() if v >= 100 and len(ps) >= 3 for p in ps}
+        if bad:
+            report["repeats_dropped"] += sorted(f"{s['name']} {' '.join(x for x in k if x)} {p}" for k, p in bad)
+            s["obs"] = [o for o in s["obs"] if ((o[1], o[2], o[3], o[4]), o[0]) not in bad]
     # tables whose month columns are known to carry misread year headings: keep a year's months only when
     # they add up to the published year figure
     report["months_dropped"] = []

@@ -127,7 +127,18 @@ reorganised this way one at a time (`scripts/curate.py`):
 - Housing & Public Infrastructure: 7 series in 3 categories: building construction in Malé (floor area
   of buildings authorised, annual from 1999 and monthly, and completed, by residential and
   non-residential; dwellings authorised and completed), housing loans from the Housing Development
-  Finance Corporation (number and value by loan size) and housing units supplied in Hulhumalé. The build report lists values where sources disagree, year figures
+  Finance Corporation (number and value by loan size) and housing units supplied in Hulhumalé.
+- Employment: 13 series in 3 categories: civil service (civil servants by locality and sex, and by job
+  rank, occupation, nationality, sector, type of contract and basic salary; political posts),
+  expatriate employment (by nationality, industry and occupation) and labour market (job vacancies, job
+  seekers). Tables with unreadable column headings (Column N) are left out.
+- Education and Higher Education (curated together; tables of both themes): 16 Education series in 3
+  categories (students: enrolment by level, sex and atoll, government schools of the atolls, by type of
+  school, gross and net enrolment ratios; schools and teachers: schools by type and level, single-session
+  schools, teachers by training, origin and sex, teachers by level, students per teacher; examinations)
+  and 4 Higher Education series (technical education by course and sex, higher education institutions,
+  enrolment in universities and colleges, scholarships). Technical education figures copied into
+  several years of the Polytechnic tables are dropped. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

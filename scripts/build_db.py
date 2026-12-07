@@ -41,7 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reference import ATOLLS, ISLANDS, WEAK_CODES, atoll_lookup, island_key  # noqa: E402
-from curate import CURATED, curate  # noqa: E402
+from curate import CURATED, CURATED_INTO, curate  # noqa: E402
 
 THEMES = [
     (1, "Geography"), (2, "Environment"), (3, "Population"), (4, "Housing & Public Infrastructure"),
@@ -717,8 +717,8 @@ def build(data, out, today, ids_path=None, assign=False):
         theme = "Higher Education" if ch == 7 and sub >= 24 else MBS_CHAPTER.get(ch, "Population")
         if d.get("theme") in THEME_ID:                 # Statistical Archive tables carry their theme
             theme = d["theme"]
-        if theme in curated_docs:                      # built as curated series below
-            curated_docs[theme].append(d)
+        if CURATED_INTO.get(theme, theme) in curated_docs:   # built as curated series below
+            curated_docs[CURATED_INTO.get(theme, theme)].append(d)
             continue
         title = d.get("title") or ""
         title = title if title and not is_dhivehi(title) else f"Table {tid}"
