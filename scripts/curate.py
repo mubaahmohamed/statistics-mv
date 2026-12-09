@@ -2949,10 +2949,183 @@ def foreign_trade(docs, put0, report):
     return defs, None
 
 
+# ------------------------------------------------------------------------------------------- Prices
+PRICE_AREAS = {"National": ("MV", None), "Male'": ("MLE", None), "Atolls": ("ATL", None)}
+
+
+def prices(docs, put0, report):
+    defs, mma = {}, [d for d in docs if d.get("mma")]
+    for kind, key, name, unit, k in (("CPI", "cpi", "Consumer price index", "index", 1),
+                                     ("Inflation", "inflation", "Inflation rate (change over 12 months)", "%", 100)):
+        order, levels = [], {}
+        for area in ("National", "Male'", "Atolls"):
+            L = [d for d in mma if (d.get("path") or [])[2:4] == [area, kind]]
+            items, o, lv = mma_tree(L)
+            nice = lambda it: "All items" if it in ("Total index", "Inflation rate") else \
+                re.sub(r"\s*\((nd|d|sd|s)\)\s*$", "", it, flags=re.I)
+            for it in o:
+                if nice(it) not in levels:
+                    order.append(nice(it)); levels[nice(it)] = lv[it]
+            for d in L:
+                put0(key, dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", [])
+                                        if p.get("value") is not None]), "M", PRICE_AREAS[area], nice(items[id(d)]))
+        defs[key] = dict(name=name, unit=unit, category="Consumer prices", dim="Group", order=order, levels=levels,
+                         year_value="average", source_id="mma", via="MMA Statistics Database",
+                         about="MMA Statistics Database (the consumer price index of the Maldives Bureau of Statistics).")
+    for d in docs:
+        if d.get("mma"):
+            continue
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        low = [p.lower() for p in parts]
+        l = low[-1] if low else ""
+        if title.startswith("prices of selected commodities"):
+            if "petrol" in l or "diesel" in l:
+                put0("fuel", d, "M", ("MLE", None), "Petrol" if "petrol" in l else "Diesel")
+            elif l == "monthly":
+                put0("fuel", d, "M", ("MLE", None), "Diesel")
+        elif title.startswith("price changes in fuel oil"):
+            item = "Diesel, fishermen's rate" if any("fishermen" in p for p in low) else "Diesel, open market rate"
+            put0("fuel_annual", d, "A", ("MLE", None), item)
+        elif title.startswith("indices for selected export items"):
+            prod = next((re.sub(r"\s*(metric tons|numbers.*)$", "", p, flags=re.I) for p in parts[:-1]
+                         if re.search(r"metric tons|numbers", p, re.I)), None)
+            ind = {"unit value index": "Unit value index", "value index": "Value index",
+                   "quantum index": "Quantity index"}.get(l)
+            if prod and ind:
+                put0("exp_idx", d, "A", None, prod.strip(), ind)
+        else:
+            report["skipped"]["Yearbook CPI, inflation and exchange-rate tables (the MMA series are used)"] += 1
+    defs["fuel"] = dict(name="Fuel prices (monthly)", unit="MVR per litre", category="Fuel prices", dim="Fuel",
+                        year_value="average", about="As published in the Statistical Yearbook.")
+    defs["fuel_annual"] = dict(name="Diesel prices (annual)", unit="MVR per litre", category="Fuel prices", dim="Rate",
+                               about="As published in the Statistical Yearbook.")
+    defs["exp_idx"] = dict(name="Price and quantity indices of selected export items (2004 = 100)", unit="index",
+                           category="Export prices", dim="Product", dim2="Index",
+                           about="As published in the Statistical Yearbook.")
+    return defs, None
+
+
+# ------------------------------------------------------------------------------------------- Political Parties & Elections
+def elections(docs, put0, report):
+    defs = {
+        "pres_votes": dict(name="Presidential elections: voters and votes", unit="persons", category="Presidential elections",
+                           dim="Measure", dim2="Round", order2=["First round", "Second round"]),
+        "pres_turnout": dict(name="Presidential elections: voter turnout", unit="%", category="Presidential elections",
+                             dim="Round"),
+        "mps": dict(name="Members of parliament", unit="members", category="Parliament", dim="Sex"),
+        "parl_budget": dict(name="Parliament budget", unit="MVR", category="Parliament", dim="Item"),
+        "parl_member": dict(name="Average expenditure per member of parliament", unit="MVR", category="Parliament",
+                            dim="Period"),
+        "councillors": dict(name="Local council members", unit="members", category="Local councils",
+                            dim="Type of council", dim2="Sex",
+                            **TREE([("All councils", 0), ("Atoll councils", 1), ("Island councils", 1),
+                                    ("City councils", 1)])),
+        "councils_atoll": dict(name="Local councils and members by atoll", unit="number", category="Local councils",
+                               dim="Measure"),
+        "council_budget": dict(name="Local council budgets by atoll", unit="MVR", category="Local councils", dim="Item"),
+        "elec_exp": dict(name="Expenditure on elections", unit="MVR", category="Elections expenditure", dim="Election"),
+        "party_members": dict(name="Persons registered in political parties", unit="persons", category="Political parties"),
+    }
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.search(r"(?i)^table\s*[:]?\s*[\d.]+|^locality$|^councils$", p)
+                 and not (len(p) > 25 and p.lower() in title)]
+        low = [p.lower() for p in parts]
+        if not parts or re.search(r"column \d", " ".join(low)) or any("%" in p for p in low):
+            report["skipped"]["percentage rows, single cells and Column N tables"] += 1
+            continue
+        last, l = parts[-1], low[-1]
+        sx = sex_of(last)
+        if title.startswith("presidential election,"):
+            rnd = "First round" if "first" in l or "frist" in l else "Second round" if "second" in l else None
+            meas = parts[0].capitalize() if len(parts) > 1 else None
+            if rnd and meas:
+                # a later table repeats the 2013 results as 2023: keep each value only at its first year
+                seen, data = set(), []
+                for p in sorted(d.get("data", []), key=lambda p: str(p["period"])):
+                    if p.get("value") is not None and p["value"] not in seen:
+                        seen.add(p["value"]); data.append(p)
+                d = dict(d, data=data)
+                if "turnout" in meas.lower():
+                    put0("pres_turnout", dict(d, data=[dict(p, value=p["value"] * (100 if p["value"] <= 1 else 1))
+                                                       for p in data]), "A", ("MV", None), rnd)
+                else:
+                    put0("pres_votes", d, "A", ("MV", None), meas.replace("Correct votes", "Valid votes"), rnd)
+        elif "parliament members elected" in title or "parliment members elected" in title:
+            if "financial" in title:
+                if l.startswith("no. of parliament"):
+                    put0("mps", d, "A", ("MV", None), "Both sexes")
+                elif "monthly average" in l or "annual average" in l:
+                    put0("parl_member", d, "A", ("MV", None), "Monthly" if "monthly" in l else "Annual")
+                else:
+                    put0("parl_budget", d, "A", ("MV", None), "Total budget" if "total" in l else
+                         "Salaries and allowances of members")
+            else:
+                pl = place_of(next((p for p in parts if place_of(p)), "")) if any(place_of(p) for p in parts) else None
+                if pl and (sx or l == "total"):
+                    put0("mps", d, "A", pl, sx or "Both sexes")
+        elif title.startswith("local council members by sex"):
+            ctype = next((p for p in parts if "council" in p.lower()), None)
+            if ctype and (sx or l == "total"):
+                put0("councillors", d, "A", ("MV", None),
+                     "All councils" if ctype.lower() == "local councils" else ctype.capitalize(), sx or "Both sexes")
+        elif "elected local council members by atoll" in title:
+            pl = place_of(parts[0]) if place_of(parts[0]) else ("MLE", None) if "male' city" in low[0] else None
+            if not pl:
+                continue
+            if l.startswith("number of"):
+                put0("councils_atoll", d, "A", pl, "Councils" if "councils" in l else "Members")
+            elif "budget" in l or "salary" in l:
+                put0("council_budget", d, "A", pl, "Total budget" if "budget" in l else
+                     "Salaries and allowances of members and staff")
+        elif title.startswith("expenditure on elections"):
+            if l == "expenditure (mvr)":
+                el = next((p for p in parts[:-1] if "election" in p.lower()), "All elections")
+                put0("elec_exp", d, "A", ("MV", None), el[:1].upper() + el[1:].lower())
+        elif "political parties registered" in title:
+            if l.startswith("persons registered"):
+                put0("party_members", d, "A", ("MV", None), None)
+        else:
+            report["skipped"]["other tables (ballot boxes: box names lost)"] += 1
+    for v in defs.values():
+        v.setdefault("about", "As published in the Statistical Yearbook of the Maldives Bureau of Statistics.")
+    return defs, None
+
+
+# ------------------------------------------------------------------------------------------- Human Rights
+def human_rights(docs, put0, report):
+    defs = {
+        "hr_cases": dict(name="Human rights cases at the Human Rights Commission", unit="cases",
+                         category="Human rights cases", dim="Stage",
+                         order=["Submitted", "Completed", "Not completed at year end"]),
+        "hr_types": dict(name="Human rights cases completed by right concerned", unit="cases",
+                         category="Human rights cases", dim="Right concerned"),
+    }
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        l = parts[-1].lower() if parts else ""
+        if "reported and completed" in title:
+            st = "Submitted" if "submitted" in l else "Completed" if l.startswith("cases completed") else \
+                "Not completed at year end" if "incomplete" in l else None
+            if st:
+                put0("hr_cases", d, "A", ("MV", None), st)
+        elif "cases completed" in title and parts:
+            put0("hr_types", d, "A", ("MV", None), "All rights" if l == "total" else clean(parts[-1]))
+        else:
+            report["skipped"]["other tables"] += 1
+    for v in defs.values():
+        v.setdefault("about", "As published in the Statistical Yearbook of the Maldives Bureau of Statistics.")
+    return defs, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water, "Money & Banking": money_banking, "Pension & Social Protection": pension, "Foreign Trade & Balance of Payments": foreign_trade,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water, "Money & Banking": money_banking, "Pension & Social Protection": pension, "Foreign Trade & Balance of Payments": foreign_trade, "Prices": prices,
+           "Political Parties & Elections": elections, "Human Rights": human_rights,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}

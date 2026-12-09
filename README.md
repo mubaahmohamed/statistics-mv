@@ -211,7 +211,20 @@ reorganised this way one at a time (`scripts/curate.py`):
   own tree and order; official reserves; external debt (quarterly), central government debt disbursements and
   debt service, external debt as % of GDP and the debt service ratio; exchange rates (monthly averages; the US
   dollar is published daily and is averaged by month); crude oil price. US dollar values are shown in USD
-  million. The build report lists values where sources disagree, year figures
+  million.
+- Prices: 5 series in 3 categories. The consumer price index and the inflation rate (change over 12 months)
+  for the Maldives, Malé and the atolls, monthly from the MMA Statistics Database, with the full group tree
+  (all items, groups, sub-groups and 'excluding' aggregates). From the Yearbook: monthly petrol and diesel
+  prices, annual diesel prices (open market and fishermen's rate) and price and quantity indices of selected
+  export items. Yearbook CPI and exchange-rate tables (copies of the MMA series) are left out.
+- Political Parties & Elections: 10 series in 5 categories, from the Yearbook: presidential election
+  voters, votes and turnout by round (the latest table repeats the 2013 results as 2023, so repeated values
+  are kept only at their first year), members of parliament by area and sex, the parliament budget and
+  expenditure per member, local council members by type of council and sex, councils, members and budgets by
+  atoll, expenditure on elections and persons registered in political parties. The ballot-box table (box
+  names lost) is left out.
+- Human Rights: 2 series from the Yearbook: cases submitted, completed and not completed at the Human Rights
+  Commission, and completed cases by the right concerned. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:
