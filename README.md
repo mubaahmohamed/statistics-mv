@@ -166,7 +166,16 @@ reorganised this way one at a time (`scripts/curate.py`):
   nationality (region > sub-region > country, in the MMA's order), arrival flights, average stay, bed-nights,
   bed-night capacity, occupancy rate, registered and operational beds and establishments by type, and travel
   receipts (USD million). From the Yearbook: resorts and resort beds by atoll, and tourist establishments and
-  beds by island and type. MMA daily arrivals and Yearbook tables that repeat the MMA series are left out. The build report lists values where sources disagree, year figures
+  beds by island and type. MMA daily arrivals and Yearbook tables that repeat the MMA series are left out.
+- Transport & Communication: 15 series in 4 categories, all from the Yearbook (the MMA has no transport or
+  telecom statistics). Air transport: passengers, aircraft movements, cargo and mail by airport (Velana, Gan,
+  Hanimaadhoo, Maafaru and the domestic airports), monthly where months are labelled; where a table lost its
+  month labels, only the year total is kept (the row equal to the sum of the other twelve). Sea transport: ferry
+  passengers in the Greater Malé area, registered vessels by type (to 2015) and dhonis by length and atoll. Land
+  transport: registered and newly registered vehicles. Communication: subscriptions (mobile, internet, fixed
+  lines), call minutes (older editions published in thousands are converted to minutes), postal mail and
+  licensed broadcasters. Airline detail, per-person telecom rates and vehicle/vessel tables whose registered
+  and newly registered columns cannot be told apart are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

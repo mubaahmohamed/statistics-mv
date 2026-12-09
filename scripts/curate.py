@@ -2028,10 +2028,238 @@ def tourism(docs, put0, report):
             for k, v in TOU_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Transport & Communication
+INTL_AIRPORTS = {"velana": "Velana International", "ibrahim nasir": "Velana International",
+                 "gan": "Gan International", "hanimaadhoo": "Hanimaadhoo International",
+                 "maafaru": "Maafaru International"}
+DOM_AIRPORT_FIX = {"ifutu": "Ifuru", "koodoo": "Kooddoo", "dhaalu": "Dhaalu (Kudahuvadhoo)", "tha": "Th"}
+
+
+def airport_name(t):
+    """'L.Kadhdhoo' / 'GA. Koodoo' / 'Funadhoo 4_/' -> a readable airport name"""
+    t = re.sub(r"\s*\d?_/|\*", "", t).strip()
+    if re.search(r"hanimaadhoo", t, re.I):
+        return "Hanimaadhoo International"
+    if re.search(r"maafaru", t, re.I):
+        return "Maafaru International"
+    m = re.match(r"^([A-Za-z]{1,3})\.\s*(.+)$", t)
+    code, isl = (m.group(1), m.group(2)) if m else (None, t)
+    isl = isl.strip()
+    isl = DOM_AIRPORT_FIX.get(isl.lower(), isl)
+    isl = isl[0].upper() + isl[1:]
+    code = DOM_AIRPORT_FIX.get((code or "").lower(), code)
+    code = next((c for c in ATOLL_CODES if code and c.lower() == code.lower()), {"raa": "R"}.get((code or "").lower()))
+    return f"{isl} ({code})" if code else isl
+
+
+MOVES = lambda a, b: ["All movements"] + [f"{f} {m}" for f in ("International", "Domestic") for m in (a, b, "direct transit")]
+FLIGHT_ORDER = ["All flights"] + [x for f in ("International", "Domestic")
+                                  for x in (f"{f} flights", f"{f} scheduled", f"{f} non-scheduled", f"{f} chartered")]
+TRA_SERIES = {
+    "air_pax": dict(name="Air passengers by airport", unit="passengers", category="Air transport", dim="Airport",
+                    dim2="Movement", order2=MOVES("arrivals", "departures")),
+    "air_moves": dict(name="Aircraft movements by airport", unit="flights", category="Air transport", dim="Airport",
+                      dim2="Flights", order2=FLIGHT_ORDER),
+    "air_cargo": dict(name="Air cargo by airport", unit="kg", category="Air transport", dim="Airport", dim2="Movement", order2=MOVES("inward", "outward")),
+    "air_mail": dict(name="Air mail by airport", unit="kg", category="Air transport", dim="Airport", dim2="Movement", order2=MOVES("inward", "outward")),
+    "ferry": dict(name="Ferry passengers in the Greater Malé area", unit="passengers", category="Sea transport",
+                  dim="Ferry route", dim2="Departure point"),
+    "vessels": dict(name="Registered vessels", unit="vessels", category="Sea transport", dim="Type of vessel"),
+    "vessels_new": dict(name="Newly registered vessels", unit="vessels", category="Sea transport", dim="Type of vessel"),
+    "dhonis": dict(name="Registered dhonis by length", unit="dhonis", category="Sea transport", dim="Length"),
+    "vehicles": dict(name="Registered vehicles", unit="vehicles", category="Land transport", dim="Type of vehicle"),
+    "vehicles_new": dict(name="Newly registered vehicles", unit="vehicles", category="Land transport",
+                         dim="Type of vehicle"),
+    "telecom": dict(name="Telecommunication subscriptions", unit="subscriptions", category="Communication",
+                    dim="Service", **TREE([("Mobile subscriptions", 0), ("Pre-paid", 1), ("Post-paid", 1),
+                                           ("Internet subscriptions", 0), ("Fixed broadband", 1),
+                                           ("Mobile broadband", 1), ("Satellite broadband", 1),
+                                           ("Fixed telephone lines", 0), ("Malé and Greater Malé region", 1),
+                                           ("Other regions", 1), ("Pay phones", 0)])),
+    "calls": dict(name="Telephone call minutes", unit="minutes", category="Communication", dim="Type of call",
+                  **TREE([("Mobile calls", 0), ("International calls", 0), ("Landline national calls", 0),
+                          ("Local", 1), ("Inter-zone", 1), ("Fixed to mobile", 1)])),
+    "mail": dict(name="Postal mail", unit="thousand letters and articles", category="Communication", dim="Direction"),
+    "broadcasters": dict(name="Licensed broadcasters", unit="stations", category="Communication", dim="Type"),
+    "rebroadcasters": dict(name="Licensed rebroadcasters by atoll", unit="rebroadcasters", category="Communication"),
+}
+PAX_MOVE = {"arrival": "arrivals", "departure": "departures", "direct transit": "direct transit", "total": None,
+            "inward": "inward", "outward": "outward", "out": "departures"}
+
+
+def transport(docs, put0, report):
+    def put(key, d, kind, place, item, item2=None, k=1):
+        put0(key, dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None]),
+             kind, place, item, item2)
+
+    calls = []
+    lost = defaultdict(list)                          # monthly tables whose month labels were lost
+    pairs = defaultdict(list)                         # registered / newly registered rows without labels
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.search(r"(?i)(table\s*[:]?\s*[\d.]+|^month$|^type of vehicles$|"
+                                                   r"^type of vessels$|^airline$|^detail$|^\(' 000 mins\)$)", p)
+                 and not (len(p) > 25 and (p.lower() in title or title.endswith(p.lower()[-30:])))]
+        low = [p.lower() for p in parts]
+        if not parts:
+            report["skipped"]["tables read as a single cell"] += 1
+            continue
+        if re.search(r"column \d", " ".join(low)):
+            report["skipped"]["tables with unreadable column headings (Column N)"] += 1
+            continue
+        last, l = parts[-1], low[-1]
+        m = re.search(r"(aircraft|passenger|cargo|mail) (movements?|handled) at (.+?) airports? by month", title)
+        if m:
+            key = {"aircraft": "air_moves", "passenger": "air_pax", "cargo": "air_cargo", "mail": "air_mail"}[m.group(1)]
+            where = m.group(3)
+            month = next((MONTHS.get(p[:3]) for p in low if MONTHS.get(p[:3]) and len(p) <= 9 and p[:3] != "mar" or
+                          p in ("march", "mar")), None)
+            month = next((MONTHS.get(p[:3]) for p in low if p[:3] in MONTHS and re.fullmatch(r"[a-z]+", p) and
+                          (len(p) == 3 or p.startswith(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep",
+                                                        "oct", "nov", "dec")))), None)
+            annual = any(p == "total" for p in low[:1]) and len(parts) > 1
+            rest = [p for p in parts if not (p.lower()[:3] in MONTHS and re.fullmatch(r"[A-Za-z]+", p)) and
+                    not (p.lower() == "total" and p is parts[0] and len(parts) > 1)]
+            rlow = [p.lower() for p in rest]
+            if where.startswith("domestic"):
+                ap = next((p for p in rest if p.lower() not in ("out", "in", "total")), None)
+                if not ap:
+                    continue
+                airport = airport_name(ap)
+                flights = "Domestic"
+                move = "departures" if "out" in rlow else "arrivals"
+            else:
+                airport = next((v for k2, v in INTL_AIRPORTS.items() if k2 in where), where.title())
+                flights = "International" if "international flights" in rlow else \
+                    "Domestic" if "domestic flights" in rlow else None
+                move = rlow[-1] if rlow else "total"
+            if key == "air_moves":
+                typ = {"scheduled": "scheduled", "non-scheduled": "non-scheduled", "chartered": "chartered"}.get(move)
+                item2 = "All flights" if move == "grand total" or not flights else \
+                    f"{flights} flights" if not typ else f"{flights} {typ}"
+            else:
+                mv = PAX_MOVE.get(move, move)
+                if key in ("air_cargo", "air_mail") and mv in ("arrivals", "departures"):
+                    mv = "inward" if mv == "arrivals" else "outward"
+                item2 = "All movements" if not mv and not flights else \
+                    f"All {flights.lower()} flights" if not mv else (f"{flights} {mv}" if flights else mv.capitalize())
+            if month:
+                put(key, d, ("month", month), None, airport, item2)
+            elif annual:
+                put(key, d, "A", None, airport, item2)
+            else:
+                lost[(key, title, airport, item2)].append(d)
+        elif "monthly passanger movement by mode of transport" in title:
+            if len(parts) == 4 and "ferry" in low[1]:
+                route = parts[2].replace("Villigili", "Villimalé").replace("Hulhumale'", "Hulhumalé")
+                frm = {"male'": "Malé", "villigili": "Villimalé", "hulhumale": "Hulhumalé"}.get(l, last)
+                mo = MONTHS.get(low[0][:3])
+                if mo:
+                    put("ferry", d, ("month", mo), None, route, frm)
+                elif low[0] == "total":
+                    put("ferry", d, "A", None, route, frm)
+        elif "registered and newly registered" in title:
+            what = "vessels" if "vessel" in title else "vehicles"
+            if l in ("registered", "newly registered"):
+                put(what if l == "registered" else what + "_new", d, "A", ("MV", None), "All types")
+            else:
+                report["skipped"]["registered / newly registered by type (the two columns cannot be told apart)"] += 1
+        elif "selected vehicles according to registration" in title:
+            if "2018" not in title:
+                put("vehicles", d, "A", ("MV", None), "Other" if l == "other vehicles" else clean(last))
+            elif l in ("male'", "addu", "hulhumale'"):
+                place = {"male'": ("MLE", None), "addu": ("S", None), "hulhumale'": ("MLE", "Hulhumaale")}[l]
+                put("vehicles", d, "A", place, "All types")
+        elif "vessels according to registration by locality" in title:
+            if "2018" in title:                       # its 2016-2018 columns hold far smaller counts (not the stock)
+                report["skipped"]["vessels by type, 2018 table (2016-2018 not comparable with the stock)"] += 1
+                continue
+            put("vessels", d, "A", ("MV", None), clean(last).replace("Yatch", "Yacht").replace("Bokkura", "Bokkuraa")
+                .replace("Bokkuraaa", "Bokkuraa").replace("Tug", "Tug boat").replace("Tug boat boat", "Tug boat"))
+        elif "registered dhonis by size" in title:
+            p0 = place_of(parts[0])
+            if p0 and len(parts) >= 2:
+                put("dhonis", d, "A", p0, "All lengths" if l == "total" else
+                    l.replace("below 46", "Under 46 ft").replace("85+", "85 ft and over") + ("" if l in ("below 46", "85+")
+                                                                                          else " ft"))
+        elif title.startswith("telecommunication services") and "2010 - 2025" in title:
+            name = re.sub(r"\d$", "", re.sub(r"\s*\d+$", "", last)).strip()
+            mp = {"mobile subscriptions": "Mobile subscriptions", "pre-paid": "Pre-paid", "post paid": "Post-paid",
+                  "internet subscriptions": "Internet subscriptions", "fixed broadband": "Fixed broadband",
+                  "mobile broadband": "Mobile broadband", "satellite broadband": "Satellite broadband",
+                  "fixed telephone lines": "Fixed telephone lines", "male' & greater male' region":
+                      "Malé and Greater Malé region", "other regions": "Other regions",
+                  "pay phones (excluding private pay phones)": "Pay phones"}
+            if name.lower() in mp:
+                put("telecom", d, "A", ("MV", None), mp[name.lower()])
+            else:
+                report["skipped"]["telecom rates per person and empty rows"] += 1
+        elif "international and national communication" in title:
+            mp = [("fixed-->mobile", "Fixed to mobile"), ("inter", "Inter-zone"), ("local", "Local"),
+                  ("mobile call", "Mobile calls"), ("call minutes", "International calls"),
+                  ("telephone calls", "International calls"), ("total", "Landline national calls")]
+            if "sms" in " ".join(low):
+                continue
+            it = next((n for k2, n in mp if k2 in l), None)
+            if it:
+                calls.append((d, it))
+        elif "incoming and outgoing mail" in title:
+            if l in ("incoming", "outgoing") and any("letter" in p for p in low):
+                put("mail", d, "A", ("MV", None), last.capitalize())
+        elif "number of licensed broadcasters" in title:
+            put("broadcasters", d, "A", ("MV", None), "Radio stations" if "radio" in l else "TV stations")
+        elif "licensed rebroadcasters" in title:
+            p0 = ("MV", None) if l == "republic" else place_of(last) if l != "nationwide" else None
+            if p0:
+                put("rebroadcasters", d, "A", p0, None)
+        else:
+            report["skipped"]["other tables (airline detail, vessel hull types, older telecom tables)"] += 1
+    # call minutes: some editions publish thousands of minutes; those values are far below the item's largest
+    top = defaultdict(float)
+    for d, it in calls:
+        top[it] = max([top[it]] + [p["value"] for p in d["data"] if p.get("value") is not None])
+    for d, it in calls:
+        put0("calls", dict(d, data=[dict(p, value=p["value"] * (1000 if p["value"] < top[it] / 300 else 1))
+                                    for p in d["data"] if p.get("value") is not None]), "A", ("MV", None), it)
+    # month labels lost: keep the row that is the sum of the other twelve (the year total)
+    for (key, title, airport, item2), g in lost.items():
+        tot = None
+        if len(g) == 13:
+            for cand in g:
+                others = [x for x in g if x is not cand]
+                ok = n = 0
+                for p in cand.get("data", []):
+                    vals = [next((q["value"] for q in x["data"] if q["period"] == p["period"]), None) for x in others]
+                    if p.get("value") is not None and all(v is not None for v in vals):
+                        n += 1
+                        ok += abs(sum(vals) - p["value"]) <= max(1, 0.01 * abs(p["value"]))
+                if n and ok >= 0.8 * n:
+                    tot = cand
+                    break
+        if tot:
+            put(key, tot, "A", None, airport, item2)
+            report["skipped"]["airport monthly rows whose month labels were lost (year total kept)"] += len(g) - 1
+        else:
+            report["skipped"]["airport rows without a month or total that could be identified"] += len(g)
+    # registered and newly registered rows of one type: the larger is the registered stock
+    for (what, title, ed, name), g in pairs.items():
+        if len(g) != 2:
+            report["skipped"]["registered / newly registered rows that could not be paired"] += len(g)
+            continue
+        mean = lambda d: sum(p["value"] for p in d["data"] if p.get("value") is not None) / max(1, len(d["data"]))
+        big, small = sorted(g, key=mean, reverse=True)
+        it = "All types" if name.lower() == "total" else clean(name)
+        put(what, big, "A", ("MV", None), it)
+        put(what + "_new", small, "A", ("MV", None), it)
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in TRA_SERIES.items()}, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
