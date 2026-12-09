@@ -1919,7 +1919,11 @@
 ["TRD.24.01", "Foreign Trade & Balance of Payments › Trade by Sector › Domestic exports"],
 ["TRD.24.02", "Foreign Trade & Balance of Payments › Trade by Sector › Imports"],
 ["TRD.24.02.01", "Foreign Trade & Balance of Payments › Trade by Sector › Imports › Private sector"],
-["TRD.24.02.02", "Foreign Trade & Balance of Payments › Trade by Sector › Imports › Public sector"]
+["TRD.24.02.02", "Foreign Trade & Balance of Payments › Trade by Sector › Imports › Public sector"],
+["TRD.25", "Foreign Trade & Balance of Payments › Exchange rates"],
+["TRD.26", "Foreign Trade & Balance of Payments › Exports"],
+["TRD.27", "Foreign Trade & Balance of Payments › Imports"],
+["TRD.28", "Foreign Trade & Balance of Payments › Reserves and external debt"]
 ],
 "series": [
 ["EDU.01.001", "mbs-0ba7a90825", "c8c99bf73c91"],
@@ -74767,6 +74771,9 @@
 ["TRD.04.142", "mbs-0436aa18d6", "f0eb8dbaed69"],
 ["TRD.04.143", "mbs-5832252956", "9a8dadbe57d2"],
 ["TRD.04.144", "mbs-8385186015", "1f279bc20ae9"],
+["TRD.04.145", "cur-trd-bop", "5bc9a0e5d627"],
+["TRD.04.146", "cur-trd-bop_imf", "520b54b6476c"],
+["TRD.04.147", "cur-trd-bop__A", "ecdfb3e6629f"],
 ["TRD.05.001", "mbs-1dbb14d2a6", "8930d43d26c3"],
 ["TRD.05.002", "mbs-ad080016b1", "49caced775b9"],
 ["TRD.06.001", "mma-3465", "7310781c3818"],
@@ -77000,5 +77007,21 @@
 ["TRD.24.02.01.001", "mma-3459", "d58537705229"],
 ["TRD.24.02.01.002", "mma-3460", "faa3789e0534"],
 ["TRD.24.02.02.001", "mma-3462", "3680e221702a"],
-["TRD.24.02.02.002", "mma-3463", "ed9009f34e08"]
+["TRD.24.02.02.002", "mma-3463", "ed9009f34e08"],
+["TRD.25.001", "cur-trd-fx", "004221c701e3"],
+["TRD.26.001", "cur-trd-exp_dir", "3894c4c4e8f5"],
+["TRD.26.002", "cur-trd-exp_hs", "a5a504461ee7"],
+["TRD.26.003", "cur-trd-exp_sec", "a2a51740ca76"],
+["TRD.26.004", "cur-trd-exp_comp", "0d602c0e9777"],
+["TRD.26.005", "cur-trd-fish_exp", "a6416d08a3f9"],
+["TRD.27.001", "cur-trd-oil", "af01e23dd024"],
+["TRD.27.002", "cur-trd-imp_comp", "cf5be4cf8df8"],
+["TRD.27.003", "cur-trd-imp_hs", "630e741a0d19"],
+["TRD.27.004", "cur-trd-imp_dir", "154d7229eb50"],
+["TRD.27.005", "cur-trd-imp_sec", "8dfcb99cf05c"],
+["TRD.28.001", "cur-trd-ext_debt_usdmillion_A", "f2663058315d"],
+["TRD.28.002", "cur-trd-ext_debt__A", "f5fe2d756139"],
+["TRD.28.003", "cur-trd-ext_debt", "602f682e28de"],
+["TRD.28.004", "cur-trd-ext_debt__Q", "a1ecfc8a1212"],
+["TRD.28.005", "cur-trd-reserves", "c43c742c48a8"]
 ]}
