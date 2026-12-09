@@ -145,7 +145,14 @@ reorganised this way one at a time (`scripts/curate.py`):
   and locality; by origin), hospital services (IGMH in-patients, in-patient days, length of stay, bed
   occupancy, out-patients, beds, out- and in-patients by speciality and sex, surgery by type and age,
   dental services, Dhamana Veshi services) and immunisation and family planning (vaccine doses by atoll,
-  contraceptive user rate). Disease cases by island (island names lost) and Column N tables are left out. The build report lists values where sources disagree, year figures
+  contraceptive user rate). Disease cases by island (island names lost) and Column N tables are left out.
+- Law & Order: 48 series in 7 categories: police cases logged (by type, atoll and island; monthly and
+  annual; theft, assault, drug cases, deaths, completed cases), offenders, victims and enforcement
+  (detainees, victims by offence and sex, sexual offence victims by age, drugs seized, traffic and
+  parking violations, police personnel and spending), courts (cases by court and category, drug court,
+  High Court, judges, magistrates by court, human trafficking), prosecution, anti-corruption, corrections
+  (prison arrivals and releases by month, persons sentenced) and child and family protection. Column N
+  tables, percentage rows and tables whose row headings were lost are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

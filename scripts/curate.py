@@ -1324,10 +1324,318 @@ def health(docs, put, report):
             for k, v in HEA_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Law & Order
+def _series(cat, rows):
+    return {k: dict({"category": cat}, **v) for k, v in rows.items()}
+
+
+LAW_SERIES = {
+    **_series("Police: cases logged", {
+        "logged": dict(name="Cases logged by police", unit="cases", dim="Type of case", year_value="total"),
+        "theft": dict(name="Theft cases logged by type", unit="cases", dim="Type of theft"),
+        "assault": dict(name="Assault cases logged by type", unit="cases", dim="Type of assault"),
+        "drugcase": dict(name="Drug cases logged by type", unit="cases", dim="Type of case"),
+        "deaths": dict(name="Deaths logged by police", unit="deaths", dim="Cause"),
+        "completed": dict(name="Cases completed by police", unit="cases", dim="Type of case"),
+    }),
+    **_series("Police: offenders, victims and enforcement", {
+        "detainees": dict(name="Detainees", unit="persons"),
+        "detain_type": dict(name="Detainees by type of offence", unit="persons", dim="Type of offence",
+                            dim2="Origin"),
+        "victims": dict(name="Victims by type of offence", unit="persons", dim="Type of offence", dim2="Sex"),
+        "sexoff": dict(name="Victims of sexual offences by age group", unit="persons", dim="Age group", dim2="Sex"),
+        "seized": dict(name="Drugs seized by police", unit="quantity as published (mostly grams)", dim="Drug"),
+        "traffic": dict(name="Traffic violation fines", unit="fines", dim="Type of violation", dim2="Sex"),
+        "parking": dict(name="Parking violations by type of vehicle", unit="violations", dim="Type of vehicle"),
+        "police": dict(name="Police personnel", unit="persons", dim2="Sex"),
+        "police_exp": dict(name="Police expenditure", unit="MVR million"),
+    }),
+    **_series("Courts", {
+        "courts": dict(name="Cases dealt by courts", unit="cases", dim="Court"),
+        "court_sel": dict(name="Selected cases dealt by courts", unit="cases", dim="Type of case"),
+        "criminal": dict(name="Criminal cases filed by category", unit="cases", dim="Category"),
+        "civil": dict(name="Civil cases filed by category", unit="cases", dim="Category"),
+        "drugcourt": dict(name="Cases filed in the drug court", unit="cases", dim="Age group", dim2="Sex"),
+        "highcourt": dict(name="Cases handled by the High Court", unit="cases", dim="Type of case", dim2="Stage"),
+        "judges": dict(name="Judges and magistrates", unit="persons", dim2="Sex"),
+        "court_exp": dict(name="Expenditure on courts", unit="MVR million"),
+        "magistrates": dict(name="Magistrates assigned by court", unit="magistrates", dim="Court"),
+        "trafficking": dict(name="Human trafficking cases", unit="cases", dim="Stage"),
+        "traff_persons": dict(name="Persons involved in human trafficking cases", unit="persons", dim="Role",
+                              dim2="Sex"),
+    }),
+    **_series("Prosecution", {
+        "pg_charge": dict(name="Cases sent to court trial by charge", unit="cases", dim="Charge"),
+        "pg_cases": dict(name="Cases handled by the Prosecutor General", unit="cases", dim="Outcome"),
+        "pg_staff": dict(name="Prosecution personnel", unit="persons", dim2="Sex"),
+        "pg_exp": dict(name="Prosecution expenditure", unit="MVR million"),
+    }),
+    **_series("Anti-corruption", {
+        "acc_type": dict(name="Cases registered at the Anti-Corruption Commission by type", unit="cases",
+                         dim="Type of case"),
+        "acc_addr": dict(name="Cases registered at the Anti-Corruption Commission by institution", unit="cases",
+                         dim="Institution"),
+        "acc_loc": dict(name="Corruption cases reported by locality", unit="cases"),
+        "acc_inv": dict(name="Corruption investigations completed by offence", unit="cases", dim="Offence"),
+        "acc_pg": dict(name="Corruption cases sent for prosecution by charge", unit="cases", dim="Charge"),
+        "acc_out": dict(name="Completed corruption investigations by outcome", unit="cases", dim="Outcome"),
+        "acc_concl": dict(name="Corruption cases concluded", unit="cases"),
+    }),
+    **_series("Corrections", {
+        "prison": dict(name="Prison arrivals and releases", unit="persons", dim="Movement", dim2="Status"),
+        "sentenced": dict(name="Persons sentenced", unit="persons", dim2="Sex"),
+        "sentence_len": dict(name="Persons sentenced by length of sentence", unit="persons", dim="Length of sentence"),
+    }),
+    **_series("Child and family protection", {
+        "child_abuse": dict(name="Child abuse cases reported", unit="cases", dim="Type of abuse", dim2="Sex"),
+        "child_police": dict(name="Child abuse cases reported to police", unit="cases", dim="Type of abuse"),
+        "child_victims": dict(name="Child victims by type of case", unit="persons", dim="Type of case", dim2="Sex"),
+        "child_cases": dict(name="Cases against children", unit="cases", dim="Stage"),
+        "gbv": dict(name="Gender-based and domestic violence cases reported", unit="cases", dim="Type of violence",
+                    dim2="Sex"),
+        "vaw": dict(name="Violence against women cases reported", unit="cases", dim="Type of violence"),
+        "fcsc": dict(name="Cases reported to family and children service centres", unit="cases", dim2="Sex"),
+        "shelter": dict(name="Children at children's shelters", unit="children", dim="Shelter", dim2="Sex"),
+    }),
+}
+
+
+def island_place(t):
+    """'Sh Kanditheemu' / 'Gn. Fuvahmulah' / 'K.Male\'' -> (atoll code, island) when the island is in the reference list"""
+    from reference import ISLANDS
+    m = re.match(r"^\s*([A-Za-z]{1,3})[\s.]+(.+?)\s*$", t or "")
+    if not m:
+        return None
+    code = next((c for c in ATOLL_CODES if c.lower() == m.group(1).lower()), None)
+    if not code:
+        return None
+    norm = lambda x: re.sub(r"[^a-z]", "", x.lower())
+    names = [n.strip() for n in (ISLANDS.get(code) or "").split(",")]
+    hit = next((n for n in names if norm(n) == norm(m.group(2))), None)
+    return (code, hit) if hit else None
+
+
+def law(docs, put, report):
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.match(r"(?i)(table\s*[:]?\s*[\d.]+\s*:?|type of offence$|types of abuse$|"
+                                                   r"types of violence$|age-group$|month$|category( end year)?$|"
+                                                   r"detail$|type of cases$|type$)", p)]
+        if re.search(r"column \d", " ".join(parts).lower()):
+            report["skipped"]["tables with unreadable column headings (Column N)"] += 1
+            continue
+        if not parts:
+            if "total number of cases concluded" in title:
+                put("acc_concl", d, "A", None, None)
+            else:
+                report["skipped"]["tables read as a single cell"] += 1
+            continue
+        if any("% change" in p.lower() or "percentage share" in p.lower() or "% share" in p.lower() or
+               "rate" == p.lower()[-4:] for p in parts):
+            report["skipped"]["percentage rows (% change, % share, rates)"] += 1
+            continue
+        low = [p.lower() for p in parts]
+        last, l = parts[-1], low[-1]
+        sx = sex_of(last)
+        tot = l in ("total", "grand total")
+        T = lambda allname, x: allname if x.lower() in ("total", "grand total") else clean(x)
+        # ---- police: cases logged
+        if title.startswith("trend showing logged cases"):
+            put("logged", d, "A", ("MV", None), "All cases")
+        elif re.match(r"logged cases \d{4}", title):
+            if l == "monthly" or d.get("frequency") == "Monthly":
+                put("logged", d, "M", ("MV", None), "All cases")
+            elif tot:
+                put("logged", d, "A", ("MV", None), "All cases")
+        elif "logged cases from the year" in title:
+            put("logged", d, "A", ("MV", None), "All cases" if l in ("total", "logged cases") else clean(last))
+        elif "number of logged cases by atoll" in title:
+            if place_of(last):
+                put("logged", d, "A", place_of(last), "All cases")
+        elif "logged cases by type and atoll" in title:
+            place = ("MV", None) if tot else place_of(last)
+            if len(parts) == 2 and place:
+                put("logged", d, "A", place, T("All cases", parts[0]))
+        elif "logged cases by locality & type" in title:
+            if len(parts) == 2 and place_of(last):
+                put("logged", d, "A", place_of(last), T("All cases", parts[0]))
+        elif "logged cases by island" in title:
+            place = island_place(last)
+            if place:
+                put("logged", d, "A", place, "All cases")
+            elif place_of(last):
+                put("logged", d, "A", place_of(last), "All cases")
+            else:
+                report["skipped"]["logged cases by island: name not in the island list"] += 1
+        elif "theft cases logged by type" in title:
+            if l != "type":
+                put("theft", d, "A", ("MV", None), T("All theft", last))
+        elif "assault cases logged by type" in title:
+            put("assault", d, "A", ("MV", None), T("All assault", last))
+        elif "drug cases logged by type" in title:
+            put("drugcase", d, "A", ("MV", None), T("All drug cases", last).replace("Others", "Other"))
+        elif "logged cases of death" in title:
+            name = {"suicide": "Suicides", "homicide": "Homicides"}.get(l, T("All deaths", last))
+            put("deaths", d, "A", ("MV", None), name)
+        elif "completed cases by type" in title:
+            put("completed", d, "A", ("MV", None), T("All cases", last).replace("Embezzelment", "Embezzlement")
+                .replace("Counterfiet", "Counterfeit"))
+        # ---- police: offenders, victims, enforcement
+        elif "detainees by number of times arrested" in title or "number of repeated detainees" in title:
+            if "times arrested" in title and tot:
+                put("detainees", d, "A", ("MV", None), None)
+        elif "local and foreign detainees" in title:
+            if len(parts) == 2:
+                put("detain_type", d, "A", ("MV", None), T("All offences", parts[0]),
+                    {"total": "All", "locals": "Locals", "foreign": "Foreigners"}.get(l, last))
+        elif "number of victims by type of offence" in title:
+            if len(parts) == 2 and (sx or l == "number of logged cases"):
+                if sx:
+                    put("victims", d, "A", ("MV", None), T("All offences", parts[0]), sx)
+            else:
+                report["skipped"]["victims: age-group rows"] += 1
+        elif "sexual offence by victims age" in title:
+            if len(parts) == 2 and sx:
+                put("sexoff", d, "A", ("MV", None), age_of(parts[0].replace("- ", "-")), sx)
+        elif "drug seized" in title or "drug ceased" in title:
+            put("seized", d, "A", ("MV", None), T("All drugs", last).replace("Benzodyziphine", "Benzodiazepine")
+                .replace("Cocaine", "Cocaine"))
+        elif "traffic violation fine" in title:
+            if len(parts) == 2 and sx:
+                put("traffic", d, "A", ("MV", None), T("All violations", parts[0]), sx)
+        elif "parking violation" in title:
+            put("parking", d, "A", ("MLE", None), T("All vehicles", last))
+        elif "police personnel" in title:
+            if "expenditure" in l:
+                put("police_exp", d, "A", ("MV", None), None)
+            elif "personnel" in l:
+                put("police", d, "A", ("MV", None), None, "Both sexes")
+            elif sx:
+                put("police", d, "A", ("MV", None), None, sx)
+        # ---- courts
+        elif "cases dealt by judicial courts" in title and "selected" not in title:
+            put("courts", d, "A", None, T("All courts", last))
+        elif "selected cases dealt by judicial courts" in title:
+            put("court_sel", d, "A", None, T("All selected cases", last))
+        elif "criminal cases" in title and ("categories" in title or "catergories" in title):
+            put("criminal", d, "A", None, T("All criminal cases", last).replace("Others criminal cases", "Other"))
+        elif "civil cases" in title and ("categories" in title or "catergories" in title):
+            put("civil", d, "A", None, T("All civil cases", last).replace("Others civil cases", "Other"))
+        elif "cases filed in the drug court" in title:
+            if sx and l != "total":
+                put("drugcourt", d, "A", None, "All ages", sx)
+            elif tot:
+                put("drugcourt", d, "A", None, "All ages", "Both sexes")
+            elif "above 18" in l or "below 18" in l:
+                put("drugcourt", d, "A", None, "18 and over" if "above" in l else "Under 18", "Both sexes")
+            elif len(parts) == 1:
+                age = "Under 18" if "below 18" in l else ("56 and over" if "above 55" in l else
+                                                         "66 and over" if "above 65" in l else age_of(last.replace("-", " - ")))
+                put("drugcourt", d, "A", None, age, "Both sexes")
+        elif "cases handled by the high court" in title:
+            if l in ("cases filed", "cases dealt") and len(parts) >= 2:
+                put("highcourt", d, "A", None, clean(parts[-2]), "Filed" if l == "cases filed" else "Dealt with")
+        elif "judges by sex" in title:
+            if "expenditure" in l:
+                put("court_exp", d, "A", None, None)
+            elif "total judges" in l:
+                put("judges", d, "A", None, None, "Both sexes")
+            elif sx:
+                put("judges", d, "A", None, None, sx)
+        elif "number of assigned magistrates" in title:
+            put("magistrates", d, "A", None, T("All courts", last).replace("majistrate", "magistrate"))
+        elif "filed and concluded in human trafficking" in title:
+            put("trafficking", d, "A", None, clean(last))
+        elif "human trafficking" in title:
+            if len(parts) == 3 and low[0] == "total" and sex_of(last):
+                put("traff_persons", d, "A", None, "Victims" if "victim" in low[1] else "Traffickers", sex_of(last))
+        # ---- prosecution
+        elif "cases sent to court trial" in title:
+            put("pg_charge", d, "A", None, T("All charges", last))
+        elif "number of cases submitted and completed" in title:
+            if l not in ("details",):
+                put("pg_cases", d, "A", None, clean(last))
+        elif "prosecution personnel" in title:
+            if "expenditure" in l:
+                put("pg_exp", d, "A", None, None)
+            elif "total prosecution" in l:
+                put("pg_staff", d, "A", None, None, "Both sexes")
+            elif sx:
+                put("pg_staff", d, "A", None, None, sx)
+        # ---- anti-corruption
+        elif "cases registered at the commission by type" in title:
+            put("acc_type", d, "A", None, T("All cases", last).replace("Procumement", "Procurement"))
+        elif "commission by addressee" in title:
+            put("acc_addr", d, "A", None, T("All institutions", last).replace("Coorperative", "Cooperative"))
+        elif "corruption by locality" in title:
+            if place_of(last):
+                put("acc_loc", d, "A", place_of(last), None)
+        elif "investigation completed cases" in title:
+            put("acc_inv", d, "A", None, T("All offences", last))
+        elif "sent to prosecutor general's office by type of charges" in title:
+            put("acc_pg", d, "A", None, T("All charges", last))
+        elif "detail of completed cases investigated" in title:
+            name = clean(last)
+            put("acc_out", d, "A", None, "Sent for prosecution" if name.lower().startswith(("cases sent", "concluded to be sent"))
+                else name)
+        # ---- corrections
+        elif "prison arrivals and release" in title:
+            month = MONTHS.get(low[0][:3]) if parts else None
+            if month and len(parts) == 3:
+                put("prison", d, ("month", month), None, "Arrivals" if "arriv" in low[1] else "Releases",
+                    "Sentenced" if "sentenced" in l else "Pending trial")
+        elif "persons sentenced, by age and sex" in title:
+            if sx:
+                put("sentenced", d, "A", None, None, sx)
+        elif "persons sentenced, by type and period" in title:
+            put("sentence_len", d, "A", None, age_of(last) if False else last.replace("Less than", "Under")
+                .replace(" & Over", " and over"))
+        # ---- child and family protection
+        elif "reported child abuse cases (under 18)" in title:
+            sxx = sex_of(last) if len(parts) == 2 else "Both sexes"
+            typ = parts[0] if len(parts) == 2 else last
+            if sxx:
+                put("child_abuse", d, "A", None, T("All types", typ).replace("Harrasment", "Harassment"), sxx)
+        elif "reported child abuse cases by type ," in title or "reported child abuse cases by type, 2021" in title:
+            if len(parts) == 2 and place_of(last):
+                put("child_police", d, "A", place_of(last), T("All types", parts[0]))
+        elif "child victims by type of cases" in title:
+            if len(parts) == 2 and sex_of(last):
+                put("child_victims", d, "A", None, T("All cases", parts[0]), sex_of(last))
+        elif "cases against childen" in title or "cases against children" in title:
+            put("child_cases", d, "A", None, {"number of cases reported": "Reported",
+                                               "number of cases investigated": "Investigated",
+                                               "number of cases sent to pg": "Sent for prosecution"}.get(l, clean(last)))
+        elif "gender based violence and domestic violence" in title:
+            if len(parts) == 2 and sex_of(last):
+                put("gbv", d, "A", None, T("All types", parts[0]), sex_of(last))
+        elif "violence against women" in title:
+            put("vaw", d, "A", None, T("All types", last))
+        elif "family and children service centers" in title:
+            m = re.match(r"\s*([A-Za-z]{1,3})[\s.]", parts[0]) if len(parts) == 2 else None
+            code = next((c for c in ATOLL_CODES if m and c.lower() == m.group(1).lower()), None)
+            if code and sex_of(last):
+                place = island_place(parts[0].replace("Male'", "Male").replace("Veymandoo", "Veymandoo")) or (code, None)
+                put("fcsc", d, "A", place, None, sex_of(last))
+        elif "behavioural problems of children" in title or "person with disability and elderly" in title:
+            report["skipped"]["tables whose row headings were lost (behaviour, disability and older persons)"] += 1
+        elif "childrens shelter" in title:
+            shelter = "K. Villimalé" if "villimale" in title else "Fiyavathi"
+            if l == "number of children":
+                put("shelter", d, "A", None, shelter, "Both sexes")
+            elif sex_of(last):
+                put("shelter", d, "A", None, shelter, sex_of(last))
+        else:
+            report["skipped"]["other tables (lawyers, court summaries, child abuse by age, reported cases)"] += 1
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in LAW_SERIES.items()}, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health,
+           "Education": education, "Health": health, "Law & Order": law,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
