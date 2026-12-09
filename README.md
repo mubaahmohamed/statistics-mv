@@ -203,7 +203,15 @@ reorganised this way one at a time (`scripts/curate.py`):
   provided. Social protection: government expenditure by scheme (year totals; the monthly rows lost their
   month labels), persons covered by scheme and atoll, electricity subsidy expenditure and meters by atoll.
   Tables whose atoll names were lost, the Malé electricity subsidy table (its years do not match the atoll
-  table) and percentage rows are left out. The build report lists values where sources disagree, year figures
+  table) and percentage rows are left out.
+- Foreign Trade & Balance of Payments: 19 series in 5 categories, all from the MMA Statistics Database (the
+  Yearbook tables are copies of it). Balance of payments (analytical and IMF standard presentations, and as %
+  of GDP; years not yet ended are shown as projections); monthly exports and imports by commodity, by
+  destination / origin, by HS chapter and by sector, and fish exports by product and country, each in the MMA's
+  own tree and order; official reserves; external debt (quarterly), central government debt disbursements and
+  debt service, external debt as % of GDP and the debt service ratio; exchange rates (monthly averages; the US
+  dollar is published daily and is averaged by month); crude oil price. US dollar values are shown in USD
+  million. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

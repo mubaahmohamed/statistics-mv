@@ -2441,7 +2441,7 @@ def mma_tree(docs, strip=None):
         cut = (lambda t: re.sub(strip, "", t, flags=re.I).strip()) if strip else (lambda t: t)
         path = [cut(tidy(x)) for x in (d.get("path") or [])[2:]]
         name = cut(tidy(d.get("name")))
-        node[tuple(path) + (name,)] = (d, name)
+        node[tuple(x.lower() for x in path) + (name.lower(),)] = (d, name)
     kids = defaultdict(list)
     for k in sorted(node, key=lambda k: int(node[k][0].get("id") or 0)):
         par = k[:-1]
@@ -2460,10 +2460,13 @@ def mma_tree(docs, strip=None):
     def walk(par, lv):
         for k in kids.get(par, []):
             d, name = node[k]
-            item = name if seen[name.lower()] == 1 else f"{name} ({node[k[:-1]][1] if k[:-1] in node else k[-2]})" \
-                if len(k) > 1 else name
+            pname = lambda kk: node[kk][1] if kk in node else kk[-1]
+            item = name if seen[name.lower()] == 1 or len(k) == 1 else f"{name} ({pname(k[:-1])})"
+            if item in levels and len(k) > 2:                  # same name under same-named parents: add the grandparent
+                item = f"{name} ({pname(k[:-1])}, {pname(k[:-2])})"
+            n = 2
             while item in levels:
-                item += " "
+                item, n = f"{name} ({pname(k[:-1])} {n})", n + 1
             out[id(d)] = item
             order.append(item); levels[item] = lv
             walk(k, lv + 1)
@@ -2821,10 +2824,135 @@ def pension(docs, put0, report):
             for k, v in PEN_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Foreign Trade & Balance of Payments
+TRD_BLOCKS = [   # (MMA block, side filter, key, name, category, year value, name prefix to strip)
+    ("Balance of Payments (Analytical Presentation)", None, "bop", "Balance of payments", "Balance of payments", None, None),
+    ("Balance of Payments (IMF STANDARD PRESENTATION)", None, "bop_imf", "Balance of payments (IMF standard presentation)",
+     "Balance of payments", None, None),
+    ("Composition of Exports and Imports", "exp", "exp_comp", "Exports by commodity", "Exports", "total",
+     r"^exports? of (the )?"),
+    ("Composition of Exports and Imports", "imp", "imp_comp", "Imports by commodity", "Imports", "total",
+     r"^imports? of (the )?"),
+    ("Direction of Trade", "exp", "exp_dir", "Domestic exports by destination", "Exports", "total", r"^exports to "),
+    ("Direction of Trade", "imp", "imp_dir", "Imports by origin", "Imports", "total", r"^imports? from "),
+    ("Imports and Exports by HS Chapter", "exp", "exp_hs", "Domestic exports by HS chapter", "Exports", "total", None),
+    ("Imports and Exports by HS Chapter", "imp", "imp_hs", "Imports by HS chapter", "Imports", "total", None),
+    ("Trade by Sector", "exp", "exp_sec", "Domestic exports by sector", "Exports", "total", r"^exports? by (the )?"),
+    ("Trade by Sector", "imp", "imp_sec", "Imports by sector", "Imports", "total", r"^imports? by\s+(the )?"),
+    ("Reserve Data Template", None, "reserves", "Official reserves and foreign currency liquidity",
+     "Reserves and external debt", "end", None),
+    ("External Debt and Debt Service", None, "ext_debt", "External debt", "Reserves and external debt", "end", None),
+]
+
+
+def side_of(d):
+    t = " ".join([(d.get("path") or ["", ""])[2] if len(d.get("path") or []) > 2 else "", tidy(d.get("name"))]).strip().lower()
+    return "exp" if re.match(r"(domestic )?exports?\b", t) else "imp" if re.match(r"imports?\b", t) else None
+
+
+def foreign_trade(docs, put0, report):
+    defs = {}
+    mma = [d for d in docs if d.get("mma")]
+    for d in docs:
+        if not d.get("mma"):
+            report["skipped"]["Yearbook tables (copies of the MMA series)"] += 1
+
+    def unit_of(d):
+        u = (d.get("unit") or "").lower()
+        return {"us dollar": "USD million", "percent": "%", "rufiyaa": "MVR per unit"}.get(u, d.get("unit"))
+
+    def scale(d):
+        u = (d.get("unit") or "").lower()
+        k = 1e-6 if u == "us dollar" else 100 if u == "percent" else 1
+        return dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None])
+
+    by_block = defaultdict(list)
+    for d in mma:
+        by_block[(d.get("path") or ["", ""])[1]].append(d)
+    used = set()
+    for blk, side, key, name, cat, yv, strip in TRD_BLOCKS:
+        L = [d for d in by_block.get(blk, []) if side is None or side_of(d) == side]
+        used.update(id(d) for d in L)
+        groups = defaultdict(list)
+        for d in L:
+            groups[(unit_of(d), d.get("frequency") or "M")].append(d)
+        main = max(groups, key=lambda g: len(groups[g])) if groups else None
+        for (u, f), Lu in groups.items():
+            k2 = key if (u, f) == main else f"{key}_{re.sub(r'[^a-z]', '', u.lower())}_{f}"
+            # a block's single root named differently from its children's path ('Export of goods' over 'Exports')
+            roots = [d for d in Lu if len(d.get("path") or []) == 2]
+            firsts = {tidy(d["path"][2]) for d in Lu if len(d.get("path") or []) > 2}
+            alias = {}
+            if len(roots) == 1 and len(firsts) == 1:
+                r = roots[0]
+                fx = next(iter(firsts))
+                if fx.lower() != tidy(r.get("name")).lower():
+                    alias[fx] = tidy(r.get("name"))
+                    Lu = [dict(r, name=fx) if d is r else d for d in Lu]
+            items, order, levels = mma_tree(Lu, strip=strip)
+            fix = lambda it: alias.get(it, it)
+            nice = lambda it: (re.sub(strip, "", fix(it), flags=re.I) if strip else fix(it)).strip()
+            nice2 = lambda it: nice(it)[:1].upper() + nice(it)[1:]
+            order = [nice2(x) for x in order]
+            levels = {nice2(k3): v for k3, v in levels.items()}
+            nm = name if (u, f) == main else tidy(Lu[0].get("name")) if len(Lu) == 1 else \
+                f"{name} ({ {'Q': 'quarterly', 'M': 'monthly', 'A': 'annual'}[f] }, {u})"
+            defs[k2] = dict(name=nm, unit=u, category=cat, dim="Item", order=order, levels=levels,
+                            source_id="mma", via="MMA Statistics Database", **({"year_value": yv} if yv else {}))
+            for d in Lu:
+                put0(k2, scale(d), f, ("MV", None), nice2(items[id(d)]))
+    # fish exports by product and country
+    for d in by_block.get("Fish Exports by Country", []):
+        used.add(id(d))
+        path, name = [tidy(x) for x in d.get("path") or []], tidy(d.get("name"))
+        prod = path[2] if len(path) > 2 else re.sub(r"^export of ", "", name, flags=re.I)
+        prod = re.sub(r"\s+exports$", "", prod, flags=re.I)
+        prod = prod[:1].upper() + prod[1:]
+        country = "All countries" if len(path) <= 2 else \
+            re.sub(r"^.*?exports (from|to) ", "", name, flags=re.I).replace("other co", "other countries")
+        country = re.sub(r"other countries.*", "Other countries", country, flags=re.I)
+        put0("fish_exp", scale(d), d.get("frequency") or "M", ("MV", None), prod, country)
+    defs["fish_exp"] = dict(name="Fish exports by product and country", unit="USD million", category="Exports",
+                            dim="Product", dim2="Country", year_value="total", source_id="mma",
+                            via="MMA Statistics Database")
+    # exchange rates (the US dollar is published daily: monthly averages are worked out)
+    for d in by_block.get("Exchange Rates (MVR per Foreign Currency)", []):
+        used.add(id(d))
+        name = tidy(d.get("name"))
+        if (d.get("unit") or "").lower() != "rufiyaa":
+            report["skipped"]["exchange rates: memorandum items in other units"] += 1
+            continue
+        if d.get("frequency") == "D":
+            by = defaultdict(list)
+            for p in d.get("data", []):
+                if p.get("value") is not None:
+                    by[str(p["period"])[:7]].append(p["value"])
+            d = dict(d, data=[{"period": m, "value": sum(v) / len(v)} for m, v in sorted(by.items())])
+        put0("fx", d, "M", ("MV", None), name)
+    defs["fx"] = dict(name="Exchange rates", unit="MVR per unit of foreign currency", category="Exchange rates",
+                      dim="Currency", year_value="average", source_id="mma", via="MMA Statistics Database")
+    for d in by_block.get("Trade Indicators", []):
+        used.add(id(d))
+        put0("oil", d, "M", None, None)
+    defs["oil"] = dict(name="Crude oil price", unit="USD per barrel", category="Imports", year_value="average",
+                       source_id="mma", via="MMA Statistics Database")
+    for d in mma:
+        if id(d) not in used:
+            report["skipped"]["MMA: " + (d.get("path") or ["", ""])[1]] += 1
+    rename = {"Balance of payments (annual, %)": "Balance of payments as % of GDP",
+              "External debt (annual, USD million)": "Central government external debt: disbursements and debt service",
+              "External debt (quarterly, %)": "External debt as % of GDP"}
+    for v in defs.values():
+        v["name"] = rename.get(v["name"], v["name"])
+    for v in defs.values():
+        v.setdefault("about", "MMA Statistics Database.")
+    return defs, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water, "Money & Banking": money_banking, "Pension & Social Protection": pension,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water, "Money & Banking": money_banking, "Pension & Social Protection": pension, "Foreign Trade & Balance of Payments": foreign_trade,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
