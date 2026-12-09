@@ -152,7 +152,9 @@ reorganised this way one at a time (`scripts/curate.py`):
   parking violations, police personnel and spending), courts (cases by court and category, drug court,
   High Court, judges, magistrates by court, human trafficking), prosecution, anti-corruption, corrections
   (prison arrivals and releases by month, persons sentenced) and child and family protection. Column N
-  tables, percentage rows and tables whose row headings were lost are left out. The build report lists values where sources disagree, year figures
+  tables, percentage rows and tables whose row headings were lost are left out. Negative or fractional
+  values in count series (percent changes read as counts) are dropped, and tables that repeat every row's
+  value across all years keep only their latest year. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

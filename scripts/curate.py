@@ -1334,7 +1334,12 @@ LAW_SERIES = {
         "logged": dict(name="Cases logged by police", unit="cases", dim="Type of case", year_value="total"),
         "theft": dict(name="Theft cases logged by type", unit="cases", dim="Type of theft"),
         "assault": dict(name="Assault cases logged by type", unit="cases", dim="Type of assault"),
-        "drugcase": dict(name="Drug cases logged by type", unit="cases", dim="Type of case"),
+        "drugcase": dict(name="Drug cases logged by type", unit="cases", dim="Type of case",
+                         order=["All drug cases", "Drugs", "Use", "Possession", "Sale", "Import", "Production", "Other",
+                                "Alcohol", "Other cases related to drug offences"],
+                         levels={"All drug cases": 0, "Drugs": 1, "Use": 2, "Possession": 2, "Sale": 2, "Import": 2,
+                                 "Production": 2, "Other": 2, "Alcohol": 1,
+                                 "Other cases related to drug offences": 1}),
         "deaths": dict(name="Deaths logged by police", unit="deaths", dim="Cause"),
         "completed": dict(name="Cases completed by police", unit="cases", dim="Type of case"),
     }),
@@ -1415,7 +1420,47 @@ def island_place(t):
     return (code, hit) if hit else None
 
 
-def law(docs, put, report):
+LAW_SPELL = {"embezzelment": "Embezzlement", "counterfiet": "Counterfeit", "harrasment": "Harassment",
+             "propoerty": "Property", "enforment": "Enforcement", "breech": "Breach", "majistrate": "magistrate",
+             "posession": "possession", "procumement": "Procurement", "coorperative": "Cooperative"}
+
+
+def law(docs, put0, report):
+    canon = {}
+
+    def canon_name(key, it):
+        if it is None:
+            return None
+        for a, b in LAW_SPELL.items():
+            it = re.sub(a, b, it, flags=re.I)
+        it = re.sub(r"\s+", " ", it).strip()
+        it = it[0].upper() + it[1:] if it else it
+        return canon.setdefault((key, it.lower()), it)
+
+    # tables in which every row shows the same value in every year were copied across years: keep the latest year
+    groups = defaultdict(list)
+    for d in docs:
+        groups[(d.get("title"), d.get("edition"))].append(d)
+    copied = set()
+    for g in groups.values():
+        rows = [[p["value"] for p in d.get("data", []) if p.get("value") is not None] for d in g]
+        multi = [r for r in rows if len(r) >= 2]
+        if multi and len(multi) >= 3 and all(len(set(r)) == 1 for r in multi) and any(r[0] for r in multi):
+            copied.update(id(d) for d in g)
+
+    def put(key, d, kind, place, item, item2=None):
+        if id(d) in copied and d.get("data"):
+            last = max(str(p["period"]) for p in d["data"])
+            report["copied_years_dropped"] = report.get("copied_years_dropped", 0) + len(d["data"]) - 1
+            d = dict(d, data=[p for p in d["data"] if str(p["period"]) == last])
+        """a negative or fractional count is a % change that slipped into a count column"""
+        count = not re.search(r"MVR|quantity", LAW_SERIES[key]["unit"])
+        data = [p for p in d.get("data", []) if p.get("value") is None or
+                (p["value"] >= 0 and (not count or abs(p["value"] - round(p["value"])) < 1e-6))]
+        if len(data) < len(d.get("data", [])):
+            report["percent_values_in_counts_dropped"] = report.get("percent_values_in_counts_dropped", 0) + len(d["data"]) - len(data)
+        put0(key, dict(d, data=data), kind, place, canon_name(key, item), item2)
+
     for d in docs:
         title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
         parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
@@ -1517,7 +1562,8 @@ def law(docs, put, report):
         elif "cases dealt by judicial courts" in title and "selected" not in title:
             put("courts", d, "A", None, T("All courts", last))
         elif "selected cases dealt by judicial courts" in title:
-            put("court_sel", d, "A", None, T("All selected cases", last))
+            if not tot:                                # its Total row repeats all courts' totals
+                put("court_sel", d, "A", None, clean(last))
         elif "criminal cases" in title and ("categories" in title or "catergories" in title):
             put("criminal", d, "A", None, T("All criminal cases", last).replace("Others criminal cases", "Other"))
         elif "civil cases" in title and ("categories" in title or "catergories" in title):
