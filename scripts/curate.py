@@ -1695,17 +1695,20 @@ def copied_tables(docs, report):
 
 
 TREE = lambda pairs: dict(order=[n for n, _ in pairs], levels={n: l for n, l in pairs})
+SPECIES_ORDER = ["All fish", "Skipjack tuna", "Yellowfin tuna", "Bigeye tuna", "Frigate tuna", "Little tuna", "Dogtooth tuna",
+                 "Albacore tuna", "Other tuna", "Other marine fish"]
 FIS_SERIES = {
     "catch": dict(name="Fish catch", unit="metric tonnes", category="Fish catch", dim="Species", year_value="total",
                   source_id="mma", via="MMA Statistics Database",
                   **TREE([("All fish", 0), ("Skipjack tuna", 1), ("Yellowfin tuna", 1), ("Other fish", 1)])),
     "catch_atoll": dict(name="Fish catch by atoll", unit="metric tonnes", category="Fish catch"),
     "catch_method": dict(name="Fish catch by species and fishing method", unit="metric tonnes", category="Fish catch",
-                         dim="Species", dim2="Fishing method"),
+                         dim="Species", dim2="Fishing method",
+                         **TREE([(n, 0 if n == "All fish" else 1) for n in SPECIES_ORDER])),
     "catch_vessel": dict(name="Fish catch by type of vessel", unit="metric tonnes", category="Fish catch",
                          dim="Type of vessel"),
     "landing": dict(name="Fish landings by atoll and species", unit="metric tonnes", category="Fish catch",
-                    dim="Species"),
+                    dim="Species", **TREE([(n, 0 if n == "All fish" else 1) for n in SPECIES_ORDER if n != "Other tuna"])),
     "use": dict(name="Fish production by use", unit="metric tonnes", category="Fish catch", dim="Use",
                 **TREE([("Total catch", 0), ("Exports", 1), ("Local consumption", 1), ("Stock of current year", 1)])),
     "purchase": dict(name="Fresh fish purchased by processors", unit="metric tonnes", category="Fish purchases and prices",
