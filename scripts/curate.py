@@ -2256,10 +2256,153 @@ def transport(docs, put0, report):
             for k, v in TRA_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Electricity & Water
+WATER_AREAS = {"male'": ("MLE", None), "hulhumale'": ("MLE", "Hulhumaale"), "vilimale'": ("MLE", "Vilimaale"),
+               "villingili": ("MLE", "Vilimaale")}
+USERS = [("Residential", 1), ("Commercial", 1), ("Institution", 1), ("Tap bays", 1)]
+ELW_SERIES = {
+    "elec_use": dict(name="Electricity consumption in Malé by type of user", unit="MWh", category="Electricity",
+                     dim="Type of user", **TREE([("All users", 0), ("Residential", 1), ("Manufacturing and commercial", 1),
+                                                 ("Government buildings", 1), ("Public places and schools", 1),
+                                                 ("Others", 1)])),
+    "elec_band": dict(name="Electricity consumption in Malé by tariff", unit="kWh", category="Electricity",
+                      dim="Tariff", dim2="Units per month"),
+    "elec_value": dict(name="Electricity sales in Malé by tariff", unit="MVR", category="Electricity",
+                       dim="Tariff", dim2="Units per month"),
+    "elec_prod": dict(name="Electricity production by island (public sector)", unit="MWh", category="Electricity",
+                      year_value="total"),
+    "fuel": dict(name="Fuel used for electricity generation by island (public sector)", unit="thousand litres",
+                 category="Electricity", year_value="total"),
+    "water_dist": dict(name="Water distributed", unit="thousand tonnes", category="Water supply", year_value="total"),
+    "water_billed": dict(name="Billed water consumption", unit="thousand tonnes", category="Water supply",
+                         dim="Type of user", **TREE([("All users", 0)] + USERS)),
+    "water_cust": dict(name="Water customers", unit="customers", category="Water supply", dim="Type of user",
+                       **TREE([("All users", 0)] + USERS)),
+    "emerg_islands": dict(name="Islands supplied with emergency water", unit="islands", category="Emergency water"),
+    "emerg_tons": dict(name="Emergency water supplied", unit="tonnes", category="Emergency water"),
+    "emerg_cost": dict(name="Cost of emergency water supply", unit="MVR", category="Emergency water", dim="Cost",
+                       **TREE([("Total cost", 0), ("Cost of water", 1), ("Cost of transport", 1)])),
+    "emerg_unit": dict(name="Average cost of emergency water", unit="MVR per tonne", category="Emergency water"),
+    "mineral_qty": dict(name="Imports of mineral water (quantity)", unit="litres", category="Bottled water imports",
+                        dim="Country of consignment"),
+    "mineral_cif": dict(name="Imports of mineral water (value)", unit="MVR", category="Bottled water imports",
+                        dim="Country of consignment"),
+}
+
+
+def electricity_water(docs, put0, report):
+    canon = {}
+
+    def put(key, d, kind, place, item, item2=None, k=1):
+        fix = lambda it: None if it is None else canon.setdefault((key, re.sub(r"[^a-z0-9+]", "", it.lower())), it)
+        put0(key, dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None]),
+             kind, place, fix(item), fix(item2))
+
+    prod, fuel = [], []
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.search(r"(?i)^table\s*[:]?\s*[\d.]+|^(type of )?consignment$|"
+                                                   r"^country of consignment$|^of consignment$", p)
+                 and not (len(p) > 25 and p.lower() in title)]
+        low = [p.lower() for p in parts]
+        if not parts:
+            report["skipped"]["tables read as a single cell"] += 1
+            continue
+        if re.search(r"column \d", " ".join(low)) or any("% share" in p or "% change" in p or "percentage share" in p
+                                                        for p in low):
+            report["skipped"]["percentage rows and Column N tables"] += 1
+            continue
+        last, l = parts[-1], low[-1]
+        area = next((v for k2, v in WATER_AREAS.items() if f" in {k2}" in title), None)
+        user = lambda t: next((n for n, _ in USERS if t.lower().startswith(n.lower()[:5])), None)
+        if title.startswith("water distribution"):
+            if l == "monthly" or d.get("frequency") == "Monthly":
+                put("water_dist", d, "M", area, None)
+            elif l == "total":
+                put("water_dist", d, "A", area, None)
+        elif title.startswith("billed water consumption"):
+            if l.startswith("total"):
+                put("water_billed", d, "A", area, "All users")
+            elif user(last):
+                put("water_billed", d, "A", area, user(last))
+        elif title.startswith("number of customers using water"):
+            if l.startswith("total"):
+                put("water_cust", d, "A", area, "All users")
+            elif user(last):
+                put("water_cust", d, "A", area, user(last))
+        elif title.startswith("electricity utilization in male'"):
+            if "total" in l:
+                put("elec_use", d, "A", ("MLE", None), "All users")
+            elif l in ("kwh",):
+                report["skipped"]["electricity utilization: unlabelled kWh row"] += 1
+            else:
+                n = {"residential": "Residential", "manufacturing and commercial": "Manufacturing and commercial",
+                     "government buildings": "Government buildings", "public places and schools": "Public places and schools",
+                     "public places and schools1_/": "Public places and schools", "others": "Others"}.get(l)
+                if n and not any("commercial" == p for p in low[:-1]):
+                    put("elec_use", d, "A", ("MLE", None), n)
+                else:
+                    report["skipped"]["electricity utilization: older split headings"] += 1
+        elif title.startswith("electricity consumption in male'"):
+            if len(parts) >= 3 and ("total (kwh)" in l or l.startswith("value")):
+                tariff, band = parts[0].strip(), parts[1].strip()
+                band = "All bands" if band.lower() == "all bands" else re.sub(r"\s*-\s*", "-", band).replace(" units", "")
+                key = "elec_band" if "kwh" in l else "elec_value"
+                put(key, d, "A", ("MLE", None), tariff.capitalize() if tariff.isupper() else tariff, band)
+        elif title.startswith("monthly electricity production by public sector") or \
+                title.startswith("monthly consumption of fuel for electricity generation"):
+            isl = next((p for p in parts if island_place(p.replace("'", ""))), None)
+            place = island_place(isl.replace("'", "")) if isl else None
+            if not place:
+                report["skipped"]["production / fuel rows without a recognised island (incl. totals)"] += 1
+                continue
+            mo = MONTHS.get(l[:3]) if l != "total" else None
+            kind = ("month", mo) if mo else "A" if l == "total" else None
+            if not kind:
+                continue
+            (prod if "production" in title else fuel).append((d, kind, place))
+        elif title.startswith("supply of water on emergency"):
+            mp = {"number of islands": "emerg_islands", "number of tons supplied": "emerg_tons",
+                  "expenses on average for ton (mvr)": "emerg_unit"}
+            if l in mp:
+                put(mp[l], d, "A", ("MV", None), None)
+            elif "cost" in l:
+                put("emerg_cost", d, "A", ("MV", None), "Total cost" if "total" in l else
+                    "Cost of water" if "water" in l else "Cost of transport")
+        elif title.startswith("imports of mineral water"):
+            q = "quan" in l
+            if "by country" in title and len(parts) >= 2:
+                c = parts[-2]
+                c = "All countries" if c.lower() == "total" else c.title() if c.isupper() else c
+                put("mineral_qty" if q else "mineral_cif", d, "A", None, c)
+            elif "by country" not in title:
+                put("mineral_qty" if q else "mineral_cif", d, "A", None, "All countries")
+        else:
+            report["skipped"]["other tables (lubrication oil, emergency water by atoll, electricity rates)"] += 1
+    # production and fuel: from the 2024 figures (2025 edition) the Yearbook gives kWh and litres instead of
+    # thousands; those are divided by 1000. Values far below the island's usual level are lubrication oil.
+    for key, rows in (("elec_prod", prod), ("fuel", fuel)):
+        conv = lambda p: p["value"] / 1000 if (p.get("edition") or 0) >= 2025 and str(p["period"]) >= "2024" else p["value"]
+        ref = defaultdict(list)
+        for d, kind, place in rows:
+            ref[(place, kind == "A")] += [conv(p) for p in d["data"] if p.get("value")]
+        med = {k2: sorted(v)[len(v) // 2] for k2, v in ref.items() if v}
+        for d, kind, place in rows:
+            m = med.get((place, kind == "A"), 0)
+            keep = [dict(p, value=conv(p)) for p in d["data"] if p.get("value") is not None and
+                    not (m and 0 < conv(p) < m / 100)]
+            report["stray_values_dropped"] = report.get("stray_values_dropped", 0) + \
+                sum(1 for p in d["data"] if p.get("value") is not None) - len(keep)
+            put0(key, dict(d, data=keep), kind, place, None, None)
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in ELW_SERIES.items()}, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}

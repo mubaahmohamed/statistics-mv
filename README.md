@@ -175,7 +175,15 @@ reorganised this way one at a time (`scripts/curate.py`):
   transport: registered and newly registered vehicles. Communication: subscriptions (mobile, internet, fixed
   lines), call minutes (older editions published in thousands are converted to minutes), postal mail and
   licensed broadcasters. Airline detail, per-person telecom rates and vehicle/vessel tables whose registered
-  and newly registered columns cannot be told apart are left out. The build report lists values where sources disagree, year figures
+  and newly registered columns cannot be told apart are left out.
+- Electricity & Water: 14 series in 4 categories, all from the Yearbook (the MMA has no utility statistics).
+  Electricity: consumption in Malé by type of user (MWh), consumption and sales in Malé by tariff and monthly
+  units band, and monthly electricity production and fuel use by island (public sector). From the 2024 figures
+  the Yearbook gives kWh and litres instead of thousands; those values are converted so each series keeps one
+  unit, and lubrication-oil figures filed in the fuel table are dropped. Water: water distributed (monthly),
+  billed consumption and customers by type of user for Malé, Villimalé and Hulhumalé; emergency water supply
+  (islands, tonnes, cost); imports of mineral water by country. Lubrication oil (island names lost), emergency
+  water by atoll (atoll names lost), tariff rates and percentage rows are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:
