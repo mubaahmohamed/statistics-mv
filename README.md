@@ -161,7 +161,12 @@ reorganised this way one at a time (`scripts/curate.py`):
   by atoll and species, fish production by use, fishing trips by vessel, fishermen and registered farmers by
   atoll, imports of fresh crops also grown locally (kg and MVR, by country; latest table only, since older
   tables mix up the two columns) and uninhabited islands by status. Agricultural trade in Male' market,
-  vessels engaged per month and islands leased for agriculture are left out (units unclear or headings lost). The build report lists values where sources disagree, year figures
+  vessels engaged per month and islands leased for agriculture are left out (units unclear or headings lost).
+- Tourism: 15 series in 4 categories. Monthly from the MMA Statistics Database: tourist arrivals by
+  nationality (region > sub-region > country, in the MMA's order), arrival flights, average stay, bed-nights,
+  bed-night capacity, occupancy rate, registered and operational beds and establishments by type, and travel
+  receipts (USD million). From the Yearbook: resorts and resort beds by atoll, and tourist establishments and
+  beds by island and type. MMA daily arrivals and Yearbook tables that repeat the MMA series are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

@@ -1877,10 +1877,161 @@ def fisheries(docs, put0, report):
             for k, v in FIS_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Tourism
+MMA_SRC = dict(source_id="mma", via="MMA Statistics Database")
+EST_TREE = TREE([("All establishments", 0), ("Resorts", 1), ("Hotels", 1), ("Guest houses", 1), ("Safari vessels", 1)])
+TOU_SERIES = {
+    "arrivals": dict(name="Tourist arrivals", unit="tourists", category="Tourist arrivals", dim="Nationality",
+                     year_value="total", **MMA_SRC),
+    "flights": dict(name="International arrival flights", unit="flights", category="Tourist arrivals",
+                    dim="Type of flight", year_value="total", **MMA_SRC,
+                    **TREE([("All flights", 0), ("Scheduled flights", 1), ("General flights", 1)])),
+    "stay": dict(name="Average stay of tourists", unit="days", category="Tourist arrivals", year_value="average", **MMA_SRC),
+    "bednights": dict(name="Tourist bed-nights", unit="bed-nights", category="Accommodation", dim="Type of establishment",
+                      year_value="total", **MMA_SRC, **EST_TREE),
+    "bn_cap": dict(name="Bed-night capacity", unit="bed-nights", category="Accommodation", dim="Type of establishment",
+                   year_value="total", **MMA_SRC, **EST_TREE),
+    "occ": dict(name="Occupancy rate", unit="%", category="Accommodation", dim="Type of establishment",
+                year_value="average", **MMA_SRC, **EST_TREE),
+    "beds_reg": dict(name="Registered beds", unit="beds", category="Accommodation", dim="Type of establishment",
+                     year_value="average", **MMA_SRC, **EST_TREE),
+    "beds_op": dict(name="Beds in operation", unit="beds", category="Accommodation", dim="Type of establishment",
+                    year_value="average", **MMA_SRC, **EST_TREE),
+    "est_reg": dict(name="Registered tourist establishments", unit="establishments", category="Tourist establishments",
+                    dim="Type of establishment", year_value="average", **MMA_SRC, **EST_TREE),
+    "est_op": dict(name="Tourist establishments in operation", unit="establishments", category="Tourist establishments",
+                   dim="Type of establishment", year_value="average", **MMA_SRC, **EST_TREE),
+    "resorts_atoll": dict(name="Resorts by atoll", unit="resorts", category="Tourist establishments"),
+    "resort_beds_atoll": dict(name="Resort beds by atoll", unit="beds", category="Tourist establishments"),
+    "est_island": dict(name="Tourist establishments by island", unit="establishments", category="Tourist establishments",
+                       dim="Type of establishment"),
+    "beds_island": dict(name="Tourist beds by island", unit="beds", category="Tourist establishments",
+                        dim="Type of establishment"),
+    "receipts": dict(name="Travel receipts", unit="USD million", category="Tourism earnings", year_value="total", **MMA_SRC),
+}
+TOU_GROUPS = [("tourist bednights", "bednights"), ("bednight capacity", "bn_cap"), ("occupancy rate", "occ"),
+              ("registered bed capacity", "beds_reg"), ("operational bed capacity", "beds_op"),
+              ("registered number", "est_reg"), ("operational number", "est_op"), ("bed night", None)]
+
+
+def island_in(atoll_hint, name):
+    """(atoll code, island) for an island name; ambiguous names are settled by a neighbouring island's atoll"""
+    from reference import ISLANDS
+    norm = lambda x: re.sub(r"[^a-z]", "", re.sub(r"1_/|\*", "", x.lower()))
+    hits = [(c, n.strip()) for c, v in ISLANDS.items() for n in v.split(",") if norm(n) == norm(name)]
+    if len(hits) > 1 and atoll_hint:
+        hint = {c for c, v in ISLANDS.items() for n in v.split(",") if norm(n) == norm(atoll_hint)}
+        hits = [h for h in hits if h[0] in hint] or hits
+    return hits[0] if len(hits) == 1 else None
+
+
+def tourism(docs, put0, report):
+    copied = copied_tables(docs, report)
+
+    def put(key, d, kind, place, item, item2=None, k=1):
+        if id(d) in copied and d.get("data"):
+            last = max(str(p["period"]) for p in d["data"])
+            d = dict(d, data=[p for p in d["data"] if str(p["period"]) == last])
+        put0(key, dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None]),
+             kind, place, item, item2)
+
+    # arrivals: the MMA's region > sub-region > country tree, in the MMA's order
+    arr = [d for d in docs if d.get("mma") and len(d.get("path") or []) > 2 and d["path"][2] == "Monthly Tourist Arrivals"]
+    short = lambda d: re.sub(r"^tourist arrivals from ", "", tidy(d.get("name")), flags=re.I)
+    node = {(short(d) if len(d["path"]) > 3 else "All countries"): d for d in arr}
+    order, levels = [], {}
+
+    def walk(n, lv):
+        if n in levels or n not in node:
+            return
+        order.append(n); levels[n] = lv
+        kids = [k if k in node else "Tourist arrivals from " + k for k in composition_names(node[n])]
+        kids = [k for k in kids if k in node]
+        rest = [short(d) for d in arr if len(d["path"]) > 3 and tidy(d["path"][-1]) in
+                (n, "Tourist arrivals from " + n, "Total tourist arrivals" if n == "All countries" else None)]
+        for k in kids + [r for r in rest if r not in kids]:
+            walk(k, lv + 1)
+    walk("All countries", 0)
+    for n in node:
+        if n not in levels:
+            order.append(n); levels[n] = 1
+    TOU_SERIES["arrivals"].update(order=order, levels=levels)
+    for n, d in node.items():
+        put("arrivals", d, "M", ("MV", None), n)
+
+    for d in docs:
+        if d.get("mma"):
+            path, name = d.get("path") or [], tidy(d.get("name"))
+            low = name.lower()
+            blk = path[2] if len(path) > 2 else ""
+            if blk in ("Monthly Tourist Arrivals",):
+                continue
+            if blk == "Daily Tourist Arrivals by Country":
+                report["skipped"]["MMA daily arrivals by country (monthly series are used)"] += 1
+                continue
+            if blk == "International Flight Movements":
+                item = "All flights" if "arrival flights" in low else \
+                    "Scheduled flights" if "scheduled" in low else "General flights"
+                put("flights", d, "M", ("MV", None), item)
+            elif low == "average stay":
+                put("stay", d, "M", ("MV", None), None)
+            elif low == "travel receipts":
+                put("receipts", d, "M", ("MV", None), None, k=1e-6)
+            else:
+                g = (path[3] if len(path) > 3 else name).lower()
+                key = next((k for pre, k in TOU_GROUPS if g.startswith(pre) or low.startswith(pre)), None)
+                if not key:
+                    report["skipped"]["MMA: " + name] += 1
+                    continue
+                m = re.search(r"\b(of|for|from)\s+(guest houses|hotels|resorts|safari vessels)$", low)
+                item = m.group(2).capitalize() if m else "All establishments"
+                put(key, d, "M", ("MV", None), item, k=100 if key == "occ" else 1)
+            continue
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        low = [p.lower() for p in parts]
+        if not parts or re.search(r"column \d", " ".join(low)):
+            report["skipped"]["tables with unreadable column headings (Column N)"] += 1
+            continue
+        last, l = parts[-1], low[-1]
+        if "bed capacity of tourist resorts by atoll" in title:
+            if "all resorts" in l:
+                put("resort_beds_atoll", d, "A", ("MV", None), None)
+            elif re.fullmatch(r"[a-z.]{1,4}", l) and place_of(last):
+                put("resorts_atoll", d, "A", place_of(last), None)
+            elif place_of(last):
+                put("resort_beds_atoll", d, "A", place_of(last), None)
+        elif "tourist establishments distribution by island" in title:
+            if l not in ("nos.", "beds") or len(parts) < 3:
+                continue
+            key = "est_island" if l == "nos." else "beds_island"
+            typ = parts[-2].capitalize()
+            where = parts[-3]
+            if where.lower() == "total atoll":
+                place = ("ATL", None)
+            elif where.lower() == "total":
+                place = ("MV", None)
+            elif "greater male" in where.lower():
+                place = ("MLE", None)
+            elif place_of(where) and not island_in(None, where):
+                place = place_of(where)
+            else:
+                place = island_in(parts[-4] if len(parts) >= 4 else None, where) or place_of(where)
+            if place:
+                put(key, d, "A", place, typ)
+            else:
+                report["skipped"]["establishments by island: island name not matched"] += 1
+        else:
+            report["skipped"]["Yearbook tables covered by the MMA series (arrivals, beds, bed-nights)"] += 1
+    return {k: dict({"about": "MMA Statistics Database." if v.get("source_id") == "mma" else
+                     "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in TOU_SERIES.items()}, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
