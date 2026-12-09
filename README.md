@@ -183,7 +183,17 @@ reorganised this way one at a time (`scripts/curate.py`):
   unit, and lubrication-oil figures filed in the fuel table are dropped. Water: water distributed (monthly),
   billed consumption and customers by type of user for Malé, Villimalé and Hulhumalé; emergency water supply
   (islands, tonnes, cost); imports of mineral water by country. Lubrication oil (island names lost), emergency
-  water by atoll (atoll names lost), tariff rates and percentage rows are left out. The build report lists values where sources disagree, year figures
+  water by atoll (atoll names lost), tariff rates and percentage rows are left out.
+- Money & Banking: 29 series in 7 categories, all from the MMA Statistics Database (the Yearbook tables are
+  copies of it). Monetary surveys (depository, central bank, other depository, other financial and financial
+  corporations surveys; dollarization ratio) and balance sheets (MMA, banks, other financial corporations),
+  each as the MMA's own item tree and order; loans and advances by economic activity for each lender group,
+  with the borrower or currency as a second breakdown; deposit and lending rates (average, lowest and highest,
+  in local and foreign currency), treasury bill rates, monetary policy rates and the stock exchange index;
+  financial soundness indicators; financial access; insurance (balance sheet, financial position, income
+  statement, premiums, claims and ratios by class, penetration and density). Values in rufiyaa are shown in
+  MVR million and rates in %. Balances take the end-of-year value for a year, flows the year total, rates the
+  year average. FSI underlying series are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

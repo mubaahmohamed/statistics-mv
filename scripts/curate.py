@@ -2399,10 +2399,210 @@ def electricity_water(docs, put0, report):
             for k, v in ELW_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Money & Banking
+MON_MMA = dict(source_id="mma", via="MMA Statistics Database")
+MON_BLOCKS = [   # (MMA block, series key, name, category, year value)
+    ("Depository Corporations Survey", "dcs", "Depository corporations survey (money supply)", "Monetary surveys", "end"),
+    ("Central Bank Survey", "cbs", "Central bank survey (monetary base)", "Monetary surveys", "end"),
+    ("Other Depository Corporation Survey", "odcs", "Other depository corporations survey", "Monetary surveys", "end"),
+    ("Other Financial Corporations Survey", "ofcs", "Other financial corporations survey", "Monetary surveys", "end"),
+    ("Financial Corporations Survey", "fcs", "Financial corporations survey", "Monetary surveys", "end"),
+    ("Assets and Liabilities of Maldives Monetary Authority", "bs_mma", "Assets and liabilities of the MMA",
+     "Balance sheets", "end"),
+    ("Assets And Liabilities of Other Depository Corporations", "bs_odc",
+     "Assets and liabilities of other depository corporations (banks)", "Balance sheets", "end"),
+    ("Assets And Liabilities of Other Financial Corporations", "bs_ofc",
+     "Assets and liabilities of other financial corporations", "Balance sheets", "end"),
+    ("Assets And Liabilities of Insurance Corporations", "bs_ins", "Assets and liabilities of insurance corporations",
+     "Insurance", "end"),
+    ("Financial position of insurance corporations", "ins_pos", "Financial position of insurance corporations",
+     "Insurance", "end"),
+    ("Income statement of insurance corporations", "ins_inc", "Income statement of insurance corporations",
+     "Insurance", "total"),
+    ("Financial Access Survey", "fas", "Financial access", "Financial access", None),
+    ("Financial Soundness Indicators (FSIs)", "fsi", "Financial soundness indicators", "Financial soundness", "end"),
+]
+LENDERS = {"By Other Depository Corporations": ("loans_odc", "Loans and advances by banks (other depository corporations)"),
+           "By Other Depository Corporations and Other Financial Intermediaries":
+               ("loans_all", "Loans and advances by banks and other financial intermediaries"),
+           "By Other Financial Intermediaries": ("loans_ofi", "Loans and advances by other financial intermediaries")}
+RATE_OF = [(r"^min\. nc$", "Lowest, local currency"), (r"^max\. nc$", "Highest, local currency"),
+           (r"^min\. fc$", "Lowest, foreign currency"), (r"^max\. fc$", "Highest, foreign currency"),
+           (r"local currency", "Average, local currency"), (r"foreign currency", "Average, foreign currency")]
+RATE_ORDER = ["Average, local currency", "Lowest, local currency", "Highest, local currency",
+              "Average, foreign currency", "Lowest, foreign currency", "Highest, foreign currency"]
+
+
+def mma_tree(docs, strip=None):
+    """MMA series of one block -> {doc id: (item, level)}, order: the block's tree in the MMA's order, with an
+    item named after its parent where the same name occurs twice"""
+    node = {}
+    for d in docs:
+        cut = (lambda t: re.sub(strip, "", t, flags=re.I).strip()) if strip else (lambda t: t)
+        path = [cut(tidy(x)) for x in (d.get("path") or [])[2:]]
+        name = cut(tidy(d.get("name")))
+        node[tuple(path) + (name,)] = (d, name)
+    kids = defaultdict(list)
+    for k in sorted(node, key=lambda k: int(node[k][0].get("id") or 0)):
+        par = k[:-1]
+        while par and par not in node:            # a parent the MMA does not publish: attach to the nearest one
+            par = par[:-1]
+        kids[par].append(k)
+    for par, ks in kids.items():                  # the MMA's order: the parent's composition
+        if par in node:
+            pos = {n: i for i, n in enumerate(composition_names(node[par][0]))}
+            ks.sort(key=lambda k: pos.get(node[k][1], 999))
+    seen = defaultdict(int)
+    for k in node:
+        seen[node[k][1].lower()] += 1
+    out, order, levels = {}, [], {}
+
+    def walk(par, lv):
+        for k in kids.get(par, []):
+            d, name = node[k]
+            item = name if seen[name.lower()] == 1 else f"{name} ({node[k[:-1]][1] if k[:-1] in node else k[-2]})" \
+                if len(k) > 1 else name
+            while item in levels:
+                item += " "
+            out[id(d)] = item
+            order.append(item); levels[item] = lv
+            walk(k, lv + 1)
+    walk((), 0)
+    return out, order, levels
+
+
+def money_banking(docs, put0, report):
+    defs = {}
+    mma = [d for d in docs if d.get("mma")]
+    for d in docs:
+        if not d.get("mma"):
+            report["skipped"]["Yearbook tables (copies of the MMA series)"] += 1
+
+    def scale(d):
+        u = (d.get("unit") or "").lower()
+        k = 1e-6 if u == "rufiyaa" else 100 if u == "percent" else 1
+        return dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None])
+
+    def unit_of(d):
+        u = (d.get("unit") or "").lower()
+        return {"rufiyaa": "MVR million", "percent": "%", "units": "number", "us dollar": "USD"}.get(u, d.get("unit"))
+
+    kind_of = lambda d: d.get("frequency") or "M"
+    by_block = defaultdict(list)
+    for d in mma:
+        by_block[(d.get("path") or ["", ""])[1]].append(d)
+    # surveys, balance sheets, insurance statements, financial access, soundness indicators: the MMA's own trees
+    for blk, key, name, cat, yv in MON_BLOCKS:
+        L = by_block.pop(blk, [])
+        units = defaultdict(list)
+        for d in L:
+            units[(unit_of(d), kind_of(d))].append(d)
+        main = max(units, key=lambda u: len(units[u])) if units else None
+        for (u, f), Lu in units.items():
+            k2 = key if (u, f) == main else f"{key}_{re.sub(r'[^a-z]', '', u.lower())}_{f}"
+            items, order, levels = mma_tree(Lu, strip=r"\s+of insurance (corporations?|companies)$")
+            nm = name if (u, f) == main else tidy(Lu[0].get("name")) if len(Lu) == 1 else \
+                f"{name} ({u})" if u != main[0] else f"{name} ({ {'Q': 'quarterly', 'M': 'monthly', 'A': 'annual'}[f] })"
+            defs[k2] = dict(name=nm, unit=u, category=cat, dim="Item",
+                            order=order, levels=levels, **MON_MMA, **({"year_value": yv} if yv else {}))
+            for d in Lu:
+                put0(k2, scale(d), kind_of(d), ("MV", None), items[id(d)])
+    # loans and advances: economic activity, by lender; the borrower (or currency) as the second breakdown
+    for d in by_block.pop("Loans and Advances", []):
+        path = [tidy(x) for x in d.get("path") or []]
+        lender, who = path[2], path[3].lower()
+        if lender not in LENDERS:
+            continue
+        key, name = LENDERS[lender]
+        borrower = ("Local currency loans" if "national currency" in who else
+                    "Foreign currency loans" if "foreign currency" in who else
+                    "All borrowers" if "public" in who and "private" in who else
+                    "Private sector" if "private" in who else "Public non-financial corporations")
+        if key not in defs:
+            sub = [x for x in by_block_loans(mma, lender, path[3])]
+            items, order, levels = mma_tree(sub)
+            defs[key] = dict(name=name, unit="MVR million", category="Loans and advances", dim="Economic activity",
+                             dim2="Borrower", order=order, levels=levels, year_value="end", **MON_MMA,
+                             order2=["All borrowers", "Private sector", "Public non-financial corporations",
+                                     "Local currency loans", "Foreign currency loans"])
+            defs[key]["_items"] = {}
+        sub_items = defs[key].setdefault("_cache", {})
+        if path[3] not in sub_items:
+            sub_items[path[3]] = mma_tree(by_block_loans(mma, lender, path[3]))[0]
+        put0(key, scale(d), kind_of(d), ("MV", None), sub_items[path[3]].get(id(d)), borrower)
+    for k in list(defs):
+        defs[k].pop("_items", None); defs[k].pop("_cache", None)
+    # interest rates
+    for d in by_block.pop("Interest Rates", []):
+        path, name = [tidy(x) for x in d.get("path") or []], tidy(d.get("name"))
+        low = name.lower()
+        if path[2] == "Other Depository Corporations":
+            rate = next((r for pat, r in RATE_OF if re.search(pat, low)), None)
+            if not rate:
+                continue
+            if path[3] == "Loans and Advances":
+                put0("lend_rates", scale(d), "M", ("MV", None), path[4], rate)
+            else:
+                put0("dep_rates", scale(d), "M", ("MV", None),
+                     re.sub(r"\s+", " ", path[-1]).replace("Year", "years").replace("1 to 2 years", "1 to 2 years")
+                     .replace("Deposits up to", "deposits, up to").replace("Time Deposits ", "Time deposits, ")
+                     .replace("Transferable Deposits", "Transferable deposits").replace("Savings Deposits",
+                                                                                         "Savings deposits"), rate)
+        elif path[2] == "Other Rates":
+            m = re.search(r"(\d+) (month|year)", low)
+            put0("tbill", scale(d), "M", ("MV", None),
+                 f"{m.group(1)} {m.group(2)}{'s' if m.group(1) != '1' else ''}" if m else name)
+        elif path[2] == "Share Prices":
+            put0("msx", d, "M", ("MV", None), "Period average" if "average" in low else "End of month")
+    defs["dep_rates"] = dict(name="Deposit interest rates of banks", unit="%", category="Interest rates",
+                             dim="Type of deposit", dim2="Rate", order2=RATE_ORDER, year_value="average", **MON_MMA)
+    defs["lend_rates"] = dict(name="Lending interest rates of banks", unit="%", category="Interest rates",
+                              dim="Borrower", dim2="Rate", order2=RATE_ORDER, year_value="average", **MON_MMA)
+    defs["tbill"] = dict(name="Treasury bill interest rates", unit="%", category="Interest rates", dim="Maturity",
+                         year_value="average", **MON_MMA)
+    defs["msx"] = dict(name="Maldives Stock Exchange index", unit="index", category="Interest rates", dim="Measure",
+                       year_value="average", **MON_MMA)
+    # monetary policy rates
+    for d in by_block.pop("Monetary Policy Rates", []):
+        put0("policy", scale(d), "M", ("MV", None), tidy(d.get("name")))
+    defs["policy"] = dict(name="Monetary policy rates", unit="%", category="Interest rates", dim="Rate",
+                          year_value="end", **MON_MMA)
+    # insurance: key indicators for all classes and by class
+    cls_of = lambda t: re.sub(r"^key indicators of\s+|\s+insurance$", "", t, flags=re.I).strip().capitalize()
+    for d in by_block.pop("Key indicators of insurance corporations", []) + \
+            by_block.pop("Key indicators of insurance corporations by class", []):
+        path, name = [tidy(x) for x in d.get("path") or []], tidy(d.get("name"))
+        cls = cls_of(path[2]) if path[1].endswith("by class") and len(path) > 2 else "All classes"
+        ind = re.sub(r"\s+(of|for)\s+(insurance corporations?|[a-z ,/&-]+ insurance)$", "", name, flags=re.I).strip()
+        ind = ind[:1].upper() + ind[1:].lower()
+        u = unit_of(d)
+        if d.get("frequency") == "A":
+            key = "ins_pen" if u == "%" else "ins_den"
+            put0(key, scale(d), "A", ("MV", None), None)
+            continue
+        put0("ins_mvr" if u == "MVR million" else "ins_ratio", scale(d), kind_of(d), ("MV", None), cls, ind)
+    defs["ins_mvr"] = dict(name="Insurance premiums, claims and results by class", unit="MVR million",
+                           category="Insurance", dim="Class of insurance", dim2="Indicator", year_value="total", **MON_MMA)
+    defs["ins_ratio"] = dict(name="Insurance ratios by class", unit="%", category="Insurance", dim="Class of insurance",
+                             dim2="Indicator", year_value="average", **MON_MMA)
+    defs["ins_pen"] = dict(name="Insurance penetration (premiums as % of GDP)", unit="%", category="Insurance", **MON_MMA)
+    defs["ins_den"] = dict(name="Insurance density (premium per person)", unit="USD", category="Insurance", **MON_MMA)
+    for blk, L in by_block.items():
+        report["skipped"]["MMA: " + blk] += len(L)
+    for k, v in defs.items():
+        v.setdefault("about", "MMA Statistics Database.")
+    return defs, None
+
+
+def by_block_loans(mma, lender, who):
+    return [d for d in mma if len(d.get("path") or []) > 3 and d["path"][1] == "Loans and Advances" and
+            tidy(d["path"][2]) == lender and tidy(d["path"][3]) == who]
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water, "Money & Banking": money_banking,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
