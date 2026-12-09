@@ -1678,10 +1678,206 @@ def law(docs, put0, report):
             for k, v in LAW_SERIES.items()}, None
 
 
+# ------------------------------------------------------------------------------------------- Fisheries & Agriculture
+def copied_tables(docs, report):
+    """ids of docs from tables in which every row shows the same value in every year (copied across years)"""
+    groups = defaultdict(list)
+    for d in docs:
+        if not d.get("mma"):
+            groups[(d.get("title"), d.get("edition"))].append(d)
+    copied = set()
+    for g in groups.values():
+        rows = [[p["value"] for p in d.get("data", []) if p.get("value") is not None] for d in g]
+        multi = [r for r in rows if len(r) >= 2]
+        if len(multi) >= 3 and all(len(set(r)) == 1 for r in multi) and any(r[0] for r in multi):
+            copied.update(id(d) for d in g)
+    return copied
+
+
+TREE = lambda pairs: dict(order=[n for n, _ in pairs], levels={n: l for n, l in pairs})
+FIS_SERIES = {
+    "catch": dict(name="Fish catch", unit="metric tonnes", category="Fish catch", dim="Species", year_value="total",
+                  source_id="mma", via="MMA Statistics Database",
+                  **TREE([("All fish", 0), ("Skipjack tuna", 1), ("Yellowfin tuna", 1), ("Other fish", 1)])),
+    "catch_atoll": dict(name="Fish catch by atoll", unit="metric tonnes", category="Fish catch"),
+    "catch_method": dict(name="Fish catch by species and fishing method", unit="metric tonnes", category="Fish catch",
+                         dim="Species", dim2="Fishing method"),
+    "catch_vessel": dict(name="Fish catch by type of vessel", unit="metric tonnes", category="Fish catch",
+                         dim="Type of vessel"),
+    "landing": dict(name="Fish landings by atoll and species", unit="metric tonnes", category="Fish catch",
+                    dim="Species"),
+    "use": dict(name="Fish production by use", unit="metric tonnes", category="Fish catch", dim="Use",
+                **TREE([("Total catch", 0), ("Exports", 1), ("Local consumption", 1), ("Stock of current year", 1)])),
+    "purchase": dict(name="Fresh fish purchased by processors", unit="metric tonnes", category="Fish purchases and prices",
+                     dim="Species", year_value="total", source_id="mma", via="MMA Statistics Database",
+                     **TREE([("All fish", 0), ("Skipjack tuna", 1), ("Yellowfin tuna", 1), ("Other fish", 1)])),
+    "price_local": dict(name="Fish prices paid by local companies", unit="MVR per kg", category="Fish purchases and prices",
+                        dim="Species", year_value="average", source_id="mma", via="MMA Statistics Database"),
+    "price_intl": dict(name="International market prices for tuna", unit="MVR per kg",
+                       category="Fish purchases and prices", dim="Species", year_value="average", source_id="mma",
+                       via="MMA Statistics Database"),
+    "exports": dict(name="Fish exports by volume", unit="metric tonnes", category="Fish exports", dim="Product",
+                    year_value="total", source_id="mma", via="MMA Statistics Database",
+                    **TREE([("All fish exports", 0), ("Fresh, chilled or frozen tuna", 1), ("Skipjack tuna", 2),
+                            ("Yellowfin tuna", 2), ("Other tuna", 2), ("Fresh, chilled or frozen fish (excluding tuna)", 1),
+                            ("Canned or pouched fish", 1), ("Processed fish", 1), ("Processed tuna", 2),
+                            ("Processed fish (excluding tuna)", 2)])),
+    "trips": dict(name="Fishing trips by type of vessel", unit="trips", category="Fishing fleet and fishermen",
+                  dim="Type of vessel"),
+    "fishermen": dict(name="Fishermen", unit="persons", category="Fishing fleet and fishermen", zero_total_is_blank=True),
+    "farmers": dict(name="Registered farmers", unit="persons", category="Agriculture"),
+    "crop_kg": dict(name="Imports of fresh crops also grown in the Maldives (quantity)", unit="kg", category="Agriculture",
+                    dim="Crop", dim2="Country of origin"),
+    "crop_mvr": dict(name="Imports of fresh crops also grown in the Maldives (value)", unit="MVR", category="Agriculture",
+                     dim="Crop", dim2="Country of origin"),
+    "uninhabited": dict(name="Uninhabited islands by status", unit="islands", category="Islands and land",
+                        dim="Status"),
+}
+MMA_FISH = {"fish catch": ("catch", "All fish"), "skipjack tuna catch": ("catch", "Skipjack tuna"),
+            "yellowfin tuna catch": ("catch", "Yellowfin tuna"), "other fish catch": ("catch", "Other fish"),
+            "fresh fish purchases": ("purchase", "All fish"), "purchases of skipjack tuna": ("purchase", "Skipjack tuna"),
+            "purchases of yellowfin tuna": ("purchase", "Yellowfin tuna"),
+            "purchases of other fish": ("purchase", "Other fish"), "fish exports": ("exports", "All fish exports"),
+            "fresh, chilled or frozen tuna exports": ("exports", "Fresh, chilled or frozen tuna"),
+            "skipjack tuna exports": ("exports", "Skipjack tuna"), "yellowfin tuna exports": ("exports", "Yellowfin tuna"),
+            "other tuna exports": ("exports", "Other tuna"),
+            "fresh, chilled or frozen fish (excluding tuna) exports":
+                ("exports", "Fresh, chilled or frozen fish (excluding tuna)"),
+            "canned or pouched fish exports": ("exports", "Canned or pouched fish"),
+            "processed fish exports": ("exports", "Processed fish"),
+            "processed tuna exports": ("exports", "Processed tuna"),
+            "exports of processed fish (excluding tuna)": ("exports", "Processed fish (excluding tuna)")}
+VESSELS = {"mechanised masdhoni": "Mechanised masdhoni", "sail masdhoni": "Sailing masdhoni",
+           "vadhu dhoni": "Vadhu dhoni", "rowing boats": "Rowing boat", "longline vessels": "Longline vessel",
+           "other vessels": "Other vessels", "eez": "EEZ vessels", "miscellaneous": "Miscellaneous",
+           "all vessels": "All vessels"}
+FISH_NAMES = {"skipjack": "Skipjack tuna", "big eye tuna": "Bigeye tuna", "albacore": "Albacore tuna",
+              "other marine fish": "Other marine fish", "other marine fishes": "Other marine fish", "total": "All fish"}
+
+
+def fisheries(docs, put0, report):
+    copied = copied_tables(docs, report)
+    canon = {}
+
+    def put(key, d, kind, place, item, item2=None, k=1, whole=False):
+        if id(d) in copied and d.get("data"):
+            last = max(str(p["period"]) for p in d["data"])
+            report["copied_years_dropped"] = report.get("copied_years_dropped", 0) + len(d["data"]) - 1
+            d = dict(d, data=[p for p in d["data"] if str(p["period"]) == last])
+        data = [dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None and p["value"] >= 0
+                and (not whole or p["value"] == int(p["value"]))]
+        fix = lambda it: None if it is None else canon.setdefault((key, it.lower()), it)
+        put0(key, dict(d, data=data), kind, place, fix(item), fix(item2))
+
+    def crop(t):
+        t = re.sub(r"\s*\(\s*", " (", t)
+        t = re.sub(r"\s*\)", ")", t).replace("Gfresh", "Fresh").replace(" ,", ",")
+        t = re.sub(r"\b(Or|And|Of)\b", lambda m: m.group(1).lower(), t)
+        t = re.sub(r"\s+", " ", t).strip()
+        return t[0].upper() + t[1:]
+
+    for d in docs:
+        if d.get("mma"):
+            name = tidy(d.get("name")).lower()
+            if name in MMA_FISH:
+                key, item = MMA_FISH[name]
+                put(key, d, "M", ("MV", None), item)
+            elif name.startswith("local company prices for "):
+                put("price_local", d, "M", ("MV", None), crop(tidy(d.get("name"))[25:]))
+            elif name.startswith("international market prices for "):
+                put("price_intl", d, "M", None, crop(tidy(d.get("name"))[32:]))
+            else:
+                report["skipped"]["MMA: " + name] += 1
+            continue
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.match(r"(?i)(table\s*[:]?\s*[\d.]+\s*:?|type of fish$|locality$|detail$|"
+                                                   r"agricultural crops$|total number of islands$)", p)]
+        low = [p.lower() for p in parts]
+        if not parts:
+            report["skipped"]["tables read as a single cell"] += 1
+            continue
+        if re.search(r"column \d", " ".join(low)):
+            report["skipped"]["tables with unreadable column headings (Column N)"] += 1
+            continue
+        if any("percentage share" in p or "% change" in p or "% )" in p for p in low):
+            report["skipped"]["percentage rows (% change, % share)"] += 1
+            continue
+        last, l = parts[-1], low[-1]
+        if "fish catch by locality" in title:
+            if place_of(last) and l != "eez":
+                put("catch_atoll", d, "A", place_of(last), None, k=1000 if "'000" in title else 1)
+        elif "fish catch by type and fishing methods" in title:
+            if len(parts) == 2:
+                sp = FISH_NAMES.get(low[0], clean(parts[0]))
+                m = re.sub(r"\s+\)", ")", last).replace("Long Line", "Longline").replace("Hand Line", "Hand line")
+                put("catch_method", d, "A", ("MV", None), sp, "All methods" if l == "total" else m)
+        elif "fish catch by type of vessels" in title:
+            if l in VESSELS:
+                put("catch_vessel", d, "A", ("MV", None), VESSELS[l])
+        elif "fish landing by type and" in title:
+            if len(parts) == 2 and place_of(parts[0]) and low[0] != "longline":
+                put("landing", d, "A", place_of(parts[0]), FISH_NAMES.get(l, clean(last)))
+        elif "fish production by type and utilization" in title:
+            use = next((u for p in low for u, n in (("total catch", "Total catch"), ("exports", "Exports"),
+                                                    ("local consumption", "Local consumption"),
+                                                    ("stock of current", "Stock of current year")) if p.startswith(u)), None)
+            if use:
+                n = dict((("total catch", "Total catch"), ("exports", "Exports"), ("local consumption", "Local consumption"),
+                          ("stock of current", "Stock of current year")))[use]
+                put("use", d, "A", ("MV", None), n, k=1000)
+            else:
+                report["skipped"]["fish production by species (taken from the MMA)"] += 1
+        elif "fishing trips and catch per unit effort" in title:
+            i = next((j for j, p in enumerate(low) if p.startswith("fishing trips")), None)
+            place = next((place_of(p) for p in parts[:i or 0] if place_of(p)), None)
+            rest = " ".join(parts[i + 1:]) if i is not None and l != "fishing trips" else ""
+            if place and rest:
+                vessel = re.sub(r"\s+", " ", rest).strip().capitalize()
+                vessel = re.sub(r"(dhoni|boat|vessel)s\b", r"\1", vessel).replace("Eez", "EEZ").replace("Other vessel", "Other vessels")
+                method = parts[0] if not place_of(parts[0]) else None
+                put("trips", d, "A", place, (method + ": " if method else "") + vessel)
+            else:
+                report["skipped"]["fish catch and catch per unit effort by atoll (catch taken from other tables)"] += 1
+        elif "number of fisherman" in title:
+            p = place_of(parts[0]) if l.startswith("no. of") else ("ATL", None) if l == "atoll total" else place_of(last)
+            if p:
+                put("fishermen", d, "A", p, None)
+        elif "registered farmers" in title:
+            p = ("ATL", None) if l == "atoll total" else place_of(last)
+            if p:                                     # fractional values are the fishermen column copied in
+                put("farmers", d, "A", p, None, whole=True)
+        elif "imports of fresh agricultural crops" in title:
+            u = next((j for j, p in enumerate(low) if p in ("(in kgs)", "(value in mvr)")), None)
+            newest = max(int(x) for x in re.findall(r"\b(20\d\d)\b", title) or ["0"]) >= 2025
+            if u and not newest:
+                report["skipped"]["crop imports from older tables (kg and MVR columns mixed up)"] += 1
+            elif u:
+                key = "crop_kg" if low[u] == "(in kgs)" else "crop_mvr"
+                if u == len(parts) - 1:
+                    report["skipped"]["crop imports: rows without a country (copies of other columns)"] += 1
+                    continue
+                country = "All countries" if l == "total" else \
+                    {"srilanka": "Sri Lanka", "other countries": "Other countries"}.get(l, clean(last))
+                c = crop(parts[u - 1])
+                put(key, d, "A", None, "All crops" if c.lower() == "total" else c, country)
+            else:
+                report["skipped"]["crop imports without a stated unit (kg or MVR)"] += 1
+        elif "status of uninhabited islands" in title:
+            st = re.sub(r"\.$", "", last).replace("leashed", "leased").replace("Developmen", "Development")
+            st = st.replace("Developmentt", "Development").replace("Offic", "Offices").replace("Officess", "Offices")
+            put("uninhabited", d, "A", None, st)
+        else:
+            report["skipped"]["other tables (market trade, vessels engaged, monthly catch, leased islands)"] += 1
+    return {k: dict({"about": "MMA Statistics Database." if v.get("source_id") == "mma" else
+                     "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in FIS_SERIES.items()}, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}

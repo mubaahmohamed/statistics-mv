@@ -154,7 +154,14 @@ reorganised this way one at a time (`scripts/curate.py`):
   (prison arrivals and releases by month, persons sentenced) and child and family protection. Column N
   tables, percentage rows and tables whose row headings were lost are left out. Negative or fractional
   values in count series (percent changes read as counts) are dropped, and tables that repeat every row's
-  value across all years keep only their latest year. The build report lists values where sources disagree, year figures
+  value across all years keep only their latest year.
+- Fisheries & Agriculture: 16 series in 6 categories. Fish catch, fresh fish purchased by processors, fish
+  prices and fish export volumes are monthly series from the MMA Statistics Database (export products in the
+  MMA's order). From the Yearbook: catch by atoll, by species and fishing method, by type of vessel, landings
+  by atoll and species, fish production by use, fishing trips by vessel, fishermen and registered farmers by
+  atoll, imports of fresh crops also grown locally (kg and MVR, by country; latest table only, since older
+  tables mix up the two columns) and uninhabited islands by status. Agricultural trade in Male' market,
+  vessels engaged per month and islands leased for agriculture are left out (units unclear or headings lost). The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:
