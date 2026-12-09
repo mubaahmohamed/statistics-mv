@@ -193,7 +193,17 @@ reorganised this way one at a time (`scripts/curate.py`):
   financial soundness indicators; financial access; insurance (balance sheet, financial position, income
   statement, premiums, claims and ratios by class, penetration and density). Values in rufiyaa are shown in
   MVR million and rates in %. Balances take the end-of-year value for a year, flows the year total, rates the
-  year average. FSI underlying series are left out. The build report lists values where sources disagree, year figures
+  year average. FSI underlying series are left out.
+- Pension & Social Protection: 22 series in 4 categories, all from the Yearbook. Pensions: beneficiaries by
+  scheme and sex, beneficiaries by age (monthly), pension paid out by scheme (monthly and annual). Retirement
+  pension scheme: contributions by sector and by industry (monthly), contributing members by sector and sex,
+  employers, contributing employees and establishments by industry (monthly), registered employees by type of
+  employer and sex, and employees and establishments by size of employer. Health insurance (Aasandha):
+  expenditure by atoll, island, in Malé / atolls / overseas, by type of institution and service, and services
+  provided. Social protection: government expenditure by scheme (year totals; the monthly rows lost their
+  month labels), persons covered by scheme and atoll, electricity subsidy expenditure and meters by atoll.
+  Tables whose atoll names were lost, the Malé electricity subsidy table (its years do not match the atoll
+  table) and percentage rows are left out. The build report lists values where sources disagree, year figures
 that do not match their months, and unusual years.
 
 Example queries:

@@ -2599,10 +2599,232 @@ def by_block_loans(mma, lender, who):
             tidy(d["path"][2]) == lender and tidy(d["path"][3]) == who]
 
 
+# ------------------------------------------------------------------------------------------- Pension & Social Protection
+SCHEMES = [("All schemes", 0), ("Basic pension", 1), ("Retirement pension", 1), ("Senior citizen allowance", 1),
+           ("Other pension", 1)]
+SP_SCHEMES = [("All schemes", 0), ("Aasandha", 1), ("Disability allowance", 1), ("Single parent allowance", 1),
+              ("Foster parent allowance", 1), ("Emergency medical welfare", 1), ("Food subsidy", 1)]
+PEN_SERIES = {
+    "pen_ben": dict(name="Pension beneficiaries by scheme", unit="persons", category="Pensions", dim="Scheme",
+                    dim2="Sex", **TREE(SCHEMES)),
+    "pen_age": dict(name="Pension beneficiaries by age", unit="persons", category="Pensions", dim="Scheme",
+                    dim2="Age group", **TREE(SCHEMES), year_value="end"),
+    "pen_paid": dict(name="Pension paid out by scheme", unit="MVR", category="Pensions", dim="Scheme", dim2="Sex",
+                     **TREE(SCHEMES), year_value="total"),
+    "rps_contrib": dict(name="Contributions to the retirement pension scheme", unit="MVR",
+                        category="Retirement pension scheme", dim="Sector",
+                        **TREE([("All sectors", 0), ("Public sector", 1), ("Private sector", 1)])),
+    "rps_contrib_ind": dict(name="Contributions to the retirement pension scheme by industry", unit="MVR",
+                            category="Retirement pension scheme", dim="Industry", year_value="total"),
+    "rps_members": dict(name="Members contributing to the retirement pension scheme", unit="persons",
+                        category="Retirement pension scheme", dim="Sector", dim2="Sex",
+                        **TREE([("All sectors", 0), ("Public sector", 1), ("Private sector", 1)])),
+    "rps_employers": dict(name="Employers contributing to the retirement pension scheme", unit="employers",
+                          category="Retirement pension scheme"),
+    "rps_emp_ind": dict(name="Employees contributing to the retirement pension scheme by industry", unit="employees",
+                        category="Retirement pension scheme", dim="Industry", year_value="end"),
+    "rps_est_ind": dict(name="Establishments contributing to the retirement pension scheme by industry",
+                        unit="establishments", category="Retirement pension scheme", dim="Industry", year_value="end"),
+    "rps_emp_type": dict(name="Employees registered in the retirement pension scheme by type of employer",
+                         unit="employees", category="Retirement pension scheme", dim="Type of employer", dim2="Sex"),
+    "rps_emp_size": dict(name="Employees registered in the retirement pension scheme by size of employer",
+                         unit="employees", category="Retirement pension scheme", dim="Industry",
+                         dim2="Employees per establishment"),
+    "rps_est_size": dict(name="Establishments registered in the retirement pension scheme by size",
+                         unit="establishments", category="Retirement pension scheme", dim="Industry",
+                         dim2="Employees per establishment"),
+    "hi_atoll": dict(name="Health insurance (Aasandha) expenditure by atoll", unit="MVR", category="Health insurance"),
+    "hi_island": dict(name="Health insurance (Aasandha) expenditure by island", unit="MVR",
+                      category="Health insurance"),
+    "hi_where": dict(name="Health insurance (Aasandha) expenditure in Malé, the atolls and overseas", unit="MVR",
+                     category="Health insurance", dim="Where",
+                     **TREE([("All", 0), ("Malé", 1), ("Atolls", 1), ("Overseas", 1)])),
+    "hi_inst": dict(name="Health insurance (Aasandha) expenditure by type of institution", unit="MVR",
+                    category="Health insurance", dim="Type of institution"),
+    "hi_service": dict(name="Health insurance (Aasandha) expenditure by type of service", unit="MVR",
+                       category="Health insurance", dim="Type of service"),
+    "hi_services": dict(name="Aasandha services provided", unit="number", category="Health insurance", dim="Service"),
+    "sp_exp": dict(name="Government expenditure on social protection schemes", unit="MVR",
+                   category="Social protection", dim="Scheme", zero_total_is_blank=True, **TREE(SP_SCHEMES)),
+    "sp_persons": dict(name="Persons covered by social protection schemes", unit="persons",
+                       category="Social protection", dim="Scheme", dim2="Beneficiary"),
+    "elec_sub": dict(name="Expenditure on electricity subsidies", unit="MVR", category="Social protection",
+                     dim="Meter type"),
+    "elec_meters": dict(name="Meters receiving electricity subsidies", unit="meters", category="Social protection",
+                        dim="Meter type"),
+}
+SCHEME_OF = lambda t: next((n for n, _ in SCHEMES[1:] if n.split()[0].lower() in t.lower()), "All schemes" if "total" in t.lower()
+                           else None)
+
+
+def sp_scheme(t):
+    t = re.sub(r"\s+allowance\s+allowance", " allowance", t.lower()).strip()
+    if "health insurance" in t or "aasandha" in t:
+        return "Aasandha"
+    if t == "total":
+        return "All schemes"
+    return next((n for n, _ in SP_SCHEMES if n.lower() == t), None)
+
+
+def pension(docs, put0, report):
+    canon = {}
+
+    def put(key, d, kind, place, item, item2=None, k=1):
+        fix = lambda it: None if it is None else canon.setdefault((key, re.sub(r"[^a-z0-9+]", "", it.lower())), it)
+        put0(key, dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None]),
+             kind, place, fix(item), fix(item2))
+
+    sp_rows = defaultdict(list)                       # monthly rows whose month labels were lost, plus the year total
+    age = lambda t: (t.strip().replace(" ", "").replace("75&over", "75+").replace("75+", "75 and over")
+                     .replace("under55", "Under 55"))
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or "")).lower()
+        parts = [p.strip() for p in (d.get("label") or "").split(" › ") if p.strip()]
+        parts = [p for p in parts if not re.search(r"(?i)^table\s*[:]?\s*[\d.]+|^age[- ]groups?|^month$|^place$|"
+                                                   r"^locality$|^atolls$|^detail$|^employment size$|"
+                                                   r"^establishments by employment size$|^number of$", p)
+                 and not (len(p) > 25 and p.lower() in title)]
+        low = [p.lower() for p in parts]
+        if not parts:
+            report["skipped"]["tables read as a single cell"] += 1
+            continue
+        if re.search(r"column \d|#ref", " ".join(low)) or any("% share" in p or "% change" in p for p in low):
+            report["skipped"]["percentage rows and Column N tables"] += 1
+            continue
+        last, l = parts[-1], low[-1]
+        sx = sex_of(last)
+        mo = next((MONTHS.get(p[:3]) for p in low if re.fullmatch(r"[a-z]{3}", p) and p in MONTHS), None)
+        if "benficiaries by pension scheme and sex" in title or "beneficiaries by pension scheme and sex" in title:
+            sch = SCHEME_OF(low[0])
+            if sch and (sx or l == "total"):
+                put("pen_ben", d, "A", ("MV", None), sch, sx or "Both sexes")
+        elif "beneficiaries" in title and "pension" in title or "senior citizen allowance by age" in title:
+            sch = SCHEME_OF(title.split("beneficiaries of ")[-1]) if "beneficiaries of " in title else SCHEME_OF(low[0])
+            if "senior citizen" in title:
+                sch = "Senior citizen allowance"
+            a2 = "All ages" if l in ("total", "all ages") else age(last) if re.match(r"(\d|under|75)", l) else None
+            if sch and a2:
+                put("pen_age", d, ("month", mo) if mo else "A", ("MV", None), sch, a2)
+        elif "pension paid out under different schemes" in title:
+            sch = SCHEME_OF(low[0]) if len(parts) > 1 else None
+            if sch and (sx or l == "total"):
+                put("pen_paid", d, "A", ("MV", None), sch, sx or "Both sexes")
+        elif "monthly pension payouts" in title:
+            sch = SCHEME_OF(next((p for p in low if SCHEME_OF(p) and p != "total"), "total"))
+            if mo and sch:
+                put("pen_paid", d, ("month", mo), ("MV", None), sch, "Both sexes")
+            elif sch and d.get("frequency") == "Monthly":
+                put("pen_paid", d, "M", ("MV", None), sch, "Both sexes")
+            elif l == "total" and sch:
+                put("pen_paid", d, "A", ("MV", None), sch, "Both sexes")
+        elif "amount of contribution to retirement pension scheme by sector by month" in title:
+            ind = parts[0]
+            if mo:
+                put("rps_contrib_ind", d, ("month", mo), ("MV", None), "All industries" if ind.lower() == "total" else ind)
+            elif l == "total":
+                put("rps_contrib_ind", d, "A", ("MV", None), "All industries" if ind.lower() == "total" else ind)
+        elif "amount of contribution to retirement pension scheme by sector" in title:
+            put("rps_contrib", d, "A", ("MV", None), {"total": "All sectors", "public sector": "Public sector",
+                                                      "private sector": "Private sector"}.get(l, last))
+        elif "members contributing to retirement pension scheme by sector and sex" in title:
+            sec = {"total": "All sectors", "private sector": "Private sector", "public sector": "Public sector"}.get(
+                low[0] if len(parts) > 1 else "total", "All sectors")
+            if sx or l == "total":
+                put("rps_members", d, "A", ("MV", None), sec, sx or "Both sexes")
+        elif "persons contributing to the retirement pension scheme and contributions" in title:
+            if l.startswith("employees"):
+                put("rps_members", d, "A", ("MV", None), "All sectors", "Both sexes")
+            elif sx:
+                put("rps_members", d, "A", ("MV", None), "All sectors", sx)
+            elif l.startswith("employers"):
+                put("rps_employers", d, "A", ("MV", None), None)
+            elif l.startswith("contributions"):
+                put("rps_contrib", d, "A", ("MV", None), "All sectors")
+        elif "employees and establishments contributing" in title and "by mo" in title:
+            if mo and l in ("employment", "establishments"):
+                put("rps_emp_ind" if l == "employment" else "rps_est_ind", d, ("month", mo), ("MV", None),
+                    "All industries" if low[0] == "total" else parts[0])
+        elif "registered in the retirement pension scheme, by type of employer" in title:
+            if sx or l == "total":
+                put("rps_emp_type", d, "A", ("MV", None), "All employers" if low[0] == "total" else
+                    parts[0].replace("Idependent", "Independent").replace("universitiy", "universities"),
+                    sx or "Both sexes")
+        elif "registered in the retirement pension scheme, by employment size" in title:
+            key = "rps_emp_size" if title.startswith("employees") else "rps_est_size"
+            if len(parts) >= 2 and (re.fullmatch(r"\d+-\d+|\d+\+", l) or l == "total"):
+                put(key, d, "A", ("MV", None), "All industries" if low[0] == "total" else parts[0],
+                    "All sizes" if l == "total" else l)
+        elif "expenditure under health insurance schemes by atolls" in title:
+            if l == "overseas expenditure":
+                put("hi_where", d, "A", None, "Overseas")
+            elif place_of(last):
+                put("hi_atoll", d, "A", place_of(last), None)
+        elif "expenditure under health insurance schemes by island" in title:
+            if "2011 - 2015" in title:
+                continue
+            nm = re.sub(r"\s*\d?_/", "", last)
+            place = place_of(nm) if place_of(nm) and not island_in(None, nm) else island_in(None, nm)
+            if place:
+                put("hi_island", d, "A", place, None)
+            else:
+                report["skipped"]["health insurance by island: name not matched or not unique"] += 1
+        elif title.startswith("expenditure on aasandha services by type of institution") and "atoll" not in title:
+            if l in ("male'", "atolls", "republic", "overseas"):
+                put("hi_where", d, "A", None, {"male'": "Malé", "atolls": "Atolls", "republic": "All",
+                                               "overseas": "Overseas"}[l])
+            elif "total expenditure" in l:
+                put("hi_inst", d, "A", None, "All institutions")
+            elif l in ("opticals", "hospitals", "airfare tickets", "clinics", "pharmacies"):
+                put("hi_inst", d, "A", None, last.capitalize())
+        elif "expenditure on persons covered under aasandha policies by type of service" in title:
+            put("hi_service", d, "A", None, "All services" if l == "total" else clean(last))
+        elif "aasandha services provided by type" in title:
+            svc = {"sent abroad": "Patients sent abroad", "emergency evacuation": "Emergency evacuations",
+                   "empaneled pharmacies": "Empanelled pharmacies", "empaneled hospitals": "Empanelled hospitals and clinics",
+                   "empaneled hospitals and clinics": "Empanelled hospitals and clinics"}.get(l)
+            place = place_of(parts[0]) if "atoll" in title and len(parts) > 1 else ("MV", None)
+            if svc and place:
+                put("hi_services", d, "A", place, svc)
+        elif "government expenditure on different social protection schemes" in title:
+            sch = sp_scheme(last)
+            if sch:
+                sp_rows[(title, d.get("latest_edition"), sch)].append(d)
+        elif "persons covered under different social protection schemes by locality" in title:
+            pl = place_of(parts[0]) if place_of(parts[0]) else None
+            sch = sp_scheme(parts[1]) if len(parts) > 2 else sp_scheme(last) if len(parts) == 2 else None
+            ben = l.capitalize() if l in ("parent", "children") else "All" if len(parts) == 2 else None
+            if pl and sch and ben:
+                put("sp_persons", d, "A", pl, sch, ben)
+            else:
+                report["skipped"]["persons covered by locality: rows without atoll or scheme"] += 1
+        elif "electricity subsid" in title:
+            pl = place_of(parts[0]) if len(parts) > 1 and place_of(parts[0]) else None
+            if "male''" in title or "subsidy male'" in title:       # its years do not line up with the atoll table
+                report["skipped"]["electricity subsidy in Malé, 2009-2015 (does not match the atoll table)"] += 1
+                continue
+            if not pl:
+                continue
+            if "meteres" in title or "meters" in title:
+                mt = "All meters" if l.startswith("total") else "Business" if "business" in l else "Domestic"
+                put("elec_meters", d, "A", pl, mt)
+            else:
+                put("elec_sub", d, "A", pl, "All meters" if "total" in l else "Business" if "business" in l
+                    else "Domestic")
+        else:
+            report["skipped"]["other tables (Aasandha by atoll and institution, by island and scheme, mosques)"] += 1
+    for (title, ed, sch), g in sp_rows.items():       # the year total is the largest of the rows
+        mean = lambda d: sum(p["value"] or 0 for p in d["data"]) / max(1, len(d["data"]))
+        put("sp_exp", max(g, key=mean), "A", ("MV", None), sch)
+        if len(g) > 1:
+            report["skipped"]["social protection spending: monthly rows whose months were lost"] += len(g) - 1
+    return {k: dict({"about": "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
+            for k, v in PEN_SERIES.items()}, None
+
+
 CURATED_INTO = {"Higher Education": "Education"}     # tables of one theme curated together with another theme's
 
 CURATED = {"Geography": geography, "Environment": environment, "Population": population,
-           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water, "Money & Banking": money_banking,
+           "Education": education, "Health": health, "Law & Order": law, "Fisheries & Agriculture": fisheries, "Tourism": tourism, "Transport & Communication": transport, "Electricity & Water": electricity_water, "Money & Banking": money_banking, "Pension & Social Protection": pension,
            "Employment": employment,
            "Housing & Public Infrastructure": housing,
            "National Accounts": national_accounts, "Public Finance": public_finance}
