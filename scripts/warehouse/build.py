@@ -17,11 +17,17 @@ Tables
     dim_series      every series: the 314 curated measures and the 74,595 source series. One permanent ID each,
                     tier (curated | source), aggregation method, whether it is on the website, and for a source
                     series the curated measures it was folded into.
-    dim_period, dim_theme, dim_category, dim_source, dim_edition, dim_atoll, dim_island, dim_dimension,
-    dim_member      reference tables (from the website's database, extended with every period in the data)
+    dim_date        the one calendar: a row for every year, quarter, month and day from the first year in the data
+                    to the last (plus fiscal years such as 2021/22). Every date in the warehouse is a date_id here:
+                    an observation's period, a Yearbook edition, a vintage, a series' first and last period, and
+                    every aggregate. year_id, quarter_id and month_id link each row to the rows it falls in.
+    dim_theme, dim_category, dim_source, dim_atoll, dim_island, dim_dimension,
+    dim_member      reference tables (from the website's database)
     bridge_series_member   breakdown members of each curated series
     bridge_lineage  curated series -> source series it is built from
-    fact_observation  published values only, of both tiers (flag 'p': a projection the source published)
+    fact_observation  published values only, of both tiers (flag 'p': a projection the source published).
+                    date_id is the period; edition_id the Yearbook edition (a year); vintage_id the day the source
+                    last updated the value
 
 Aggregation, on request (views and a macro stored in warehouse.duckdb, never in fact_observation)
     agg_observation   every month, quarter and year that can be worked out from a series' own finer published
@@ -129,18 +135,35 @@ def permanent_ids(codes, assign):
     return by_code, new
 
 
-def parents(code):
-    """Codes of the longer periods a period falls in: a day's month, quarter and year; a month's quarter and year;
-    a quarter's year."""
-    r = period_row(code)
-    if not r or r[0] not in "DMQ":
-        return []
-    y, out = code[:4], [code[:4]]
-    if r[0] in "DM":
-        out.append(f"{y}-Q{(int(code[5:7]) - 1) // 3 + 1}")
-    if r[0] == "D":
-        out.append(code[:7])
-    return out
+def calendar(years, fiscal, known):
+    """Rows of dim_date: every year, quarter, month and day of the given years, plus the fiscal-year codes.
+    A code the website's database already has keeps its id from there; new codes get ids after the highest one."""
+    codes = []
+    for y in years:
+        codes.append(str(y))
+        codes += [f"{y}-Q{q}" for q in range(1, 5)]
+        codes += [f"{y}-{m:02d}" for m in range(1, 13)]
+        d = date(y, 1, 1)
+        while d.year == y:
+            codes.append(d.isoformat())
+            d = date.fromordinal(d.toordinal() + 1)
+    codes += sorted(fiscal)
+    nxt, ids = max(known.values(), default=0), {}
+    for c in codes:
+        if c in known:
+            ids[c] = known[c]
+        else:
+            nxt += 1
+            ids[c] = nxt
+    rows = []
+    for c in codes:
+        f, y, q, m, d, start, end = period_row(c)
+        days = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1 if start else None
+        rows.append((ids[c], c, f, y, q, m, d, start, end, days,
+                     ids[str(y)] if f in "AQMD" else None,
+                     ids[f"{y}-Q{q}"] if f in "QMD" else None,
+                     ids[f"{y}-{m:02d}"] if f in "MD" else None))
+    return rows
 
 
 # Every longer period a series' finer published values add up to, with its own method. Nothing here is stored.
@@ -148,50 +171,49 @@ AGG_VIEW = """
 CREATE VIEW agg_observation AS
 WITH fine AS (
   SELECT f.series_key, f.atoll_id, f.island_id, f.member_id, f.member2_id, f.value, s.aggregation AS method,
-         p.frequency AS fine, p.code, p.end_date AS fine_end
-  FROM fact_observation f JOIN dim_period p USING (period_id) JOIN dim_series s USING (series_key)
-  WHERE s.aggregation IN ('sum', 'last', 'average') AND s.aggregate_ok AND p.frequency IN ('D', 'M', 'Q')
+         d.frequency AS fine, d.end_date AS fine_end, d.month_id, d.quarter_id, d.year_id
+  FROM fact_observation f JOIN dim_date d USING (date_id) JOIN dim_series s USING (series_key)
+  WHERE s.aggregation IN ('sum', 'last', 'average') AND s.aggregate_ok AND d.frequency IN ('D', 'M', 'Q')
     AND f.flag IS NULL),
 up AS (
-  SELECT *, 'M' AS frequency, substr(code, 1, 7) AS period FROM fine WHERE fine = 'D'
+  SELECT *, month_id AS target FROM fine WHERE fine = 'D'
   UNION ALL
-  SELECT *, 'Q', substr(code, 1, 4) || '-Q' || ((CAST(substr(code, 6, 2) AS INTEGER) - 1) // 3 + 1)
-  FROM fine WHERE fine IN ('D', 'M')
+  SELECT *, quarter_id FROM fine WHERE fine IN ('D', 'M')
   UNION ALL
-  SELECT *, 'A', substr(code, 1, 4) FROM fine),
+  SELECT *, year_id FROM fine),
 g AS (
-  SELECT series_key, atoll_id, island_id, member_id, member2_id, frequency, period, fine AS aggregated_from, method,
+  SELECT series_key, atoll_id, island_id, member_id, member2_id, target AS date_id, fine AS aggregated_from, method,
          count(*) AS n_parts, sum(value) AS s, avg(value) AS a, arg_max(value, fine_end) AS l, max(fine_end) AS last_end
   FROM up GROUP BY ALL),
 v AS (
-  SELECT g.*, p.period_id, p.end_date,
-         CASE g.aggregated_from WHEN 'D' THEN date_diff('day', p.start_date, p.end_date) + 1
-              WHEN 'M' THEN CASE g.frequency WHEN 'Q' THEN 3 ELSE 12 END ELSE 4 END AS n_expected
-  FROM g JOIN dim_period p ON p.code = g.period)
-SELECT v.series_key, v.atoll_id, v.island_id, v.member_id, v.member2_id, v.period_id, v.period, v.frequency,
+  SELECT g.*, d.end_date,
+         CASE g.aggregated_from WHEN 'D' THEN d.days
+              WHEN 'M' THEN CASE d.frequency WHEN 'Q' THEN 3 ELSE 12 END ELSE 4 END AS n_expected
+  FROM g JOIN dim_date d USING (date_id))
+SELECT v.series_key, v.date_id, v.atoll_id, v.island_id, v.member_id, v.member2_id,
        v.aggregated_from, v.method, v.n_parts, v.n_expected,
        CASE v.method WHEN 'last' THEN v.l WHEN 'sum' THEN v.s ELSE v.a END AS value,
        pub.value AS published
 FROM v LEFT JOIN fact_observation pub
-  ON pub.series_key = v.series_key AND pub.period_id = v.period_id AND pub.atoll_id = v.atoll_id
+  ON pub.series_key = v.series_key AND pub.date_id = v.date_id AND pub.atoll_id = v.atoll_id
  AND pub.island_id = v.island_id AND pub.member_id = v.member_id AND pub.member2_id = v.member2_id
 WHERE CASE v.method WHEN 'last' THEN v.last_end = v.end_date ELSE v.n_parts = v.n_expected END
 QUALIFY row_number() OVER (PARTITION BY v.series_key, v.atoll_id, v.island_id, v.member_id, v.member2_id,
-                           v.period_id ORDER BY CASE v.aggregated_from WHEN 'D' THEN 1 WHEN 'M' THEN 2 ELSE 3 END) = 1
+                           v.date_id ORDER BY CASE v.aggregated_from WHEN 'D' THEN 1 WHEN 'M' THEN 2 ELSE 3 END) = 1
 """
 
 # A series at one frequency: what the source published, filled in with aggregates where it publishes nothing.
 SERIES_VALUES = """
 CREATE MACRO series_values(id, freq) AS TABLE
-  SELECT s.series_id, p.code AS period, f.atoll_id, f.island_id, f.member_id, f.member2_id, f.value,
+  SELECT s.series_id, d.date_id, d.code AS period, f.atoll_id, f.island_id, f.member_id, f.member2_id, f.value,
          CASE WHEN f.flag = 'p' THEN 'projection' ELSE 'published' END AS origin, NULL::VARCHAR AS method
-  FROM fact_observation f JOIN dim_series s USING (series_key) JOIN dim_period p USING (period_id)
-  WHERE s.series_id = id AND p.frequency = freq
+  FROM fact_observation f JOIN dim_series s USING (series_key) JOIN dim_date d USING (date_id)
+  WHERE s.series_id = id AND d.frequency = freq
   UNION ALL
-  SELECT s.series_id, a.period, a.atoll_id, a.island_id, a.member_id, a.member2_id, a.value, 'aggregated',
+  SELECT s.series_id, d.date_id, d.code, a.atoll_id, a.island_id, a.member_id, a.member2_id, a.value, 'aggregated',
          a.method || ' of ' || a.aggregated_from
-  FROM agg_observation a JOIN dim_series s USING (series_key)
-  WHERE s.series_id = id AND a.frequency = freq AND a.published IS NULL
+  FROM agg_observation a JOIN dim_series s USING (series_key) JOIN dim_date d USING (date_id)
+  WHERE s.series_id = id AND d.frequency = freq AND a.published IS NULL
   ORDER BY period, atoll_id, island_id, member_id, member2_id
 """
 
@@ -229,9 +251,6 @@ def build(rebuild=False, assign=False):
     db.execute("CREATE TABLE dim_member AS SELECT id AS member_id, dimension_id, name, is_total FROM site.members")
     db.execute("CREATE TABLE dim_source (source_id VARCHAR PRIMARY KEY, name VARCHAR, url VARCHAR)")
     db.executemany("INSERT INTO dim_source VALUES (?, ?, ?)", SOURCES)
-    db.execute("""CREATE TABLE dim_edition AS SELECT DISTINCT year FROM (
-                  SELECT year FROM site.editions UNION SELECT edition FROM stg.observations WHERE edition IS NOT NULL)
-                  ORDER BY 1""")
 
     # ---------------------------------------------------------------- series: curated tier + source tier
     codes = [r[0] for r in db.execute("SELECT source_code FROM stg.series ORDER BY source_code").fetchall()]
@@ -297,26 +316,44 @@ def build(rebuild=False, assign=False):
       SELECT d.series_key, o.period, 0, 0, 0, 0, o.value, o.edition, o.vintage, NULL
       FROM stg.observations o JOIN dim_series d ON d.tier = 'source' AND d.code = o.source_code""")
 
-    tmp.rmdir()
-
-    # ---------------------------------------------------------------- periods, then the fact table
+    # ---------------------------------------------------------------- the calendar, then the fact table
     known = dict(db.execute("SELECT code, id FROM site.periods").fetchall())
-    used = {r[0] for r in db.execute("SELECT DISTINCT period FROM pub").fetchall()}
-    extra = sorted((used | {c for p in used for c in parents(p)}) - set(known))   # periods aggregates can land on
-    nxt = max(known.values(), default=0)
-    rows = [(i, c, *period_row(c)) for c, i in known.items()]
-    for c in extra:
-        nxt += 1
-        rows.append((nxt, c, *period_row(c)))
-    db.execute("""CREATE TABLE dim_period (period_id BIGINT PRIMARY KEY, code VARCHAR UNIQUE, frequency VARCHAR,
-                  year INTEGER, quarter INTEGER, month INTEGER, day INTEGER, start_date DATE, end_date DATE)""")
-    db.executemany("INSERT INTO dim_period VALUES (?,?,?,?,?,?,?,?,?)", rows)
+    used = [r[0] for r in db.execute("""
+        SELECT period FROM pub UNION SELECT first_period FROM dim_series UNION SELECT last_period FROM dim_series
+        UNION SELECT CAST(edition AS VARCHAR) FROM pub UNION SELECT CAST(vintage AS VARCHAR) FROM pub""").fetchall()
+            if r[0]]
+    years = [int(c[:4]) for c in used if period_row(c)]
+    fiscal = {c for c in used if (period_row(c) or "?")[0] == "F"}
+    db.execute("""CREATE TABLE dim_date (date_id BIGINT PRIMARY KEY, code VARCHAR UNIQUE, frequency VARCHAR,
+                  year INTEGER, quarter INTEGER, month INTEGER, day INTEGER, start_date DATE, end_date DATE,
+                  days INTEGER, year_id BIGINT, quarter_id BIGINT, month_id BIGINT)""")
+    f = tmp / "dim_date.csv"
+    with f.open("w", newline="") as fh:
+        csv.writer(fh).writerows(calendar(range(min(years), max(years) + 1), fiscal, known))
+    db.execute("INSERT INTO dim_date SELECT * FROM read_csv(?, header=false, nullstr='', all_varchar=true)", [str(f)])
+    f.unlink()
+    tmp.rmdir()
     db.execute(f"""
       CREATE TABLE fact_observation AS
-      SELECT x.series_key, p.period_id, x.atoll_id, x.island_id, x.member_id, x.member2_id, x.value, x.edition,
-             x.vintage,
-             CASE WHEN x.flag IS NOT NULL THEN x.flag WHEN p.end_date > DATE '{today}' THEN 'p' END AS flag,
-      FROM pub x JOIN dim_period p ON p.code = x.period""")
+      SELECT x.series_key, d.date_id, x.atoll_id, x.island_id, x.member_id, x.member2_id, x.value,
+             e.date_id AS edition_id, v.date_id AS vintage_id,
+             CASE WHEN x.flag IS NOT NULL THEN x.flag WHEN d.end_date > DATE '{today}' THEN 'p' END AS flag,
+             x.edition AS _edition, x.vintage AS _vintage
+      FROM pub x JOIN dim_date d ON d.code = x.period
+      LEFT JOIN dim_date e ON e.code = CAST(x.edition AS VARCHAR)
+      LEFT JOIN dim_date v ON v.code = CAST(x.vintage AS VARCHAR)""")
+    unresolved_dates = db.execute("""SELECT count(*) FILTER (_edition IS NOT NULL AND edition_id IS NULL)
+                                          + count(*) FILTER (_vintage IS NOT NULL AND vintage_id IS NULL)
+                                     FROM fact_observation""").fetchone()[0]
+    db.execute("ALTER TABLE fact_observation DROP COLUMN _edition; ALTER TABLE fact_observation DROP COLUMN _vintage")
+    db.execute("""
+      ALTER TABLE dim_series ADD COLUMN first_date_id BIGINT; ALTER TABLE dim_series ADD COLUMN last_date_id BIGINT;
+      UPDATE dim_series s SET first_date_id = (SELECT date_id FROM dim_date WHERE code = s.first_period),
+                              last_date_id = (SELECT date_id FROM dim_date WHERE code = s.last_period)""")
+    unresolved_dates += db.execute("""SELECT count(*) FILTER (first_period IS NOT NULL AND first_date_id IS NULL)
+                                           + count(*) FILTER (last_period IS NOT NULL AND last_date_id IS NULL)
+                                      FROM dim_series""").fetchone()[0]
+    db.execute("ALTER TABLE dim_series DROP COLUMN first_period; ALTER TABLE dim_series DROP COLUMN last_period")
 
     # ---------------------------------------------------------------- aggregation on request
     t1 = time.time()
@@ -345,12 +382,13 @@ def build(rebuild=False, assign=False):
 
     hard = {
         "duplicate fact keys": q("""SELECT count(*) FROM (SELECT 1 FROM fact_observation GROUP BY series_key,
-                                    period_id, atoll_id, island_id, member_id, member2_id HAVING count(*) > 1)"""),
+                                    date_id, atoll_id, island_id, member_id, member2_id HAVING count(*) > 1)"""),
         "duplicate series keys or IDs": q("""SELECT (SELECT count(*) - count(DISTINCT series_key) FROM dim_series)
                                              + (SELECT count(series_id) - count(DISTINCT series_id) FROM dim_series)"""),
-        "facts without series or period": q("""SELECT count(*) FROM fact_observation f
+        "facts without series or date": q("""SELECT count(*) FROM fact_observation f
             WHERE NOT EXISTS (SELECT 1 FROM dim_series s WHERE s.series_key = f.series_key)
-               OR NOT EXISTS (SELECT 1 FROM dim_period p WHERE p.period_id = f.period_id)"""),
+               OR NOT EXISTS (SELECT 1 FROM dim_date d WHERE d.date_id = f.date_id)"""),
+        "editions, vintages or first/last periods not in dim_date": unresolved_dates,
         "facts with unknown place or member": q("""SELECT count(*) FROM fact_observation f
             WHERE (atoll_id <> 0 AND atoll_id NOT IN (SELECT atoll_id FROM dim_atoll))
                OR (island_id <> 0 AND island_id NOT IN (SELECT island_id FROM dim_island))
@@ -366,7 +404,7 @@ def build(rebuild=False, assign=False):
         "available": q("SELECT count(*) FROM agg_observation WHERE published IS NULL"),
         "by_method": dict(db.execute("""SELECT method, count(*) FROM agg_observation WHERE published IS NULL
                                         GROUP BY 1 ORDER BY 2 DESC""").fetchall()),
-        "by_route": dict(db.execute("""SELECT aggregated_from || '->' || frequency, count(*) FROM agg_observation
+        "by_route": dict(db.execute("""SELECT aggregated_from || '->' || d.frequency, count(*) FROM agg_observation JOIN dim_date d USING (date_id)
                                        WHERE published IS NULL GROUP BY 1 ORDER BY 2 DESC""").fetchall()),
         "compared_with_published": compared,
         "match": matched,
