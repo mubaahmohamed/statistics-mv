@@ -442,7 +442,7 @@ First run:
 | aggregates-disagree | 11 | NAC.25.001, TRA.35 airports |
 | negative-growth-or-share | 25 | percent series summed or averaged |
 | extreme-percent | 100 | changes from a tiny base; some counts under a % heading |
-| years-as-values | 72 | Yearbook header rows stored as data |
+| years-as-values | 72 | Yearbook header rows stored as data: fixed, see below |
 | website-islands-not-residential | 5 | Kandolhudhoo, Vaani, Kadhdhoo, Kaadedhdhoo, S. Gan |
 
 **Units.** `scripts/warehouse/units.py` gives every unit one spelling (`%`, `percent` → Percent; `Rufiyaa` → MVR;
@@ -466,3 +466,16 @@ them, so the methods and the 38/38 evidence pairs are unchanged.
 
 **Calendar fix.** The fiscal-year row 2021/22 had no dates. It now spans both years (2021-01-01 to 2022-12-31,
 because the dates are not published) and links to the year 2021.
+
+**Year headings read as data (fixed).** In 72 Yearbook series every value was the year of its own period
+(2009 = 2009, 2010 = 2010 …): the reader had taken a table's year heading, often a year column repeated on the right
+of the table, for a row or column of data. One rule, `is_year_echo()` in `scripts/mbs_yearbook.py`, now catches
+them: 2+ values, all whole years 1950-2035, at least half equal to their own period's year (a real column of years,
+such as "year of opening", differs from the period and is kept).
+- The reader drops such series when it reads a table, so the next Yearbook sync stops writing them
+  (`year_headings_dropped` in its report).
+- Staging rejects the values already in the data (545 values in 72 series, reason "header row read as values
+  (years)" in `rejects.parquet`). The series rows stay, empty, so their permanent IDs and lineage still resolve; QA
+  lists them under `no-values` and `years-as-values` finds 0.
+- The website was not affected: the 11 that feed HEA.35.008 and LAW.74.003 had been left out by curation, and the
+  build's check that the curated tier equals the website database still passes.

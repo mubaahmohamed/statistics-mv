@@ -195,6 +195,23 @@ def good_axis(years):
     return (inc or dec) and max(abs(b - a) for a, b in zip(v, v[1:])) <= 15   # censuses can be 15 years apart
 
 
+def is_year_echo(vals):
+    """True if a series' values are only the years of its own periods: a table's year heading read as data
+    ({"2009": 2009, "2010": 2010, …}). Needs 2+ values, all whole years 1950-2035, half or more equal to the year of
+    their own period. A real column of years ("year of opening") differs from the period, so it is kept.
+    The warehouse's staging and QA use the same rule."""
+    pts = [(str(p), v) for p, v in vals.items() if v is not None]
+    if len(pts) < 2:
+        return False
+    try:
+        if not all(float(v).is_integer() and 1950 <= float(v) <= 2035 for _, v in pts):
+            return False
+    except (TypeError, ValueError):
+        return False
+    own = sum(1 for p, v in pts if p[:4].isdigit() and int(p[:4]) == int(float(v)))
+    return own * 2 >= len(pts)
+
+
 def table_id(name):
     m = TID_RE.search(name)
     return f"{int(m.group(1))}.{int(m.group(2))}{(m.group(3) or '').lower()}" if m else None
@@ -808,6 +825,9 @@ def build(cache, out_dir, report):
             tsrc = table_source(grid)
             kinds.add(kind)
             for label, vals in series:
+                if is_year_echo(vals):                          # the year heading read as a row or column of data
+                    report["year_headings_dropped"] = report.get("year_headings_dropped", 0) + 1
+                    continue
                 key = (ekey, f.stem, norm(title), norm(label))   # never mix two different tables
                 rec = merged.setdefault(key, {"title": title, "label": label, "table": tid, "edition": edition, "vals": {},
                                               "ekey": ekey, "rank": rank, "theme": info.get("theme"),

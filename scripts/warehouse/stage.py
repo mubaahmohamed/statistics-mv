@@ -34,6 +34,7 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from build_db import FREQ, MBS_CHAPTER, THEME_ID, mma_theme, norm_period, period_row  # noqa: E402
+from mbs_yearbook import is_year_echo  # noqa: E402
 from warehouse.aggregation import classify, load_overrides  # noqa: E402
 from warehouse.evidence import check_methods  # noqa: E402
 from warehouse.units import canonical, infer_unit  # noqa: E402
@@ -146,8 +147,11 @@ def stage(data, out):
                 r["bad_files"].append(f"{f.name}: {e}")
                 continue
             seen, rej = {}, 0
-            for raw_period, period, raw_value, edition in s.pop("points"):
-                reason, value, row = check_point(period, raw_value, seen, s["horizon"], today)
+            points = s.pop("points")
+            echo = is_year_echo({p: v for _, p, v, _ in points if p and v not in (None, "")})
+            for raw_period, period, raw_value, edition in points:
+                reason, value, row = ("header row read as values (years)", None, None) if echo else \
+                    check_point(period, raw_value, seen, s["horizon"], today)
                 if reason:
                     rej += 1
                     r["reasons"][reason] += 1
