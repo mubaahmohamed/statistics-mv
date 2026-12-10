@@ -33,14 +33,16 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from build_db import FREQ, MBS_CHAPTER, THEME_ID, mma_theme, norm_period, period_row  # noqa: E402
+from warehouse.aggregation import classify, load_overrides  # noqa: E402
+from warehouse.evidence import check_methods  # noqa: E402
 
 HORIZON = 5            # years after today a value may be dated (budgets, short projections)
 PROJECTION_HORIZON = 60
 SERIES_COLS = ["source", "source_code", "source_ref", "theme", "title", "label", "path", "unit", "frequency",
                "source_frequency", "discontinued", "latest_edition", "source_updated_at", "original_source",
-               "file", "n_values", "n_rejected", "first_period", "last_period"]
+               "file", "n_values", "n_rejected", "first_period", "last_period", "aggregation", "aggregation_rule"]
 SERIES_TYPES = ["VARCHAR"] * 10 + ["BOOLEAN", "INTEGER", "VARCHAR", "VARCHAR", "VARCHAR", "INTEGER", "INTEGER",
-                                   "VARCHAR", "VARCHAR"]
+                                   "VARCHAR", "VARCHAR", "VARCHAR", "VARCHAR"]
 OBS_COLS = ["source_code", "period", "period_frequency", "year", "value", "edition", "vintage"]
 OBS_TYPES = ["VARCHAR", "VARCHAR", "VARCHAR", "INTEGER", "DOUBLE", "INTEGER", "DATE"]
 REJ_COLS = ["source_code", "period_raw", "value_raw", "reason"]
@@ -124,6 +126,7 @@ def stage(data, out):
     today = date.today()
     out.mkdir(parents=True, exist_ok=True)
     report = {"built": today.isoformat(), "sources": {}}
+    overrides = load_overrides()
     tmp = Path(tempfile.mkdtemp(prefix="stage-"))
     files = {n: (tmp / f"{n}.tsv").open("w", newline="", encoding="utf-8") for n in ("series", "obs", "rej")}
     w = {n: csv.writer(f, delimiter="\t", lineterminator="\n") for n, f in files.items()}
@@ -156,8 +159,10 @@ def stage(data, out):
                                    "" if edition is None else edition, s["vintage"] or ""])
             s.pop("horizon"), s.pop("vintage")
             order = sorted(seen, key=lambda p: (period_row(p)[5] or p, p))
+            method, rule = classify(s["source_code"], s["label"], s["title"], s["path"], s["unit"], overrides)
             s.update(file=f"{folder}/{f.name}", n_values=len(seen), n_rejected=rej,
-                     first_period=order[0] if order else None, last_period=order[-1] if order else None)
+                     first_period=order[0] if order else None, last_period=order[-1] if order else None,
+                     aggregation=method, aggregation_rule=rule)
             w["series"].writerow(["" if s[c] is None else s[c] for c in SERIES_COLS])
             r["series"] += 1
             r["series_without_values"] += not seen
@@ -205,6 +210,8 @@ def stage(data, out):
                count(DISTINCT s.source_code) FILTER (s.source = 'mbs_yearbook'),
                count(DISTINCT s.source_code) FILTER (s.source = 'mbs_portal')
         FROM series s LEFT JOIN observations o USING (source_code) GROUP BY 1 ORDER BY 3 DESC""").fetchall()]
+    report["aggregation"] = aggregation_report(db)
+    report["aggregation"]["check_against_published"] = check_methods(db)
     db.close()
     report["sizes_mb"] = {p.name: round(p.stat().st_size / 1048576, 1) for p in sorted(out.iterdir())
                           if p.suffix in (".parquet", ".duckdb")}
@@ -213,6 +220,22 @@ def stage(data, out):
     print(f"staged: {totals[0]:,} series, {totals[1]:,} values, {totals[2]:,} rejected; "
           f"checks {report['checks']}; sizes {report['sizes_mb']}")
     return 0 if report["checks"]["counts_match_files"] and not dupes and not dup_codes else 1
+
+
+def aggregation_report(db):
+    """How many series got each method, by source and by whether the series is more often than yearly."""
+    rows = db.execute("""
+        SELECT source, frequency <> 'A' AS sub_annual, aggregation, count(*) FROM series GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    out = {"methods": {}, "by_rule": dict(db.execute(
+        "SELECT coalesce(aggregation_rule, '(none)'), count(*) FROM series GROUP BY 1 ORDER BY 2 DESC").fetchall())}
+    for source, sub, method, n in rows:
+        out["methods"].setdefault(source, {}).setdefault("more often than yearly" if sub else "yearly", {})[method] = n
+    out["unknown_more_often_than_yearly"] = [dict(zip(("source_code", "frequency", "unit", "text"), r)) for r in
+                                             db.execute("""
+        SELECT source_code, frequency, unit, concat_ws(' › ', path, title, label) FROM series
+        WHERE aggregation = 'unknown' AND frequency <> 'A' ORDER BY 1""").fetchall()]
+    return out
 
 
 def main():

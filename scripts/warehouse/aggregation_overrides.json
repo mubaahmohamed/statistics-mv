@@ -1,0 +1,4 @@
+{
+ "_help": "Hand decisions on how a series is aggregated to longer periods; they beat the rules in aggregation.py. Key: the series' source code (e.g. mma-4044, mbs-1353405426, portal-p1a45533ceb). method: sum (flow), last (stock: end-of-period value), average (mean over the period), none (never aggregate). Say why.",
+ "series": {}
+}

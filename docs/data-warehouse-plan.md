@@ -219,3 +219,58 @@ writes `build/warehouse/staging/`, which is not stored in git.
   - 540 Yearbook values marked annual are monthly periods (mixed tables).
   - 18 Yearbook values use fiscal years (`2019/20`).
   - Portal series have no publication date, so their vintage is empty until history tracking starts.
+
+## 11. Flows, stocks and averages (added 2026-12-10)
+
+Every series carries an **aggregation method**. The method says how its values turn into a longer period (day → month
+→ quarter → year) wherever the warehouse derives one:
+
+| method | kind of series | year value | examples |
+|---|---|---|---|
+| `sum` | flow | total of the months/quarters | arrivals, exports, revenue, GDP, fish catch, rainfall |
+| `last` | stock | **end-of-period value** (December / Q4), never a sum | loans, deposits, assets, debt outstanding, exchange rates, registered resorts |
+| `average` | level averaged over the period | mean of the months | CPI and other indices, interest rates, temperatures, occupancy |
+| `none` | can't be aggregated | only as published, or recomputed from parts | inflation, growth, % change, % of GDP, shares, average stay, loss ratios |
+
+**How a series gets its method** (`scripts/warehouse/aggregation.py`). The first match wins:
+
+1. A hand decision in `scripts/warehouse/aggregation_overrides.json`.
+2. Words that settle it anywhere in the text: change, growth, share, % of GDP, "end of period", "(average)".
+3. Unit "Index" → `average`.
+4. The table and its groups, before the row label. A row of a balance-sheet table (Loans and Advances,
+   Assets and Liabilities, … Survey, …outstanding) is a stock whatever its label says.
+5. The row label, then its groups, then the table title, against the flow / stock / average patterns.
+6. The unit alone (Tourists → `sum`, Beds → `last`, Percent → `average`).
+
+Every series records the rule that decided it (`aggregation_rule`).
+
+**Checked against published figures.** Where a source publishes both the finer and the coarser figure, each
+method is tried and compared with what was published. This covers quarterly and annual MMA GDP/GVA, external debt
+disbursements and debt service, and Yearbook tables with months and a year. All 38 testable pairs agree, and none
+disagree. Exchange rates were settled the same way: MVR per SDR ÷ USD per SDR equals the month's **last** daily
+MVR/USD rate in 142 of 142 months, so MMA's exchange-rate table is end of period. "MVR per USD (average)" equals
+the mean of the daily rates. The check runs on every staging build and is in `report.json`.
+
+**Coverage today:**
+
+| | sum | last | average | none | unknown |
+|---|---|---|---|---|---|
+| MMA, monthly/quarterly/daily (4,145) | 1,285 | 970 | 908 | 982 | 0 |
+| Portal, monthly/quarterly (307) | 128 | 8 | 57 | 114 | 0 |
+| Yearbook, monthly (45) | 29 | 1 | 15 | 0 | 0 |
+| Yearly-only series (~70,100) | 35,133 | 7,628 | 2,173 | 5,216 | 19,948 |
+
+The method matters most for series published more often than yearly, and all of those are classified. A
+yearly-only series is never aggregated over time. Its method matters only for fiscal years and for checks, so
+its unknowns can be filled in gradually.
+
+**Rules for deriving values (phase 2):**
+
+- A published value always wins. A derived value is stored with flag `d` and its method, and is compared with
+  any published figure (a quality check).
+- `sum` and `average` need every sub-period: all 12 months, 4 quarters, or every day of the month.
+- `last` needs the final sub-period (December, Q4, the last day). The value is that sub-period's value.
+- `none` and `unknown` are never derived.
+- Curated measures (`curate.py`) already say `year_value: total | average`. Phase 2 maps total → `sum` and
+  average → `average`, adds `last` for curated stocks (e.g. Treasury bills outstanding), and checks that each
+  measure agrees with the methods of the source series it is built from.
