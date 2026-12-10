@@ -4,6 +4,7 @@ Assemble the deployable website in dist/ (Cloudflare Pages build command: python
 output directory: dist).
 
     dist/index.html, dist/... every file in public/ except the raw data folders
+    dist/warehouse/           the data warehouse downloads: Parquet, CSV, manifest and their page (needs duckdb)
     dist/db/                  the database: chunks for the browser, tree.json, config.json,
                               statistics.db.gz (download, left out once it passes 24 MiB). The uncompressed .db is left out
                               because hosts limit single files to 25 MiB.
@@ -27,6 +28,14 @@ gz = dist / "db" / "statistics.db.gz"
 if gz.exists() and gz.stat().st_size > 24 * 1024 * 1024:     # the site reads the 10 MB chunks; the download is optional
     gz.unlink()
     print("note: statistics.db.gz left out (over 24 MiB); the website does not need it")
+# the data warehouse downloads (dist/warehouse): need duckdb (requirements.txt). Without it the site still deploys.
+try:
+    import duckdb  # noqa: F401
+    wh = root / "scripts" / "warehouse"
+    subprocess.run([sys.executable, str(wh / "build.py"), "--rebuild"], check=True)
+    subprocess.run([sys.executable, str(wh / "export.py"), "--out", str(dist / "warehouse")], check=True)
+except ImportError:
+    print("note: duckdb is not installed, so the data downloads (dist/warehouse) were left out")
 files = [p for p in dist.rglob("*") if p.is_file()]
 big = [p for p in files if p.stat().st_size > 25 * 1024 * 1024]
 print(f"dist/ ready: {len(files)} files, {sum(p.stat().st_size for p in files) / 1048576:.1f} MB")

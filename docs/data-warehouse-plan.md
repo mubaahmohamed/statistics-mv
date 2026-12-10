@@ -182,7 +182,7 @@ scripts/warehouse/
 | 1 | **Staging for all three sources**; measure the real row count and size | every JSON file loads; counts match the files; report of what failed to parse |
 | 2 | **Core star schema + latest facts**, all tiers; IDs for every series | `fact_observation` holds every series; SQLite for the site generated from it; website unchanged |
 | 3 | **Quality checks** + report page | build fails on errors; report published |
-| 4 | **Exports**: Parquet/CSV/manifest on Pages, R2 bucket set up | files downloadable; DuckDB query from a laptop works |
+| 4 | **Exports**: Parquet/CSV/manifest on Pages (R2 later, with history) | files downloadable; DuckDB query from a laptop works (done 2026-12-10, section 14) |
 | 5 | **Revision history**: backfill from git, then incremental | history queryable "as published on date X" |
 | 6 | **Query page** (DuckDB-WASM) and `/api/series/<ID>.json` | researchers can run SQL on the site |
 | 7 | **Continue curation** theme by theme (`curate.py`), raw → curated | curated share of Yearbook series reported each build |
@@ -479,3 +479,31 @@ such as "year of opening", differs from the period and is kept).
   lists them under `no-values` and `years-as-values` finds 0.
 - The website was not affected: the 11 that feed HEA.35.008 and LAW.74.003 had been left out by curation, and the
   build's check that the curated tier equals the website database still passes.
+
+## 14. Phase 4 results (public downloads), 2026-12-10
+
+`scripts/warehouse/export.py` writes the warehouse as files the website serves at **/warehouse/**, and
+`scripts/build_site.py` runs it on every deploy (after `build.py --rebuild`, which also runs the QA). The site is
+hosted on Cloudflare Pages: no new account is needed while each file is under 25 MiB. `requirements.txt` asks the
+build for `duckdb`; if it cannot be installed, the downloads are left out and the site still deploys.
+
+| what | files | size |
+|---|---:|---:|
+| `parquet/<table>.parquet`: every table (facts 2,216,791 rows) | 12 | 13.3 MB |
+| `csv/series.csv.gz`: every series, with ID, name, unit, frequency, method, first and last period | 1 | 1.0 MB |
+| `csv/website/<THEME>.csv.gz`, `csv/source/<THEME>.csv.gz`: values with names instead of keys | 42 | 19.3 MB |
+| `csv/series/<ID>.csv`: one plain CSV per website series, for Excel | 314 | 62.7 MB |
+| `load.sql`, `manifest.json`, `index.html`, `schema.svg`, `qa_report.md`, `qa.json` | 6 | |
+
+The largest file is 11.9 MB; the full site build takes under two minutes.
+
+- **The page** (`/warehouse/`) lists every file with rows and size, a data dictionary for every column, the schema
+  diagram, the QA summary, and the sources to credit (with MMA's terms of use). The site's footer links to it.
+- **manifest.json** gives each file's path, description, rows, columns, bytes and sha256, so scripts can check what
+  changed between builds.
+- **Query without downloading**: `load.sql` creates DuckDB views over the Parquet files on the website, plus the
+  aggregation view (`agg_observation`, `check_aggregated`) and the `series_values(id, freq)` macro exactly as in the
+  warehouse. Tested from a fresh DuckDB session: 2,216,791 facts, `series_values('TOU.24.003', 'A')` gives the yearly
+  sums of months, and `check_aggregated` has the same 4,747 rows as the warehouse.
+
+Next: R2 is needed only when revision history (phase 5) makes files larger than Pages allows.

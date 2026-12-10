@@ -248,6 +248,8 @@ Build it yourself: `python3 scripts/build_db.py` → `public/db/statistics.db` (
 
 - Build command: `python3 scripts/build_site.py`
 - Build output directory: `dist`
+- `requirements.txt` installs `duckdb`, which builds the data downloads at `/warehouse/` (Parquet, CSV, manifest).
+  Without it the downloads are left out and the rest of the site still deploys.
 
 ## Rules from the MMA API terms
 
