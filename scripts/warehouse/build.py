@@ -11,7 +11,7 @@ Inputs (built first if missing, or with --rebuild):
 Output (build/warehouse/core/, not stored in git):
     warehouse.duckdb   dimensions, facts, lineage and checks
     parquet/*.parquet  every table
-    report.json        counts, derivations, checks
+    report.json        counts, aggregation checks, hard checks
 
 Tables
     dim_series      every series: the 314 curated measures and the 74,595 source series. One permanent ID each,
@@ -21,9 +21,18 @@ Tables
     dim_member      reference tables (from the website's database, extended with every period in the data)
     bridge_series_member   breakdown members of each curated series
     bridge_lineage  curated series -> source series it is built from
-    fact_observation  every value: published values of both tiers, and values derived with the series'
-                    aggregation method (flag 'd') where the source does not publish that period
-    check_derived   derived values compared with published ones, where both exist
+    fact_observation  published values only, of both tiers (flag 'p': a projection the source published)
+
+Aggregation, on request (views and a macro stored in warehouse.duckdb, never in fact_observation)
+    agg_observation   every month, quarter and year that can be worked out from a series' own finer published
+                      values with its method (sum, last or average), with the published value beside it where the
+                      source also publishes that period. A sum or average needs every sub-period; last needs the
+                      final one. The finest complete route wins (days before months before quarters).
+    check_aggregated  the rows of agg_observation that have a published value, and whether the two agree
+    series_values(series_id, frequency)   a series at one frequency: published values, plus aggregated values for
+                      the periods the source does not publish (column origin says which)
+    A series whose aggregates agree with its published values in under half of at least 3 comparisons gets
+    aggregate_ok = false in dim_series and no aggregates.
 
 Hard checks (the build fails): unique keys, every key resolves, every series has a permanent ID, the curated tier
 equals the website's database, the source tier equals staging, every lineage link resolves.
@@ -48,8 +57,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_db import period_row  # noqa: E402
-from warehouse.aggregation import aggregate, load_overrides  # noqa: E402
-from warehouse.evidence import expected  # noqa: E402
+from warehouse.aggregation import load_overrides  # noqa: E402
 
 WH = ROOT / "build" / "warehouse"
 STAGING, SITE, CORE = WH / "staging" / "staging.duckdb", WH / "site" / "statistics.db", WH / "core"
@@ -62,9 +70,8 @@ SOURCES = [("mma", "Maldives Monetary Authority Statistics Database", "https://d
             "https://statisticsmaldives.gov.mv/"),
            ("mbs_portal", "Maldives Bureau of Statistics, Data Explorer Portal", "https://statisticsmaldives.gov.mv/"),
            ("curated", "statistics.mv curated measures, built from the sources above", "https://statistics.mv/")]
-COARSER = {"D": ["M"], "M": ["Q", "A"], "Q": ["A"]}
-TOL = "abs(derived - published) <= greatest(abs(published) * 0.005, 0.011)"
-# a series stops being derived when its derived values match what the source publishes in under half of at least
+TOL = "abs(value - published) <= greatest(abs(published) * 0.005, 0.011)"
+# a series gets no aggregates when they match what the source publishes in under half of at least
 # this many comparisons: the method may be right, but the series' own values don't add up (mixed units, misread
 # periods, sources that disagree)
 MIN_CHECKS, MIN_MATCH = 3, 0.5
@@ -122,40 +129,71 @@ def permanent_ids(codes, assign):
     return by_code, new
 
 
-def derive(groups, method):
-    """Values for longer periods, from each group's own values, with the series' method.
+def parents(code):
+    """Codes of the longer periods a period falls in: a day's month, quarter and year; a month's quarter and year;
+    a quarter's year."""
+    r = period_row(code)
+    if not r or r[0] not in "DMQ":
+        return []
+    y, out = code[:4], [code[:4]]
+    if r[0] in "DM":
+        out.append(f"{y}-Q{(int(code[5:7]) - 1) // 3 + 1}")
+    if r[0] == "D":
+        out.append(code[:7])
+    return out
 
-    groups: (series_key, atoll, island, member, member2) -> {period: value}. Returns (derived rows, check rows).
-    A published value is never replaced: where one exists, the derived value goes to the check list instead."""
-    derived, checks = [], []
-    for g, vals in groups.items():
-        meth = method[g[0]]
-        by_freq = defaultdict(dict)
-        for p, v in vals.items():
-            r = period_row(p)
-            if r and r[0] in "DMQA":
-                by_freq[r[0]][p] = v
-        for fine in ("D", "M", "Q"):                  # finest first, so derived months feed quarters and years
-            for coarse in COARSER[fine]:
-                if fine == "Q" and by_freq["M"]:
-                    continue                           # years come from months where there are months
-                buckets = defaultdict(list)
-                for p, v in by_freq[fine].items():
-                    k = p[:7] if coarse == "M" else p[:4] if coarse == "A" else \
-                        f"{p[:4]}-Q{(int(p[5:7]) - 1) // 3 + 1}"
-                    buckets[k].append((p, v))
-                for k, pts in buckets.items():
-                    pts.sort()
-                    n, final = expected(k, fine, coarse)
-                    v = aggregate(meth, [x for _, x in pts], n, pts[-1][0] == final)
-                    if v is None:
-                        continue
-                    if k in vals:
-                        checks.append((*g, k, fine, meth, vals[k], v))
-                    elif k not in by_freq[coarse]:
-                        by_freq[coarse][k] = v
-                        derived.append((*g, k, v, fine, meth))
-    return derived, checks
+
+# Every longer period a series' finer published values add up to, with its own method. Nothing here is stored.
+AGG_VIEW = """
+CREATE VIEW agg_observation AS
+WITH fine AS (
+  SELECT f.series_key, f.atoll_id, f.island_id, f.member_id, f.member2_id, f.value, s.aggregation AS method,
+         p.frequency AS fine, p.code, p.end_date AS fine_end
+  FROM fact_observation f JOIN dim_period p USING (period_id) JOIN dim_series s USING (series_key)
+  WHERE s.aggregation IN ('sum', 'last', 'average') AND s.aggregate_ok AND p.frequency IN ('D', 'M', 'Q')
+    AND f.flag IS NULL),
+up AS (
+  SELECT *, 'M' AS frequency, substr(code, 1, 7) AS period FROM fine WHERE fine = 'D'
+  UNION ALL
+  SELECT *, 'Q', substr(code, 1, 4) || '-Q' || ((CAST(substr(code, 6, 2) AS INTEGER) - 1) // 3 + 1)
+  FROM fine WHERE fine IN ('D', 'M')
+  UNION ALL
+  SELECT *, 'A', substr(code, 1, 4) FROM fine),
+g AS (
+  SELECT series_key, atoll_id, island_id, member_id, member2_id, frequency, period, fine AS aggregated_from, method,
+         count(*) AS n_parts, sum(value) AS s, avg(value) AS a, arg_max(value, fine_end) AS l, max(fine_end) AS last_end
+  FROM up GROUP BY ALL),
+v AS (
+  SELECT g.*, p.period_id, p.end_date,
+         CASE g.aggregated_from WHEN 'D' THEN date_diff('day', p.start_date, p.end_date) + 1
+              WHEN 'M' THEN CASE g.frequency WHEN 'Q' THEN 3 ELSE 12 END ELSE 4 END AS n_expected
+  FROM g JOIN dim_period p ON p.code = g.period)
+SELECT v.series_key, v.atoll_id, v.island_id, v.member_id, v.member2_id, v.period_id, v.period, v.frequency,
+       v.aggregated_from, v.method, v.n_parts, v.n_expected,
+       CASE v.method WHEN 'last' THEN v.l WHEN 'sum' THEN v.s ELSE v.a END AS value,
+       pub.value AS published
+FROM v LEFT JOIN fact_observation pub
+  ON pub.series_key = v.series_key AND pub.period_id = v.period_id AND pub.atoll_id = v.atoll_id
+ AND pub.island_id = v.island_id AND pub.member_id = v.member_id AND pub.member2_id = v.member2_id
+WHERE CASE v.method WHEN 'last' THEN v.last_end = v.end_date ELSE v.n_parts = v.n_expected END
+QUALIFY row_number() OVER (PARTITION BY v.series_key, v.atoll_id, v.island_id, v.member_id, v.member2_id,
+                           v.period_id ORDER BY CASE v.aggregated_from WHEN 'D' THEN 1 WHEN 'M' THEN 2 ELSE 3 END) = 1
+"""
+
+# A series at one frequency: what the source published, filled in with aggregates where it publishes nothing.
+SERIES_VALUES = """
+CREATE MACRO series_values(id, freq) AS TABLE
+  SELECT s.series_id, p.code AS period, f.atoll_id, f.island_id, f.member_id, f.member2_id, f.value,
+         CASE WHEN f.flag = 'p' THEN 'projection' ELSE 'published' END AS origin, NULL::VARCHAR AS method
+  FROM fact_observation f JOIN dim_series s USING (series_key) JOIN dim_period p USING (period_id)
+  WHERE s.series_id = id AND p.frequency = freq
+  UNION ALL
+  SELECT s.series_id, a.period, a.atoll_id, a.island_id, a.member_id, a.member2_id, a.value, 'aggregated',
+         a.method || ' of ' || a.aggregated_from
+  FROM agg_observation a JOIN dim_series s USING (series_key)
+  WHERE s.series_id = id AND a.frequency = freq AND a.published IS NULL
+  ORDER BY period, atoll_id, island_id, member_id, member2_id
+"""
 
 
 def load_rows(db, name, rows, cols, tmp, temp=False):
@@ -259,39 +297,12 @@ def build(rebuild=False, assign=False):
       SELECT d.series_key, o.period, 0, 0, 0, 0, o.value, o.edition, o.vintage, NULL
       FROM stg.observations o JOIN dim_series d ON d.tier = 'source' AND d.code = o.source_code""")
 
-    # ---------------------------------------------------------------- facts: derived with each series' method
-    t1 = time.time()
-    method = dict(db.execute("SELECT series_key, aggregation FROM dim_series "
-                             "WHERE aggregation IN ('sum', 'last', 'average')").fetchall())
-    groups = defaultdict(dict)
-    for key, period, a, i, m1, m2, value in db.execute("""
-            SELECT series_key, period, atoll_id, island_id, member_id, member2_id, value FROM pub
-            WHERE series_key IN (SELECT series_key FROM dim_series WHERE aggregation IN ('sum', 'last', 'average')
-                                 AND frequency <> 'A')""").fetchall():
-        groups[(key, a, i, m1, m2)][period] = value
-    derived, checks = derive(groups, method)
-    tally = defaultdict(lambda: [0, 0])
-    for c in checks:
-        tally[c[0]][0] += abs(c[-1] - c[-2]) <= max(abs(c[-2]) * 0.005, 0.011)
-        tally[c[0]][1] += 1
-    switched_off = {k: round(ok / n, 3) for k, (ok, n) in tally.items() if n >= MIN_CHECKS and ok / n < MIN_MATCH}
-    derived = [d for d in derived if d[0] not in switched_off]
-    for k, rate in switched_off.items():
-        db.execute("UPDATE dim_series SET aggregation_rule = aggregation_rule || ? WHERE series_key = ?",
-                   [f"; not derived: matches published {rate:.0%}", k])
-    report["derive_seconds"] = round(time.time() - t1, 1)
-    key_cols = {"series_key": "BIGINT", "atoll_id": "BIGINT", "island_id": "BIGINT", "member_id": "BIGINT",
-                "member2_id": "BIGINT", "period": "VARCHAR"}
-    load_rows(db, "derived", derived, {**key_cols, "value": "DOUBLE", "derived_from": "VARCHAR", "method": "VARCHAR"},
-              tmp, temp=True)
-    load_rows(db, "check_derived", checks, {**key_cols, "derived_from": "VARCHAR", "method": "VARCHAR",
-                                            "published": "DOUBLE", "derived": "DOUBLE"}, tmp)
     tmp.rmdir()
 
     # ---------------------------------------------------------------- periods, then the fact table
     known = dict(db.execute("SELECT code, id FROM site.periods").fetchall())
-    extra = sorted({r[0] for r in db.execute("SELECT DISTINCT period FROM pub UNION SELECT DISTINCT period FROM derived")
-                    .fetchall()} - set(known))
+    used = {r[0] for r in db.execute("SELECT DISTINCT period FROM pub").fetchall()}
+    extra = sorted((used | {c for p in used for c in parents(p)}) - set(known))   # periods aggregates can land on
     nxt = max(known.values(), default=0)
     rows = [(i, c, *period_row(c)) for c, i in known.items()]
     for c in extra:
@@ -305,13 +316,22 @@ def build(rebuild=False, assign=False):
       SELECT x.series_key, p.period_id, x.atoll_id, x.island_id, x.member_id, x.member2_id, x.value, x.edition,
              x.vintage,
              CASE WHEN x.flag IS NOT NULL THEN x.flag WHEN p.end_date > DATE '{today}' THEN 'p' END AS flag,
-             NULL::VARCHAR AS derived_from, NULL::VARCHAR AS method
-      FROM pub x JOIN dim_period p ON p.code = x.period
-      UNION ALL
-      SELECT d.series_key, p.period_id, d.atoll_id, d.island_id, d.member_id, d.member2_id, d.value, NULL, NULL, 'd',
-             d.derived_from, d.method
-      FROM derived d JOIN dim_period p ON p.code = d.period""")
+      FROM pub x JOIN dim_period p ON p.code = x.period""")
 
+    # ---------------------------------------------------------------- aggregation on request
+    t1 = time.time()
+    db.execute("ALTER TABLE dim_series ADD COLUMN aggregate_ok BOOLEAN DEFAULT TRUE")
+    db.execute(AGG_VIEW)
+    db.execute(f"CREATE VIEW check_aggregated AS SELECT *, {TOL} AS matches FROM agg_observation "
+               "WHERE published IS NOT NULL")
+    tally = db.execute("SELECT series_key, count(*), count(*) FILTER (matches) FROM check_aggregated "
+                       "GROUP BY 1").fetchall()
+    compared, matched = sum(r[1] for r in tally), sum(r[2] for r in tally)
+    for k, n, ok in tally:
+        if n >= MIN_CHECKS and ok / n < MIN_MATCH:
+            db.execute("UPDATE dim_series SET aggregate_ok = FALSE, aggregation_rule = aggregation_rule || ? "
+                       "WHERE series_key = ?", [f"; not aggregated: matches published {ok / n:.0%}", k])
+    db.execute(SERIES_VALUES)
     # ---------------------------------------------------------------- checks
     def q(sql):
         return db.execute(sql).fetchone()[0]
@@ -319,7 +339,7 @@ def build(rebuild=False, assign=False):
     def tier_differs(tier, table):
         return q(f"""
             WITH t AS (SELECT count(*) n, sum(value) v FROM fact_observation f JOIN dim_series s USING (series_key)
-                       WHERE s.tier = '{tier}' AND f.flag IS DISTINCT FROM 'd'),
+                       WHERE s.tier = '{tier}'),
                  o AS (SELECT count(*) n, sum(value) v FROM {table})
             SELECT t.n <> o.n OR abs(t.v - o.v) > 1e-3 * greatest(1, abs(o.v)) FROM t, o""")
 
@@ -342,24 +362,22 @@ def build(rebuild=False, assign=False):
         "source tier differs from staging": tier_differs("source", "stg.observations"),
     }
     hard = {k: int(v) for k, v in hard.items()}
-    tol = TOL
-    report["derived"] = {
-        "values": len(derived),
-        "by_method": dict(db.execute("SELECT method, count(*) FROM derived GROUP BY 1 ORDER BY 2 DESC").fetchall()),
-        "by_route": dict(db.execute("""SELECT derived_from || '->' || CASE length(period) WHEN 4 THEN 'A'
-                                       WHEN 7 THEN (CASE WHEN period LIKE '%Q%' THEN 'Q' ELSE 'M' END) END, count(*)
-                                       FROM derived GROUP BY 1 ORDER BY 2 DESC""").fetchall()),
-        "by_tier": dict(db.execute("""SELECT s.tier, count(*) FROM derived d JOIN dim_series s USING (series_key)
-                                      GROUP BY 1""").fetchall()),
-        "compared_with_published": len(checks),
-        "match": q(f"SELECT count(*) FILTER ({tol}) FROM check_derived"),
+    report["aggregation"] = {
+        "available": q("SELECT count(*) FROM agg_observation WHERE published IS NULL"),
+        "by_method": dict(db.execute("""SELECT method, count(*) FROM agg_observation WHERE published IS NULL
+                                        GROUP BY 1 ORDER BY 2 DESC""").fetchall()),
+        "by_route": dict(db.execute("""SELECT aggregated_from || '->' || frequency, count(*) FROM agg_observation
+                                       WHERE published IS NULL GROUP BY 1 ORDER BY 2 DESC""").fetchall()),
+        "compared_with_published": compared,
+        "match": matched,
         "switched_off": [dict(zip(("series_id", "name", "method", "match_rate"), r)) for r in db.execute("""
             SELECT series_id, full_name, aggregation, regexp_extract(aggregation_rule, '(\\d+%)', 1)
-            FROM dim_series WHERE aggregation_rule LIKE '%not derived%' ORDER BY 1""").fetchall()],
-        "worst_series": [dict(zip(("series_id", "name", "method", "compared", "match_rate"), r)) for r in db.execute(f"""
-            SELECT s.series_id, s.full_name, c.method, count(*), round(avg(CASE WHEN {tol} THEN 1 ELSE 0 END), 3) r
-            FROM check_derived c JOIN dim_series s USING (series_key) GROUP BY ALL HAVING r < 0.9
+            FROM dim_series WHERE NOT aggregate_ok ORDER BY 1""").fetchall()],
+        "worst_series": [dict(zip(("series_id", "name", "method", "compared", "match_rate"), r)) for r in db.execute("""
+            SELECT s.series_id, s.full_name, c.method, count(*), round(avg(CASE WHEN matches THEN 1 ELSE 0 END), 3) r
+            FROM check_aggregated c JOIN dim_series s USING (series_key) GROUP BY ALL HAVING r < 0.9
             ORDER BY count(*) * (1 - r) DESC LIMIT 25""").fetchall()],
+        "seconds": round(time.time() - t1, 1),
     }
     report["series"] = {
         "by_tier": dict(db.execute("SELECT tier, count(*) FROM dim_series GROUP BY 1").fetchall()),
@@ -392,8 +410,8 @@ def build(rebuild=False, assign=False):
                                       encoding="utf-8")
     failed = {k: v for k, v in hard.items() if v}
     print(f"warehouse: {report['series']['by_tier']} series; facts {report['facts']}; "
-          f"derived {report['derived']['values']:,} ({report['derived']['match']:,} of "
-          f"{report['derived']['compared_with_published']:,} checks match published); {report['seconds']}s")
+          f"aggregates on request {report['aggregation']['available']:,} ({report['aggregation']['match']:,} of "
+          f"{report['aggregation']['compared_with_published']:,} checks match published); {report['seconds']}s")
     print("hard checks: " + ("all passed" if not failed else f"FAILED {failed}"))
     return 1 if failed else 0
 

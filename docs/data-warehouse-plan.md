@@ -223,7 +223,7 @@ writes `build/warehouse/staging/`, which is not stored in git.
 ## 11. Flows, stocks and averages (added 2026-12-10)
 
 Every series carries an **aggregation method**. The method says how its values turn into a longer period (day → month
-→ quarter → year) wherever the warehouse derives one:
+→ quarter → year) wherever the warehouse aggregates one (on request):
 
 | method | kind of series | year value | examples |
 |---|---|---|---|
@@ -264,13 +264,14 @@ The method matters most for series published more often than yearly, and all of 
 yearly-only series is never aggregated over time. Its method matters only for fiscal years and for checks, so
 its unknowns can be filled in gradually.
 
-**Rules for deriving values (phase 2):**
+**Rules for aggregating values (phase 2):**
 
-- A published value always wins. A derived value is stored with flag `d` and its method, and is compared with
-  any published figure (a quality check).
+- The warehouse stores published values only. Months, quarters and years worked out from finer values are
+  computed on request (the view `agg_observation`), never stored as facts. Where the source publishes that
+  period too, the published value wins and the two are compared (a quality check).
 - `sum` and `average` need every sub-period: all 12 months, 4 quarters, or every day of the month.
 - `last` needs the final sub-period (December, Q4, the last day). The value is that sub-period's value.
-- `none` and `unknown` are never derived.
+- `none` and `unknown` are never aggregated.
 - Curated measures (`curate.py`) already say `year_value: total | average`. Phase 2 maps total → `sum` and
   average → `average`, adds `last` for curated stocks (e.g. Treasury bills outstanding), and checks that each
   measure agrees with the methods of the source series it is built from.
@@ -299,24 +300,33 @@ refactor.
 |---|---|
 | `dim_series` | 314 curated measures + 74,595 source series, each with a permanent ID, tier, aggregation method and `folded_into` (the curated measures a source series feeds) |
 | `bridge_lineage` | 25,957 links: 25,936 source series feed curated measures; 48,659 feed none (kept, not on the website yet) |
-| `fact_observation` | 2,198,088 published values + 522,231 derived (flag `d`) + 19,248 projections (flag `p`) |
-| `check_derived` | 4,525 derived values that have a published counterpart: 4,238 match (94%) |
+| `fact_observation` | published values only: 2,198,088, plus 19,248 projections the Portal publishes (flag `p`) |
+| `agg_observation` (view) | 524,440 months, quarters and years that can be aggregated where the source publishes none, worked out on request |
+| `check_aggregated` (view) | 4,779 aggregates that have a published counterpart: 4,488 match (94%) |
+| `series_values(id, freq)` (macro) | one series at one frequency: published values, filled in with aggregates (column `origin`) |
 
 **Permanent IDs.** Source series keep the IDs `ids.json` gave them before curation (71,588 + 514 Portal codes
 reconciled). The 2,493 that had none now have one in `public/data/ids_source.json` (`SRC.MBS.00001`, …). The
 "Assign series IDs" workflow now gives new source series an ID after each sync, and an ID in that file never
 changes.
 
-**Derived values.** Derived with each series' method:
+**Aggregation on request.** Changed on 2026-12-10, because every value in the warehouse should be a published value.
+Nothing derived is stored. `agg_observation` works out, each time it is queried (about 1½ seconds for everything),
+every longer period a series' own published values add up to with its method. It uses the finest complete route:
+days, then months, then quarters.
 
-| route | values |
+| route | values available (no published value) |
 |---|---|
-| month → quarter | 412,802 |
-| month → year | 95,854 |
+| month → quarter | 413,068 |
+| month → year | 96,023 |
 | quarter → year | 8,763 |
 | day → month | 4,812 |
+| day → quarter | 1,538 |
+| day → year | 236 |
 
-A published value always wins. Spot checks:
+Example: `SELECT * FROM series_values('TOU.19.04.001', 'Q')` gives tourist arrivals by quarter. A series whose
+aggregates match its published values in under half of at least 3 comparisons gets `aggregate_ok = false` and no
+aggregates. Spot checks:
 
 - Euro rate 2025 = the December rate (stock).
 - MVR per USD (average) 2025 = mean of the months.
@@ -333,13 +343,15 @@ A published value always wins. Spot checks:
 - curated tier = website database;
 - source tier = staging.
 
-**Found by comparing derived with published values.** These go to the phase 3 quality report:
+**Found by comparing aggregated with published values.** These go to the phase 3 quality report:
 
-- *GDP in US dollars* (`NAC.24.001`) mixes units: quarterly values are in US dollars, annual in millions. Derived
-  years differ by exactly 1,000,000. Derivation was switched off automatically. **Bug in `curate.py`.**
+- *GDP in US dollars* (`NAC.24.001`) mixes units: quarterly values are in US dollars, annual in millions. Aggregated
+  years differ by exactly 1,000,000. Aggregation was switched off automatically. **Bug in `curate.py`.**
 - *Pension paid out by scheme* (`PEN.37.003`): the monthly values repeat across years (2014 and 2015 give the same
-  total). Derivation was switched off automatically. **Period-reading bug in the curated pension table.**
-- *GDP at constant 2019 prices* (`NAC.25.001`): 84% match. The method is right (median difference 0.0003%). A few
+  total). Aggregation was switched off automatically. **Period-reading bug in the curated pension table.**
+- *Disaster incidents* (`ENV.15.001`): monthly sums match the published year in 1 of 3 years. Aggregation was
+  switched off automatically. To look at in phase 3.
+- *GDP at constant 2019 prices* (`NAC.25.001`): 87% match. The method is right (median difference 0.0003%). A few
   quarters disagree between Portal's monthly GDP and the quarterly accounts (e.g. Fisheries 2023-Q4: months sum to
   1,105, the quarter published is 435).
 
@@ -354,7 +366,7 @@ A published value always wins. Spot checks:
 | PRI.18.002 | Inflation rate (change over 12 months) | `none`: published years only |
 | TRA.38.001 | Ferry passengers in the Greater Malé area | `sum`: a flow (no rule matched) |
 
-Still open, so not derived:
+Still open, so not aggregated:
 
 | ID | measure | curated says | sources say |
 |---|---|---|---|
