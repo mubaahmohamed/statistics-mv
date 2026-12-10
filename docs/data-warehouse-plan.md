@@ -315,6 +315,22 @@ how the aggregation view finds the period to aggregate to. Ids the website's dat
 hard check makes sure every edition, vintage and first or last period is in the calendar. `dim_period` and
 `dim_edition` are gone.
 
+**Islands from the official island list.** Added on 2026-12-10. `public/data/reference/IslandList_20211101.csv` is
+the island register of 1 November 2021: 1,560 islands. `dim_island` now has every one of them. Each island has:
+- its code (`island_code`, LD0001 …) and its name in Thaana script (`name_dv`);
+- `category`: residential, tourism, industrial, institutional or uninhabited;
+- `sector`, `usage` and the agency responsible;
+- whether it is the atoll capital;
+- latitude and longitude, in decimal degrees;
+- `area_ha`.
+
+The website's 191 inhabited islands and 7 Malé wards keep their ids and all match the list
+(`scripts/warehouse/places.py`): by atoll and spelling-tolerant name, or by a short table of spellings where the list
+differs (Uligamu = Uligan, L. Gamu = Gan, Addu Meedhoo …). Malé's wards point to Malé, Hulhumalé and Vilimalé. The
+other 1,366 islands (342 tourism, 60 industrial, 963 uninhabited, …) are added after them. A hard check fails the
+build if a website island is not in the list. One row (Ariyadhoo, A.Dh.) has category "l" in the list, a typo, so
+its category is left blank.
+
 **Permanent IDs.** Source series keep the IDs `ids.json` gave them before curation (71,588 + 514 Portal codes
 reconciled). The 2,493 that had none now have one in `public/data/ids_source.json` (`SRC.MBS.00001`, …). The
 "Assign series IDs" workflow now gives new source series an ID after each sync, and an ID in that file never

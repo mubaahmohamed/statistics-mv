@@ -64,6 +64,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_db import period_row  # noqa: E402
 from warehouse.aggregation import load_overrides  # noqa: E402
+from warehouse.places import load_island_list, match_islands  # noqa: E402
 
 WH = ROOT / "build" / "warehouse"
 STAGING, SITE, CORE = WH / "staging" / "staging.duckdb", WH / "site" / "statistics.db", WH / "core"
@@ -246,7 +247,36 @@ def build(rebuild=False, assign=False):
     db.execute("""CREATE TABLE dim_category AS SELECT id AS category_id, code, parent_id, theme_id, name, depth, path
                   FROM site.categories""")
     db.execute("CREATE TABLE dim_atoll AS SELECT id AS atoll_id, code, name, official_name, kind FROM site.atolls")
-    db.execute("CREATE TABLE dim_island AS SELECT id AS island_id, atoll_id, name, kind FROM site.islands")
+    listed = load_island_list()
+    known = db.execute("""SELECT i.id, a.code, i.name FROM site.islands i JOIN site.atolls a ON a.id = i.atoll_id""").fetchall()
+    found, islands_missing = match_islands(known, listed)
+    by_code, atoll_ids = {r["island_code"]: r for r in listed}, dict(db.execute("SELECT code, id FROM site.atolls").fetchall())
+    extra = ("island_code", "name_dv", "category", "sector", "usage", "agency", "is_atoll_capital", "latitude",
+             "longitude", "area_ha")
+
+    def island_row(iid, atoll_id, name, kind, r):
+        vals = [r.get(k) for k in extra]
+        vals[6] = "true" if vals[6] else ("false" if r else None)
+        return (iid, atoll_id, name, kind, *vals)
+    rows = [island_row(iid, a, n, k, by_code.get(found.get(iid), {}))
+            for iid, a, n, k in db.execute("SELECT id, atoll_id, name, kind FROM site.islands ORDER BY id").fetchall()]
+    nxt, matched = max(r[0] for r in rows), set(found.values())
+    for r in listed:                                   # every other island in the list: resorts, uninhabited, …
+        if r["island_code"] not in matched:
+            nxt += 1
+            rows.append(island_row(nxt, atoll_ids[r["atoll"]], r["name"], "island", r))
+    load_rows(db, "dim_island", rows, {"island_id": "BIGINT", "atoll_id": "BIGINT", "name": "VARCHAR", "kind": "VARCHAR",
+              "island_code": "VARCHAR", "name_dv": "VARCHAR", "category": "VARCHAR", "sector": "VARCHAR",
+              "usage": "VARCHAR", "agency": "VARCHAR", "is_atoll_capital": "BOOLEAN", "latitude": "DOUBLE",
+              "longitude": "DOUBLE", "area_ha": "DOUBLE"}, tmp)
+    report["places"] = {
+        "island_list": len(listed),
+        "website_islands_matched": len(found),
+        "website_islands_not_in_list": len(islands_missing),
+        "islands_added_from_list": len(listed) - len(matched),
+        "by_category": dict(db.execute("""SELECT coalesce(category, '(blank)'), count(DISTINCT island_code)
+                                          FROM dim_island GROUP BY 1 ORDER BY 2 DESC""").fetchall()),
+    }
     db.execute("CREATE TABLE dim_dimension AS SELECT id AS dimension_id, name FROM site.dimensions")
     db.execute("CREATE TABLE dim_member AS SELECT id AS member_id, dimension_id, name, is_total FROM site.members")
     db.execute("CREATE TABLE dim_source (source_id VARCHAR PRIMARY KEY, name VARCHAR, url VARCHAR)")
@@ -394,6 +424,7 @@ def build(rebuild=False, assign=False):
                OR (island_id <> 0 AND island_id NOT IN (SELECT island_id FROM dim_island))
                OR (member_id <> 0 AND member_id NOT IN (SELECT member_id FROM dim_member))
                OR (member2_id <> 0 AND member2_id NOT IN (SELECT member_id FROM dim_member))"""),
+        "website islands not in the island list": len(islands_missing),
         "series without a permanent ID": q("SELECT count(*) FROM dim_series WHERE series_id IS NULL"),
         "lineage links that do not resolve": q("SELECT count(*) FROM bridge_lineage WHERE source_key IS NULL"),
         "curated tier differs from the website database": tier_differs("curated", "site.observations"),
