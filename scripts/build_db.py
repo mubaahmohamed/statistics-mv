@@ -198,6 +198,9 @@ CREATE TABLE series (
     updated_at TEXT, latest_edition INTEGER REFERENCES editions(year),
     status TEXT,                          -- active | discontinued
     has_projection INTEGER DEFAULT 0, original_source TEXT);
+CREATE TABLE series_sources (            -- curated series: the harvested series they are built from (lineage)
+    sid INTEGER NOT NULL REFERENCES series(sid), source_code TEXT NOT NULL,   -- mma-410, mbs-c6202ee3dd
+    PRIMARY KEY (sid, source_code)) WITHOUT ROWID;
 CREATE TABLE series_members (
     sid INTEGER NOT NULL REFERENCES series(sid), position INTEGER NOT NULL,
     member_id INTEGER NOT NULL REFERENCES members(id),
@@ -658,6 +661,7 @@ def build(data, out, today, ids_path=None, assign=False):
                          value, ed, "p" if end and end > today.isoformat() else None))
         for ed in eds:
             db.execute("INSERT OR IGNORE INTO editions(year) VALUES (?)", (ed,))
+        db.executemany("INSERT OR IGNORE INTO series_sources VALUES (?, ?)", [(sid, c) for c in c.get("sources_used", [])])
         db.executemany("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?,?,?,?)", rows)
         lv = c.get("levels") or {}
         for pos, (n, m) in enumerate(list(items.items()) + list(items2.items()), 1):

@@ -93,7 +93,7 @@ def yearbook(d):
 def portal(d):
     theme = d.get("theme") if d.get("theme") in THEME_ID else "National Accounts"
     table = d.get("table") or ""
-    return dict(source="mbs_portal", source_code=f"portal-{d['id']}", source_ref=table, theme=theme,
+    return dict(source="mbs_portal", source_code=f"mbs-{d['id']}", source_ref=table, theme=theme,
                 title=d.get("title") or table, label=d.get("label"), path=d.get("place"), unit=d.get("unit"),
                 frequency=d.get("frequency") or "?", source_frequency=d.get("frequency"), discontinued=False,
                 latest_edition=None, source_updated_at=None, original_source=d.get("source"),

@@ -274,3 +274,88 @@ its unknowns can be filled in gradually.
 - Curated measures (`curate.py`) already say `year_value: total | average`. Phase 2 maps total → `sum` and
   average → `average`, adds `last` for curated stocks (e.g. Treasury bills outstanding), and checks that each
   measure agrees with the methods of the source series it is built from.
+
+## 12. Phase 2 results (core star schema), 2026-12-10
+
+`scripts/warehouse/build.py` (run: `python3 scripts/warehouse/build.py --rebuild`, about 1½ minutes from scratch)
+writes `build/warehouse/core/`: `warehouse.duckdb`, a Parquet file per table (zstd) and `report.json`.
+
+**How it is built.** The core is built from the website's database (the curated measures, with places and
+breakdowns already resolved) plus staging (every source series). The website's own build is unchanged. A hard
+check makes the curated tier equal to the website's database, value for value, so there is one source of truth
+without rewriting `build_db.py`. Generating the site's SQLite *from* the warehouse can come later as a pure
+refactor.
+
+**Changes to existing code:**
+
+- `curate.py` records which source series each measure is built from (`sources_used`).
+- `build_db.py` stores that as a new table `series_sources`. The website ignores it, and everything else in the
+  database is unchanged (checked: same series, IDs, values and members).
+- Portal series use the same code everywhere (`mbs-p…`).
+
+**Contents:**
+
+| | |
+|---|---|
+| `dim_series` | 314 curated measures + 74,595 source series, each with a permanent ID, tier, aggregation method and `folded_into` (the curated measures a source series feeds) |
+| `bridge_lineage` | 25,957 links: 25,936 source series feed curated measures; 48,659 feed none (kept, not on the website yet) |
+| `fact_observation` | 2,198,088 published values + 522,231 derived (flag `d`) + 19,248 projections (flag `p`) |
+| `check_derived` | 4,525 derived values that have a published counterpart: 4,238 match (94%) |
+
+**Permanent IDs.** Source series keep the IDs `ids.json` gave them before curation (71,588 + 514 Portal codes
+reconciled). The 2,493 that had none now have one in `public/data/ids_source.json` (`SRC.MBS.00001`, …). The
+"Assign series IDs" workflow now gives new source series an ID after each sync, and an ID in that file never
+changes.
+
+**Derived values.** Derived with each series' method:
+
+| route | values |
+|---|---|
+| month → quarter | 412,802 |
+| month → year | 95,854 |
+| quarter → year | 8,763 |
+| day → month | 4,812 |
+
+A published value always wins. Spot checks:
+
+- Euro rate 2025 = the December rate (stock).
+- MVR per USD (average) 2025 = mean of the months.
+- Tourist arrivals 2025 = sum of the months (2,246,516).
+- 2026 gets no yearly value yet (only January–October), and no Q4.
+
+**Hard checks, all passed:**
+
+- unique fact keys;
+- unique series keys and IDs;
+- every fact's series, period, place and member resolves;
+- every series has a permanent ID;
+- every lineage link resolves;
+- curated tier = website database;
+- source tier = staging.
+
+**Found by comparing derived with published values.** These go to the phase 3 quality report:
+
+- *GDP in US dollars* (`NAC.24.001`) mixes units: quarterly values are in US dollars, annual in millions. Derived
+  years differ by exactly 1,000,000. Derivation was switched off automatically. **Bug in `curate.py`.**
+- *Pension paid out by scheme* (`PEN.37.003`): the monthly values repeat across years (2014 and 2015 give the same
+  total). Derivation was switched off automatically. **Period-reading bug in the curated pension table.**
+- *GDP at constant 2019 prices* (`NAC.25.001`): 84% match. The method is right (median difference 0.0003%). A few
+  quarters disagree between Portal's monthly GDP and the quarterly accounts (e.g. Fisheries 2023-Q4: months sum to
+  1,105, the quarter published is 435).
+
+**Curated measures that need a decision.** These 10 are not derived until decided. Each curated measure's
+`year_value` disagrees with the method of its own source series, or there is no rule, and no published pairs
+settle it:
+
+| ID | measure | curated says | sources say |
+|---|---|---|---|
+| TOU.22.002 / TOU.22.004 | Beds in operation / Registered beds | average | last |
+| TOU.25.001 / TOU.25.006 | Registered / operating tourist establishments | average | last |
+| TOU.24.001 | Average stay of tourists | average | none |
+| PRI.18.002 | Inflation rate (change over 12 months) | average | none |
+| MON.39.003 | Spread between lending and deposit rates | last | average |
+| MON.41.004 | Monetary policy rates | last | average |
+| TRD.28.004 | External debt as % of GDP | last | none |
+| TRA.38.001 | Ferry passengers in the Greater Malé area | — | no rule |
+
+A decision goes in `scripts/warehouse/aggregation_overrides.json` under the curated code (e.g. `cur-tou-beds_reg`).

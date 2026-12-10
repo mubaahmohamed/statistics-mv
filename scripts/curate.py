@@ -3190,6 +3190,11 @@ def natural_levels(order):
 
 
 # ------------------------------------------------------------------------------------------- engine
+def source_code(d):
+    """Code of a harvested series, as build_db.py and the warehouse use it: mma-410, mbs-c6202ee3dd, mbs-p1a45533ceb."""
+    return f"mma-{d.get('id')}" if d.get("mma") else f"mbs-{d.get('id')}"
+
+
 def curate(theme, docs):
     """docs: raw harvested series of this theme. Returns (series list, report).
     Each series' obs are (period, atoll code, island, breakdown item, second breakdown item, value, edition)."""
@@ -3198,9 +3203,11 @@ def curate(theme, docs):
     report = {"raw_series": len(docs), "used": 0, "skipped": defaultdict(int), "conflicts": 0, "conflict_examples": []}
 
     first_seen = defaultdict(dict)                    # (key, dim) -> item -> position it first appeared
+    lineage = defaultdict(set)                        # key -> source codes of the raw series it is built from
 
     def put(key, d, kind, place, item, item2=None):
         report["used"] += 1
+        lineage[key].add(source_code(d))
         for dim, it in ((1, item), (2, item2)):
             if it is not None:
                 first_seen[(key, dim)].setdefault(it, len(first_seen[(key, dim)]))
@@ -3240,7 +3247,7 @@ def curate(theme, docs):
         if not values.get(key):
             continue
         src = max(sources[key].items(), key=lambda kv: kv[1])[0] if sources.get(key) else default_source
-        s = dict(spec, key=key, theme=spec.get("theme", theme), source=src,
+        s = dict(spec, key=key, theme=spec.get("theme", theme), source=src, sources_used=sorted(lineage[key]),
                  obs=sorted(values[key], key=lambda o: (o[1] or "", o[2] or "", o[3] or "", o[4] or "", o[0])))
         # breakdowns without a set order (e.g. the industry tree, the MMA's own order) get a natural one
         if not s.get("order"):

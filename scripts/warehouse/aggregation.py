@@ -42,6 +42,8 @@ ALWAYS = [
                            r"to total income|loss ratio|combined ratio|retention ratio|expense ratio", None),
     ("says-eop", "last", r"end[- ]of[- ]period|\(eop\)|end of (year|month|quarter)|\bas at\b|\bas of\b", None),
     ("says-avg", "average", r"period average|\(average\)|\baverage\b(?! (length|duration) of stay)", None),
+    # anything in an interest-rate table is a rate, even a row called "Time deposits 3 to 5 years"
+    ("rates-table", "average", r"interest rates?\b|\bwair\b|policy rates?|lending rates?|deposit rates?", None),
 ]
 # Tried next, on the table and its groups (deepest first) but not on the row label: a row of a balance-sheet table
 # is a stock whatever its label says ("Purchase of fishing gear" under Loans and Advances is a loan, not a purchase).

@@ -1,5 +1,5 @@
 # Gives every new category and series a permanent ID (e.g. GEO.01 and GEO.01.003) after each data sync and saves it in
-# public/data/ids.json. IDs already given out never change and are never reused.
+# public/data/ids.json; source series with no ID there get one in public/data/ids_source.json (e.g. SRC.MMA.00001). IDs already given out never change and are never reused.
 name: Assign series IDs
 
 on:
@@ -32,12 +32,19 @@ jobs:
       - name: Assign IDs to new series
         run: python3 scripts/build_db.py --out /tmp/db --assign-ids
 
+      - name: Assign IDs to new source series (warehouse)
+        run: |
+          pip install duckdb
+          python3 scripts/warehouse/build.py --rebuild --assign-ids
+
       - name: Save the register
         run: |
-          if git diff --quiet -- public/data/ids.json; then echo "No new series"; exit 0; fi
+          if git diff --quiet -- public/data/ids.json && [ -z "$(git status --porcelain -- public/data/ids_source.json)" ]; then
+            echo "No new series"; exit 0
+          fi
           git config user.name  "statistics-mv-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add public/data/ids.json
+          git add public/data/ids.json public/data/ids_source.json
           git commit -m "IDs: new categories and series registered"
           for i in 1 2 3 4 5; do
             git pull --rebase --autostash origin main && git push && exit 0
