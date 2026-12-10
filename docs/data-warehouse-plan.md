@@ -79,11 +79,11 @@ and `curate.py` (`place_of`, station and theme rules) rather than rewriting it.
 | table | grain | from |
 |---|---|---|
 | `dim_series` | one series, permanent ID (`GEO.01.001`) | `series` + `ids.json` |
-| `dim_period` | year / quarter / month / day / fiscal year | `periods` |
+| `dim_date` | the one calendar: every year, quarter, month and day (and fiscal year). Every date in the warehouse links here | `periods`, generated |
 | `dim_place` | Republic → atoll/city → island/ward (one table, with parent) | `atolls`, `islands`, `reference.py` |
 | `dim_member` | breakdown item, with its dimension (sex, country, industry…) | `dimensions`, `members` |
 | `dim_theme`, `dim_category` | 21 themes and the topic tree | `themes`, `categories` |
-| `dim_source`, `dim_edition` | source, Yearbook edition, sync vintage | `sources`, `editions` |
+| `dim_source` | source (Yearbook edition and sync vintage are `dim_date` links on each fact) | `sources` |
 | `bridge_series_member` | which members a series is about | `series_members` |
 
 **Facts:**
@@ -304,6 +304,16 @@ refactor.
 | `agg_observation` (view) | 524,440 months, quarters and years that can be aggregated where the source publishes none, worked out on request |
 | `check_aggregated` (view) | 4,779 aggregates that have a published counterpart: 4,488 match (94%) |
 | `series_values(id, freq)` (macro) | one series at one frequency: published values, filled in with aggregates (column `origin`) |
+
+**One calendar (`dim_date`).** Changed on 2026-12-10: years, quarters, months and days are one table, and every
+date in the warehouse comes from it. That covers an observation's period (`date_id`), the Yearbook edition
+(`edition_id`, a year row), the vintage (`vintage_id`, a day row), a series' first and last period
+(`first_date_id`, `last_date_id`) and every aggregate. It has every day from 1 January 1911 to 31 December 2062
+(55,518 days, 1,824 months, 608 quarters, 152 years), plus the fiscal year 2021/22. Each row has `year_id`,
+`quarter_id` and `month_id`: the rows it falls in. A day of May 2025 points to May 2025, 2025-Q2 and 2025. This is
+how the aggregation view finds the period to aggregate to. Ids the website's database already uses are kept. A
+hard check makes sure every edition, vintage and first or last period is in the calendar. `dim_period` and
+`dim_edition` are gone.
 
 **Permanent IDs.** Source series keep the IDs `ids.json` gave them before curation (71,588 + 514 Portal codes
 reconciled). The 2,493 that had none now have one in `public/data/ids_source.json` (`SRC.MBS.00001`, …). The
