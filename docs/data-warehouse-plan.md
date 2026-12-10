@@ -305,6 +305,10 @@ refactor.
 | `check_aggregated` (view) | 4,779 aggregates that have a published counterpart: 4,488 match (94%) |
 | `series_values(id, freq)` (macro) | one series at one frequency: published values, filled in with aggregates (column `origin`) |
 
+**Schema diagram.** [`docs/warehouse-schema.svg`](warehouse-schema.svg) shows every table and view with its
+columns, and a line from each key column to the table it links to. It is drawn from the built warehouse by
+`python3 scripts/warehouse/schema_diagram.py` (needs Graphviz), so redraw it after a schema change.
+
 **One calendar (`dim_date`).** Changed on 2026-12-10: years, quarters, months and days are one table, and every
 date in the warehouse comes from it. That covers an observation's period (`date_id`), the Yearbook edition
 (`edition_id`, a year row), the vintage (`vintage_id`, a day row), a series' first and last period
