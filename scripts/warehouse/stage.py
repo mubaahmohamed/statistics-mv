@@ -8,7 +8,8 @@ without merging or curating anything (see docs/data-warehouse-plan.md).
     public/data/portal/series/*.json  MBS Data Explorer Portal
 
 Output (in --out, default build/warehouse/staging; not stored in git):
-    series.parquet        one row per source series: source, source_code, theme, title, label, unit, frequency…
+    series.parquet        one row per source series: source, source_code, theme, title, label, unit (with unit_rule:
+                          where it came from, see units.py), frequency…
     observations.parquet  one row per value: source_code, period, frequency of the period, value, edition, vintage
     rejects.parquet       values that could not be staged, with the reason
     staging.duckdb        the same three tables, for querying
@@ -35,13 +36,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from build_db import FREQ, MBS_CHAPTER, THEME_ID, mma_theme, norm_period, period_row  # noqa: E402
 from warehouse.aggregation import classify, load_overrides  # noqa: E402
 from warehouse.evidence import check_methods  # noqa: E402
+from warehouse.units import canonical, infer_unit  # noqa: E402
 
 HORIZON = 5            # years after today a value may be dated (budgets, short projections)
 PROJECTION_HORIZON = 60
-SERIES_COLS = ["source", "source_code", "source_ref", "theme", "title", "label", "path", "unit", "frequency",
-               "source_frequency", "discontinued", "latest_edition", "source_updated_at", "original_source",
+SERIES_COLS = ["source", "source_code", "source_ref", "theme", "title", "label", "path", "unit", "unit_rule",
+               "frequency", "source_frequency", "discontinued", "latest_edition", "source_updated_at", "original_source",
                "file", "n_values", "n_rejected", "first_period", "last_period", "aggregation", "aggregation_rule"]
-SERIES_TYPES = ["VARCHAR"] * 10 + ["BOOLEAN", "INTEGER", "VARCHAR", "VARCHAR", "VARCHAR", "INTEGER", "INTEGER",
+SERIES_TYPES = ["VARCHAR"] * 11 + ["BOOLEAN", "INTEGER", "VARCHAR", "VARCHAR", "VARCHAR", "INTEGER", "INTEGER",
                                    "VARCHAR", "VARCHAR", "VARCHAR", "VARCHAR"]
 OBS_COLS = ["source_code", "period", "period_frequency", "year", "value", "edition", "vintage"]
 OBS_TYPES = ["VARCHAR", "VARCHAR", "VARCHAR", "INTEGER", "DOUBLE", "INTEGER", "DATE"]
@@ -159,7 +161,12 @@ def stage(data, out):
                                    "" if edition is None else edition, s["vintage"] or ""])
             s.pop("horizon"), s.pop("vintage")
             order = sorted(seen, key=lambda p: (period_row(p)[5] or p, p))
+            # methods come from the unit as published only; a unit read from a Yearbook title is not evidence enough
             method, rule = classify(s["source_code"], s["label"], s["title"], s["path"], s["unit"], overrides)
+            if s["unit"]:
+                s["unit"], s["unit_rule"] = canonical(s["unit"]), "source"
+            else:
+                s["unit"], s["unit_rule"] = infer_unit(s["title"], s["label"])
             s.update(file=f"{folder}/{f.name}", n_values=len(seen), n_rejected=rej,
                      first_period=order[0] if order else None, last_period=order[-1] if order else None,
                      aggregation=method, aggregation_rule=rule)
@@ -231,6 +238,10 @@ def aggregation_report(db):
         "SELECT coalesce(aggregation_rule, '(none)'), count(*) FROM series GROUP BY 1 ORDER BY 2 DESC").fetchall())}
     for source, sub, method, n in rows:
         out["methods"].setdefault(source, {}).setdefault("more often than yearly" if sub else "yearly", {})[method] = n
+    out["units"] = {src: {"with_unit": w, "without": n - w, "by_rule": dict(db.execute(
+        "SELECT coalesce(split_part(unit_rule, ':', 1), '(none)'), count(*) FROM series WHERE source = ? "
+        "GROUP BY 1 ORDER BY 2 DESC", [src]).fetchall())}
+        for src, n, w in db.execute("SELECT source, count(*), count(unit) FROM series GROUP BY 1 ORDER BY 1").fetchall()}
     out["unknown_more_often_than_yearly"] = [dict(zip(("source_code", "frequency", "unit", "text"), r)) for r in
                                              db.execute("""
         SELECT source_code, frequency, unit, concat_ws(' › ', path, title, label) FROM series

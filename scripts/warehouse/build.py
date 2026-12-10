@@ -12,6 +12,7 @@ Output (build/warehouse/core/, not stored in git):
     warehouse.duckdb   dimensions, facts, lineage and checks
     parquet/*.parquet  every table
     report.json        counts, aggregation checks, hard checks
+    qa.json, qa_report.md   quality checks from qa.py: integrity again, and data that needs a person to look
 
 Tables
     dim_series      every series: the 314 curated measures and the 74,595 source series. One permanent ID each,
@@ -65,6 +66,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from build_db import period_row  # noqa: E402
 from warehouse.aggregation import load_overrides  # noqa: E402
 from warehouse.places import load_island_list, match_islands  # noqa: E402
+from warehouse.qa import run as run_qa, write as write_qa  # noqa: E402
+from warehouse.units import CANON  # noqa: E402
 
 WH = ROOT / "build" / "warehouse"
 STAGING, SITE, CORE = WH / "staging" / "staging.duckdb", WH / "site" / "statistics.db", WH / "core"
@@ -159,9 +162,11 @@ def calendar(years, fiscal, known):
     rows = []
     for c in codes:
         f, y, q, m, d, start, end = period_row(c)
+        if f == "F" and not start:                   # "2021/22": its dates are not published, so it spans both years
+            start, end = f"{y}-01-01", f"{y + 1}-12-31"
         days = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1 if start else None
         rows.append((ids[c], c, f, y, q, m, d, start, end, days,
-                     ids[str(y)] if f in "AQMD" else None,
+                     ids[str(y)] if f in "AQMDF" else None,
                      ids[f"{y}-Q{q}"] if f in "QMD" else None,
                      ids[f"{y}-{m:02d}"] if f in "MD" else None))
     return rows
@@ -310,7 +315,8 @@ def build(rebuild=False, assign=False):
       CREATE TABLE dim_series AS
       SELECT c.sid AS series_key, c.series_id, c.code, 'curated' AS tier, 'curated' AS source_id,
              c.source_id AS origin, th.name AS theme, c.theme_id, c.category_id, c.name, c.full_name,
-             NULL::VARCHAR AS source_ref, c.unit, c.frequency, c.frequencies, m.aggregation, m.aggregation_rule,
+             NULL::VARCHAR AS source_ref, c.unit, CASE WHEN c.unit IS NOT NULL THEN 'curated' END AS unit_rule,
+             c.frequency, c.frequencies, m.aggregation, m.aggregation_rule,
              c.status, c.n_obs AS n_published, pf.code AS first_period, pl.code AS last_period, TRUE AS on_website,
              c.original_source, NULL::VARCHAR AS file
       FROM site.series c JOIN curated_method m USING (sid) LEFT JOIN site.themes th ON th.id = c.theme_id
@@ -318,10 +324,16 @@ def build(rebuild=False, assign=False):
       UNION ALL
       SELECT 100000 + row_number() OVER (ORDER BY s.source_code), nullif(i.series_id, ''), s.source_code, 'source',
              s.source, s.source, s.theme, th.id, NULL, s.label, concat_ws(' › ', s.title, s.label), s.source_ref,
-             s.unit, s.frequency, NULL, s.aggregation, s.aggregation_rule,
+             s.unit, s.unit_rule, s.frequency, NULL, s.aggregation, s.aggregation_rule,
              CASE WHEN s.discontinued THEN 'discontinued' ELSE 'active' END, s.n_values, s.first_period,
              s.last_period, FALSE, s.original_source, s.file
       FROM stg.series s JOIN source_ids i USING (source_code) LEFT JOIN site.themes th ON th.name = s.theme""")
+    db.execute("CREATE TEMP TABLE unit_canon (spelling VARCHAR, unit VARCHAR)")
+    db.executemany("INSERT INTO unit_canon VALUES (?, ?)", list(CANON.items()))
+    db.execute("""UPDATE dim_series d SET unit = u.unit FROM unit_canon u            -- one spelling per unit
+                  WHERE lower(trim(d.unit)) = u.spelling AND d.unit <> u.unit""")
+    db.execute("""UPDATE dim_series SET unit = upper(left(trim(unit), 1)) || substr(trim(unit), 2)
+                  WHERE unit <> upper(left(trim(unit), 1)) || substr(trim(unit), 2)""")
     db.execute("""
       CREATE TABLE bridge_lineage AS
       SELECT c.series_key AS curated_key, s.series_key AS source_key, l.source_code
@@ -482,6 +494,8 @@ def build(rebuild=False, assign=False):
           f"aggregates on request {report['aggregation']['available']:,} ({report['aggregation']['match']:,} of "
           f"{report['aggregation']['compared_with_published']:,} checks match published); {report['seconds']}s")
     print("hard checks: " + ("all passed" if not failed else f"FAILED {failed}"))
+    if not failed:                               # the QA report: leads for a person to look at, never a failure
+        write_qa(run_qa(path), CORE)
     return 1 if failed else 0
 
 

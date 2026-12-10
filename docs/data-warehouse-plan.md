@@ -133,7 +133,8 @@ register (`ids_raw.json`, prefix `RAW.`), so the public ID space stays clean.
 
 ## 5. Quality checks
 
-Run in `scripts/warehouse/checks.py` on every build. Hard errors fail the build; warnings go to the report.
+Run in `scripts/warehouse/qa.py` after every build (built: see section 13). `build.py`'s hard checks fail the build;
+the QA report lists everything else for a person to look at.
 
 | check | level |
 |---|---|
@@ -406,3 +407,62 @@ Still open, so not aggregated:
 
 `curate.py` still says `year_value: average` for beds and establishments. The website doesn't use `year_value` for
 any calculation, so the override is enough. The two can be aligned when `curate.py` is next touched.
+
+## 13. Phase 3 results (quality checks and units), 2026-12-10
+
+**QA script.** `scripts/warehouse/qa.py` reads the core warehouse and writes `build/warehouse/core/qa.json` and
+`qa_report.md` (every check, rows found and up to 15 examples). `build.py` runs it after each build. It never fails
+the build: the basic integrity checks there already do. Run it alone with `python3 scripts/warehouse/qa.py`.
+
+- **Integrity** (should find nothing): primary keys unique; every key column resolves (generated from the schema
+  diagram's key maps, so a new table is covered when it is drawn); the calendar has every day, the right day counts
+  and parent links; editions are years and vintages are days; no missing, NaN or infinite values; nothing marked
+  published for a period that has not ended; islands in the atoll they are stored with; one capital per atoll;
+  `folded_into` matches lineage; every website series has a source. All pass.
+- **Data** (leads, not proof): first/last dates, missing units, unit spellings, all-zero series, 0 or 1 among large
+  monthly values (missing months), hundredfold jumps and tiny values in website series, the same value in two years,
+  series without values, stale "active" series, stray spaces, aggregates that disagree with the published total,
+  negative or extreme percentages, header rows read as values (all values are years), website islands that the
+  island list does not class as residential.
+
+First run:
+
+| check | found | what it is |
+|---|---:|---|
+| first-last-date | 4 | source series that start yearly and end monthly |
+| unit-missing | 1 | one source (Yearbook): 19,556 series |
+| all-zero | 6,661 | blank cells read as 0, mostly Yearbook; 2,017 feed the website |
+| placeholders | 446 | e.g. PEN.37.001, TRA.35.x; some are real zeros (COVID months) |
+| hundredfold-jumps | 56 | website series; e.g. EDU.37.004 (2012-14 enrolment), COVID tourism |
+| tiny-values | 22 | e.g. traffic fines, mineral water imports |
+| repeated-years | 492 | e.g. EDU.37.004 2008 = 2011 |
+| no-values | 42 | 40 MMA series empty, 2 projections only |
+| stale-active | 2 | status is never set for source series |
+| stray-whitespace | 7 | 7 names |
+| aggregates-disagree | 11 | NAC.25.001, TRA.35 airports |
+| negative-growth-or-share | 25 | percent series summed or averaged |
+| extreme-percent | 100 | changes from a tiny base; some counts under a % heading |
+| years-as-values | 72 | Yearbook header rows stored as data |
+| website-islands-not-residential | 5 | Kandolhudhoo, Vaani, Kadhdhoo, Kaadedhdhoo, S. Gan |
+
+**Units.** `scripts/warehouse/units.py` gives every unit one spelling (`%`, `percent` → Percent; `Rufiyaa` → MVR;
+`persons`, `People` → Persons …) and reads the unit of a Yearbook series, whose files have no unit field, from its
+row label and table title. `dim_series.unit_rule` says where each unit came from:
+
+| unit_rule | meaning | Yearbook series |
+|---|---|---:|
+| `label: written` | the row label writes it, e.g. "Value (MVR)", "% share" | 7,892 |
+| `title: written` / `title: names a rate` | the title writes it ("in million MVR") or names a rate ("growth rates") | 5,719 |
+| `subject: …` | no unit written, but the table counts something ("STUDENT ENROLMENT" → Students) | 36,241 |
+| none | nothing clear: left blank rather than guessed | 19,556 |
+
+Coverage: Yearbook 72% (was 0%), MMA, Portal and curated 100%. The rules prefer a blank to a wrong unit: a table
+about money, prices, rates, quantities or catches gets no head-count unit, and a table that counts two things
+("employees and establishments") takes the unit from the row only. What is still blank is mostly money tables that
+do not say MVR or MVR million, fish catch and landings, cargo and mail, electricity, and trade by country.
+
+The aggregation methods do not use the units read from titles: they still use only units as the source publishes
+them, so the methods and the 38/38 evidence pairs are unchanged.
+
+**Calendar fix.** The fiscal-year row 2021/22 had no dates. It now spans both years (2021-01-01 to 2022-12-31,
+because the dates are not published) and links to the year 2021.
