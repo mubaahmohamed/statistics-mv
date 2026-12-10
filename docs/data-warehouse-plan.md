@@ -343,19 +343,24 @@ A published value always wins. Spot checks:
   quarters disagree between Portal's monthly GDP and the quarterly accounts (e.g. Fisheries 2023-Q4: months sum to
   1,105, the quarter published is 435).
 
-**Curated measures that need a decision.** These 10 are not derived until decided. Each curated measure's
-`year_value` disagrees with the method of its own source series, or there is no rule, and no published pairs
-settle it:
+**Curated measures where `year_value` disagreed with their sources.** These are settled in
+`scripts/warehouse/aggregation_overrides.json` (decided 2026-12-10):
+
+| ID | measure | decision |
+|---|---|---|
+| TOU.22.002 / TOU.22.004 | Beds in operation / Registered beds | `last`: December value (curated said average) |
+| TOU.25.001 / TOU.25.006 | Registered / operating tourist establishments | `last`: December value (curated said average) |
+| TOU.24.001 | Average stay of tourists | `none`: published years only |
+| PRI.18.002 | Inflation rate (change over 12 months) | `none`: published years only |
+| TRA.38.001 | Ferry passengers in the Greater Malé area | `sum`: a flow (no rule matched) |
+
+Still open, so not derived:
 
 | ID | measure | curated says | sources say |
 |---|---|---|---|
-| TOU.22.002 / TOU.22.004 | Beds in operation / Registered beds | average | last |
-| TOU.25.001 / TOU.25.006 | Registered / operating tourist establishments | average | last |
-| TOU.24.001 | Average stay of tourists | average | none |
-| PRI.18.002 | Inflation rate (change over 12 months) | average | none |
 | MON.39.003 | Spread between lending and deposit rates | last | average |
 | MON.41.004 | Monetary policy rates | last | average |
 | TRD.28.004 | External debt as % of GDP | last | none |
-| TRA.38.001 | Ferry passengers in the Greater Malé area | — | no rule |
 
-A decision goes in `scripts/warehouse/aggregation_overrides.json` under the curated code (e.g. `cur-tou-beds_reg`).
+`curate.py` still says `year_value: average` for beds and establishments. The website doesn't use `year_value` for
+any calculation, so the override is enough. The two can be aligned when `curate.py` is next touched.

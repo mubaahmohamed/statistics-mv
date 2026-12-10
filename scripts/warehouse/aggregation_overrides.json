@@ -1,4 +1,33 @@
 {
  "_help": "Hand decisions on how a series is aggregated to longer periods; they beat the rules in aggregation.py. Key: the series' source code (e.g. mma-4044, mbs-1353405426, portal-p1a45533ceb). method: sum (flow), last (stock: end-of-period value), average (mean over the period), none (never aggregate). Say why.",
- "series": {}
+ "series": {
+  "cur-tou-beds_op": {
+   "method": "last",
+   "why": "Decided 2026-12-10: capacity is a stock; the year shows the December value (curate.py's year_value says average)."
+  },
+  "cur-tou-beds_reg": {
+   "method": "last",
+   "why": "Decided 2026-12-10: capacity is a stock; the year shows the December value (curate.py's year_value says average)."
+  },
+  "cur-tou-est_op": {
+   "method": "last",
+   "why": "Decided 2026-12-10: capacity is a stock; the year shows the December value (curate.py's year_value says average)."
+  },
+  "cur-tou-est_reg": {
+   "method": "last",
+   "why": "Decided 2026-12-10: capacity is a stock; the year shows the December value (curate.py's year_value says average)."
+  },
+  "cur-pri-inflation": {
+   "method": "none",
+   "why": "Decided 2026-12-10: no yearly figure from months (a mean of monthly rates is only approximate); published years only."
+  },
+  "cur-tou-stay": {
+   "method": "none",
+   "why": "Decided 2026-12-10: no yearly figure from months (a mean of monthly rates is only approximate); published years only."
+  },
+  "cur-tra-ferry": {
+   "method": "sum",
+   "why": "Ferry passengers are trips during the period: a flow. No rule matched the name."
+  }
+ }
 }
