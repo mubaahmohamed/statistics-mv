@@ -1,18 +1,20 @@
 # statistics.mv data warehouse: plan
 
-Status: proposal, 2026-12-10. Nothing in this plan is built yet.
+Status: phase 1 (staging) built, 2026-12-10. Later phases are proposals. See section 10.
 
 ## 1. Why
 
-Today the data reaches users through one SQLite file (`scripts/build_db.py`), rebuilt on every deploy. That file
-holds only part of what the syncs collect:
+Today the data reaches users through one SQLite file (`scripts/build_db.py`), rebuilt on every deploy. All 20
+themes are curated (`scripts/curate.py`): source series are folded into 314 consolidated measures, each holding many
+places and breakdowns. Source series that curation can't place are left out:
 
-| Source | Collected in `public/data/` | In the database today |
+| Source | Collected in `public/data/` | Values |
 |---|---|---|
-| MMA Statistics Database (`mma_sync.py`) | ~4,670 series (51 MB of JSON) | 88 series |
-| MBS Statistical Yearbook + Archive (`mbs_yearbook.py`) | ~69,400 raw series (360 MB) | 226 curated series (from ~600+ raw, three themes so far) |
-| MBS Data Explorer Portal (`mbs_dataportal.py`) | 514 series | not loaded |
-| **Total** | **~74,600 series** | **314 series, 865,709 values** |
+| MMA Statistics Database (`mma_sync.py`) | 4,673 series (51 MB of JSON) | 903,627 |
+| MBS Statistical Yearbook + Archive (`mbs_yearbook.py`) | 69,408 series (360 MB) | 417,992 |
+| MBS Data Explorer Portal (`mbs_dataportal.py`) | 514 series | 30,008 |
+| **Total collected** | **74,595 series** | **1,351,627** |
+| **In the database** | 25,957 source series folded into 314 measures; **48,638 left out** | 865,709 |
 
 Only the latest value of each data point is kept. Earlier values survive only in git history.
 
@@ -66,8 +68,9 @@ One small extractor per source turns its JSON into the same long shape:
 | `value`, `unit`, `flag` | value; `p` = projection/budget |
 | `vintage` | the date the source published it (MMA `last_updated_at`, sync date) or the Yearbook edition |
 
-This reuses the parsing already in `build_db.py` (`norm_period`, `period_row`, `facets`, `title_places`) and
-`curate.py` (`place_of`, station and theme rules). It moves that parsing into a module instead of rewriting it.
+Staging stays faithful to the source: it normalises periods and values but keeps labels as published. Places and
+breakdown items are resolved in phase 2, reusing the parsing already in `build_db.py` (`facets`, `title_places`)
+and `curate.py` (`place_of`, station and theme rules) rather than rewriting it.
 
 ### 3.3 Core warehouse (new): a star schema
 
@@ -97,8 +100,9 @@ This reuses the parsing already in `build_db.py` (`norm_period`, `period_row`, `
 - `source`: MMA and Portal series as published.
 - `raw`: Yearbook rows that are not curated yet.
 
-A raw series points to the curated series that replaces it (`superseded_by`). That way all ~69,400 Yearbook
-series are in the warehouse from day one, curation can keep going theme by theme, and nothing disappears.
+A source series points to the curated measure it was folded into (`superseded_by`). That way all 74,595 source
+series are in the warehouse, including the 48,638 that curation leaves out today, and nothing disappears.
+`curate.py` reports only *how many* series it used per theme. Phase 2 makes it record *which* ones.
 
 **Permanent IDs.** `ids.json` keeps covering curated and source series. Raw Yearbook series get IDs in a separate
 register (`ids_raw.json`, prefix `RAW.`), so the public ID space stays clean.
@@ -187,9 +191,31 @@ Actions secret.
 
 ## 9. Open questions
 
-1. Why does the current build load only 88 of ~4,670 MMA series? Phase 1 should confirm whether this is
-   deliberate filtering or a bug.
-2. Should raw Yearbook series be visible on the website, or only in downloads?
+1. ~~Why does the current build load only 88 of ~4,670 MMA series?~~ Answered: it is deliberate. Curation folds
+   them into consolidated measures, and series it can't place are left out.
+2. Should the source series that curation leaves out be visible on the website, or only in downloads?
 3. Custom domain for the R2 files (`data.statistics.mv`)?
 4. How far back must history go? Git backfill covers only the repo's lifetime. Yearbook editions cover 2004
    onwards.
+
+## 10. Phase 1 results (staging), 2026-12-10
+
+`scripts/warehouse/stage.py` (run: `pip install duckdb && python3 scripts/warehouse/stage.py`, about 20 seconds)
+writes `build/warehouse/staging/`, which is not stored in git.
+
+| | MMA | Yearbook | Portal | total |
+|---|---|---|---|---|
+| series | 4,673 | 69,408 | 514 | **74,595** |
+| values | 903,627 | 417,992 | 30,008 | **1,351,627** |
+| unreadable files / rejected values | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+- **Checks passed:** table counts match the files; no repeated series codes; no repeated series + period. Six
+  random series match their source files value for value. The reject rules were tested on synthetic bad input
+  (missing, text, NaN, unreadable period, year out of range, repeated period).
+- **Size:** `observations.parquet` 6.1 MB and `series.parquet` 2.0 MB (zstd). The whole history of every source
+  fits easily on Cloudflare Pages. R2 is needed only once revision history grows.
+- **To handle in phase 2:**
+  - 40 MMA series have no values at all.
+  - 540 Yearbook values marked annual are monthly periods (mixed tables).
+  - 18 Yearbook values use fiscal years (`2019/20`).
+  - Portal series have no publication date, so their vintage is empty until history tracking starts.
