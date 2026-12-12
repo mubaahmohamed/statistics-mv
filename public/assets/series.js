@@ -332,6 +332,8 @@ class Viz {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const nav = document.querySelector('.snav'), on = nav && nav.querySelector('.on');   // show the current series in the list
+  if (on && nav.scrollHeight > nav.clientHeight) nav.scrollTop = on.offsetTop - nav.clientHeight / 3;
   for (const box of document.querySelectorAll('.viz[data-src]')) {
     fetch(box.dataset.src)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })

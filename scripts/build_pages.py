@@ -434,7 +434,7 @@ def data_json(s, default_only=False, since=None):
             "default": {"f": d["f"], "a": ra.get(d["a"], 0), "m1": r1.get(d["m1"], 0), "m2": r2.get(d["m2"], 0)}}
 
 
-def series_page(s, data, built):
+def series_page(s, data, built, side=""):
     lt = s.latest
     srcs, uses_mma, uses_mbs = describe_sources(s.lineage, data)
     th, d = s.theme, s.default
@@ -474,7 +474,8 @@ def series_page(s, data, built):
           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv",
                             "contentUrl": f"{SITE_URL}/warehouse/csv/series/{s.series_id}.csv"}]}
     ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
-    body = f"""<section class="band"><div class="wrap">
+    body = f"""<section class="band"><div class="wrap sgrid">
+{side}<div class="smain">
 <div class="crumbs"><a href="/">Home</a> › <a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
 <h1>{e(s.name)}</h1>
 {f'<p class="lede2">{e(s.description)}</p>' if s.description else ''}
@@ -495,9 +496,34 @@ def series_page(s, data, built):
 <dt>Download</dt><dd><a href="/warehouse/csv/series/{e(s.series_id)}.csv">All values (CSV)</a> · <a href="/series/{e(s.series_id)}/data.json">JSON</a> · <a href="/warehouse/">The whole database</a></dd>
 <dt>Permanent ID</dt><dd><code>{e(s.series_id)}</code> never changes. In the database downloads, <code>values_as_of('{e(s.series_id)}', DATE '2026-01-01')</code> gives the values as they were published on a date.</dd>
 </dl>
-</div></section>"""
+</div></div></section>"""
     return page(f"{s.name} – {th['name']} – statistics.mv", body, desc, f"/series/{s.series_id}/", built,
                 f'<script type="application/ld+json">{ld_json}</script>', ["/assets/series.js"])
+
+
+def series_nav(cur, themes, series, cats):
+    """the left-hand list on a series page: every theme; the current one opened to its categories and series, with
+    the series being shown marked. Other themes link to their theme pages."""
+    ON, CUR = " on", ' aria-current="page"'
+    rows = []
+    for th in themes:
+        mine = [s for s in series if s.theme_id == th["id"]]
+        if th["id"] != cur.theme_id:
+            rows.append(f'<a class="sn-t" href="/theme/{e(th["code"])}/"><span>{e(th["name"])}</span><span class="n">{len(mine)}</span></a>')
+            continue
+        by_cat = defaultdict(list)
+        for s in mine:
+            by_cat[s.category_id].append(s)
+        groups = []
+        for cid in sorted(by_cat, key=lambda c: cats.get(c, {}).get("code") or ""):
+            items = "".join(
+                f'<a class="sn-s{ON if s is cur else ""}" href="/series/{e(s.series_id)}/"{CUR if s is cur else ""}>'
+                f'{e(s.name)}</a>'
+                for s in sorted(by_cat[cid], key=lambda s: s.series_id))
+            groups.append(f'<div class="sn-c">{e(cats.get(cid, {}).get("name", "Other"))}</div>{items}')
+        rows.append(f'<div class="sn-open"><a class="sn-t cur" href="/theme/{e(th["code"])}/"><span>{e(th["name"])}</span>'
+                    f'<span class="n">{len(mine)}</span></a>{"".join(groups)}</div>')
+    return f'<aside class="snav" aria-label="Series by theme"><div class="sn-h">Themes and series</div>{"".join(rows)}</aside>'
 
 
 def theme_page(th, series, cats, built):
@@ -586,7 +612,7 @@ def build(db_path, out, data):
     series = [s for s in series_map.values() if s.obs]
     by_id = {s.series_id: s for s in series}
     for s in series:
-        write(out, f"series/{s.series_id}/index.html", series_page(s, data, built))
+        write(out, f"series/{s.series_id}/index.html", series_page(s, data, built, series_nav(s, themes, series, cats)))
         write(out, f"series/{s.series_id}/data.json", json.dumps(data_json(s), ensure_ascii=False, separators=(",", ":")))
     for sid, _, _, since in FEATURED:                 # home page charts: the default view only (a few KB)
         if sid in by_id:

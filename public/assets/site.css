@@ -202,3 +202,21 @@ footer{border-top:1px solid var(--line)}footer .proto{opacity:1!important;color:
 .bigsearch input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px light-dark(rgba(13,107,111,.15),rgba(108,196,193,.22))}
 .lines span{border-color:var(--line)}
 @media (prefers-reduced-motion:reduce){.band:not(.hero) select{transition:none}}
+/* series pages: the themes and series list on the left (as the category list in the uploaded design) */
+.sgrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;align-items:start}
+.snav{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;border-right:1px solid var(--line);
+ padding:4px 14px 20px 0;display:flex;flex-direction:column;font-size:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.snav:hover{scrollbar-color:var(--mute) transparent}
+.snav a{text-decoration:none}
+.sn-h{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:0 10px 8px}
+.sn-t{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;color:var(--mute);border-left:2px solid transparent;line-height:1.35}
+.sn-t:hover{color:var(--ink)}.sn-t .n{font-size:12px;font-variant-numeric:tabular-nums;flex:none}
+.sn-open{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0;padding-bottom:8px}
+.sn-t.cur{color:var(--ink);font-weight:600}
+.sn-c{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:12px 10px 4px 20px}
+.sn-s{display:block;padding:6px 10px 6px 20px;color:var(--mute);border-left:2px solid transparent;font-size:13.5px;line-height:1.35}
+.sn-s:hover{color:var(--ink);background:var(--accsoft)}
+.sn-s.on{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--accsoft)}
+@media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr);gap:28px}
+ .snav{position:static;order:2;max-height:none;border-right:0;border-top:1px solid var(--line);padding:20px 0 0}}
+.smain .kpis b{font-size:22px}
