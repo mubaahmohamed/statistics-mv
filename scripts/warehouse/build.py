@@ -41,6 +41,9 @@ Aggregation, on request (views and a macro stored in warehouse.duckdb, never in 
     A series whose aggregates agree with its published values in under half of at least 3 comparisons gets
     aggregate_ok = false in dim_series and no aggregates.
 
+Revision history (loaded from public/data/history/, written by history.py; see that file):
+    history_event, fact_history, fact_history_keyed, values_as_of(series_id, day)
+
 Hard checks (the build fails): unique keys, every key resolves, every series has a permanent ID, the curated tier
 equals the website's database, the source tier equals staging, every lineage link resolves.
 
@@ -66,6 +69,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from build_db import period_row  # noqa: E402
 from warehouse.aggregation import load_overrides  # noqa: E402
 from warehouse.places import load_island_list, match_islands  # noqa: E402
+from warehouse.history import files as history_files, load_history  # noqa: E402
 from warehouse.qa import run as run_qa, write as write_qa  # noqa: E402
 from warehouse.units import CANON  # noqa: E402
 
@@ -473,6 +477,7 @@ def build(rebuild=False, assign=False):
                                         OR aggregation = 'unknown') AND frequency <> 'A'
             ORDER BY 1""").fetchall()],
     }
+    report["history"] = {"events": load_history(db), "files": len(history_files())}
     report["facts"] = dict(db.execute("""SELECT coalesce(flag, 'published'), count(*) FROM fact_observation
                                          GROUP BY 1 ORDER BY 2 DESC""").fetchall())
     report["hard_checks"] = hard

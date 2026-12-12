@@ -168,6 +168,35 @@ CHECKS = [
         FROM fact_observation f JOIN dim_series s USING (series_key) JOIN dim_date d USING (date_id) GROUP BY ALL
         HAVING count(*) >= 2 AND bool_and(f.value = round(f.value) AND f.value BETWEEN 1950 AND 2035)
            AND avg(CASE WHEN f.value = d.year THEN 1 ELSE 0 END) >= 0.5 ORDER BY any_value(s.tier), n DESC"""),
+    ("history-behind", "data", "warning", "Values whose current version in the revision history differs from the "
+     "warehouse: history.py has not run since the data changed (it runs after each sync).", """
+        WITH c AS (SELECT series_key, date_id, atoll_id, island_id, member_id, member2_id, value, flag
+                   FROM fact_history_keyed WHERE valid_to IS NULL)
+        SELECT count(*) FILTER (WHERE c.series_key IS NULL) AS not_in_history,
+               count(*) FILTER (WHERE f.series_key IS NULL) AS not_in_facts,
+               count(*) FILTER (WHERE c.value IS DISTINCT FROM f.value AND c.series_key IS NOT NULL
+                                AND f.series_key IS NOT NULL) AS different
+        FROM c FULL JOIN fact_observation f USING (series_key, date_id, atoll_id, island_id, member_id, member2_id)
+        HAVING (SELECT count(*) FROM history_event) > 0 AND (count(*) FILTER (WHERE c.series_key IS NULL) > 0
+            OR count(*) FILTER (WHERE f.series_key IS NULL) > 0
+            OR count(*) FILTER (WHERE c.value IS DISTINCT FROM f.value) > 0)"""),
+    ("large-revisions", "data", "info", "Values revised by more than 10% (and by more than 1) between two "
+     "versions: from a later Yearbook edition, or a source's update.", """
+        WITH v AS (SELECT series_id, period, atoll, island, breakdown, breakdown2, valid_from, value,
+                          lag(value) OVER (PARTITION BY series_id, period, atoll, island, breakdown, breakdown2
+                                           ORDER BY valid_from) AS before FROM fact_history)
+        SELECT v.series_id, count(*) AS revisions, arg_max(v.period, abs(v.value - v.before)) AS largest_at,
+               arg_max(v.before, abs(v.value - v.before)) AS before, arg_max(v.value, abs(v.value - v.before)) AS after,
+               s.tier, s.name FROM v JOIN dim_series s USING (series_id)
+        WHERE v.before IS NOT NULL AND abs(v.value - v.before) > 1
+          AND abs(v.value - v.before) > 0.1 * greatest(abs(v.before), abs(v.value))
+        GROUP BY ALL ORDER BY s.tier, revisions DESC"""),
+    ("revised-website-series", "data", "info", "Website series with a value that has changed since it was first "
+     "recorded in the history.", """
+        SELECT h.series_id, count(*) - count(DISTINCT (period, atoll, island, breakdown, breakdown2)) AS revisions,
+               max(valid_from) AS latest, s.name
+        FROM fact_history h JOIN dim_series s USING (series_id) WHERE s.tier = 'curated' GROUP BY ALL
+        HAVING count(*) > count(DISTINCT (period, atoll, island, breakdown, breakdown2)) ORDER BY 2 DESC"""),
     ("website-islands-not-residential", "data", "info", "An island with website figures that the official island "
      "list does not class as residential (it may have been resettled or reclassed since 2021).", """
         SELECT DISTINCT i.island_code, a.code, i.name, i.category FROM fact_observation f

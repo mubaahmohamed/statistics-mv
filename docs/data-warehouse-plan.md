@@ -183,7 +183,7 @@ scripts/warehouse/
 | 2 | **Core star schema + latest facts**, all tiers; IDs for every series | `fact_observation` holds every series; SQLite for the site generated from it; website unchanged |
 | 3 | **Quality checks** + report page | build fails on errors; report published |
 | 4 | **Exports**: Parquet/CSV/manifest on Pages (R2 later, with history) | files downloadable; DuckDB query from a laptop works (done 2026-12-10, section 14) |
-| 5 | **Revision history**: backfill from git, then incremental | history queryable "as published on date X" |
+| 5 | **Revision history**: backfill from git, then incremental | history queryable "as published on date X" (done 2026-12-12, section 15) |
 | 6 | **Query page** (DuckDB-WASM) and `/api/series/<ID>.json` | researchers can run SQL on the site |
 | 7 | **Continue curation** theme by theme (`curate.py`), raw → curated | curated share of Yearbook series reported each build |
 
@@ -507,3 +507,33 @@ The largest file is 11.9 MB; the full site build takes under two minutes.
   sums of months, and `check_aggregated` has the same 4,747 rows as the warehouse.
 
 Next: R2 is needed only when revision history (phase 5) makes files larger than Pages allows.
+
+## 15. Phase 5 results (revision history), 2026-12-12
+
+Every version of every value is now kept, in the git repository (`public/data/history/`, decided 2026-12-12; R2 only
+if it grows too large). `scripts/warehouse/history.py` writes it; `build.py` loads it on every build.
+
+**Event files.** `0000-baseline.parquet` is the first full snapshot (2,216,791 values, 8.9 MB). Each later run writes
+`<date>.parquet` with only the values that are new, changed, or gone from the source, so the repository grows only by
+what changed (a run with no changes writes nothing). Events are keyed by codes and names that never change
+(series ID, period code, atoll code, island list code and name, `dimension=member`), never by the warehouse's internal
+numbers, which are renumbered when series or years are added.
+
+**Dates.** A value from a Yearbook edition dates from 1 January of that edition's year (the day an edition was
+published is not recorded). Everything else dates from the day it was first seen at a sync; the baseline is
+2026-12-12, so "as published on" works from that day on (and back to each edition for Yearbook figures).
+
+**Yearbook editions.** The reader (`cluster()` in `scripts/mbs_yearbook.py`) still uses the newest edition's figure,
+and now also writes `revisions` into the series file: each earlier edition's figure that differs from the next newer
+one (identical repeats are left out). Staging puts them in a `revisions` table and history.py records each as an
+`edition` version. They appear at the next Yearbook sync, which has the cache of all editions.
+
+**In the warehouse and the downloads.**
+- `history_event`: every event; `fact_history`: one row per version with `valid_from` and `valid_to` (empty = current);
+  `fact_history_keyed`: the same with warehouse keys; `values_as_of(series_id, day)`: a series as published on a day.
+- QA: `history-behind` (history.py has not run since the data changed), `large-revisions` (over 10% and over 1),
+  `revised-website-series`.
+- The downloads include `parquet/history_event.parquet`; `load.sql` creates the views and both macros.
+
+**After each sync.** `.github/workflows/assign-ids.yml` (it already runs after the MMA and Yearbook syncs) rebuilds
+the warehouse, runs `history.py` and commits `public/data/history/` with the ID files.

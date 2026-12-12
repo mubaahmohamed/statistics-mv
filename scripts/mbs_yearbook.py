@@ -763,6 +763,12 @@ def cluster(records):
             for p, v in r["vals"].items():
                 if p not in c["points"] or r["edition"] > c["points"][p][1]:
                     c["points"][p] = (v, r["edition"])
+                    c.setdefault("seen", {})[p] = v
+                elif r["edition"] < c["points"][p][1] and v != c.setdefault("seen", {}).get(p):
+                    # an earlier edition printed a different figure: kept as a revision (newest first in, so
+                    # each entry differs from the next newer edition's figure)
+                    c.setdefault("revisions", []).append((p, v, r["edition"]))
+                    c["seen"][p] = v
         for c in clusters:
             key = f"{ch}|{c['nt']}|{nl}" + ("|archive" if c["archive"] else "")
             n = 2
@@ -862,6 +868,8 @@ def build(cache, out_dir, report):
                           if rec.get("archive") else
                           f"Maldives Bureau of Statistics, Statistical Yearbook {rec['edition']}, Table {rec['table']} (earlier years from earlier editions)"),
                "data": [{"period": p, "value": v, "edition": e} for p, (v, e) in pts]}
+        if rec.get("revisions"):                              # figures earlier editions printed differently
+            doc["revisions"] = [{"period": p, "value": v, "edition": e} for p, v, e in sorted(rec["revisions"])]
         if rec.get("theme"):
             doc["theme"] = rec["theme"]
         if rec.get("archive"):

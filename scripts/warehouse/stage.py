@@ -12,6 +12,7 @@ Output (in --out, default build/warehouse/staging; not stored in git):
                           where it came from, see units.py), frequency…
     observations.parquet  one row per value: source_code, period, frequency of the period, value, edition, vintage
     rejects.parquet       values that could not be staged, with the reason
+    revisions.parquet     figures earlier Yearbook editions printed differently (source_code, period, value, edition)
     staging.duckdb        the same three tables, for querying
     report.json           counts by source, reasons for rejects with examples, sizes
 
@@ -49,6 +50,7 @@ SERIES_TYPES = ["VARCHAR"] * 11 + ["BOOLEAN", "INTEGER", "VARCHAR", "VARCHAR", "
 OBS_COLS = ["source_code", "period", "period_frequency", "year", "value", "edition", "vintage"]
 OBS_TYPES = ["VARCHAR", "VARCHAR", "VARCHAR", "INTEGER", "DOUBLE", "INTEGER", "DATE"]
 REJ_COLS = ["source_code", "period_raw", "value_raw", "reason"]
+REV_COLS = ["source_code", "period", "value", "edition"]          # figures earlier Yearbook editions printed
 
 
 def to_number(v):
@@ -90,7 +92,8 @@ def yearbook(d):
                 source_frequency=d.get("frequency"), discontinued=False, latest_edition=d.get("latest_edition"),
                 source_updated_at=None, original_source=d.get("table_source"), horizon=HORIZON, vintage=None,
                 points=[(p.get("period"), str(p.get("period")), p.get("value"), p.get("edition"))
-                        for p in d.get("data", [])])
+                        for p in d.get("data", [])],
+                revisions=[(str(p.get("period")), p.get("value"), p.get("edition")) for p in d.get("revisions", [])])
 
 
 def portal(d):
@@ -131,12 +134,13 @@ def stage(data, out):
     report = {"built": today.isoformat(), "sources": {}}
     overrides = load_overrides()
     tmp = Path(tempfile.mkdtemp(prefix="stage-"))
-    files = {n: (tmp / f"{n}.tsv").open("w", newline="", encoding="utf-8") for n in ("series", "obs", "rej")}
+    files = {n: (tmp / f"{n}.tsv").open("w", newline="", encoding="utf-8") for n in ("series", "obs", "rej", "rev")}
     w = {n: csv.writer(f, delimiter="\t", lineterminator="\n") for n, f in files.items()}
 
     for source, folder, parse in SOURCES:
         t0 = time.time()
-        r = {"files": 0, "series": 0, "series_without_values": 0, "values": 0, "rejected": 0, "bad_files": [],
+        r = {"files": 0, "series": 0, "series_without_values": 0, "values": 0, "rejected": 0, "revisions": 0,
+             "bad_files": [],
              "reasons": Counter(), "examples": defaultdict(list), "frequencies": Counter(), "themes": Counter(),
              "period_frequencies": Counter()}
         for f in sorted((data / folder).glob("*.json")):
@@ -164,6 +168,14 @@ def stage(data, out):
                 w["obs"].writerow([s["source_code"], period, row[0], row[1], repr(value),
                                    "" if edition is None else edition, s["vintage"] or ""])
             s.pop("horizon"), s.pop("vintage")
+            for period, raw_value, edition in s.pop("revisions", []):
+                try:                                          # only for periods the series still has
+                    value = to_number(raw_value)
+                except (TypeError, ValueError):
+                    continue
+                if not echo and period in seen and value is not None and edition:
+                    w["rev"].writerow([s["source_code"], period, repr(value), edition])
+                    r["revisions"] += 1
             order = sorted(seen, key=lambda p: (period_row(p)[5] or p, p))
             # methods come from the unit as published only; a unit read from a Yearbook title is not evidence enough
             method, rule = classify(s["source_code"], s["label"], s["title"], s["path"], s["unit"], overrides)
@@ -195,7 +207,8 @@ def stage(data, out):
     db_path.unlink(missing_ok=True)
     db = duckdb.connect(str(db_path))
     tables = (("series", "series", SERIES_COLS, SERIES_TYPES), ("observations", "obs", OBS_COLS, OBS_TYPES),
-              ("rejects", "rej", REJ_COLS, ["VARCHAR"] * 4))
+              ("rejects", "rej", REJ_COLS, ["VARCHAR"] * 4),
+              ("revisions", "rev", REV_COLS, ["VARCHAR", "VARCHAR", "DOUBLE", "INTEGER"]))
     for table, tsv, cols, types in tables:
         db.execute(f"CREATE TABLE {table} AS SELECT * FROM read_csv(?, delim='\t', header=false, quote='\"', "
                    f"escape='\"', columns={dict(zip(cols, types))!r}, nullstr='', auto_detect=false)",

@@ -8,8 +8,8 @@ Output (default dist/warehouse; build_site.py runs this on every deploy):
                                   how to query the files without downloading them
     manifest.json                 every file: path, what it holds, rows, bytes, sha256, columns; build date; sources
     parquet/<table>.parquet       every warehouse table (for DuckDB, R, Python, Power BI …)
-    load.sql                      DuckDB: views over the Parquet files on the website, plus the aggregation view and
-                                  series_values() macro, so the warehouse can be queried from a laptop as it is built
+    load.sql                      DuckDB: views over the Parquet files on the website, plus the aggregation and
+                                  history views and the series_values() and values_as_of() macros, so the warehouse can be queried from a laptop as it is built
     csv/series.csv.gz             every series (website and source): ID, name, unit, frequency, method, dates
     csv/website/<THEME>.csv.gz    website series' values with names instead of keys, one file per theme
     csv/source/<THEME>.csv.gz     source series' values, the same way
@@ -51,6 +51,9 @@ TABLES = {
     "dim_source": "Where the data come from.",
     "bridge_lineage": "Which source series each website series is built from.",
     "bridge_series_member": "Which breakdowns each series has, and in which position (member_id or member2_id).",
+    "history_event": "Revision history: every recorded version of every value, keyed by codes and names that never "
+                     "change. The view fact_history turns it into one row per version with valid_from and valid_to; "
+                     "values_as_of(series_id, day) gives a series as published on a day.",
 }
 # column descriptions: a name means the same thing in every table
 COLUMNS = {
@@ -98,6 +101,14 @@ COLUMNS = {
     "curated_key": "The website series (links to dim_series).", "source_key": "A source series it is built from.",
     "source_code": "The source series' code.", "position": "1 = member_id, 2 = member2_id.",
     "level": "Level of the member in the breakdown.",
+    "period": "Period code (2025, 2025-Q2, 2025-06, 2025-06-30, 2021/22).", "atoll": "Atoll code ('' = none).",
+    "island": "Island: island list code and name ('' = none).",
+    "breakdown": "First breakdown as dimension=member ('' = none).", "breakdown2": "Second breakdown ('' = none).",
+    "event_date": "The day this version was recorded: the sync, or 1 January of the Yearbook edition year.",
+    "kind": "value = a version of the value; removed = the source no longer has it.",
+    "vintage_kind": "sync (seen at a data sync), edition (a Yearbook edition), backfill (from the repository's "
+                    "past commits).",
+    "file": "The history file the event is stored in.",
 }
 # readable values: names instead of keys
 READABLE = """
@@ -192,9 +203,11 @@ def export(db_path, out):
         add(p, name, n, cols_of(one), series_id=sid)
 
     views = [sql for (sql,) in db.execute(
-        "SELECT sql FROM duckdb_views() WHERE NOT internal ORDER BY view_name = 'check_aggregated'").fetchall()]
-    macros = [m for (m,) in db.execute("SELECT macro_definition FROM duckdb_functions() WHERE function_type = "
-                                       "'table_macro' AND function_name = 'series_values'").fetchall()]
+        "SELECT sql FROM duckdb_views() WHERE NOT internal ORDER BY view_name = 'check_aggregated', "
+        "view_name = 'fact_history_keyed', view_name").fetchall()]
+    macros = db.execute("SELECT function_name, parameters, macro_definition FROM duckdb_functions() WHERE "
+                        "function_type = 'table_macro' AND function_name IN ('series_values', 'values_as_of') "
+                        "ORDER BY 1").fetchall()
     view_names = [v for (v,) in db.execute("SELECT view_name FROM duckdb_views() WHERE NOT internal").fetchall()]
     sources = db.execute("SELECT source_id, name, url FROM dim_source ORDER BY 1").fetchall()
     db.close()
@@ -207,8 +220,8 @@ def export(db_path, out):
     load += [f"CREATE OR REPLACE VIEW {t} AS SELECT * FROM read_parquet(getvariable('base') || '/parquet/{t}.parquet');"
              for t in tables]
     load += [v.strip().rstrip(";").replace("CREATE VIEW", "CREATE OR REPLACE VIEW", 1) + ";" for v in views]
-    if macros:
-        load.append(f"CREATE OR REPLACE MACRO series_values(id, freq) AS TABLE {macros[0]};")
+    for fname, params, body in macros:
+        load.append(f"CREATE OR REPLACE MACRO {fname}({', '.join(params)}) AS TABLE {body};")
     p = out / "load.sql"
     p.write_text("\n".join(load) + "\n", encoding="utf-8")
     add(p, "DuckDB: views over the Parquet files, the aggregation view and the series_values() macro")
@@ -327,7 +340,10 @@ row:</p><ul>{credit}</ul>
 SELECT * FROM series_values('TOU.19.04.001', 'Q');
 -- every value of one series
 SELECT d.code, f.value FROM fact_observation f JOIN dim_series s USING (series_key) JOIN dim_date d USING (date_id)
-WHERE s.series_id = 'PRI.18.002' ORDER BY d.start_date;</pre>
+WHERE s.series_id = 'PRI.18.002' ORDER BY d.start_date;
+-- a series as it was published on a given day, and every version of one figure
+SELECT * FROM values_as_of('TOU.24.003', DATE '2027-01-01');
+SELECT * FROM fact_history WHERE series_id = 'NAC.07.001' AND period = '2019' ORDER BY valid_from;</pre>
 <p class="mute">If your client cannot <code>.read</code> a web address, download load.sql and read it from disk:
 the tables are still read from this site.</p>
 
