@@ -197,7 +197,9 @@ def backfill(db):
     commits = [c.split() for c in git("log", "--reverse", "--format=%H %cs", "--", "public/data/series",
                                       "public/data/mbs/series", "public/data/portal/series").splitlines()]
     head = git("rev-parse", "HEAD").strip()
-    commits = [(h, d) for h, d in commits if h != head]
+    # history is kept by the day: the last commit of each day stands for that day
+    last_of_day = {d: h for h, d in commits if h != head}
+    commits = sorted(((h, d) for d, h in last_of_day.items()), key=lambda c: c[1])
     codes = db.execute("SELECT code, series_id FROM dim_series WHERE tier = 'source'").fetchall()
     db.execute("CREATE TEMP TABLE ids (code VARCHAR, series_id VARCHAR)")
     db.executemany("INSERT INTO ids VALUES (?, ?)", codes)

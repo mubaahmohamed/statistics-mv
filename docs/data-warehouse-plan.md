@@ -537,3 +537,9 @@ one (identical repeats are left out). Staging puts them in a `revisions` table a
 
 **After each sync.** `.github/workflows/assign-ids.yml` (it already runs after the MMA and Yearbook syncs) rebuilds
 the warehouse, runs `history.py` and commits `public/data/history/` with the ID files.
+
+**Backfill (run once, 2026-12-12).** `history.py --backfill` on a full clone. The repo's data history starts on
+2026-11-30, and only 10 commits changed `public/data`, on 3 days. The last commit of each day stands for that day (two
+commits on one day can't be ordered by date alone). Result: `backfill.parquet`, 1,353,021 events; in all 3,569,812
+events, 2,230,183 versions, 2,216,791 current (= `fact_observation`), 11,996 values with more than one version.
+Longer history comes from the Yearbook editions at the next Yearbook sync.
