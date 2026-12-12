@@ -210,10 +210,14 @@ def backfill(db):
             data = tmp / "data"
             shutil.rmtree(data, ignore_errors=True)
             data.mkdir()
-            arch = subprocess.Popen(["git", "-C", str(ROOT), "archive", h, "public/data/series",
-                                     "public/data/mbs/series", "public/data/portal/series"], stdout=subprocess.PIPE)
+            paths = [p for p in ("public/data/series", "public/data/mbs/series", "public/data/portal/series")
+                     if git("ls-tree", "-d", "--name-only", h, p).strip()]          # early commits lack some
+            arch = subprocess.Popen(["git", "-C", str(ROOT), "archive", h, *paths], stdout=subprocess.PIPE)
             subprocess.run(["tar", "-x", "-C", str(data), "--strip-components=2"], stdin=arch.stdout, check=True)
-            arch.wait()
+            if arch.wait():
+                sys.exit(f"history: git archive failed for {h}")
+            for p in ("series", "mbs/series", "portal/series"):
+                (data / p).mkdir(parents=True, exist_ok=True)
             out = tmp / "stage"
             stage(data, out)
             db.execute(f"""
