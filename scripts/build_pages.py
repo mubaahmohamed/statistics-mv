@@ -1,0 +1,588 @@
+#!/usr/bin/env python3
+"""
+Build the website's pages from the website database (scripts/build_db.py), as plain HTML and small JSON files.
+
+    /                       home: headline figures, the themes, two charts, latest figures
+    /theme/<CODE>/          every series of a theme, by category, with its latest value and a sparkline
+    /series/<ID>/           one series: latest value, chart (frequency, place, breakdown, compare), values, sources,
+                            downloads; /series/<ID>/data.json holds its values for the chart
+    /search/, /search.json  search over every series (in the browser)
+    /about/, /privacy/      text from site/about.html and site/privacy.html
+    /404.html, /sitemap.xml, /robots.txt
+
+Every page works without JavaScript (latest value and values table are in the HTML); public/assets/series.js adds
+the interactive chart, public/assets/search.js the search. Called by scripts/build_site.py.
+
+Usage:  python3 scripts/build_pages.py --db dist/db/statistics.db --out dist [--data public/data]
+"""
+import argparse
+import html
+import json
+import re
+import sqlite3
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE_URL = "https://statistics.mv"
+MMA_TERMS = "https://database.mma.gov.mv/api/terms"
+THEME_ABOUT = {
+    "GEO": "Sunshine, rainfall, temperature, wind; land area and population density by island.",
+    "ENV": "Incidents and disaster-related cases by atoll; waste collected in Greater Malé.",
+    "POP": "Census series since 1911, registered population, births, deaths, projections, marriages.",
+    "HOU": "Buildings authorised and completed in Malé, by floor area and month.",
+    "EMP": "Civil servants by rank, age, atoll, job type and salary.",
+    "HEA": "Medical staff, outpatient and inpatient care, thalassaemia, reported diseases, immunisation.",
+    "EDU": "Enrolment by level, grade, sector and atoll; schools and teachers; enrolment ratios.",
+    "HED": "Technical education, higher-education institutions, graduates, scholarships and loans.",
+    "LAW": "Logged cases by type and atoll, detainees, victims, police personnel.",
+    "FIS": "Fish catch by species, month and vessel; tuna purchases; crop imports; farmers.",
+    "TOU": "Arrivals by nationality and month, bed capacity and occupancy, resorts by atoll.",
+    "TRA": "Airport passengers, flights and cargo; telecommunication services.",
+    "ELW": "Electricity use and production, fuel use, water consumption in Greater Malé.",
+    "PFI": "Revenue, spending, the fiscal balance and public debt.",
+    "MON": "Central bank and banking surveys, interest rates, financial soundness, insurance.",
+    "TRD": "Imports by country and product, exports, the balance of payments and external debt.",
+    "NAC": "GDP by industry at constant and current prices, growth rates, shares, deflators.",
+    "PRI": "Consumer Price Index by group and month, inflation for Malé and atolls, exchange rates.",
+    "PEN": "Pension payouts and beneficiaries, contributions, social protection spending.",
+    "HRT": "Human rights cases reported and completed.",
+    "POL": "Registered parties, election spending, presidential and parliamentary results.",
+}
+# home page tiles: (series ID, label, how) - how: latest | year_total (sum of the last complete calendar year)
+HEADLINES = [("POP.35.001", "Census population", "latest"), ("TOU.24.003", "Tourist arrivals", "year_total"),
+             ("NAC.25.004", "Real GDP growth", "latest"), ("PRI.18.002", "Inflation", "latest")]
+# home page charts: (series ID, title, text, first year shown)
+FEATURED = [("TOU.24.003", "Tourist arrivals by month", "Seasonal peaks in the northern winter; the 2020 border "
+             "closure and the recovery since.", None),
+            ("PRI.18.002", "Inflation, change over 12 months", "Consumer prices in the Maldives, all items, since 2010.",
+             "2010")]
+FREQ_NAME = {"A": "Annual", "Q": "Quarterly", "M": "Monthly", "D": "Daily", "F": "Fiscal year"}
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+e = html.escape
+
+
+# ----------------------------------------------------------------------------- formatting
+def plabel(code):
+    code = code or ""
+    m = re.fullmatch(r"(\d{4})-(\d{2})", code)
+    if m:
+        return f"{MONTHS[int(m.group(2)) - 1]} {m.group(1)}"
+    m = re.fullmatch(r"(\d{4})-Q([1-4])", code)
+    if m:
+        return f"Q{m.group(2)} {m.group(1)}"
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", code)
+    if m:
+        return f"{int(m.group(3))} {MONTHS[int(m.group(2)) - 1]} {m.group(1)}"
+    return code
+
+
+def fmt(v):
+    """a number for people; the same rules as fmt() in public/assets/series.js"""
+    if v is None:
+        return "–"
+    a = abs(v)
+    dp = 0 if a >= 1000 or float(v).is_integer() else 1 if a >= 100 else 2
+    return f"{v:,.{dp}f}".replace("-", "−")
+
+
+def pct_unit(unit):
+    return "%" in (unit or "") or re.search(r"\bper ?cent", unit or "", re.I) is not None
+
+
+def value_html(v, unit):
+    if not unit:
+        return fmt(v)
+    return f"{fmt(v)}%" if unit.strip() == "%" else f"{fmt(v)}<small>{e(unit)}</small>"
+
+
+def change(cur, prev, unit):
+    """-> (text, css class): percentage points for percentages, else percent change."""
+    if cur is None or prev is None:
+        return "", ""
+    if pct_unit(unit):
+        d = cur - prev
+        txt = f"{fmt(abs(d))} pts"
+    else:
+        if prev == 0 or (prev < 0) != (cur < 0):
+            return "", ""
+        d = (cur / prev - 1) * 100
+        txt = f"{fmt(abs(d)) if abs(d) < 1000 else 'over 999'}%"
+    arrow = "▲" if d > 0 else "▼" if d < 0 else "■"
+    return f"{arrow} {txt}", "up" if d > 0 else "down" if d < 0 else ""
+
+
+def year_ago(code, freq):
+    if freq == "A" and code.isdigit():
+        return str(int(code) - 1)
+    if freq in ("M", "Q"):
+        return f"{int(code[:4]) - 1}{code[4:]}"
+    return None
+
+
+# ----------------------------------------------------------------------------- the data
+class Series:
+    def __init__(self, row):
+        self.__dict__.update(row)
+        self.obs = []          # (period code, period frequency, place key, member, member2, value, flag)
+
+    def slice(self):
+        """(period, value, flag) of the default view, oldest first."""
+        d = self.default
+        return [(p, v, fl) for p, pf, pa, m1, m2, v, fl in self.obs
+                if pf == d["f"] and pa == d["a"] and m1 == d["m1"] and m2 == d["m2"]]
+
+
+def load(db_path):
+    db = sqlite3.connect(db_path)
+    db.row_factory = sqlite3.Row
+    themes = [dict(r) for r in db.execute("SELECT * FROM themes ORDER BY id")]
+    cats = {r["id"]: dict(r) for r in db.execute("SELECT * FROM categories")}
+    atolls = {r["id"]: dict(r) for r in db.execute("SELECT * FROM atolls")}
+    islands = {r["id"]: dict(r) for r in db.execute("SELECT * FROM islands")}
+    members = {r["id"]: dict(r) for r in db.execute("SELECT * FROM members")}
+    dims = {r["id"]: r["name"] for r in db.execute("SELECT * FROM dimensions")}
+    periods = {r["id"]: dict(r) for r in db.execute("SELECT * FROM periods")}
+    series = {}
+    for r in db.execute("""SELECT s.*, pf.code AS first_period, pl.code AS last_period FROM series s
+                           LEFT JOIN periods pf ON pf.id = s.first_period_id
+                           LEFT JOIN periods pl ON pl.id = s.last_period_id"""):
+        series[r["sid"]] = Series(dict(r))
+    order = defaultdict(dict)
+    for sid, pos, mid, lvl in db.execute("SELECT sid, position, member_id, level FROM series_members"):
+        order[sid][mid] = (pos, lvl)
+    lineage = defaultdict(list)
+    for sid, code in db.execute("SELECT sid, source_code FROM series_sources"):
+        lineage[sid].append(code)
+    for sid, pid, aid, iid, m1, m2, v, fl in db.execute(
+            "SELECT sid, period_id, atoll_id, island_id, member_id, member2_id, value, flag FROM observations"):
+        p = periods[pid]
+        series[sid].obs.append((p["code"], p["frequency"], (aid or 0, iid or 0), m1 or 0, m2 or 0, v, fl,
+                                p["start_date"] or p["code"]))
+
+    def place_label(k):
+        aid, iid = k
+        if iid and iid in islands:
+            a = atolls.get(islands[iid]["atoll_id"], {})
+            return f"{islands[iid]['name']} ({a.get('code', '')})"
+        return atolls[aid]["name"] if aid in atolls else ""
+
+    for s in series.values():
+        s.obs.sort(key=lambda o: (o[7], o[0]))
+        s.obs = [o[:7] for o in s.obs]
+        s.theme = themes[s.theme_id - 1]
+        s.category = cats.get(s.category_id, {}).get("name", "")
+        s.lineage, s.order = lineage[s.sid], order[s.sid]
+        s.place_label, s.members, s.dims = place_label, members, dims
+        choose_default(s)
+        s.latest = latest(s)
+    return themes, cats, series
+
+
+def choose_default(s):
+    """the view a series opens with, at the series' main frequency: of the views whose figures reach the newest year,
+    the whole country (else no place), the total of each breakdown, then the one with the most values."""
+    if not s.obs:
+        s.default = {"f": s.frequency, "a": (0, 0), "m1": 0, "m2": 0}
+        return
+    fcount = Counter(o[1] for o in s.obs)
+    f = s.frequency if s.frequency in fcount else fcount.most_common(1)[0][0]
+    newest, count = {}, Counter()
+    for p, pf, a, m1, m2, v, fl in s.obs:
+        if pf == f:
+            k = (a, m1, m2)
+            count[k] += 1
+            if v is not None and not fl:
+                newest[k] = max(newest.get(k, ""), p[:4])
+    top = max(newest.values(), default="")
+    total = lambda m: m == 0 or bool(s.members.get(m, {}).get("is_total"))
+    a, m1, m2 = min(count, key=lambda k: (newest.get(k, "") != top, s.place_label(k[0]) != "Republic", k[0] != (0, 0),
+                                          not total(k[1]), not total(k[2]), -count[k],
+                                          s.order.get(k[1], (999, 0))[0], s.order.get(k[2], (999, 0))[0]))
+    s.default = {"f": f, "a": a, "m1": m1, "m2": m2}
+
+
+def latest(s):
+    """latest published value of the default view (projections are not 'latest'), with the one before and a year
+    before."""
+    rows = [r for r in s.slice() if r[1] is not None]
+    actual = [r for r in rows if not r[2]] or rows
+    if not actual:
+        return None
+    p, v, fl = actual[-1]
+    prev = actual[-2] if len(actual) > 1 else (None, None, None)
+    ya = year_ago(p, s.default["f"])
+    ago = next((r[1] for r in actual if r[0] == ya), None) if ya else None
+    return {"period": p, "value": v, "prev": prev[1], "prev_period": prev[0], "ago": ago, "ago_period": ya}
+
+
+def year_total(s):
+    """the last complete calendar year of a monthly or quarterly count, and the year before."""
+    per_year = {"M": 12, "Q": 4}.get(s.default["f"])
+    if not per_year:
+        return None
+    by_year = defaultdict(list)
+    for p, v, fl in s.slice():
+        if not fl and v is not None:
+            by_year[p[:4]].append(v)
+    full = sorted(y for y, vs in by_year.items() if len(vs) == per_year)
+    if not full:
+        return None
+    y, py = full[-1], str(int(full[-1]) - 1)
+    return {"period": y, "value": sum(by_year[y]), "prev": sum(by_year[py]) if py in full else None, "prev_period": py}
+
+
+def sparkline(s, w=120, h=34):
+    rows = [r for r in s.slice() if not r[2] and r[1] is not None]
+    rows = rows[-{"A": 40, "Q": 40, "M": 72, "D": 90}.get(s.default["f"], 40):]
+    if len(rows) < 2:
+        return ""
+    vs = [r[1] for r in rows]
+    lo, hi = min(vs), max(vs)
+    span = (hi - lo) or 1
+    pts = " ".join(f"{i * (w - 4) / (len(vs) - 1) + 2:.1f},{h - 3 - (v - lo) / span * (h - 6):.1f}"
+                   for i, v in enumerate(vs))
+    return f'<svg viewBox="0 0 {w} {h}" aria-hidden="true" focusable="false"><polyline class="spark" points="{pts}"/></svg>'
+
+
+# ----------------------------------------------------------------------------- lineage and credits
+def describe_sources(codes, data):
+    """the source series a website series is built from -> (lines of HTML, uses MMA data, uses MBS data)"""
+    mma, yb, portal, manual = [], defaultdict(set), set(), []
+    for c in codes:
+        kind, key = c.split("-", 1)
+        try:
+            if kind == "mma":
+                d = json.loads((data / "series" / f"{key}.json").read_text(encoding="utf-8"))
+                mma.append((int(key), d.get("name") or f"Series {key}"))
+            elif kind == "mbs":
+                f = data / "mbs" / "series" / f"{key}.json"
+                if f.exists():
+                    d = json.loads(f.read_text(encoding="utf-8"))
+                    t = ("Statistical Archive table " if d.get("archive") else "Table ") + str(d.get("table", "?"))
+                    yb[t].add(d.get("latest_edition"))
+                else:
+                    d = json.loads((data / "portal" / "series" / f"{key}.json").read_text(encoding="utf-8"))
+                    portal.add(d.get("table") or d.get("title") or "")
+            elif kind == "man":
+                d = json.loads((data / "manual" / "series" / f"{key}.json").read_text(encoding="utf-8"))
+                manual.append(d.get("source") or "")
+        except (OSError, ValueError):
+            continue
+    lines = []
+    if yb:
+        tabs = sorted(yb, key=lambda t: [int(x) if x.isdigit() else x for x in re.findall(r"\d+|\D+", t)])
+        eds = sorted({x for v in yb.values() for x in v if x})
+        shown = ", ".join(tabs[:8]) + (f" and {len(tabs) - 8} more" if len(tabs) > 8 else "")
+        lines.append(f"Maldives Bureau of Statistics, Statistical Yearbook: {e(shown)}"
+                     + (f" (editions up to {eds[-1]})" if eds else ""))
+    if portal:
+        lines.append("Maldives Bureau of Statistics, Data Explorer Portal: " + e(", ".join(sorted(portal)[:6])))
+    if mma:
+        mma.sort()
+        shown = "; ".join(f"{e(n)} (series {i})" for i, n in mma[:6]) + (f"; and {len(mma) - 6} more" if len(mma) > 6 else "")
+        lines.append(f'Maldives Monetary Authority Statistics Database: {shown}. '
+                     f'<a href="{MMA_TERMS}" rel="noopener">Terms of use</a>')
+    for src in sorted(set(manual)):
+        lines.append(f"Entered by hand from: {e(src)}")
+    return lines, bool(mma), bool(yb or portal)
+
+
+# ----------------------------------------------------------------------------- page frame
+LOGO = ('<svg class="mark" width="30" height="30" aria-hidden="true" viewBox="0 0 40 40"><defs><clipPath id="lgA">'
+        '<circle cx="20" cy="20" r="12.2"/></clipPath></defs><g fill="none" stroke-width="6.5" '
+        'transform="rotate(-90 20 20)"><circle cx="20" cy="20" r="16" stroke="#19c2b4" stroke-dasharray="70.88 29.65"/>'
+        '<circle cx="20" cy="20" r="16" stroke="var(--ink)" stroke-dasharray="26.65 73.88" stroke-dashoffset="-72.38"/>'
+        '</g><g clip-path="url(#lgA)"><path d="M6 28 L12 23 L17 25.5 L22 18 L27 21 L34 13 V34 H6Z" fill="#19c2b4"/>'
+        '</g></svg>')
+
+
+def page(title, body, desc, path, built, extra_head="", scripts=()):
+    js = "".join(f'<script src="{s}" defer></script>' for s in scripts)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE_URL}{path}">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
+{extra_head}{js}
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
+<div class="links"><a href="/#themes">Themes</a><a href="/warehouse/">Downloads</a><a href="/about/">About</a></div>
+<form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
+<input id="hq" name="q" type="search" placeholder="Search series…"><button type="submit">Search</button></form></div></nav>
+<main>
+{body}
+</main>
+<footer class="band"><div class="wrap">
+<div class="flinks"><a href="/#themes">Themes</a><a href="/search/">Search</a><a href="/warehouse/">Data downloads</a><a href="/about/">About</a><a href="/privacy/">Privacy policy</a></div>
+<p class="proto" style="opacity:.9;max-width:80ch">statistics.mv is an independent website. It is not affiliated with, or endorsed by, the Maldives Monetary Authority (MMA) or the Maldives Bureau of Statistics (MBS). Data are reproduced from their published sources and credited on every series.</p>
+<p class="proto">Pages built {e(built)}.</p>
+</div></footer>
+<div class="tip" id="tip" role="status"></div>
+</body>
+</html>
+"""
+
+
+def write(out, rel, text):
+    f = out / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, encoding="utf-8")
+
+
+def series_card(s):
+    lt = s.latest
+    if lt:
+        ch, cls = change(lt["value"], lt["ago"] if lt["ago"] is not None else lt["prev"], s.unit)
+        val, when = value_html(lt["value"], s.unit), plabel(lt["period"])
+    else:
+        ch, cls, val, when = "", "", "–", ""
+    tags = ("<span class='tag'>discontinued</span>" if s.status == "discontinued" else "") + \
+           ("<span class='tag'>projections</span>" if s.has_projection else "")
+    return (f'<a class="scard2" href="/series/{e(s.series_id)}/"><h3>{e(s.name)}{tags}</h3>'
+            f'<div><div class="v">{val}</div><div class="m">{e(when)} <span class="{cls}">{e(ch)}</span></div></div>'
+            f'{sparkline(s)}<div class="m">{e(FREQ_NAME.get(s.default["f"], ""))} · {e(plabel(s.first_period))}'
+            f'–{e(plabel(s.last_period))}</div></a>')
+
+
+# ----------------------------------------------------------------------------- pages
+def data_json(s, default_only=False, since=None):
+    """the values of one series for public/assets/series.js: lists of periods, places and members, and rows of
+    [period, place, member, member2, value(, flag)] pointing into them."""
+    d = s.default
+    obs = [o for o in s.obs if (o[1], o[2], o[3], o[4]) == (d["f"], d["a"], d["m1"], d["m2"])] if default_only else s.obs
+    obs = [o for o in obs if o[0] >= since] if since else obs
+    pidx = {}
+    for p, f, *_ in obs:
+        pidx.setdefault((p, f), len(pidx))
+    places = sorted({o[2] for o in obs}, key=lambda k: (s.place_label(k) != "Republic", s.place_label(k)))
+
+    def mlist(i):
+        ms = sorted({o[i] for o in obs}, key=lambda m: (s.order.get(m, (999, 0))[0], s.members.get(m, {}).get("name", "")))
+        dim = Counter(s.dims.get(s.members[m]["dimension_id"]) for m in ms if m)
+        items = [[s.members[m]["name"] if m else "All", s.order.get(m, (0, 0))[1] or 0,
+                  1 if m and s.members[m]["is_total"] else 0] for m in ms]
+        return items, {m: j for j, m in enumerate(ms)}, (dim.most_common(1)[0][0] if dim else None)
+    m1, r1, d1 = mlist(3)
+    m2, r2, d2 = mlist(4)
+    ra = {k: j for j, k in enumerate(places)}
+    rows = []
+    for p, f, a, x1, x2, v, fl in obs:
+        r = [pidx[(p, f)], ra[a], r1[x1], r2[x2], v if v is None or not float(v).is_integer() else int(v)]
+        if fl:
+            r.append(fl)
+        rows.append(r)
+    return {"id": s.series_id, "name": s.name, "unit": s.unit or "",
+            "periods": [[p, f] for p, f in pidx], "places": [s.place_label(k) or "" for k in places],
+            "dims": [d1, d2], "m1": m1, "m2": m2, "rows": rows,
+            "default": {"f": d["f"], "a": ra.get(d["a"], 0), "m1": r1.get(d["m1"], 0), "m2": r2.get(d["m2"], 0)}}
+
+
+def series_page(s, data, built):
+    lt = s.latest
+    srcs, uses_mma, uses_mbs = describe_sources(s.lineage, data)
+    th, d = s.theme, s.default
+    kp = []
+    if lt:
+        ch, cls = change(lt["value"], lt["prev"], s.unit)
+        since = f'<span class="{cls}">{e(ch)}</span> on {e(plabel(lt["prev_period"]))}' if ch else ""
+        kp.append(f'<div><div class="k">Latest · {e(plabel(lt["period"]))}</div><b>{value_html(lt["value"], s.unit)}</b>'
+                  f'<div class="s">{since}</div></div>')
+        if lt["ago"] is not None and d["f"] in ("M", "Q"):
+            cha, clsa = change(lt["value"], lt["ago"], s.unit)
+            kp.append(f'<div><div class="k">A year earlier · {e(plabel(lt["ago_period"]))}</div>'
+                      f'<b>{value_html(lt["ago"], s.unit)}</b><div class="s"><span class="{clsa}">{e(cha)}</span> since</div></div>')
+    kp.append(f'<div><div class="k">Coverage</div><b>{e(plabel(s.first_period))}–{e(plabel(s.last_period))}</b>'
+              f'<div class="s">{len(s.obs):,} values{" · includes projections" if s.has_projection else ""}</div></div>')
+    freqs = ", ".join(FREQ_NAME.get(f, f) for f in (s.frequencies or s.frequency or "").split(",") if f)
+    kp.append(f'<div><div class="k">Series ID</div><b style="font-size:20px">{e(s.series_id)}</b>'
+              f'<div class="s">{e(freqs)}{" · discontinued" if s.status == "discontinued" else ""}</div></div>')
+    many_places = len({o[2] for o in s.obs}) > 1
+    lab = [x for x in (s.place_label(d["a"]) if many_places else "",
+                       s.members[d["m1"]]["name"] if d["m1"] else "", s.members[d["m2"]]["name"] if d["m2"] else "") if x]
+    trs = "".join(f'<tr><td>{e(plabel(p))}</td><td class="n">{fmt(v)}</td><td class="p">{"projection" if fl == "p" else ""}</td></tr>'
+                  for p, v, fl in reversed(s.slice()))
+    head = e(s.name) + (" · " + e(" · ".join(lab)) if lab else "") + (f" ({e(s.unit)})" if s.unit else "")
+    credit = []
+    if uses_mma:
+        credit.append(f'Data: Maldives Monetary Authority Statistics Database (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')
+    if uses_mbs:
+        credit.append("Data: Maldives Bureau of Statistics")
+    if s.original_source:
+        credit.append(f"Originally published by {e(s.original_source)}")
+    desc = (f"{s.name}, Maldives: {fmt(lt['value'])} {s.unit or ''} ({plabel(lt['period'])}). " if lt else f"{s.name}, Maldives. ") + \
+        f"{FREQ_NAME.get(d['f'], '')} data {plabel(s.first_period)}–{plabel(s.last_period)}. Chart, table and CSV download."
+    ld = {"@context": "https://schema.org", "@type": "Dataset", "name": f"{s.name} (Maldives)",
+          "description": s.description or desc, "url": f"{SITE_URL}/series/{s.series_id}/", "identifier": s.series_id,
+          "isAccessibleForFree": True, "temporalCoverage": f"{s.first_period}/{s.last_period}", "spatialCoverage": "Maldives",
+          "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv",
+                            "contentUrl": f"{SITE_URL}/warehouse/csv/series/{s.series_id}.csv"}]}
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    body = f"""<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › <a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
+<h1>{e(s.name)}</h1>
+{f'<p class="lede2">{e(s.description)}</p>' if s.description else ''}
+<div class="kpis">{''.join(kp)}</div>
+<div class="panel" style="margin-top:22px">
+<div class="viz-ctl" id="ctl"></div>
+<div class="lines" id="lines"></div>
+<div class="viz" id="viz" data-src="/series/{e(s.series_id)}/data.json" role="img" aria-label="Chart of {e(s.name)}; the values are in the table below"><noscript><div class="msg">Turn on JavaScript to see the chart. Every value is in the table below.</div></noscript></div>
+<div class="src">{' · '.join(credit)}</div>
+</div>
+<h2 style="margin-top:34px;font-size:24px">Values</h2>
+<p class="lede2" id="vnote">{e(", ".join(lab) or s.name)}, newest first.</p>
+<div class="vtable" id="vtable"><table><thead><tr><th>Period</th><th class="n">{head}</th><th></th></tr></thead><tbody>{trs}</tbody></table></div>
+<h2 style="margin-top:34px;font-size:24px">Sources and downloads</h2>
+<dl class="meta">
+<dt>Built from</dt><dd>{'<br>'.join(srcs) or e(s.original_source or '—')}</dd>
+<dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
+<dt>Download</dt><dd><a href="/warehouse/csv/series/{e(s.series_id)}.csv">All values (CSV)</a> · <a href="/series/{e(s.series_id)}/data.json">JSON</a> · <a href="/warehouse/">The whole database</a></dd>
+<dt>Permanent ID</dt><dd><code>{e(s.series_id)}</code> never changes. In the database downloads, <code>values_as_of('{e(s.series_id)}', DATE '2026-01-01')</code> gives the values as they were published on a date.</dd>
+</dl>
+</div></section>"""
+    return page(f"{s.name} – {th['name']} – statistics.mv", body, desc, f"/series/{s.series_id}/", built,
+                f'<script type="application/ld+json">{ld_json}</script>', ["/assets/series.js"])
+
+
+def theme_page(th, series, cats, built):
+    mine = [s for s in series if s.theme_id == th["id"]]
+    by_cat = defaultdict(list)
+    for s in mine:
+        by_cat[s.category_id].append(s)
+    parts = [f'<section class="cat"><h2>{e(cats.get(cid, {}).get("name", "Other"))}</h2><div class="slist">'
+             f'{"".join(series_card(s) for s in sorted(by_cat[cid], key=lambda s: s.series_id))}</div></section>'
+             for cid in sorted(by_cat, key=lambda c: cats.get(c, {}).get("code") or "")]
+    body = f"""<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › <a href="/#themes">Themes</a></div>
+<h1>{e(th['name'])}</h1>
+<p class="lede2">{e(THEME_ABOUT.get(th['code'], ''))} {len(mine)} series.</p>
+{''.join(parts) or '<p class="empty">No series yet.</p>'}
+</div></section>"""
+    return page(f"{th['name']} – statistics.mv", body,
+                f"{th['name']} statistics for the Maldives. {THEME_ABOUT.get(th['code'], '')}", f"/theme/{th['code']}/", built)
+
+
+def home_page(themes, series, by_id, built):
+    tiles = []
+    for sid, label, how in HEADLINES:
+        s = by_id.get(sid)
+        lt = s and (year_total(s) if how == "year_total" else s.latest)
+        if not lt:
+            continue
+        ch, cls = change(lt["value"], lt["prev"], s.unit)
+        v = lt["value"]
+        big = f"{v / 1e6:.2f} M" if abs(v) >= 1e6 else value_html(v, s.unit) if (s.unit or "").strip() == "%" else fmt(v)
+        note = f'<span class="{cls}">{e(ch)}</span> on {e(plabel(lt["prev_period"]))}' if ch else e(s.unit or "")
+        tiles.append(f'<a class="tile" href="/series/{sid}/" style="text-decoration:none"><div class="lab">{e(label)}, '
+                     f'{e(plabel(lt["period"]))}</div><b>{big}</b><small>{note}</small></a>')
+    cards = "".join(f'<a class="tcard" href="/theme/{e(t["code"])}/"><h3>{e(t["name"])}</h3><p>{e(THEME_ABOUT.get(t["code"], ""))}</p>'
+                    f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>' for t in themes)
+    feats = "".join(f'<div class="panel"><h3><a href="/series/{sid}/">{e(title)}</a></h3><p class="lede2" style="font-size:14px">{e(text)}</p>'
+                    f'<div class="viz small" data-src="/series/{sid}/view.json" data-compact="1" role="img" aria-label="{e(title)}"></div></div>'
+                    for sid, title, text, _ in FEATURED if sid in by_id)
+    recent = sorted((s for s in series if s.status == "active" and s.latest and s.default["f"] in ("M", "Q")),
+                    key=lambda s: (s.latest["period"][:7], s.series_id), reverse=True)[:8]
+    chips = "".join(f'<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" '
+                    f'href="/search/?q={q}">{q.title()}</a>' for q in ("fish", "inflation", "tourists", "electricity", "population"))
+    body = f"""<header class="band hero" id="top"><div class="wrap">
+<h1>Maldives in numbers, made simple</h1>
+<p class="lede">{len(series)} statistical series from public sources, in one place: tourism, prices, population, the economy and more. Every figure is sourced and can be downloaded.</p>
+<form class="search" action="/search/" role="search"><label class="sr" for="q">Search series</label>
+<input id="q" name="q" type="search" placeholder="Search: fish, inflation, tourists, GDP, electricity…" autocomplete="off"><button type="submit" style="border-radius:10px;background:var(--ink);color:var(--bg);border-color:var(--ink)">Search</button></form>
+<div class="chips">{chips}</div>
+<div class="tiles">{''.join(tiles)}</div>
+</div></header>
+<section class="band" id="themes"><div class="wrap">
+<h2>Browse by theme</h2>
+<p class="lede2">{len(themes)} themes, following the national Statistical Yearbook.</p>
+<div class="themes">{cards}</div>
+</div></section>
+<section class="band alt"><div class="wrap">
+<h2>In charts</h2>
+<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{feats}</div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Latest monthly and quarterly figures</h2>
+<div class="slist">{''.join(series_card(s) for s in recent)}</div>
+</div></section>"""
+    return page("statistics.mv – Maldives in numbers", body,
+                "Maldives statistics from public sources in one place: charts, tables and downloads.", "/", built,
+                scripts=["/assets/series.js"])
+
+
+def search_index(series):
+    out = []
+    for s in sorted(series, key=lambda s: s.series_id):
+        lt = s.latest
+        places = sorted({s.place_label(o[2]) for o in s.obs} - {""})
+        mem = sorted({s.members[m]["name"] for o in s.obs for m in (o[3], o[4]) if m})
+        out.append({"i": s.series_id, "n": s.name, "t": s.theme["name"], "c": s.category, "u": s.unit or "",
+                    "f": FREQ_NAME.get(s.default["f"], ""), "r": f"{plabel(s.first_period)}–{plabel(s.last_period)}",
+                    "v": f"{fmt(lt['value'])} {s.unit or ''} ({plabel(lt['period'])})" if lt else "",
+                    "k": " ".join([s.full_name or "", s.description or "", " ".join(places[:40]),
+                                   " ".join(mem[:200])])[:4000]})
+    return out
+
+
+def build(db_path, out, data):
+    themes, cats, series_map = load(db_path)
+    built = date.today().isoformat()
+    series = [s for s in series_map.values() if s.obs]
+    by_id = {s.series_id: s for s in series}
+    for s in series:
+        write(out, f"series/{s.series_id}/index.html", series_page(s, data, built))
+        write(out, f"series/{s.series_id}/data.json", json.dumps(data_json(s), ensure_ascii=False, separators=(",", ":")))
+    for sid, _, _, since in FEATURED:                 # home page charts: the default view only (a few KB)
+        if sid in by_id:
+            write(out, f"series/{sid}/view.json", json.dumps(data_json(by_id[sid], default_only=True, since=since),
+                                                             ensure_ascii=False, separators=(",", ":")))
+    for th in themes:
+        write(out, f"theme/{th['code']}/index.html", theme_page(th, series, cats, built))
+    write(out, "index.html", home_page(themes, series, by_id, built))
+    write(out, "search.json", json.dumps(search_index(series), ensure_ascii=False, separators=(",", ":")))
+    write(out, "search/index.html", page("Search – statistics.mv", """<section class="band"><div class="wrap">
+<h1>Search</h1>
+<form class="bigsearch" role="search" id="sform"><label class="sr" for="sq">Search series</label>
+<input id="sq" name="q" type="search" placeholder="e.g. inflation, tourist arrivals, NAC.25.004"><button type="submit">Search</button></form>
+<p class="lede2" id="scount" role="status"></p>
+<div class="results" id="results"></div>
+<noscript><p>Search needs JavaScript. Browse the <a href="/#themes">themes</a> instead.</p></noscript>
+</div></section>""", "Search Maldives statistics by name, topic or series ID.", "/search/", built, scripts=["/assets/search.js"]))
+    for name, title in (("about", "About statistics.mv"), ("privacy", "Privacy policy")):
+        text = (ROOT / "site" / f"{name}.html").read_text(encoding="utf-8")
+        write(out, f"{name}/index.html", page(f"{title} – statistics.mv",
+                                              f'<section class="band"><div class="wrap doc">{text}</div></section>',
+                                              title, f"/{name}/", built))
+    write(out, "404.html", page("Page not found – statistics.mv", """<section class="band"><div class="wrap doc">
+<h1>Page not found</h1><p class="lead">This page doesn't exist. Series IDs never change, so try
+<a href="/search/">search</a> or the <a href="/#themes">themes</a>.</p></div></section>""", "Page not found",
+                                "/404.html", built))
+    urls = ["/", "/search/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
+           [f"/series/{s.series_id}/" for s in sorted(series, key=lambda s: s.series_id)]
+    write(out, "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + "".join(f"<url><loc>{SITE_URL}{u}</loc><lastmod>{built}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    write(out, "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    return {"series pages": len(series), "theme pages": len(themes), "series without values": len(series_map) - len(series)}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--db", type=Path, default=ROOT / "dist" / "db" / "statistics.db")
+    ap.add_argument("--out", type=Path, default=ROOT / "dist")
+    ap.add_argument("--data", type=Path, default=ROOT / "public" / "data")
+    a = ap.parse_args()
+    print("pages:", json.dumps(build(a.db, a.out, a.data)))
+
+
+if __name__ == "__main__":
+    main()

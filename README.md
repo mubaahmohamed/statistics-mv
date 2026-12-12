@@ -272,6 +272,20 @@ Example queries:
 Build it yourself: `python3 scripts/build_db.py` → `public/db/statistics.db` (open it with
 "DB Browser for SQLite").
 
+### Website pages
+
+The pages are built from the database on every deploy (`scripts/build_pages.py`, run by `scripts/build_site.py`),
+so they are never out of date and nothing is typed in by hand:
+
+- `/`: headline figures (`HEADLINES` in the script), the 21 themes, two charts (`FEATURED`), the latest figures.
+- `/theme/<CODE>/`: every series of a theme by category, with its latest value and a sparkline.
+- `/series/<ID>/`: one series: latest value, chart with frequency, place and breakdown menus and up to five lines to
+  compare, the values table, sources (with the MMA terms link where MMA data is used), CSV download.
+- `/search/`: search by name, topic or ID. Also `/about/`, `/privacy/` (text in `site/`), `/sitemap.xml`, `/404.html`.
+
+Look and behaviour: `public/assets/site.css`, `series.js` (charts), `search.js`. To try it locally:
+`python3 scripts/build_site.py`, then `python3 -m http.server -d dist` and open http://localhost:8000.
+
 ### Cloudflare Pages settings
 
 - Build command: `python3 scripts/build_site.py`

@@ -3,7 +3,9 @@
 Assemble the deployable website in dist/ (Cloudflare Pages build command: python3 scripts/build_site.py,
 output directory: dist).
 
-    dist/index.html, dist/... every file in public/ except the raw data folders
+    dist/assets/...           every file in public/ except the raw data folders (site.css, series.js, search.js)
+    dist/index.html, dist/theme/<CODE>/, dist/series/<ID>/ (+ data.json), dist/search/, dist/about/, dist/privacy/,
+    dist/404.html, dist/sitemap.xml: the pages, built from the database (scripts/build_pages.py)
     dist/warehouse/           the data warehouse downloads: Parquet, CSV, manifest and their page (needs duckdb)
     dist/db/                  the database: chunks for the browser, tree.json, config.json,
                               statistics.db.gz (download, left out once it passes 24 MiB). The uncompressed .db is left out
@@ -23,6 +25,9 @@ if dist.exists():
 shutil.copytree(root / "public", dist, ignore=shutil.ignore_patterns("data", "db", "*.tmp"))
 subprocess.run([sys.executable, str(root / "scripts" / "build_db.py"), "--data", str(root / "public" / "data"),
                 "--out", str(dist / "db")], check=True)
+# the pages: home, themes, one per series, search (scripts/build_pages.py), from the database just built
+subprocess.run([sys.executable, str(root / "scripts" / "build_pages.py"), "--db", str(dist / "db" / "statistics.db"),
+                "--out", str(dist), "--data", str(root / "public" / "data")], check=True)
 (dist / "db" / "statistics.db").unlink()
 gz = dist / "db" / "statistics.db.gz"
 if gz.exists() and gz.stat().st_size > 24 * 1024 * 1024:     # the site reads the 10 MB chunks; the download is optional
