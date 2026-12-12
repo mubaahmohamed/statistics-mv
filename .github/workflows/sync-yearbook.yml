@@ -53,4 +53,5 @@ jobs:
       - name: Commit changed data
         if: always() && (steps.harvest.outputs.changed == 'true' || steps.portal.outputs.changed == 'true')
         # Saves the data, the IDs of any new series and the revision history in one push (see the script)
-        run: scripts/save_data.sh "Data: MBS Yearbook and Data Portal series updated" public/data/mbs public/data/portal debug
+        run: |
+          scripts/save_data.sh "Data: MBS Yearbook and Data Portal series updated" public/data/mbs public/data/portal debug

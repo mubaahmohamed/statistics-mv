@@ -33,4 +33,5 @@ jobs:
       # Saves the data, the IDs of any new series and the revision history in one push (see the script)
       - name: Commit changed data
         if: steps.sync.outputs.changed == 'true'
-        run: scripts/save_data.sh "Data: ${{ steps.sync.outputs.count }} series updated from MMA" public/data
+        run: |
+          scripts/save_data.sh "Data: ${{ steps.sync.outputs.count }} series updated from MMA" public/data
