@@ -502,14 +502,15 @@ def series_page(s, data, built, side=""):
 
 
 def series_nav(cur, themes, series, cats):
-    """the left-hand list on a series page: every theme; the current one opened to its categories and series, with
-    the series being shown marked. Other themes link to their theme pages."""
+    """the left-hand tree on a series page, by sector as in the uploaded design: every theme opens to its categories
+    and each category to its series (native <details>, so it needs no script). The current theme and category start
+    open, with the series being shown marked."""
     ON, CUR = " on", ' aria-current="page"'
+    tw = '<span class="tw" aria-hidden="true">›</span>'
     rows = []
     for th in themes:
         mine = [s for s in series if s.theme_id == th["id"]]
-        if th["id"] != cur.theme_id:
-            rows.append(f'<a class="sn-t" href="/theme/{e(th["code"])}/"><span>{e(th["name"])}</span><span class="n">{len(mine)}</span></a>')
+        if not mine:
             continue
         by_cat = defaultdict(list)
         for s in mine:
@@ -518,12 +519,16 @@ def series_nav(cur, themes, series, cats):
         for cid in sorted(by_cat, key=lambda c: cats.get(c, {}).get("code") or ""):
             items = "".join(
                 f'<a class="sn-s{ON if s is cur else ""}" href="/series/{e(s.series_id)}/"{CUR if s is cur else ""}>'
-                f'{e(s.name)}</a>'
-                for s in sorted(by_cat[cid], key=lambda s: s.series_id))
-            groups.append(f'<div class="sn-c">{e(cats.get(cid, {}).get("name", "Other"))}</div>{items}')
-        rows.append(f'<div class="sn-open"><a class="sn-t cur" href="/theme/{e(th["code"])}/"><span>{e(th["name"])}</span>'
-                    f'<span class="n">{len(mine)}</span></a>{"".join(groups)}</div>')
-    return f'<aside class="snav" aria-label="Series by theme"><div class="sn-h">Themes and series</div>{"".join(rows)}</aside>'
+                f'{e(s.name)}</a>' for s in sorted(by_cat[cid], key=lambda s: s.series_id))
+            here = cid == cur.category_id and th["id"] == cur.theme_id
+            groups.append(f'<details class="sn-c"{" open" if here else ""}><summary>{tw}<span class="nm">'
+                          f'{e(cats.get(cid, {}).get("name", "Other"))}</span><span class="n">{len(by_cat[cid])}</span>'
+                          f'</summary>{items}</details>')
+        here = th["id"] == cur.theme_id
+        rows.append(f'<details class="sn-t{" cur" if here else ""}"{" open" if here else ""}><summary>{tw}<span class="nm">'
+                    f'{e(th["name"])}</span><span class="n">{len(mine)}</span></summary>'
+                    f'<div class="sub">{"".join(groups)}</div></details>')
+    return f'<aside class="snav" aria-label="Series by sector"><div class="sn-h">Sectors</div>{"".join(rows)}</aside>'
 
 
 def theme_page(th, series, cats, built):
