@@ -1,11 +1,13 @@
 # After each data sync: gives every new category and series a permanent ID (e.g. GEO.01 and GEO.01.003) and saves it in
 # public/data/ids.json (source series with no ID there get one in public/data/ids_source.json, e.g. SRC.MMA.00001; IDs
 # already given out never change and are never reused), and records revised values in public/data/history/.
+# The syncs and the importer now do this themselves, in the same push as their data (scripts/save_data.sh); this
+# workflow runs after them only as a safety net.
 name: Assign series IDs
 
 on:
   workflow_run:
-    workflows: ["Sync MMA data", "Sync MBS Yearbook"]
+    workflows: ["Sync MMA data", "Sync MBS Yearbook", "Import data"]
     types: [completed]
   workflow_dispatch:
 
@@ -30,29 +32,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Assign IDs to new series
-        run: python3 scripts/build_db.py --out /tmp/db --assign-ids
-
-      - name: Assign IDs to new source series (warehouse)
-        run: |
-          pip install duckdb
-          python3 scripts/warehouse/build.py --rebuild --assign-ids
-
-      # Revision history: values that are new, changed or gone since the last run (public/data/history/)
-      - name: Record revisions (warehouse history)
-        run: python3 scripts/warehouse/history.py
-
-      - name: Save the register and the history
-        run: |
-          if git diff --quiet -- public/data/ids.json && [ -z "$(git status --porcelain -- public/data/ids_source.json public/data/history)" ]; then
-            echo "No new series and no revisions"; exit 0
-          fi
-          git config user.name  "statistics-mv-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add public/data/ids.json public/data/ids_source.json public/data/history
-          git commit -m "IDs and revision history updated"
-          for i in 1 2 3 4 5; do
-            git pull --rebase --autostash origin main && git push && exit 0
-            echo "Push rejected, retrying in $((i*10))s"; sleep $((i*10))
-          done
-          exit 1
+      # Normally a no-op: the syncs and the importer already save IDs and history with their data
+      # (scripts/save_data.sh). This is the safety net when that step failed, and the "Run workflow" button.
+      - name: Assign IDs and record revisions
+        run: scripts/save_data.sh --ids-only

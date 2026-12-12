@@ -30,16 +30,7 @@ jobs:
           MMA_API_TOKEN: ${{ secrets.MMA_API_TOKEN }}   # stored encrypted in repo Settings → Secrets
         run: python3 scripts/mma_sync.py
 
+      # Saves the data, the IDs of any new series and the revision history in one push (see the script)
       - name: Commit changed data
         if: steps.sync.outputs.changed == 'true'
-        run: |
-          git config user.name  "statistics-mv-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add public/data
-          git commit -m "Data: ${{ steps.sync.outputs.count }} series updated from MMA"
-          # Another workflow (or you) may have saved changes while this one ran: replay ours on top and retry.
-          for i in 1 2 3 4 5; do
-            git pull --rebase --autostash origin main && git push && exit 0
-            echo "Push rejected, retrying in $((i*10))s"; sleep $((i*10))
-          done
-          exit 1
+        run: scripts/save_data.sh "Data: ${{ steps.sync.outputs.count }} series updated from MMA" public/data

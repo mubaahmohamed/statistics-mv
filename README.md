@@ -9,6 +9,9 @@ Maldives statistics, made simple. Data refresh automatically from the MMA Statis
    copies already in `public/data/`.
 3. Only if something changed (a new month, or a revised value) does it save the new files, add a
    line to `public/data/updates.json`, and commit.
+   The same push gives any new series its permanent ID and records revised values in the revision
+   history (`scripts/save_data.sh`, also used by the Yearbook sync and the importer), so the site build
+   never meets a series without an ID.
 4. That commit triggers your host (Cloudflare Pages or Netlify) to redeploy the site, usually in
    under a minute.
 
