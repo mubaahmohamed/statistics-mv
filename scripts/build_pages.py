@@ -311,6 +311,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{{if(localStorage.getItem('mode')==='night')document.documentElement.dataset.mode='night'}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -324,7 +325,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
-<div class="links"><a href="/#themes">Themes</a><a href="/warehouse/">Downloads</a><a href="/about/">About</a></div>
+<div class="links"><a href="/#themes">Themes</a><a href="/warehouse/">Downloads</a><a href="/about/">About</a><button type="button" class="mode" id="mode" aria-label="Switch to night mode">☾ Night</button></div>
 <form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
 <input id="hq" name="q" type="search" placeholder="Search series…"><button type="submit">Search</button></form></div></nav>
 <main>
@@ -336,6 +337,10 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 <p class="proto">Pages built {e(built)}.</p>
 </div></footer>
 <div class="tip" id="tip" role="status"></div>
+<script>(()=>{{const r=document.documentElement,b=document.getElementById('mode');
+const set=(x,save)=>{{if(x==='night')r.dataset.mode='night';else delete r.dataset.mode;b.textContent=x==='night'?'☀ Day':'☾ Night';
+b.setAttribute('aria-label',x==='night'?'Switch to day mode':'Switch to night mode');if(save)try{{localStorage.setItem('mode',x)}}catch(e){{}}}};
+set(r.dataset.mode==='night'?'night':'day');b.addEventListener('click',()=>set(r.dataset.mode==='night'?'day':'night',true))}})()</script>
 </body>
 </html>
 """

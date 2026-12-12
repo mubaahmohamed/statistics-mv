@@ -135,3 +135,70 @@ code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--sand);padd
 .flinks{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 18px;font-size:15px}.flinks a{color:inherit}
 .empty{padding:60px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
 @media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Clean theme below the hero (from the uploaded statistics.mv design): white page, ink text,
+   one teal accent, hairline rules. Nav and hero keep the lagoon look; Day unless the reader picks Night. ===== */
+.band:not(.hero),footer{--bg:light-dark(#ffffff,#121314);--card:var(--bg);--ink:light-dark(#1a1a1a,#e8e8e8);--mute:light-dark(#767676,#8d9295);
+ --line:light-dark(#ececec,#26292b);--sand:light-dark(#f6f8f8,#1a1d1f);--acc:light-dark(#0d6b6f,#6cc4c1);--accsoft:light-dark(#eef6f6,#1a2223);
+ --s1soft:light-dark(#b9d3d4,#2c4d4e);background:var(--bg);color:var(--ink)}
+.tip{--acc:light-dark(#0d6b6f,#6cc4c1)}
+nav,.hero{color-scheme:dark}
+nav{color:var(--ink);background:var(--bg)}
+.band:not(.hero),footer,.tip{color-scheme:light}
+:root[data-mode=night] .band:not(.hero),:root[data-mode=night] footer,:root[data-mode=night] .tip{color-scheme:dark}
+body{background:light-dark(#fff,#121314);color-scheme:light}:root[data-mode=night] body{color-scheme:dark}
+.mode{display:inline-flex;align-items:center;gap:6px;min-height:36px!important;padding:4px 12px!important;border-radius:999px;border:1px solid var(--line)!important;font-size:14px!important;color:var(--ink);background:transparent;margin-left:6px;align-self:center}
+.mode:hover{background:var(--sand)}
+.band.alt{background:var(--bg)}
+.band:not(.hero){border-top:1px solid var(--line);padding-top:56px;padding-bottom:56px}
+main>.band:first-child:not(.hero){border-top:0;padding-top:40px}
+.band:not(.hero) h1{font:600 clamp(28px,3.6vw,40px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.band:not(.hero) h2{font:600 26px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.band:not(.hero) h3{font-family:Inter,system-ui,sans-serif;font-weight:600}
+.band:not(.hero) .cat h2{font-size:21px}
+.crumbs{font-size:13px}.crumbs a{color:var(--acc);text-decoration:none}.crumbs a:hover{text-decoration:underline}
+/* buttons: quiet */
+:where(.band:not(.hero)) button,:where(.band:not(.hero)) .chip{border-color:var(--line);color:var(--ink);background:transparent;border-radius:8px}
+:where(.band:not(.hero)) button:hover{border-color:var(--mute)}
+.tools button{border-radius:8px;font-size:13.5px;min-height:36px;padding:4px 14px}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bigsearch button{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important;border-radius:10px!important}
+/* cards: hairline, no shadow, no tinted fill */
+.panel{border:0;border-radius:0;padding:0;background:transparent}
+.tcard,.scard2,.results a{background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.tcard:hover,.scard2:hover,.results a:hover{border-color:var(--acc)}
+.tcard:hover h3,.scard2:hover h3,.results a:hover b{color:var(--acc)}
+.tcard .n{background:var(--accsoft);color:var(--acc)}
+.scard2 .v,.kpis b{font-family:Inter,system-ui,sans-serif;font-weight:600}
+.kpis>div{border:0;border-top:2px solid var(--ink);border-radius:0;padding:12px 0 0;background:transparent}
+.spark{stroke:var(--acc)}
+.tag{background:var(--sand);color:var(--mute);border:0;border-radius:6px;padding:1px 6px}
+.results mark{background:var(--accsoft);color:var(--acc);font-weight:600}
+.facts div{border:0;border-top:2px solid var(--ink);border-radius:0;padding:12px 0 0;background:transparent}
+.facts b{font:600 22px Inter,system-ui,sans-serif}
+.doc h3{font-size:17px}.doc a{color:var(--acc)}
+dl.meta a{color:var(--acc)}
+.bar .t,.nrow .t{background:var(--sand)}.bar .t i{background:var(--acc)}
+.empty{border-color:var(--line)}
+footer{border-top:1px solid var(--line)}footer .proto{opacity:1!important;color:var(--mute)}
+/* data table */
+.vtable{border:1px solid var(--line);border-radius:10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+.vtable:hover{scrollbar-color:var(--mute) transparent}
+.vtable table{font-size:13.5px}.vtable th,.vtable td{padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+.vtable thead th,.vtable th{font-size:12px;font-weight:600;color:var(--mute);z-index:2}
+.vtable tbody tr:hover td{background:var(--accsoft)}
+/* labels: small caps-style; dropdowns: soft rounded field with a chevron, clear hover and focus */
+.viz-ctl label{font-size:12px!important;font-weight:600!important;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)!important;gap:6px}
+.band:not(.hero) select{-webkit-appearance:none;appearance:none;font:500 14.5px Inter,system-ui,sans-serif!important;color:var(--ink)!important;
+ background-color:var(--bg)!important;border:1px solid var(--line)!important;border-radius:10px!important;min-height:42px;padding:8px 38px 8px 14px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238d9295' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 8px!important;
+ box-shadow:0 1px 2px light-dark(rgba(16,24,40,.05),rgba(0,0,0,.3));cursor:pointer;transition:border-color .15s,box-shadow .15s;text-overflow:ellipsis;text-transform:none;letter-spacing:0}
+.band:not(.hero) select:hover{border-color:light-dark(#c9d3d6,#3a4246)!important}
+.band:not(.hero) select:focus,.band:not(.hero) select:focus-visible{outline:none!important;border-color:var(--acc)!important;box-shadow:0 0 0 3px light-dark(rgba(13,107,111,.15),rgba(108,196,193,.22))!important}
+.band:not(.hero) select:disabled{opacity:.5;cursor:not-allowed}
+.band:not(.hero) select option,.band:not(.hero) select optgroup{background:var(--bg);color:var(--ink)}
+.bigsearch input{border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.bigsearch input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px light-dark(rgba(13,107,111,.15),rgba(108,196,193,.22))}
+.lines span{border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){.band:not(.hero) select{transition:none}}
