@@ -165,6 +165,9 @@ def stage(data, out):
                 if source in CODE_PREFIX:
                     overlay.patch(f"{CODE_PREFIX[source]}{d['id']}", d)
                 s = parse(d)
+                for k in ("title", "label", "path"):     # "Tourist bednights ", "Imports by  public sector"
+                    if isinstance(s.get(k), str):
+                        s[k] = re.sub(r"\s+", " ", s[k]).strip()
             except (ValueError, KeyError, TypeError) as e:
                 r["bad_files"].append(f"{f.name}: {e}")
                 continue
@@ -195,6 +198,9 @@ def stage(data, out):
                     w["rev"].writerow([s["source_code"], period, repr(value), edition])
                     r["revisions"] += 1
             order = sorted(seen, key=lambda p: (period_row(p)[5] or p, p))
+            freqs = Counter(period_row(p)[0] for p in seen)
+            if source == "mbs_yearbook" and freqs.get("M", 0) > freqs.get(s["frequency"], 0):
+                s["frequency"] = "M"                  # an "annual" table of monthly rows with a few year totals
             # methods come from the unit as published only; a unit read from a Yearbook title is not evidence enough
             method, rule = classify(s["source_code"], s["label"], s["title"], s["path"], s["unit"], overrides)
             if s["unit"]:

@@ -182,13 +182,14 @@ def load(db_path):
 
 def choose_default(s):
     """the view a series opens with, at the series' main frequency: of the views whose figures reach the newest year,
-    the whole country (else no place), the total of each breakdown, then the one with the most values."""
+    the whole country (else no place), the total of each breakdown, then the largest (e.g. the main airport when
+    there is no all-airports figure), then the one with the most values."""
     if not s.obs:
         s.default = {"f": s.frequency, "a": (0, 0), "m1": 0, "m2": 0}
         return
     fcount = Counter(o[1] for o in s.obs)
     f = s.frequency if s.frequency in fcount else fcount.most_common(1)[0][0]
-    newest, count = {}, Counter()
+    newest, count, size = {}, Counter(), {}
     for p, pf, a, m1, m2, v, fl in s.obs:
         if pf == f:
             k = (a, m1, m2)
@@ -196,9 +197,15 @@ def choose_default(s):
             if v is not None and not fl:
                 newest[k] = max(newest.get(k, ""), p[:4])
     top = max(newest.values(), default="")
+    # for counts and quantities (not rates, prices, indices, money or weather), with no total, the largest item
+    additive = not re.search(r"%|index|per |rate|ratio|mvr|usd|us\$|rufiyaa|million|°c|millimetres|hours|number$",
+                             (s.unit or "").lower())
+    for p, pf, a, m1, m2, v, fl in s.obs:
+        if additive and pf == f and v is not None and not fl and p[:4] == top:
+            size[(a, m1, m2)] = max(size.get((a, m1, m2), 0), abs(v))
     total = lambda m: m == 0 or bool(s.members.get(m, {}).get("is_total"))
     a, m1, m2 = min(count, key=lambda k: (newest.get(k, "") != top, s.place_label(k[0]) != "Republic", k[0] != (0, 0),
-                                          not total(k[1]), not total(k[2]), -count[k],
+                                          not total(k[1]), not total(k[2]), -size.get(k, 0), -count[k],
                                           s.order.get(k[1], (999, 0))[0], s.order.get(k[2], (999, 0))[0]))
     s.default = {"f": f, "a": a, "m1": m1, "m2": m2}
 

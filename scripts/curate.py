@@ -822,6 +822,7 @@ EMP_SERIES = {
 def title_name(t):
     """'CIVIL SERVICE 9-1' -> 'Civil Service 9-1'; keeps names already in mixed case"""
     t = re.sub(r"\s+", " ", (t or "").strip()).strip(" ›")
+    t = re.sub(r"(?i)^toal$", "Total", t)            # a typo in the traffic fines table
     if t.isupper():
         t = " ".join(w if re.match(r"^[\dA-Z]{1,3}$", w) and not w.isalpha() else w.capitalize() for w in t.split())
     return t[:1].upper() + t[1:]
@@ -2087,7 +2088,49 @@ PAX_MOVE = {"arrival": "arrivals", "departure": "departures", "direct transit": 
             "inward": "inward", "outward": "outward", "out": "departures"}
 
 
+AIRPORT_TABLE = re.compile(r"(aircraft|passenger|cargo|mail) (movements?|handled) at (gan|ibrahim nasir|velana) "
+                           r"international airports? by month")
+
+
+def unswap_airports(docs, report):
+    """Some Yearbook editions (2009, 2012, 2019, 2021) hold the Gan and Velana (Ibrahim Nasir) monthly tables under
+    each other's table numbers, so the Gan series gets Velana's millions of kilos and passengers for those years.
+    Velana handles far more than Gan in every measure, so an edition whose Gan values are on average ten times Gan's
+    usual size, and larger than that edition's Velana values, is swapped back."""
+    totals, counts = defaultdict(float), defaultdict(int)
+    for d in docs:
+        m = AIRPORT_TABLE.search(re.sub(r"\s+", " ", (d.get("title") or "")).lower())
+        if m:
+            gan = m.group(3) == "gan"
+            for p in d.get("data", []):
+                totals[(m.group(1), gan, p.get("edition"))] += abs(p.get("value") or 0)
+                counts[(m.group(1), gan, p.get("edition"))] += 1
+    avg = {k: totals[k] / counts[k] for k in totals}
+    usual = {}
+    for what in {k[0] for k in avg}:
+        sizes = sorted(v for k, v in avg.items() if k[0] == what and k[1])
+        usual[what] = sizes[len(sizes) // 2] if sizes else 0
+    swapped = {(what, ed) for (what, gan, ed), v in avg.items()
+               if gan and v > 10 * usual[what] and v > avg.get((what, False, ed), 0)}
+    out = []
+    for d in docs:
+        title = re.sub(r"\s+", " ", (d.get("title") or ""))
+        m = AIRPORT_TABLE.search(title.lower())
+        if not m or not any((m.group(1), p.get("edition")) in swapped for p in d.get("data", [])):
+            out.append(d)
+            continue
+        keep = [p for p in d["data"] if (m.group(1), p.get("edition")) not in swapped]
+        move = [p for p in d["data"] if (m.group(1), p.get("edition")) in swapped]
+        other = "Ibrahim Nasir" if m.group(3) == "gan" else "Gan"
+        out.append(dict(d, data=keep))
+        out.append(dict(d, data=move, title=re.sub(r"(?i)\b(gan|ibrahim nasir|velana) international", other +
+                                                   " International", title)))
+        report["fixed"]["airport table values moved between Gan and Velana (tables swapped in some editions)"] += len(move)
+    return out
+
+
 def transport(docs, put0, report):
+    docs = unswap_airports(docs, report)
     def put(key, d, kind, place, item, item2=None, k=1):
         put0(key, dict(d, data=[dict(p, value=p["value"] * k) for p in d.get("data", []) if p.get("value") is not None]),
              kind, place, item, item2)
@@ -2215,13 +2258,16 @@ def transport(docs, put0, report):
                 put("rebroadcasters", d, "A", p0, None)
         else:
             report["skipped"]["other tables (airline detail, vessel hull types, older telecom tables)"] += 1
-    # call minutes: some editions publish thousands of minutes; those values are far below the item's largest
-    top = defaultdict(float)
+    # call minutes: the tables give thousands of minutes up to 2014 and minutes from 2015, in the same column. Each
+    # row's values jump by several hundred times where the unit changes; the years before that jump are in thousands.
     for d, it in calls:
-        top[it] = max([top[it]] + [p["value"] for p in d["data"] if p.get("value") is not None])
-    for d, it in calls:
-        put0("calls", dict(d, data=[dict(p, value=p["value"] * (1000 if p["value"] < top[it] / 300 else 1))
-                                    for p in d["data"] if p.get("value") is not None]), "A", ("MV", None), it)
+        pts = sorted((p for p in d["data"] if p.get("value") is not None), key=lambda p: str(p["period"]))
+        cut = None
+        for a, b in zip(pts, pts[1:]):
+            if a["value"] > 0 and b["value"] / a["value"] > 100 and (cut is None or b["value"] / a["value"] > cut[1]):
+                cut = (b["period"], b["value"] / a["value"])
+        put0("calls", dict(d, data=[dict(p, value=p["value"] * (1000 if cut and str(p["period"]) < str(cut[0]) else 1))
+                                    for p in pts]), "A", ("MV", None), it)
     # month labels lost: keep the row that is the sum of the other twelve (the year total)
     for (key, title, airport, item2), g in lost.items():
         tot = None
@@ -3200,7 +3246,7 @@ def curate(theme, docs):
     Each series' obs are (period, atoll code, island, breakdown item, second breakdown item, value, edition)."""
     cands = defaultdict(list)       # (key, atoll, island, item, item2, period) -> [(edition, archive?, value)]
     sources = defaultdict(lambda: defaultdict(int))
-    report = {"raw_series": len(docs), "used": 0, "skipped": defaultdict(int), "conflicts": 0, "conflict_examples": []}
+    report = {"raw_series": len(docs), "used": 0, "skipped": defaultdict(int), "fixed": defaultdict(int), "conflicts": 0, "conflict_examples": []}
 
     first_seen = defaultdict(dict)                    # (key, dim) -> item -> position it first appeared
     lineage = defaultdict(set)                        # key -> source codes of the raw series it is built from
@@ -3267,6 +3313,26 @@ def curate(theme, docs):
         if zero:
             report["zero_years_dropped"] += sorted(f"{s['name']} {a or ''} {p}" for a, i, p in zero)
             s["obs"] = [o for o in s["obs"] if (o[1], o[2], o[0]) not in zero]
+    # any series: a year in which every value is 0, while other years have figures, is an empty column read as
+    # zeros when it is much thinner than the series' usual year (a lone 0 left over), or when it is wide (5 or more
+    # values) and comes after the last year with figures (the newest column not filled in yet). A wide zero year
+    # between years with figures (Filaria cases 2003) may be true and is kept.
+    report["empty_years_dropped"] = []
+    for s in out:
+        per = defaultdict(list)
+        for o in s["obs"]:
+            if len(o[0]) == 4:
+                per[o[0]].append(o[5])
+        sizes = sorted(len(v) for v in per.values() if any(x != 0 for x in v))
+        if not sizes:
+            continue
+        usual = sizes[len(sizes) // 2]
+        last = max(p for p, v in per.items() if any(x != 0 for x in v))
+        empty = {p for p, v in per.items() if all(x == 0 for x in v) and (len(v) * 2 < usual or
+                                                                         (len(v) >= 5 and p > last))}
+        if empty:
+            report["empty_years_dropped"] += sorted(f"{s['name']} {p} ({len(per[p])} zeros)" for p in empty)
+            s["obs"] = [o for o in s["obs"] if o[0] not in empty]
     # tables known to copy one year's figure into other years: the same count (100 or more) in three or more
     # years of one row is a copy, not data
     report["repeats_dropped"] = []
@@ -3330,5 +3396,6 @@ def curate(theme, docs):
                     report["unusual_years"].append(f"{s['name']}, {' '.join(x for x in k if x)} {per}: {v:.1f} "
                                                    f"(usually about {med:.1f})")
     report["skipped"] = dict(report["skipped"])
+    report["fixed"] = dict(report["fixed"])
     report["series"] = {s["name"]: len(s["obs"]) for s in out}
     return out, report
