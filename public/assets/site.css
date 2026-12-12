@@ -230,3 +230,37 @@ footer{border-top:1px solid var(--line)}footer .proto{opacity:1!important;color:
 @media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr);gap:28px}
  .snav{position:static;order:2;max-height:none;border-right:0;border-top:1px solid var(--line);padding:20px 0 0}}
 .smain .kpis b{font-size:22px}
+/* browse panel (theme pages and home): cards with an area chart, or a table, as in the uploaded design */
+.bhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.bhead h2{margin-top:2px}.bhead .lede2{margin-top:6px}
+#bcrumb a{color:var(--acc)}#bcrumb{color:var(--acc);margin-bottom:4px}
+.btools{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.btools #bcsv{min-height:40px;padding:6px 16px;border-radius:10px;font-size:14px;border:1px solid var(--line)}
+.seg{display:inline-flex;gap:16px}.seg button{border:0!important;border-radius:0!important;background:transparent!important;padding:6px 0!important;min-height:36px;color:var(--mute)!important;border-bottom:2px solid transparent!important;font-size:15px}
+.seg button[aria-pressed=true]{color:var(--ink)!important;border-bottom-color:var(--ink)!important}
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:20px}
+.bcard{border:1px solid var(--line);border-radius:12px;padding:18px 18px 10px;display:flex;flex-direction:column;background:var(--bg)}
+.bcard[hidden],#btable tr[hidden]{display:none}
+.bc-c{font-size:12px;color:var(--mute);margin-bottom:2px}
+.bcard h3{font-size:16px;line-height:1.3;margin:0}.bcard h3 a{text-decoration:none}.bcard h3 a:hover{color:var(--acc);text-decoration:underline}
+.bc-v{margin-top:10px;line-height:1.2}.bc-v b{font:600 28px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.bc-v small{font-size:14px;color:var(--mute)}
+.bc-d{font-size:14px;color:var(--mute);margin-top:4px}.bc-d span{font-weight:500}
+.bc-f{margin-top:10px}.area{display:block;width:100%;height:auto}
+.area .af{fill:var(--acc);opacity:.13}.area .al{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.area .ad{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.bc-f .ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.bc-m{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:12px;padding-top:9px;font-size:13px;color:var(--mute)}
+.bc-m span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-m a{color:var(--acc);font-weight:600;text-decoration:none;white-space:nowrap}.bc-m a:hover{text-decoration:underline}
+.tag.p{background:light-dark(#fff6dc,#3a3010);color:light-dark(#7a5a00,#e8c66a)}
+#btable{margin-top:20px;max-height:none}#btable td.s{min-width:240px;max-width:380px}#btable td.s a{color:var(--ink);font-weight:500}
+#btable td.s small{display:block;color:var(--mute);font-size:12px}#btable td.u{color:var(--mute);font-size:12.5px}
+.sid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+#browse{margin-top:26px}
+@media(max-width:900px){#browse .snav{order:0;border-top:0;border-bottom:1px solid var(--line);padding:0 0 12px;max-height:340px;overflow:auto}}
+.bcards[hidden],#btable[hidden]{display:none}
+#btable td{white-space:nowrap}#btable td.s{white-space:normal}
+#browse{position:relative}
+.bhead h1{font-size:clamp(28px,3.6vw,40px)}
+main>.band:first-child .wrap>#browse{margin-top:14px}

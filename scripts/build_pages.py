@@ -501,11 +501,12 @@ def series_page(s, data, built, side=""):
                 f'<script type="application/ld+json">{ld_json}</script>', ["/assets/series.js"])
 
 
-def series_nav(cur, themes, series, cats):
+def series_nav(cur, themes, series, cats, theme_id=None):
     """the left-hand tree on a series page, by sector as in the uploaded design: every theme opens to its categories
     and each category to its series (native <details>, so it needs no script). The current theme and category start
     open, with the series being shown marked."""
     ON, CUR = " on", ' aria-current="page"'
+    open_theme = cur.theme_id if cur else theme_id
     tw = '<span class="tw" aria-hidden="true">›</span>'
     rows = []
     for th in themes:
@@ -520,36 +521,145 @@ def series_nav(cur, themes, series, cats):
             items = "".join(
                 f'<a class="sn-s{ON if s is cur else ""}" href="/series/{e(s.series_id)}/"{CUR if s is cur else ""}>'
                 f'{e(s.name)}</a>' for s in sorted(by_cat[cid], key=lambda s: s.series_id))
-            here = cid == cur.category_id and th["id"] == cur.theme_id
-            groups.append(f'<details class="sn-c"{" open" if here else ""}><summary>{tw}<span class="nm">'
+            here = cur is not None and cid == cur.category_id and th["id"] == cur.theme_id
+            groups.append(f'<details class="sn-c" data-cat="{cid}"{" open" if here else ""}><summary>{tw}<span class="nm">'
                           f'{e(cats.get(cid, {}).get("name", "Other"))}</span><span class="n">{len(by_cat[cid])}</span>'
                           f'</summary>{items}</details>')
-        here = th["id"] == cur.theme_id
-        rows.append(f'<details class="sn-t{" cur" if here else ""}"{" open" if here else ""}><summary>{tw}<span class="nm">'
+        here = th["id"] == open_theme
+        rows.append(f'<details class="sn-t{" cur" if here else ""}" data-href="/theme/{e(th["code"])}/"{" open" if here else ""}><summary>{tw}<span class="nm">'
                     f'{e(th["name"])}</span><span class="n">{len(mine)}</span></summary>'
                     f'<div class="sub">{"".join(groups)}</div></details>')
     return f'<aside class="snav" aria-label="Series by sector"><div class="sn-h">Sectors</div>{"".join(rows)}</aside>'
 
 
-def theme_page(th, series, cats, built):
+def short_period(code):
+    """'1988-01' -> "Jan '88", '2026-Q3' -> "Q3 '26", '2026' -> '2026' (the axis ends of a card chart)"""
+    m = re.fullmatch(r"(\d{4})-(\d{2})(?:-\d{2})?", code or "")
+    if m:
+        return f"{MONTHS[int(m.group(2)) - 1]} '{m.group(1)[2:]}"
+    m = re.fullmatch(r"(\d{4})-Q([1-4])", code or "")
+    return f"Q{m.group(2)} '{m.group(1)[2:]}" if m else (code or "")
+
+
+def area_chart(s, w=400, h=120):
+    """the card chart of the uploaded design: the default view as a teal line over a soft area, a dot on the newest
+    value, and the first and last period under it. At most 480 points (longer daily series are thinned)."""
+    rows = [r for r in s.slice() if not r[2] and r[1] is not None]
+    if len(rows) < 2:
+        return ""
+    if len(rows) > 480:
+        step = len(rows) / 480
+        rows = [rows[int(i * step)] for i in range(480)] + [rows[-1]]
+    vs = [r[1] for r in rows]
+    lo, hi = min(min(vs), 0), max(vs)
+    span = (hi - lo) or 1
+    xs = [i * (w - 8) / (len(vs) - 1) + 2 for i in range(len(vs))]
+    ys = [h - 2 - (v - lo) / span * (h - 10) for v in vs]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+    base = h - 2 - (0 - lo) / span * (h - 10)
+    return (f'<svg class="area" viewBox="0 0 {w} {h}" aria-hidden="true" focusable="false">'
+            f'<polygon class="af" points="{xs[0]:.1f},{base:.1f} {line} {xs[-1]:.1f},{base:.1f}"/>'
+            f'<polyline class="al" points="{line}"/><circle class="ad" cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="3.5"/></svg>'
+            f'<div class="ax"><span>{e(short_period(rows[0][0]))}</span><span>{e(short_period(rows[-1][0]))}</span></div>')
+
+
+def source_name(s):
+    if s.original_source:
+        return s.original_source
+    if any(c.startswith("mma-") for c in s.lineage):
+        return "Maldives Monetary Authority"
+    return "Maldives Bureau of Statistics"
+
+
+def browse_card(s, cats):
+    """a series card in the browse panel (as in the uploaded design): name, latest value with unit, place, breakdown
+    and period, the change on the period before, the area chart, the source and an Expand link to the series page."""
+    lt, d = s.latest, s.default
+    cat = cats.get(s.category_id, {}).get("name", "")
+    if lt:
+        val = fmt(lt["value"]) + ("%" if (s.unit or "").strip() == "%" else "")
+        unit = "" if (s.unit or "").strip() == "%" else (s.unit or "")
+        ch, cls = change(lt["value"], lt["prev"], s.unit)
+        place = s.place_label(d["a"])
+        bits = [x for x in (unit, "Maldives" if place in ("", "Republic") else place,
+                            s.members[d["m1"]]["name"] if d["m1"] else "", s.members[d["m2"]]["name"] if d["m2"] else "",
+                            plabel(lt["period"])) if x]
+        chg = (f'<div class="bc-d"><span class="{cls}">{e(ch)}</span> vs {e(plabel(lt["prev_period"]))}</div>'
+               if ch else '<div class="bc-d">&nbsp;</div>')
+    else:
+        val, bits, chg = "–", [], '<div class="bc-d">&nbsp;</div>'
+    tags = ("<span class='tag'>discontinued</span>" if s.status == "discontinued" else "") + \
+           ("<span class='tag p'>projections</span>" if s.has_projection else "")
+    return (f'<article class="bcard" data-cat="{s.category_id}"><div class="bc-c">{e(cat)}</div>'
+            f'<h3><a href="/series/{e(s.series_id)}/">{e(s.name)}</a>{tags}</h3>'
+            f'<div class="bc-v"><b>{val}</b> <small>{e(" · ".join(bits))}</small></div>{chg}'
+            f'<div class="bc-f">{area_chart(s)}</div>'
+            f'<div class="bc-m"><span title="{e(source_name(s))}">Source: {e(source_name(s))}</span>'
+            f'<a href="/series/{e(s.series_id)}/">Expand ›</a></div></article>')
+
+
+def browse_row(s, cats):
+    lt = s.latest
+    ch, cls = change(lt["value"], lt["prev"], s.unit) if lt else ("", "")
+    return (f'<tr data-cat="{s.category_id}"><td class="s"><a href="/series/{e(s.series_id)}/">{e(s.name)}</a>'
+            f'<small>{e(cats.get(s.category_id, {}).get("name", ""))} · <span class="sid">{e(s.series_id)}</span></small></td>'
+            f'<td class="n">{fmt(lt["value"]) if lt else "–"}</td><td class="u">{e(s.unit or "")}</td>'
+            f'<td>{e(plabel(lt["period"])) if lt else ""}</td><td class="n"><span class="{cls}">{e(ch)}</span></td>'
+            f'<td>{e(FREQ_NAME.get(s.default["f"], ""))}</td><td>{e(plabel(s.first_period))}–{e(plabel(s.last_period))}</td>'
+            f'<td>{e(source_name(s))}</td></tr>')
+
+
+BROWSE_JS = r"""<script>(()=>{const box=document.getElementById('browse');if(!box)return;
+const nav=box.querySelector('.snav'),cards=[...box.querySelectorAll('.bcard')],rows=[...box.querySelectorAll('#btable tbody tr')],
+crumb=document.getElementById('bcrumb'),cnt=document.getElementById('bcount'),title=document.getElementById('btitle'),base=title.textContent;
+const tot=cards.length;const ct=nav.querySelector('.sn-t.cur');if(ct&&nav.scrollHeight>nav.clientHeight)nav.scrollTop+=ct.getBoundingClientRect().top-nav.getBoundingClientRect().top-4;
+function show(cat,name){cards.forEach(c=>c.hidden=!!cat&&c.dataset.cat!==cat);rows.forEach(r=>r.hidden=!!cat&&r.dataset.cat!==cat);
+ const n=cards.filter(c=>!c.hidden).length;title.textContent=name||base;crumb.innerHTML=cat?'<a href="#" data-all>'+base+'</a> › '+name:base;
+ cnt.textContent=cat?n+' series in this topic · close it on the left to see all '+tot:tot+' series · open a topic on the left to narrow down'}
+nav.querySelectorAll('.sn-t.cur .sn-c').forEach(d=>d.addEventListener('toggle',()=>{
+ if(d.open){nav.querySelectorAll('.sn-t.cur .sn-c[open]').forEach(o=>{if(o!==d)o.open=false});show(d.dataset.cat,d.querySelector('.nm').textContent)}
+ else if(!nav.querySelector('.sn-t.cur .sn-c[open]'))show(null)}));
+nav.querySelectorAll('.sn-t:not(.cur)').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)location.href=d.dataset.href+'#browse'}));
+crumb.addEventListener('click',e=>{if(e.target.matches('[data-all]')){e.preventDefault();nav.querySelectorAll('.sn-c[open]').forEach(o=>o.open=false);show(null)}});
+const vb=document.getElementById('bview');vb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ vb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const t=b.dataset.v==='table';
+ document.getElementById('bcards').hidden=t;document.getElementById('btable').hidden=!t});
+document.getElementById('bcsv').addEventListener('click',()=>{const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+ const out=[['Series ID','Series','Topic','Latest value','Unit','Period','Change','Frequency','Coverage','Source'].join(',')];
+ rows.filter(r=>!r.hidden).forEach(r=>{const td=r.querySelectorAll('td');out.push([td[0].querySelector('.sid').textContent,td[0].querySelector('a').textContent,
+  td[0].querySelector('small').textContent.split(' · ')[0],td[1].textContent.replace(/,/g,''),td[2].textContent,td[3].textContent,td[4].textContent.replace('▲ ','+').replace('▼ ','-'),
+  td[5].textContent,td[6].textContent,td[7].textContent].map(q).join(','))});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n')+'\n'],{type:'text/csv'}));
+ a.download=(base.replace(/[^A-Za-z0-9]+/g,'-')||'series')+'.csv';document.body.appendChild(a);a.click();a.remove()});
+})()</script>"""
+
+
+def browse_panel(th, mine, cats, tree, tag="h2", about=""):
+    """the uploaded design's 'Browse by category': the sector tree on the left; on the right the sector's series as
+    cards (or a table), narrowed to one topic when a topic is opened in the tree."""
+    mine = sorted(mine, key=lambda s: (cats.get(s.category_id, {}).get("code") or "", s.series_id))
+    return f"""<div class="sgrid" id="browse">{tree}<div class="smain">
+<div class="bhead"><div><div class="crumbs" id="bcrumb">{e(th['name'])}</div><{tag} id="btitle">{e(th['name'])}</{tag}>
+{f'<p class="lede2">{e(about)}</p>' if about else ''}<p class="lede2" id="bcount">{len(mine)} series · open a topic on the left to narrow down</p></div>
+<div class="btools"><button type="button" id="bcsv">Download CSV</button>
+<div class="seg" id="bview"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
+<div class="bcards" id="bcards">{''.join(browse_card(s, cats) for s in mine)}</div>
+<div class="vtable" id="btable" hidden><table><thead><tr><th>Series</th><th class="n">Latest</th><th>Unit</th><th>Period</th><th class="n">Change</th><th>Frequency</th><th>Coverage</th><th>Source</th></tr></thead>
+<tbody>{''.join(browse_row(s, cats) for s in mine)}</tbody></table></div>
+</div></div>{BROWSE_JS}"""
+
+
+def theme_page(th, themes, series, cats, built):
     mine = [s for s in series if s.theme_id == th["id"]]
-    by_cat = defaultdict(list)
-    for s in mine:
-        by_cat[s.category_id].append(s)
-    parts = [f'<section class="cat"><h2>{e(cats.get(cid, {}).get("name", "Other"))}</h2><div class="slist">'
-             f'{"".join(series_card(s) for s in sorted(by_cat[cid], key=lambda s: s.series_id))}</div></section>'
-             for cid in sorted(by_cat, key=lambda c: cats.get(c, {}).get("code") or "")]
     body = f"""<section class="band"><div class="wrap">
-<div class="crumbs"><a href="/">Home</a> › <a href="/#themes">Themes</a></div>
-<h1>{e(th['name'])}</h1>
-<p class="lede2">{e(THEME_ABOUT.get(th['code'], ''))} {len(mine)} series.</p>
-{''.join(parts) or '<p class="empty">No series yet.</p>'}
+<div class="crumbs"><a href="/">Home</a> › <a href="/#themes">Themes</a> › {e(th['name'])}</div>
+{browse_panel(th, mine, cats, series_nav(None, themes, series, cats, th["id"]), "h1", THEME_ABOUT.get(th['code'], '')) if mine else '<p class="empty">No series yet.</p>'}
 </div></section>"""
     return page(f"{th['name']} – statistics.mv", body,
                 f"{th['name']} statistics for the Maldives. {THEME_ABOUT.get(th['code'], '')}", f"/theme/{th['code']}/", built)
 
 
-def home_page(themes, series, by_id, built):
+def home_page(themes, series, by_id, built, cats):
     tiles = []
     for sid, label, how in HEADLINES:
         s = by_id.get(sid)
@@ -562,6 +672,7 @@ def home_page(themes, series, by_id, built):
         note = f'<span class="{cls}">{e(ch)}</span> on {e(plabel(lt["prev_period"]))}' if ch else e(s.unit or "")
         tiles.append(f'<a class="tile" href="/series/{sid}/" style="text-decoration:none"><div class="lab">{e(title_case(label))}, '
                      f'{e(plabel(lt["period"]))}</div><b>{big}</b><small>{note}</small></a>')
+    first = next((t for t in themes if t["code"] == "TOU"), themes[0])     # the theme the home page opens with
     cards = "".join(f'<a class="tcard" href="/theme/{e(t["code"])}/"><h3>{e(t["name"])}</h3><p>{e(THEME_ABOUT.get(t["code"], ""))}</p>'
                     f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>' for t in themes)
     feats = "".join(f'<div class="panel"><h3><a href="/series/{sid}/">{e(title)}</a></h3><p class="lede2" style="font-size:14px">{e(text)}</p>'
@@ -581,8 +692,8 @@ def home_page(themes, series, by_id, built):
 </div></header>
 <section class="band" id="themes"><div class="wrap">
 <h2>Browse by Theme</h2>
-<p class="lede2">{len(themes)} themes, following the national Statistical Yearbook.</p>
-<div class="themes">{cards}</div>
+<p class="lede2">{len(themes)} themes, following the national Statistical Yearbook. Pick a theme, then open a topic to narrow down.</p>
+{browse_panel(first, [s for s in series if s.theme_id == first["id"]], cats, series_nav(None, themes, series, cats, first["id"]))}
 </div></section>
 <section class="band alt"><div class="wrap">
 <h2>In Charts</h2>
@@ -624,8 +735,8 @@ def build(db_path, out, data):
             write(out, f"series/{sid}/view.json", json.dumps(data_json(by_id[sid], default_only=True, since=since),
                                                              ensure_ascii=False, separators=(",", ":")))
     for th in themes:
-        write(out, f"theme/{th['code']}/index.html", theme_page(th, series, cats, built))
-    write(out, "index.html", home_page(themes, series, by_id, built))
+        write(out, f"theme/{th['code']}/index.html", theme_page(th, themes, series, cats, built))
+    write(out, "index.html", home_page(themes, series, by_id, built, cats))
     write(out, "search.json", json.dumps(search_index(series), ensure_ascii=False, separators=(",", ":")))
     write(out, "search/index.html", page("Search – statistics.mv", """<section class="band"><div class="wrap">
 <h1>Search</h1>
