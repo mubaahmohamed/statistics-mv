@@ -121,6 +121,39 @@ def year_ago(code, freq):
     return None
 
 
+# ----------------------------------------------------------------------------- title case
+SMALL_WORDS = {"a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by", "in", "of", "off",
+               "on", "per", "to", "up", "via", "vs", "from", "into", "onto", "with"}
+KEEP_LOWER = {"kg", "km", "mm", "ml", "m", "e.g.", "i.e.", "etc."}
+
+
+def title_case(text):
+    """Title Case for series names, headings and table titles: capitalise each word except short joining words
+    (unless first, last or after a colon or dash); words that already hold a capital (GDP, IGMH, Malé, kWh) and units
+    (kg, km) are left as they are; both halves of a hyphenated word are capitalised (In-Patients)."""
+    if not text:
+        return text
+    parts = re.split(r"(\s+)", text)
+    words = [i for i, w in enumerate(parts) if w.strip()]
+    out, start = list(parts), True
+    for n, i in enumerate(words):
+        w = parts[i]
+        lead = re.match(r"^[(\[\"'‘“]*", w).group()
+        core = w[len(lead):]
+        bare = re.sub(r"[^\w.'’%-]+$", "", core).lower()
+        first_or_last = n == 0 or n == len(words) - 1 or start or bool(lead)
+        if core.lower() in KEEP_LOWER or bare in KEEP_LOWER or re.search(r"[A-Z]", core[1:] if core else ""):
+            new = core
+        elif bare in SMALL_WORDS and not first_or_last:
+            new = core.lower()
+        else:
+            new = "-".join(s[:1].upper() + s[1:] for s in core.split("-"))
+            new = re.sub(r"^([A-Z]['’])([a-z])", lambda m: m[1] + m[2].upper(), new)   # A'level -> A'Level
+        out[i] = lead + new
+        start = bool(re.search(r"[:–—]$", w)) or w in ("-", "–", "—", "·")
+    return "".join(out)
+
+
 # ----------------------------------------------------------------------------- the data
 class Series:
     def __init__(self, row):
@@ -138,7 +171,7 @@ def load(db_path):
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     themes = [dict(r) for r in db.execute("SELECT * FROM themes ORDER BY id")]
-    cats = {r["id"]: dict(r) for r in db.execute("SELECT * FROM categories")}
+    cats = {r["id"]: dict(r, name=title_case(r["name"])) for r in db.execute("SELECT * FROM categories")}
     atolls = {r["id"]: dict(r) for r in db.execute("SELECT * FROM atolls")}
     islands = {r["id"]: dict(r) for r in db.execute("SELECT * FROM islands")}
     members = {r["id"]: dict(r) for r in db.execute("SELECT * FROM members")}
@@ -172,6 +205,7 @@ def load(db_path):
         s.obs.sort(key=lambda o: (o[7], o[0]))
         s.obs = [o[:7] for o in s.obs]
         s.theme = themes[s.theme_id - 1]
+        s.name = title_case(s.name)
         s.category = cats.get(s.category_id, {}).get("name", "")
         s.lineage, s.order = lineage[s.sid], order[s.sid]
         s.place_label, s.members, s.dims = place_label, members, dims
@@ -424,7 +458,7 @@ def series_page(s, data, built):
                        s.members[d["m1"]]["name"] if d["m1"] else "", s.members[d["m2"]]["name"] if d["m2"] else "") if x]
     trs = "".join(f'<tr><td>{e(plabel(p))}</td><td class="n">{fmt(v)}</td><td class="p">{"projection" if fl == "p" else ""}</td></tr>'
                   for p, v, fl in reversed(s.slice()))
-    head = e(s.name) + (" · " + e(" · ".join(lab)) if lab else "") + (f" ({e(s.unit)})" if s.unit else "")
+    head = e(s.name) + (" · " + e(title_case(" · ".join(lab))) if lab else "") + (f" ({e(s.unit)})" if s.unit else "")
     credit = []
     if uses_mma:
         credit.append(f'Data: Maldives Monetary Authority Statistics Database (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')
@@ -454,7 +488,7 @@ def series_page(s, data, built):
 <h2 style="margin-top:34px;font-size:24px">Values</h2>
 <p class="lede2" id="vnote">{e(", ".join(lab) or s.name)}, newest first.</p>
 <div class="vtable" id="vtable"><table><thead><tr><th>Period</th><th class="n">{head}</th><th></th></tr></thead><tbody>{trs}</tbody></table></div>
-<h2 style="margin-top:34px;font-size:24px">Sources and downloads</h2>
+<h2 style="margin-top:34px;font-size:24px">Sources and Downloads</h2>
 <dl class="meta">
 <dt>Built from</dt><dd>{'<br>'.join(srcs) or e(s.original_source or '—')}</dd>
 <dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
@@ -495,13 +529,13 @@ def home_page(themes, series, by_id, built):
         v = lt["value"]
         big = f"{v / 1e6:.2f} M" if abs(v) >= 1e6 else value_html(v, s.unit) if (s.unit or "").strip() == "%" else fmt(v)
         note = f'<span class="{cls}">{e(ch)}</span> on {e(plabel(lt["prev_period"]))}' if ch else e(s.unit or "")
-        tiles.append(f'<a class="tile" href="/series/{sid}/" style="text-decoration:none"><div class="lab">{e(label)}, '
+        tiles.append(f'<a class="tile" href="/series/{sid}/" style="text-decoration:none"><div class="lab">{e(title_case(label))}, '
                      f'{e(plabel(lt["period"]))}</div><b>{big}</b><small>{note}</small></a>')
     cards = "".join(f'<a class="tcard" href="/theme/{e(t["code"])}/"><h3>{e(t["name"])}</h3><p>{e(THEME_ABOUT.get(t["code"], ""))}</p>'
                     f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>' for t in themes)
     feats = "".join(f'<div class="panel"><h3><a href="/series/{sid}/">{e(title)}</a></h3><p class="lede2" style="font-size:14px">{e(text)}</p>'
                     f'<div class="viz small" data-src="/series/{sid}/view.json" data-compact="1" role="img" aria-label="{e(title)}"></div></div>'
-                    for sid, title, text, _ in FEATURED if sid in by_id)
+                    for sid, title, text, _ in ((a, title_case(b), c, d) for a, b, c, d in FEATURED) if sid in by_id)
     recent = sorted((s for s in series if s.status == "active" and s.latest and s.default["f"] in ("M", "Q")),
                     key=lambda s: (s.latest["period"][:7], s.series_id), reverse=True)[:8]
     chips = "".join(f'<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" '
@@ -515,16 +549,16 @@ def home_page(themes, series, by_id, built):
 <div class="tiles">{''.join(tiles)}</div>
 </div></header>
 <section class="band" id="themes"><div class="wrap">
-<h2>Browse by theme</h2>
+<h2>Browse by Theme</h2>
 <p class="lede2">{len(themes)} themes, following the national Statistical Yearbook.</p>
 <div class="themes">{cards}</div>
 </div></section>
 <section class="band alt"><div class="wrap">
-<h2>In charts</h2>
+<h2>In Charts</h2>
 <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{feats}</div>
 </div></section>
 <section class="band"><div class="wrap">
-<h2>Latest monthly and quarterly figures</h2>
+<h2>Latest Monthly and Quarterly Figures</h2>
 <div class="slist">{''.join(series_card(s) for s in recent)}</div>
 </div></section>"""
     return page("statistics.mv – Maldives in numbers", body,

@@ -13,6 +13,27 @@ const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)']
 const MAX_LINES = 5;
 const NS = 'http://www.w3.org/2000/svg';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+// Title Case for line labels and table headings: the same rule as title_case() in scripts/build_pages.py
+const SMALL = new Set('a an the and but or nor for so yet as at by in of off on per to up via vs from into onto with'.split(' '));
+const KEEP = new Set(['kg', 'km', 'mm', 'ml', 'm', 'e.g.', 'i.e.', 'etc.']);
+function titleCase(text) {
+  if (!text) return text;
+  const parts = String(text).split(/(\s+)/), idx = parts.map((w, i) => w.trim() ? i : -1).filter(i => i >= 0);
+  let start = true;
+  idx.forEach((i, n) => {
+    const w = parts[i], lead = /^[(\["'‘“]*/.exec(w)[0], core = w.slice(lead.length);
+    const bare = core.replace(/[^\w.'’%-]+$/u, '').toLowerCase();
+    const edge = n === 0 || n === idx.length - 1 || start || !!lead;
+    let nw;
+    if (KEEP.has(core.toLowerCase()) || KEEP.has(bare) || /[A-Z]/.test(core.slice(1))) nw = core;
+    else if (SMALL.has(bare) && !edge) nw = core.toLowerCase();
+    else nw = core.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('-')
+      .replace(/^([A-Z]['’])([a-z])/, (m, a, b) => a + b.toUpperCase());
+    parts[i] = lead + nw;
+    start = /[:–—]$/.test(w) || ['-', '–', '—', '·'].includes(w);
+  });
+  return parts.join('');
+}
 
 function plabel(c) {
   let m;
@@ -112,7 +133,7 @@ class Viz {
     if (d.places.length > 1) parts.push(d.places[line.a] || 'No place');
     if (d.m1.length > 1) parts.push(d.m1[line.m1][0]);
     if (d.m2.length > 1) parts.push(d.m2[line.m2][0]);
-    return parts.join(' · ') || d.name;
+    return titleCase(parts.join(' · ') || d.name);
   }
   controls() {
     const ctl = document.getElementById('ctl'), d = this.d;
