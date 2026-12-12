@@ -15,6 +15,31 @@ Maldives statistics, made simple. Data refresh automatically from the MMA Statis
 MMA has no "notify me" feature, so hourly checking is how the site stays current. 40 series cost
 about 4 API requests per hour, far below MMA's limit of 60 requests per minute.
 
+## Entering figures by hand
+
+For figures no sync brings in (a table from a report, a figure a source corrected in a PDF, a projection),
+use the importer. Everything is checked first, and nothing is saved if any row is wrong.
+
+1. Download the template: `public/data/manual/template.xlsx` (or `template.csv`). The **Examples** sheet and
+   `example.csv` show each kind of row, and the **How to** sheet explains every column.
+2. Fill in one row per figure on the **Data** sheet:
+   - **A new series**: leave `series` empty, and fill in theme, table, name, unit, frequency, source, period and
+     value. Rows with the same theme, table, name, frequency and place make one series.
+   - **A figure missing from a source series**: `action` = add, `series` = its ID (e.g. `NAC.02.01.04.01.01.002`,
+     `SRC.MMA.00012`) or code (`mma-10`), plus period, value and a note. When the source publishes that period, its
+     own figure is used.
+   - **A wrong published figure**: `action` = correct (or delete), plus the series, period, value and a note saying
+     where the right figure comes from. It stays corrected after every sync. `action` = revert takes a correction back.
+3. On GitHub, open `public/data/manual/inbox/`, choose **Add file → Upload files** and commit to `main`.
+   The **Import data** workflow imports the file, gives new series their IDs, records the change in the revision
+   history and moves the file to `public/data/manual/imported/`. The site redeploys a minute later.
+   If a row is wrong, the file stays in the inbox with `<file>.errors.txt` next to it listing every wrong row: fix
+   them and upload the file again.
+
+Combined website series (built from several sources) can't be corrected directly: correct the source series they
+are made from. On your own computer, `python3 scripts/import_data.py my-file.xlsx --check` checks a file without
+saving anything. Every import is logged in `public/data/manual/imports.csv` (before and after values).
+
 ## One-time setup
 
 1. **Create a private GitHub repository** and upload this folder.

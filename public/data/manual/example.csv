@@ -1,0 +1,4 @@
+action,series,period,value,note,theme,table,name,unit,frequency,source,place
+add,,2025,2246,"Tourism Yearbook 2025, table 3.1",Tourism,Tourist arrivals by nationality,Germany,Persons,A,"Ministry of Tourism, Tourism Yearbook 2025",MV
+correct,mma-10,2024,3.5e9,MMA corrected this figure in its Quarterly Economic Bulletin,,,,,,,
+revert,mma-10,2024,,MMA has published the corrected figure,,,,,,,

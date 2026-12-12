@@ -83,6 +83,7 @@ SOURCES = [("mma", "Maldives Monetary Authority Statistics Database", "https://d
            ("mbs_yearbook", "Maldives Bureau of Statistics, Statistical Yearbook and Statistical Archive",
             "https://statisticsmaldives.gov.mv/"),
            ("mbs_portal", "Maldives Bureau of Statistics, Data Explorer Portal", "https://statisticsmaldives.gov.mv/"),
+           ("manual", "Entered by hand from published documents (scripts/import_data.py)", "https://statistics.mv/"),
            ("curated", "statistics.mv curated measures, built from the sources above", "https://statistics.mv/")]
 TOL = "abs(value - published) <= greatest(abs(published) * 0.005, 0.011)"
 # a series gets no aggregates when they match what the source publishes in under half of at least
@@ -121,7 +122,8 @@ def permanent_ids(codes, assign):
     reg = json.loads(IDS.read_text(encoding="utf-8"))
     by_code = {}
     for sid, code, _ in reg["series"]:
-        by_code.setdefault(code, sid)
+        if not code.startswith("man-"):               # a hand-entered series' website ID is its curated-tier ID
+            by_code.setdefault(code, sid)
     own = json.loads(IDS_SOURCE.read_text(encoding="utf-8")) if IDS_SOURCE.exists() else {"series": {}}
     by_code.update(own["series"])                     # an ID once given here stays, whatever ids.json says later
     missing = sorted(c for c in codes if c not in by_code)

@@ -5,6 +5,8 @@ sync scripts save:
     public/data/series/*.json        MMA Statistics Database (mma_sync.py)
     public/data/mbs/series/*.json    MBS Statistical Yearbook and Statistical Archive (mbs_yearbook.py)
     public/data/portal/series/*.json MBS Data Explorer Portal (mbs_dataportal.py)
+    public/data/manual/              figures entered by hand (import_data.py): new series, and corrections
+                                     applied to the files above as they are read (manual_data.py)
 
 Shared reference tables, used by every series
     periods        one row per year, quarter, month or day (year, quarter, month, day, start, end)
@@ -42,6 +44,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reference import ATOLLS, ISLANDS, WEAK_CODES, atoll_lookup, island_key  # noqa: E402
 from curate import CURATED, CURATED_INTO, curate  # noqa: E402
+from manual_data import Overlay  # noqa: E402
 
 THEMES = [
     (1, "Geography"), (2, "Environment"), (3, "Population"), (4, "Housing & Public Infrastructure"),
@@ -533,7 +536,9 @@ def build(data, out, today, ids_path=None, assign=False):
         ("mma", "Maldives Monetary Authority Statistics Database", "https://database.mma.gov.mv/",
          "https://database.mma.gov.mv/api/terms", "Data: Maldives Monetary Authority Statistics Database"),
         ("mbs", "Maldives Bureau of Statistics, Statistical Yearbook", "https://statisticsmaldives.gov.mv/yearbook/",
-         None, "Data: Maldives Bureau of Statistics, Statistical Yearbook")])
+         None, "Data: Maldives Bureau of Statistics, Statistical Yearbook"),
+        ("manual", "Entered by hand from published documents", None, None,
+         "Data: entered by statistics.mv from the publication named with each series")])
     atoll_id = {}
     for code, name, official, kind in ATOLLS:
         atoll_id[code] = db.execute("INSERT INTO atolls(code, name, official_name, kind) VALUES (?,?,?,?)",
@@ -575,7 +580,8 @@ def build(data, out, today, ids_path=None, assign=False):
         return ytables[k]
 
     sid = 0
-    stats = {"mma": 0, "mbs": 0, "obs": 0, "projected_series": 0, "discontinued": 0, "with_place": 0, "with_island": 0}
+    overlay = Overlay(data)                            # figures corrected or added by hand (import_data.py)
+    stats = {"mma": 0, "mbs": 0, "manual": 0, "obs": 0, "projected_series": 0, "discontinued": 0, "with_place": 0, "with_island": 0}
 
     def add(code, source, ref, theme, cat_parts, name, full_name, unit, freq, obs, updated, edition, orig,
             facet_parts, flagged_disc=False, table=None, place=None, horizon=5):
@@ -696,6 +702,7 @@ def build(data, out, today, ids_path=None, assign=False):
     curated_docs = {t: [] for t in CURATED}
     for f in sorted((data / "series").glob("*.json"), key=lambda p: int(p.stem) if p.stem.isdigit() else 0):
         d = json.loads(f.read_text(encoding="utf-8"))
+        overlay.patch(f"mma-{d['id']}", d)
         path = d.get("path") or [d.get("sector", ""), d.get("category", "")]
         freq = FREQ.get((d.get("frequency") or "").lower(), "M")
         if mma_theme(path) in curated_docs:                          # MMA series of a curated theme
@@ -713,6 +720,7 @@ def build(data, out, today, ids_path=None, assign=False):
     # --- MBS Yearbook
     for f in sorted((data / "mbs" / "series").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
+        overlay.patch(f"mbs-{d['id']}", d)
         tid = str(d.get("table", ""))
         try:
             ch, sub = int(tid.split(".")[0]), int(re.sub(r"\D", "", tid.split(".")[1]) or 0)
@@ -747,6 +755,7 @@ def build(data, out, today, ids_path=None, assign=False):
     stats["curated"] = {}
     for f in sorted((data / "portal" / "series").glob("*.json")):     # portal tables of curated themes
         d = json.loads(f.read_text(encoding="utf-8"))
+        overlay.patch(f"mbs-{d['id']}", d)
         th = d.get("theme") if d.get("theme") in THEME_ID else "National Accounts"
         if th in curated_docs:
             curated_docs[th].append(dict(d, portal=True))
@@ -762,6 +771,7 @@ def build(data, out, today, ids_path=None, assign=False):
         theme = d.get("theme") if d.get("theme") in THEME_ID else "National Accounts"
         if theme in curated_docs:
             continue
+        overlay.patch(f"mbs-{d['id']}", d)
         parts = [p for p in d["label"].split(" › ") if p]
         add(f"mbs-{d['id']}", "mbs", "Data portal", theme, [d["table"]], d["label"], f"{d['title']} › {d['label']}",
             d.get("unit") or "", d.get("frequency") or "A",
@@ -769,6 +779,19 @@ def build(data, out, today, ids_path=None, assign=False):
               p.get("value"), None) for p in d.get("data", [])],
             None, None, d.get("source") or "Maldives Bureau of Statistics, Data Explorer Portal", parts, place=d.get("place"),
             horizon=60 if "projection" in d["table"].lower() else 5)
+
+    # --- entered by hand (scripts/import_data.py)
+    for f in sorted((data / "manual" / "series").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        parts = [p for p in d["label"].split(" › ") if p]
+        before = sid
+        add(f"man-{d['id']}", "manual", d.get("reference") or "Entered by hand", d["theme"], [d["table"]], d["label"],
+            f"{d['title']} › {d['label']}", d.get("unit") or "", d["frequency"],
+            [(p["period"], p.get("value"), None) for p in d.get("data", [])],
+            d.get("imported"), None, d["source"], parts, place=d.get("place"))
+        if sid != before:                              # lineage: the website series is its own source series
+            db.execute("INSERT OR IGNORE INTO series_sources VALUES (?, ?)", (sid, f"man-{d['id']}"))
+    stats["manual_corrections"] = dict(overlay.applied)
 
     # --- permanent IDs. Categories first (in tree order), then series inside their category.
     cat_code = {}
@@ -809,7 +832,7 @@ def build(data, out, today, ids_path=None, assign=False):
     db.executescript(INDEXES)
     built = datetime.now(timezone.utc).isoformat(timespec="seconds")
     db.executemany("INSERT INTO meta VALUES (?,?)", [("built_at", built), ("schema_version", "4"),
-                   ("series", str(stats["mma"] + stats["mbs"])), ("observations", str(stats["obs"]))])
+                   ("series", str(stats["mma"] + stats["mbs"] + stats["manual"])), ("observations", str(stats["obs"]))])
     db.commit()
     db.execute("INSERT INTO series_search(series_search) VALUES ('optimize')")
     db.commit()

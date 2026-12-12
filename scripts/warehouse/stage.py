@@ -6,6 +6,8 @@ without merging or curating anything (see docs/data-warehouse-plan.md).
     public/data/series/*.json         MMA Statistics Database
     public/data/mbs/series/*.json     MBS Statistical Yearbook and Statistical Archive
     public/data/portal/series/*.json  MBS Data Explorer Portal
+    public/data/manual/               entered by hand (import_data.py): series/*.json, and corrections.json applied
+                                      to the files above as they are read
 
 Output (in --out, default build/warehouse/staging; not stored in git):
     series.parquet        one row per source series: source, source_code, theme, title, label, unit (with unit_rule:
@@ -35,6 +37,7 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from build_db import FREQ, MBS_CHAPTER, THEME_ID, mma_theme, norm_period, period_row  # noqa: E402
+from manual_data import Overlay  # noqa: E402
 from mbs_yearbook import is_year_echo  # noqa: E402
 from warehouse.aggregation import classify, load_overrides  # noqa: E402
 from warehouse.evidence import check_methods  # noqa: E402
@@ -107,7 +110,18 @@ def portal(d):
                 points=[(p.get("period"), str(p.get("period")), p.get("value"), None) for p in d.get("data", [])])
 
 
-SOURCES = [("mma", "series", mma), ("mbs_yearbook", "mbs/series", yearbook), ("mbs_portal", "portal/series", portal)]
+def manual(d):
+    return dict(source="manual", source_code=f"man-{d['id']}", source_ref=d.get("reference") or "Entered by hand",
+                theme=d["theme"], title=d.get("title") or d.get("table"), label=d.get("label"), path=d.get("place"),
+                unit=d.get("unit"), frequency=d.get("frequency") or "?", source_frequency=d.get("frequency"),
+                discontinued=False, latest_edition=None, source_updated_at=d.get("imported"),
+                original_source=d.get("source"), horizon=HORIZON, vintage=d.get("imported"),
+                points=[(p.get("period"), str(p.get("period")), p.get("value"), None) for p in d.get("data", [])])
+
+
+SOURCES = [("mma", "series", mma), ("mbs_yearbook", "mbs/series", yearbook), ("mbs_portal", "portal/series", portal),
+           ("manual", "manual/series", manual)]
+CODE_PREFIX = {"mma": "mma-", "mbs_yearbook": "mbs-", "mbs_portal": "mbs-"}   # corrections are made by source code
 
 
 def check_point(period, raw_value, seen, horizon, today):
@@ -133,6 +147,7 @@ def stage(data, out):
     out.mkdir(parents=True, exist_ok=True)
     report = {"built": today.isoformat(), "sources": {}}
     overrides = load_overrides()
+    overlay = Overlay(data)
     tmp = Path(tempfile.mkdtemp(prefix="stage-"))
     files = {n: (tmp / f"{n}.tsv").open("w", newline="", encoding="utf-8") for n in ("series", "obs", "rej", "rev")}
     w = {n: csv.writer(f, delimiter="\t", lineterminator="\n") for n, f in files.items()}
@@ -146,7 +161,10 @@ def stage(data, out):
         for f in sorted((data / folder).glob("*.json")):
             r["files"] += 1
             try:
-                s = parse(json.loads(f.read_text(encoding="utf-8")))
+                d = json.loads(f.read_text(encoding="utf-8"))
+                if source in CODE_PREFIX:
+                    overlay.patch(f"{CODE_PREFIX[source]}{d['id']}", d)
+                s = parse(d)
             except (ValueError, KeyError, TypeError) as e:
                 r["bad_files"].append(f"{f.name}: {e}")
                 continue
@@ -200,6 +218,7 @@ def stage(data, out):
         report["sources"][source] = r
         print(f"{source}: {r['series']:,} series, {r['values']:,} values, {r['rejected']:,} rejected, "
               f"{len(r['bad_files'])} unreadable files ({r['seconds']}s)")
+    report["manual_corrections"] = dict(overlay.applied, entries=len(overlay))
     for f in files.values():
         f.close()
 

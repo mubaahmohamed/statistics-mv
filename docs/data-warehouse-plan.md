@@ -184,6 +184,7 @@ scripts/warehouse/
 | 3 | **Quality checks** + report page | build fails on errors; report published |
 | 4 | **Exports**: Parquet/CSV/manifest on Pages (R2 later, with history) | files downloadable; DuckDB query from a laptop works (done 2026-12-10, section 14) |
 | 5 | **Revision history**: backfill from git, then incremental | history queryable "as published on date X" (done 2026-12-12, section 15) |
+| — | **Figures entered by hand**: CSV/Excel importer | `import_data.py`, corrections kept apart from synced files (done 2026-12-12, section 16) |
 | 6 | **Query page** (DuckDB-WASM) and `/api/series/<ID>.json` | researchers can run SQL on the site |
 | 7 | **Continue curation** theme by theme (`curate.py`), raw → curated | curated share of Yearbook series reported each build |
 
@@ -543,3 +544,24 @@ the warehouse, runs `history.py` and commits `public/data/history/` with the ID 
 commits on one day can't be ordered by date alone). Result: `backfill.parquet`, 1,353,021 events; in all 3,569,812
 events, 2,230,183 versions, 2,216,791 current (= `fact_observation`), 11,996 values with more than one version.
 Longer history comes from the Yearbook editions at the next Yearbook sync.
+
+## 16. Figures entered by hand (data importer), 2026-12-12
+
+Some figures reach no sync: tables in PDF reports, corrections a source makes in a bulletin, early figures. They are
+entered with a template (`public/data/manual/template.xlsx` / `.csv`) and `scripts/import_data.py`; on GitHub, by
+uploading the file to `public/data/manual/inbox/` (workflow `import-data.yml`). How to fill it in: README, "Entering
+figures by hand".
+
+- **New series** go to `public/data/manual/series/<id>.json` (the Data Portal format; code `man-<id>`, source
+  `manual`, attributed to the publisher named on each row). They are on the website (a website ID from `ids.json`) and
+  in the warehouse as a source series (`SRC.MAN.nnnnn`), joined by lineage.
+- **Corrections** of source series (`correct`, `add`, `delete`, `revert`) go to `public/data/manual/corrections.json`,
+  never into the synced files, so the next sync doesn't undo them. `scripts/manual_data.py` applies them as the site
+  database and the warehouse staging read the files, so curated website series built from a corrected source series
+  change too. `add` only fills a period the source lacks: once the source publishes it, its own figure is used.
+  Corrections of a combined (curated) series are refused: the source series it comes from is corrected instead.
+- **Checks**: every row (series known, period readable and of the series' frequency, number, a note for every change to
+  a source figure, add vs correct, no row twice); one error saves nothing. Each import is logged with the before and
+  after values in `public/data/manual/imports.csv`; history records the change on the import day.
+- The workflow gives new series their IDs and records history in the same commit, so the site build (which fails
+  when a series has no permanent ID) never sees an unnumbered series.

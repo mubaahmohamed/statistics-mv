@@ -1,0 +1,61 @@
+# Figures entered by hand: upload a filled-in template (public/data/manual/template.xlsx or template.csv) into
+# public/data/manual/inbox/ on GitHub (Add file > Upload files, on the main branch). This workflow checks every row
+# (scripts/import_data.py), saves the figures in public/data/manual/, gives new series their permanent IDs, records the
+# changes in the revision history and moves the file to public/data/manual/imported/. If any row is wrong nothing is
+# saved: the file stays in the inbox with <file>.errors.txt next to it, listing each wrong row.
+name: Import data
+
+on:
+  push:
+    branches: [main]
+    paths: ["public/data/manual/inbox/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: assign-ids                 # the same group as "Assign series IDs": they both write the ID files
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Import the files in the inbox
+        id: import
+        run: |
+          pip install openpyxl duckdb
+          set +e
+          python3 scripts/import_data.py --inbox
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Give new series their IDs and record the changes
+        if: steps.import.outputs.status == '0'
+        run: |
+          python3 scripts/build_db.py --out /tmp/db --assign-ids
+          python3 scripts/warehouse/build.py --rebuild --assign-ids
+          python3 scripts/warehouse/history.py
+
+      - name: Save
+        run: |
+          if [ -z "$(git status --porcelain -- public/data)" ]; then echo "Nothing to save"; exit ${{ steps.import.outputs.status }}; fi
+          git config user.name  "statistics-mv-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A public/data/manual public/data/ids.json public/data/ids_source.json public/data/history
+          if [ "${{ steps.import.outputs.status }}" = "0" ]; then msg="Data imported by hand"; else msg="Data import: errors to fix"; fi
+          git commit -m "$msg"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push && exit ${{ steps.import.outputs.status }}
+            echo "Push rejected, retrying in $((i*10))s"; sleep $((i*10))
+          done
+          exit 1
