@@ -47,12 +47,17 @@ function closeDD(focus) {
   if (focus) btn.focus();
 }
 document.addEventListener('click', e => { if (ddOpen && !ddOpen.wrap.contains(e.target)) closeDD(); });
-function dress(select) {
+let ddReopen = null;                      // {k, top, i}: the multi-select list to open again after the controls re-render
+function dress(select, multi) {
   const wrap = document.createElement('div'), btn = document.createElement('button');
   wrap.className = 'dd'; wrap.dataset.k = select.dataset.k || '';
   btn.type = 'button'; btn.className = 'dd-btn';
   btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
-  const text = () => (select.selectedOptions[0]?.textContent || '').trim();
+  const text = () => {
+    if (!multi) return (select.selectedOptions[0]?.textContent || '').trim();
+    const on = [...select.options].filter(o => multi.checked.has(+o.value));
+    return on.length === 1 ? on[0].textContent.trim() : `${on.length} selected`;
+  };
   btn.innerHTML = `<span class="dd-t">${esc(text())}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   select.classList.add('dd-native'); select.tabIndex = -1; select.setAttribute('aria-hidden', 'true');
   select.after(wrap); wrap.append(btn);
@@ -63,9 +68,17 @@ function dress(select) {
     const opts = [...select.options], long = opts.length > 10;
     const pop = document.createElement('div');
     pop.className = 'dd-pop';
-    pop.innerHTML = (long ? '<input type="search" class="dd-q" placeholder="Filter…" aria-label="Filter the list">' : '') +
-      '<div class="dd-list" role="listbox">' + opts.map((o, i) => {
+    pop.innerHTML = (multi ? `<div class="dd-h"><button type="button" data-all>Select all</button><span>Up to ${MAX_LINES} lines</span>` +
+        '<button type="button" data-clear>Clear</button></div>' : '') +
+      (long ? '<input type="search" class="dd-q" placeholder="Filter…" aria-label="Filter the list">' : '') +
+      `<div class="dd-list" role="listbox"${multi ? ' aria-multiselectable="true"' : ''}>` + opts.map((o, i) => {
         const lvl = (o.textContent.match(/^ */)[0].length / 2) | 0, on = o.value === select.value;
+        if (multi) {
+          const ck = multi.checked.has(+o.value);
+          return `<div class="dd-o dd-m${ck ? ' on' : ''}${o.disabled && !ck ? ' off' : ''}" role="option" tabindex="-1" data-i="${i}" aria-selected="${ck}"` +
+            `${o.disabled && !ck ? ' aria-disabled="true" title="No values for this choice"' : ''} style="padding-left:${12 + lvl * 14}px">` +
+            `<b class="dd-ck" aria-hidden="true"></b><span>${esc(o.textContent.trim())}</span></div>`;
+        }
         return `<div class="dd-o${on ? ' on' : ''}${o.disabled ? ' off' : ''}" role="option" tabindex="-1" data-i="${i}" aria-selected="${on}"` +
           `${o.disabled ? ' aria-disabled="true" title="No values for this choice"' : ''} style="padding-left:${12 + lvl * 14}px">` +
           `<span>${esc(o.textContent.trim())}</span>${on ? '<i aria-hidden="true">✓</i>' : ''}</div>`;
@@ -75,17 +88,31 @@ function dress(select) {
     const r = btn.getBoundingClientRect();
     if (r.bottom + 330 > innerHeight && r.top > 330) pop.classList.add('up');
     const items = () => [...pop.querySelectorAll('.dd-o:not(.off):not([hidden])')];
+    const re = ddReopen && ddReopen.k === wrap.dataset.k ? ddReopen : null;
+    ddReopen = null;
     const cur = pop.querySelector('.dd-o.on') || items()[0];
-    if (cur) { cur.scrollIntoView({block: 'nearest'}); (long ? pop.querySelector('.dd-q') : cur).focus(); }
+    if (re) {
+      pop.querySelector('.dd-list').scrollTop = re.top;
+      const qb = pop.querySelector('.dd-q'), q = (re.q || '').trim().toLowerCase();
+      if (qb && q) { qb.value = re.q; pop.querySelectorAll('.dd-o').forEach(o => { o.hidden = !o.textContent.toLowerCase().includes(q); }); }
+      (pop.querySelector(`.dd-o[data-i="${re.i}"]`) || cur)?.focus({preventScroll: true});
+    } else if (cur) { cur.scrollIntoView({block: 'nearest'}); (long ? pop.querySelector('.dd-q') : cur).focus(); }
+    const keep = el => { ddReopen = {k: wrap.dataset.k, top: pop.querySelector('.dd-list').scrollTop, i: el ? el.dataset.i : null,
+      q: pop.querySelector('.dd-q')?.value}; };
     const pick = el => {
       if (!el || el.classList.contains('off')) return;
+      if (multi) { keep(el); multi.toggle(+select.options[+el.dataset.i].value, !el.classList.contains('on')); return; }
       const k = wrap.dataset.k;
       select.selectedIndex = +el.dataset.i;
       closeDD();
       select.dispatchEvent(new Event('change', {bubbles: true}));
       document.querySelector(`.dd[data-k="${k}"] .dd-btn`)?.focus();
     };
-    pop.addEventListener('click', e => pick(e.target.closest('.dd-o')));
+    pop.addEventListener('click', e => {
+      if (e.target.closest('[data-all]')) { keep(null); multi.all(); return; }
+      if (e.target.closest('[data-clear]')) { keep(null); multi.clear(); return; }
+      pick(e.target.closest('.dd-o'));
+    });
     pop.addEventListener('input', e => {
       const q = e.target.value.trim().toLowerCase();
       pop.querySelectorAll('.dd-o').forEach(o => { o.hidden = !!q && !o.textContent.toLowerCase().includes(q); });
@@ -103,6 +130,7 @@ function dress(select) {
     });
   };
   btn.addEventListener('click', () => (ddOpen && ddOpen.wrap === wrap ? closeDD() : open()));
+  if (ddReopen && ddReopen.k === wrap.dataset.k) setTimeout(open);
   btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
 }
 
@@ -221,11 +249,18 @@ class Viz {
         sel('a', 'Place', d.places.map((p, i) => [i, p || 'No place', !okA.has(i)])) +
         sel('m1', d.dims[0] || 'Breakdown', d.m1.map((m, i) => [i, indent(m[0], m[1]), !ok1.has(i)])) +
         sel('m2', d.dims[1] || 'Breakdown', d.m2.map((m, i) => [i, indent(m[0], m[1]), !ok2.has(i)])) +
-        `<div class="tools">${this.many ? `<button type="button" data-act="add"${this.lines.length >= MAX_LINES ?
-          ' disabled' : ''}>+ Compare a line</button>` : ''}<button type="button" data-act="csv">Download this view (CSV)</button></div>`;
+        `<div class="tools"><button type="button" data-act="csv">Download this view (CSV)</button></div>`;
       for (const s of ctl.querySelectorAll('select')) s.value = s.dataset.k === 'f' ? this.f : L[s.dataset.k];
       closeDD();
-      for (const s of ctl.querySelectorAll('select')) dress(s);
+      for (const s of ctl.querySelectorAll('select')) {
+        const k = s.dataset.k;
+        dress(s, k === 'f' || !this.many ? null : {
+          checked: new Set(this.lines.map(l => l[k])),
+          toggle: (v, on) => this.toggleValue(k, v, on),
+          all: () => { for (const o of s.options) if (!o.disabled) this.toggleValue(k, +o.value, true, true); this.update(); },
+          clear: () => { this.lines = [this.lines[0]]; this.active = 0; this.update(); },
+        });
+      }
       const box = document.getElementById('lines');
       box.innerHTML = !this.many ? '' : this.lines.map((l, i) =>
         `<span${i === this.active ? ' style="border-color:var(--ink)"' : ''}><i style="background:${COLORS[i]}"></i>` +
@@ -272,6 +307,23 @@ class Viz {
       if (x) { this.lines.splice(+x.dataset.del, 1); this.active = Math.min(this.active, this.lines.length - 1); this.update(); }
     });
     this.renderControls();
+  }
+  toggleValue(k, v, on, quiet) {           // tick or untick a place or item in a multi-select list: one chart line each
+    if (on) {
+      if (this.lines.some(l => l[k] === v) || this.lines.length >= MAX_LINES) { if (!quiet) this.update(); return; }
+      const L = {...this.lines[this.active], [k]: v};
+      if (!this.series(L).length) {
+        const x = k === 'a' ? this.firstKey(`${this.f}|${v}|${L.m1}|`) || this.firstKey(`${this.f}|${v}|`) :
+          k === 'm1' ? this.firstKey(`${this.f}|${L.a}|${v}|`) : null;
+        if (x) [L.a, L.m1, L.m2] = x.slice(1).map(Number);
+      }
+      this.lines.push(L);
+      this.active = this.lines.length - 1;
+    } else {
+      const keep = this.lines.filter(l => l[k] !== v);
+      if (keep.length) { this.lines = keep; this.active = Math.min(this.active, keep.length - 1); }
+    }
+    if (!quiet) this.update();
   }
   update() {
     this.renderControls();

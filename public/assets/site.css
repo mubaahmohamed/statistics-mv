@@ -293,3 +293,14 @@ main>.band:first-child .wrap>#browse{margin-top:14px}
 .dd-o[hidden]{display:none}
 @media(max-width:600px){.dd,.dd-btn{max-width:100%}.dd-pop{max-width:calc(100vw - 40px)}.dd-o{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.dd-pop{animation:none}.dd-btn,.dd-btn svg{transition:none}}
+/* multi-select lists (places, items): checkboxes, Select all / Clear, as in the uploaded design */
+.dd-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.dd-h button{border:0!important;background:transparent!important;color:var(--acc)!important;font:600 13.5px Inter,system-ui,sans-serif!important;min-height:30px!important;padding:0 4px!important;cursor:pointer}
+.dd-h button:hover{text-decoration:underline}.dd-h span{font-size:12px;color:var(--mute)}
+.dd-o.dd-m{justify-content:flex-start;gap:12px;font-weight:600}
+.dd-ck{flex:none;width:18px;height:18px;border:1.5px solid light-dark(#9aa6ab,#5d686d);border-radius:4px;background:var(--bg);position:relative;transition:background .12s,border-color .12s}
+.dd-o.dd-m.on{color:var(--ink)}
+.dd-o.dd-m.on .dd-ck{background:var(--acc);border-color:var(--acc)}
+.dd-o.dd-m.on .dd-ck::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.dd-list{scrollbar-width:thin}
+@media(prefers-reduced-motion:reduce){.dd-ck{transition:none}}
