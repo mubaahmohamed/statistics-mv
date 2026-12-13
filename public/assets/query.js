@@ -1,0 +1,215 @@
+// statistics.mv: the Query page. Up to 8 series of one frequency, from any theme, each with its own place and
+// breakdown; From/To years; level or change on a year earlier; chart (one per unit, never two y-axes) or table;
+// copy or download as CSV. The picks are kept in this browser's localStorage (see SMV.query in series.js).
+(() => {
+'use strict';
+const S = window.SMV;
+const {esc, fmt, plabel, titleCase, COLORS, FREQ} = S;
+const MAX = 8;
+
+function init() {
+  const list = document.getElementById('pkList');
+  if (!list || list.dataset.ready) return;
+  list.dataset.ready = '1';
+  const selT = document.getElementById('pkTheme'), q = document.getElementById('pkQ');
+  const ctl = document.getElementById('qctl'), sel = document.getElementById('qsel'), out = document.getElementById('qout');
+  const src = document.getElementById('qsrc'), vb = document.getElementById('qview');
+  const st = {view: 'chart', mode: 'lvl', y0: null, y1: null};
+  let META = [], BY = new Map(), DATA = new Map();
+
+  fetch(`${S.base()}search.json`).then(r => r.json()).then(m => {
+    META = m; BY = new Map(m.map(x => [x.i, x]));
+    const themes = [...new Set(m.map(x => x.t))];
+    selT.innerHTML = '<option value="">All themes</option>' + themes.map(t => `<option>${esc(t)}</option>`).join('');
+    S.dress(selT, null);
+    picker();
+    render();
+  });
+  selT.addEventListener('change', picker);
+  q.addEventListener('input', picker);
+
+  const items = () => {                   // the saved picks, each with a colour slot that stays with it
+    const it = S.query.get().filter(x => x && x.id);
+    const used = new Set(it.map(x => x.c).filter(c => c != null));
+    for (const x of it) if (x.c == null) { x.c = [...Array(MAX).keys()].find(c => !used.has(c)); used.add(x.c); }
+    return it;
+  };
+  const save = it => { S.query.set(it); picker(); render(); };
+
+  function picker() {
+    const it = items(), f = it[0] && it[0].f, have = new Set(it.map(x => x.id));
+    const t = selT.value, w = q.value.trim().toLowerCase();
+    const rows = META.filter(x => (!t || x.t === t) && (!w || `${x.n} ${x.c} ${x.i}`.toLowerCase().includes(w)));
+    if (f) rows.sort((p, r) => (p.fc !== f) - (r.fc !== f));     // series that can be added first
+    list.innerHTML = rows.slice(0, 300).map(x => {
+      const on = have.has(x.i), other = !on && f && x.fc !== f, full = !on && it.length >= MAX;
+      const why = other ? `Your query is ${FREQ[f] || f}; this series is ${x.f}` : full ? `The query holds ${MAX} series` : '';
+      return `<label class="${other || full ? 'off' : ''}"${why ? ` title="${esc(why)}"` : ''}><input type="checkbox" data-id="${esc(x.i)}"${on ? ' checked' : ''}${other || full ? ' disabled' : ''}>` +
+        `<span>${esc(x.n)}<small>${esc(x.t)} · ${esc(x.c)} · ${esc(x.f)}${other ? ' · other frequency' : ''}</small></span></label>`;
+    }).join('') + (rows.length > 300 ? `<p class="pkmore">${rows.length - 300} more: filter to narrow the list</p>` : '') ||
+      '<p class="pkmore">No series match.</p>';
+  }
+  list.addEventListener('change', async e => {
+    const cb = e.target.closest('input[data-id]');
+    if (!cb) return;
+    const id = cb.dataset.id;
+    if (!cb.checked) { save(items().filter(x => x.id !== id)); return; }
+    cb.disabled = true;
+    try {
+      const d = await S.loadSeries(id), df = d.default;
+      const res = S.query.add({id, f: df.f, a: df.a, m1: df.m1, m2: df.m2});
+      if (res !== 'ok') cb.checked = false;
+    } catch (err) { cb.checked = false; }
+    picker(); render();
+  });
+
+  // ---- the controls, the picked series and the output
+  vb.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    st.view = b.dataset.v;
+    vb.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    draw();
+  });
+  ctl.addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]');
+    if (b) { st.mode = b.dataset.mode; render(); }
+  });
+  ctl.addEventListener('change', e => {
+    const k = e.target.dataset.k;
+    if (k === 'y0') st.y0 = +e.target.value;
+    if (k === 'y1') st.y1 = +e.target.value;
+    if (st.y0 > st.y1) { if (k === 'y0') st.y1 = st.y0; else st.y0 = st.y1; }
+    render();
+  });
+  sel.addEventListener('change', e => {
+    const s = e.target.closest('select[data-n]');
+    if (!s) return;
+    const it = items(), x = it[+s.dataset.n], d = DATA.get(x.id), idx = S.indexRows(d);
+    x[s.dataset.dim] = +s.value;
+    if (!idx.has(`${x.f}|${x.a}|${x.m1}|${x.m2}`)) {      // keep the choice, change the other picks to ones with values
+      const k = [...idx.keys()].find(z => { const p = z.split('|'); return p[0] === x.f && +p[{a: 1, m1: 2, m2: 3}[s.dataset.dim]] === x[s.dataset.dim]; });
+      if (k) [x.a, x.m1, x.m2] = k.split('|').slice(1).map(Number);
+    }
+    save(it);
+  });
+  sel.addEventListener('click', e => {
+    const b = e.target.closest('[data-del]');
+    if (b) { const it = items(); it.splice(+b.dataset.del, 1); save(it); }
+  });
+  document.getElementById('qclear').addEventListener('click', () => save([]));
+  document.getElementById('qcopy').addEventListener('click', async e => {
+    const b = e.target, text = csv();
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; }
+    catch (err) { b.textContent = 'Copy failed'; }
+    setTimeout(() => { b.textContent = 'Copy CSV'; }, 1600);
+  });
+  document.getElementById('qdl').addEventListener('click', () => S.download(csv(), 'statistics-mv-query.csv'));
+
+  const label = (x, d) => {
+    const bits = [];
+    if (d.places.length > 1) bits.push(d.places[x.a] === 'Republic' || !d.places[x.a] ? 'Maldives' : d.places[x.a]);
+    if (d.m1.length > 1) bits.push(d.m1[x.m1][0]);
+    if (d.m2.length > 1) bits.push(d.m2[x.m2][0]);
+    return titleCase(d.name) + (bits.length ? ' · ' + titleCase(bits.join(' · ')) : '');
+  };
+  const agoCode = c => c.replace(/^\d{4}/, y => String(+y - 1));
+  // the lines to show: [{x, d, label, color, unit, rows [[t, code, v, flag]]}] in the year range, level or change
+  function lines() {
+    return items().filter(x => DATA.has(x.id)).map(x => {
+      const d = DATA.get(x.id), all = S.indexRows(d).get(`${x.f}|${x.a}|${x.m1}|${x.m2}`) || [];
+      let rows = all.filter(r => r[2] != null);
+      let unit = d.unit || '';
+      if (st.mode === 'chg') {
+        const by = new Map(rows.map(r => [r[1], r[2]]));
+        rows = rows.map(r => { const p = by.get(agoCode(r[1])); return p ? [r[0], r[1], (r[2] / p - 1) * 100, r[3]] : null; }).filter(Boolean);
+        unit = '% change on a year earlier';
+      }
+      rows = rows.filter(r => { const y = +r[1].slice(0, 4); return y >= st.y0 && y <= st.y1; });
+      return {x, d, label: label(x, d), color: COLORS[x.c % COLORS.length], unit, rows};
+    });
+  }
+
+  async function render() {
+    const it = items();
+    S.closeDD();
+    await Promise.all(it.map(x => S.loadSeries(x.id).then(d => DATA.set(x.id, d)).catch(() => {})));
+    const f = it[0] && it[0].f;
+    const years = new Set();
+    for (const x of it) {
+      const d = DATA.get(x.id);
+      if (d) for (const k of S.indexRows(d).keys()) if (k.startsWith(f + '|')) S.indexRows(d).get(k).forEach(r => years.add(+r[1].slice(0, 4)));
+    }
+    const ys = [...years].sort((a, b) => a - b);
+    if (ys.length) {
+      const lo = ys[0], hi = ys[ys.length - 1];
+      if (st.y0 == null || st.y0 < lo || st.y0 > hi) st.y0 = Math.max(lo, hi - 25);
+      if (st.y1 == null || st.y1 > hi || st.y1 < lo) st.y1 = hi;
+    }
+    const yo = v => ys.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join('');
+    ctl.innerHTML = !it.length ? '' :
+      `<div class="qf"><span>Frequency</span><b>${esc(FREQ[f] || f)}</b></div>` +
+      `<label>From<select data-k="y0">${yo(st.y0)}</select></label><label>To<select data-k="y1">${yo(st.y1)}</select></label>` +
+      `<div class="qf"><span>Show</span><div class="seg"><button type="button" data-mode="lvl" aria-pressed="${st.mode === 'lvl'}">Level</button>` +
+      `<button type="button" data-mode="chg" aria-pressed="${st.mode === 'chg'}">Change on year</button></div></div>`;
+    ctl.querySelectorAll('select').forEach(s => S.dress(s, null));
+    sel.innerHTML = it.map((x, n) => {
+      const d = DATA.get(x.id);
+      if (!d) return `<div class="qrow"><i style="background:${COLORS[x.c % COLORS.length]}"></i><div class="qn">${esc(x.id)} <small>could not be loaded</small></div><button type="button" class="qx" data-del="${n}" aria-label="Remove">✕</button></div>`;
+      const idx = S.indexRows(d), ok = (dim, v) => [...idx.keys()].some(k => { const p = k.split('|'); return p[0] === x.f && +p[dim] === v; });
+      const s = (dim, name, opts, pos) => opts.length < 2 ? '' :
+        `<label>${esc(name)}<select data-n="${n}" data-dim="${dim}" data-k="q${n}${dim}">${opts.map((o, i) =>
+          `<option value="${i}"${i === x[dim] ? ' selected' : ''}${ok(pos, i) ? '' : ' disabled'}>${esc('  '.repeat(Math.min(o[1] || 0, 6)) + titleCase(o[0] || 'No place'))}</option>`).join('')}</select></label>`;
+      return `<div class="qrow"><i style="background:${COLORS[x.c % COLORS.length]}"></i><div class="qn"><a href="/series/${esc(x.id)}/">${esc(titleCase(d.name))}</a>` +
+        `<small>${esc((BY.get(x.id) || {}).t || '')} · ${esc(d.unit || '')}</small></div>` +
+        `<div class="viz-ctl">${s('a', 'Place', d.places.map(p => [p === 'Republic' ? 'Maldives' : p, 0]), 1)}${s('m1', d.dims[0] || 'Breakdown', d.m1, 2)}${s('m2', d.dims[1] || 'Breakdown', d.m2, 3)}</div>` +
+        `<button type="button" class="qx" data-del="${n}" aria-label="Remove ${esc(d.name)}">✕</button></div>`;
+    }).join('');
+    sel.querySelectorAll('select').forEach(s => S.dress(s, null));
+    const srcs = [...new Set(it.map(x => (BY.get(x.id) || {}).s).filter(Boolean))];
+    src.textContent = srcs.length ? `Source${srcs.length > 1 ? 's' : ''}: ${srcs.join('; ')}` : '';
+    draw();
+  }
+
+  function draw() {
+    out.innerHTML = '';
+    const L = lines();
+    document.querySelector('.qbar').hidden = !L.length;
+    if (!L.length) {
+      out.innerHTML = '<div class="pempty">Tick series on the left to chart them. You can also add series from a theme page (Expand › Add to query) or from Atolls &amp; Islands.</div>';
+      return;
+    }
+    if (st.view === 'table') { out.innerHTML = table(L); return; }
+    const units = [...new Set(L.map(l => l.unit))];
+    for (const u of units) {               // one chart per unit: never two y-axes
+      const ls = L.filter(l => l.unit === u);
+      const fig = document.createElement('div');
+      fig.className = 'qchart';
+      fig.innerHTML = `${units.length > 1 || u ? `<h3>${esc(u || 'No unit')}</h3>` : ''}<div class="legend">${ls.map(l => `<span><i style="background:${l.color}"></i>${esc(l.label)}</span>`).join('')}</div><div class="viz" role="img" aria-label="Chart: ${esc(ls.map(l => l.label).join(', '))}; the values are in the table view"></div>`;
+      out.appendChild(fig);
+      const ch = new S.Chart(fig.querySelector('.viz'), {unit: u});
+      ch.set(ls.map(l => ({label: l.label, color: l.color, rows: l.rows, unit: units.length > 1 ? '' : ''})), S.PERIOD[L[0].x.f] || 1, u);
+    }
+  }
+  function periods(L) {
+    return [...new Set(L.flatMap(l => l.rows.map(r => r[1])))].sort((a, b) => S.ptime(b) - S.ptime(a));
+  }
+  function table(L) {
+    const P = periods(L), maps = L.map(l => new Map(l.rows.map(r => [r[1], r])));
+    return `<div class="vtable qtable"><table><thead><tr><th>Period</th>${L.map(l => `<th class="n"><i class="qdot" style="background:${l.color}"></i>${esc(l.label)}<small>${esc(l.unit)}</small></th>`).join('')}</tr></thead><tbody>` +
+      P.map(p => `<tr><td>${esc(plabel(p))}</td>${maps.map(m => { const r = m.get(p); return `<td class="n${r && r[3] === 'p' ? ' pj' : ''}">${r ? fmt(r[2]) : '–'}</td>`; }).join('')}</tr>`).join('') +
+      '</tbody></table></div>' + (L.some(l => l.rows.some(r => r[3] === 'p')) ? '<p class="pjnote"><i></i>Projection</p>' : '');
+  }
+  function csv() {
+    const L = lines(), P = periods(L).reverse(), maps = L.map(l => new Map(l.rows.map(r => [r[1], r])));
+    const qq = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+    const head = ['Period', ...L.map(l => `${l.label} (${l.unit}) [${l.x.id}]`)].map(qq).join(',');
+    return [head, ...P.map(p => [p, ...maps.map(m => { const r = m.get(p); return r ? +r[2].toFixed(6) : ''; })].join(','))].join('\n') + '\n';
+  }
+}
+
+window.initQuery = init;
+if (!window.PROTO) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+}
+})();

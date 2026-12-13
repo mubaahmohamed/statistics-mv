@@ -359,14 +359,14 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
-<div class="links"><a href="/#themes">Themes</a><a href="/warehouse/">Downloads</a><a href="/about/">About</a><button type="button" class="mode" id="mode" aria-label="Switch to night mode">☾ Night</button></div>
+<div class="links"><a href="/#themes">Themes</a><a href="/places/">Atolls &amp; Islands</a><a href="/query/">Query</a><a href="/warehouse/">Downloads</a><a href="/about/">About</a><button type="button" class="mode" id="mode" aria-label="Switch to night mode">☾ Night</button></div>
 <form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
 <input id="hq" name="q" type="search" placeholder="Search series…"><button type="submit">Search</button></form></div></nav>
 <main>
 {body}
 </main>
 <footer class="band"><div class="wrap">
-<div class="flinks"><a href="/#themes">Themes</a><a href="/search/">Search</a><a href="/warehouse/">Data downloads</a><a href="/about/">About</a><a href="/privacy/">Privacy policy</a></div>
+<div class="flinks"><a href="/#themes">Themes</a><a href="/places/">Atolls &amp; Islands</a><a href="/query/">Query</a><a href="/search/">Search</a><a href="/warehouse/">Data downloads</a><a href="/about/">About</a><a href="/privacy/">Privacy policy</a></div>
 <p class="proto" style="opacity:.9;max-width:80ch">statistics.mv is an independent website. It is not affiliated with, or endorsed by, the Maldives Monetary Authority (MMA) or the Maldives Bureau of Statistics (MBS). Data are reproduced from their published sources and credited on every series.</p>
 <p class="proto">Pages built {e(built)}.</p>
 </div></footer>
@@ -600,12 +600,12 @@ def browse_card(s, cats):
         val, bits, chg = "–", [], '<div class="bc-d">&nbsp;</div>'
     tags = ("<span class='tag'>discontinued</span>" if s.status == "discontinued" else "") + \
            ("<span class='tag p'>projections</span>" if s.has_projection else "")
-    return (f'<article class="bcard" data-cat="{s.category_id}"><div class="bc-c">{e(cat)}</div>'
+    return (f'<article class="bcard" data-cat="{s.category_id}" data-id="{e(s.series_id)}"><div class="bc-c">{e(cat)}</div>'
             f'<h3><a href="/series/{e(s.series_id)}/">{e(s.name)}</a>{tags}</h3>'
             f'<div class="bc-v"><b>{val}</b> <small>{e(" · ".join(bits))}</small></div>{chg}'
             f'<div class="bc-f">{area_chart(s)}</div>'
             f'<div class="bc-m"><span title="{e(source_name(s))}">Source: {e(source_name(s))}</span>'
-            f'<a href="/series/{e(s.series_id)}/">Expand ›</a></div></article>')
+            f'<a class="bc-x" href="/series/{e(s.series_id)}/" data-id="{e(s.series_id)}">Expand ›</a></div></article>')
 
 
 def browse_row(s, cats):
@@ -619,44 +619,21 @@ def browse_row(s, cats):
             f'<td>{e(source_name(s))}</td></tr>')
 
 
-BROWSE_JS = r"""<script>(()=>{const box=document.getElementById('browse');if(!box)return;
-const nav=box.querySelector('.snav'),cards=[...box.querySelectorAll('.bcard')],rows=[...box.querySelectorAll('#btable tbody tr')],
-crumb=document.getElementById('bcrumb'),cnt=document.getElementById('bcount'),title=document.getElementById('btitle'),base=title.textContent;
-const tot=cards.length;const ct=nav.querySelector('.sn-t.cur');if(ct&&nav.scrollHeight>nav.clientHeight)nav.scrollTop+=ct.getBoundingClientRect().top-nav.getBoundingClientRect().top-4;
-function show(cat,name){cards.forEach(c=>c.hidden=!!cat&&c.dataset.cat!==cat);rows.forEach(r=>r.hidden=!!cat&&r.dataset.cat!==cat);
- const n=cards.filter(c=>!c.hidden).length;title.textContent=name||base;crumb.innerHTML=cat?'<a href="#" data-all>'+base+'</a> › '+name:base;
- cnt.textContent=cat?n+' series in this topic · close it on the left to see all '+tot:tot+' series · open a topic on the left to narrow down'}
-nav.querySelectorAll('.sn-t.cur .sn-c').forEach(d=>d.addEventListener('toggle',()=>{
- if(d.open){nav.querySelectorAll('.sn-t.cur .sn-c[open]').forEach(o=>{if(o!==d)o.open=false});show(d.dataset.cat,d.querySelector('.nm').textContent)}
- else if(!nav.querySelector('.sn-t.cur .sn-c[open]'))show(null)}));
-nav.querySelectorAll('.sn-t:not(.cur)').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)location.href=d.dataset.href+'#browse'}));
-crumb.addEventListener('click',e=>{if(e.target.matches('[data-all]')){e.preventDefault();nav.querySelectorAll('.sn-c[open]').forEach(o=>o.open=false);show(null)}});
-const vb=document.getElementById('bview');vb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- vb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const t=b.dataset.v==='table';
- document.getElementById('bcards').hidden=t;document.getElementById('btable').hidden=!t});
-document.getElementById('bcsv').addEventListener('click',()=>{const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
- const out=[['Series ID','Series','Topic','Latest value','Unit','Period','Change','Frequency','Source'].join(',')];
- rows.filter(r=>!r.hidden).forEach(r=>{const td=r.querySelectorAll('td');out.push([r.dataset.id,td[0].querySelector('a').textContent,
-  td[0].querySelector('small').textContent.split(' · ')[0],td[1].textContent.replace(/,/g,''),td[2].textContent,td[3].textContent,td[4].textContent.replace('▲ ','+').replace('▼ ','-'),
-  td[5].textContent,td[6].textContent].map(q).join(','))});
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n')+'\n'],{type:'text/csv'}));
- a.download=(base.replace(/[^A-Za-z0-9]+/g,'-')||'series')+'.csv';document.body.appendChild(a);a.click();a.remove()});
-})()</script>"""
-
-
 def browse_panel(th, mine, cats, tree, tag="h2", about=""):
     """the uploaded design's 'Browse by category': the sector tree on the left; on the right the sector's series as
     cards (or a table), narrowed to one topic when a topic is opened in the tree."""
     mine = sorted(mine, key=lambda s: (cats.get(s.category_id, {}).get("code") or "", s.series_id))
-    return f"""<div class="sgrid" id="browse">{tree}<div class="smain">
+    return f"""<div class="sgrid" id="browse" data-theme="{e(th['code'])}">{tree}<div class="smain">
 <div class="bhead"><div><div class="crumbs" id="bcrumb">{e(th['name'])}</div><{tag} id="btitle">{e(th['name'])}</{tag}>
 {f'<p class="lede2">{e(about)}</p>' if about else ''}<p class="lede2" id="bcount">{len(mine)} series · open a topic on the left to narrow down</p></div>
 <div class="btools"><button type="button" id="bcsv">Download CSV</button>
 <div class="seg" id="bview"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
+<div class="viz-ctl ftr" id="bfilters" hidden></div>
 <div class="bcards" id="bcards">{''.join(browse_card(s, cats) for s in mine)}</div>
 <div class="vtable" id="btable" hidden><table><thead><tr><th>Series</th><th class="n">Latest</th><th>Unit</th><th>Period</th><th class="n">Change</th><th>Frequency</th><th>Source</th></tr></thead>
 <tbody>{''.join(browse_row(s, cats) for s in mine)}</tbody></table></div>
-</div></div>{BROWSE_JS}"""
+<div id="bseries" hidden></div>
+</div></div>"""
 
 
 def theme_page(th, themes, series, cats, built):
@@ -666,7 +643,8 @@ def theme_page(th, themes, series, cats, built):
 {browse_panel(th, mine, cats, series_nav(None, themes, series, cats, th["id"]), "h1", THEME_ABOUT.get(th['code'], '')) if mine else '<p class="empty">No series yet.</p>'}
 </div></section>"""
     return page(f"{th['name']} – statistics.mv", body,
-                f"{th['name']} statistics for the Maldives. {THEME_ABOUT.get(th['code'], '')}", f"/theme/{th['code']}/", built)
+                f"{th['name']} statistics for the Maldives. {THEME_ABOUT.get(th['code'], '')}", f"/theme/{th['code']}/", built,
+                scripts=["/assets/series.js", "/assets/browse.js"])
 
 
 def home_page(themes, series, by_id, built, cats):
@@ -715,7 +693,7 @@ def home_page(themes, series, by_id, built, cats):
 </div></section>"""
     return page("statistics.mv – Maldives in numbers", body,
                 "Maldives statistics from public sources in one place: charts, tables and downloads.", "/", built,
-                scripts=["/assets/series.js"])
+                scripts=["/assets/series.js", "/assets/browse.js"])
 
 
 def search_index(series):
@@ -725,11 +703,100 @@ def search_index(series):
         places = sorted({s.place_label(o[2]) for o in s.obs} - {""})
         mem = sorted({s.members[m]["name"] for o in s.obs for m in (o[3], o[4]) if m})
         out.append({"i": s.series_id, "n": s.name, "t": s.theme["name"], "c": s.category, "u": s.unit or "",
-                    "f": FREQ_NAME.get(s.default["f"], ""), "r": f"{plabel(s.first_period)}–{plabel(s.last_period)}",
+                    "f": FREQ_NAME.get(s.default["f"], ""), "fc": s.default["f"], "s": source_name(s), "r": f"{plabel(s.first_period)}–{plabel(s.last_period)}",
                     "v": f"{fmt(lt['value'])} {s.unit or ''} ({plabel(lt['period'])})" if lt else "",
                     "k": " ".join([s.full_name or "", s.description or "", " ".join(places[:40]),
                                    " ".join(mem[:200])])[:4000]})
     return out
+
+
+def year_of(code):
+    m = re.match(r"\d{4}", code or "")
+    return int(m.group(0)) if m else None
+
+
+def theme_index(mine, place_rank):
+    """/theme/<CODE>/index.json for public/assets/browse.js: the places and breakdown items of every series in the
+    sector, so its Locations, Breakdown and From/To filters can be drawn before any series' values are loaded."""
+    places, items = Counter(), Counter()
+    per = {}
+    for s in mine:
+        ps = {s.place_label(o[2]) or "" for o in s.obs} - {""}
+        ms = {s.members[m]["name"] for o in s.obs for m in (o[3], o[4]) if m}
+        places.update(ps)
+        items.update(ms)
+        ys = [y for y in (year_of(o[0]) for o in s.obs) if y]
+        per[s.series_id] = (ps, ms, [min(ys), max(ys)] if ys else None)
+    pl = sorted(places, key=lambda p: place_rank.get(p, (9, p)))
+    it = sorted(items, key=lambda m: (-items[m], m))
+    pi, ii = {p: j for j, p in enumerate(pl)}, {m: j for j, m in enumerate(it)}
+    return {"places": ["Maldives" if p == "Republic" else p for p in pl], "items": it,
+            "s": {sid: {"p": sorted(pi[p] for p in ps), "m": sorted(ii[m] for m in ms), "y": y} for sid, (ps, ms, y) in per.items()}}
+
+
+def places_index(db_path, series):
+    """/places/index.json for public/assets/places.js: atolls and cities, their islands, and the places each series
+    has values for. Series counts include a place's islands."""
+    db = sqlite3.connect(db_path)
+    db.row_factory = sqlite3.Row
+    atolls = {r["id"]: dict(r) for r in db.execute("SELECT * FROM atolls ORDER BY id")}
+    islands = {r["id"]: dict(r) for r in db.execute("SELECT * FROM islands ORDER BY name")}
+    s_places, a_n, i_n = {}, Counter(), Counter()
+    for s in series:
+        keys = set()
+        for o in s.obs:
+            aid, iid = o[2]
+            if iid and not aid and iid in islands:
+                aid = islands[iid]["atoll_id"]
+            if aid in atolls and atolls[aid]["kind"] not in ("national", "aggregate"):
+                keys.add((aid, iid))
+        if keys:
+            s_places[s.series_id] = sorted(keys)
+            for a in {k[0] for k in keys}:
+                a_n[a] += 1
+            for i in {k[1] for k in keys if k[1]}:
+                i_n[i] += 1
+    return {"atolls": [[a["id"], a["name"], a["code"], a["kind"], a_n[a["id"]]] for a in atolls.values() if a_n[a["id"]]],
+            "islands": [[i["id"], i["atoll_id"], i["name"], i_n[i["id"]]] for i in islands.values() if i_n[i["id"]]],
+            "s": {sid: [list(k) for k in ks] for sid, ks in s_places.items()}}
+
+
+def places_page(built):
+    body = """<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › Atolls &amp; Islands</div>
+<h1>Atolls &amp; Islands</h1>
+<p class="lede2">Every series with figures for a place. Pick an atoll or city, then an island, to see what we hold about it.</p>
+<div class="viz-ctl ftr" id="pfilters"><label>Atoll or City<select id="pAtoll"><option value="">Choose…</option></select></label>
+<label>Island<select id="pIsland" disabled><option value="">All islands</option></select></label></div>
+<div class="chipsel" id="pThemes"></div>
+<div class="cnt" id="pCount" role="status"></div>
+<div class="plist" id="pList"><div class="pempty">Choose an atoll or city to see its series.</div></div>
+<noscript><p>This page needs JavaScript. Browse the <a href="/#themes">themes</a> instead.</p></noscript>
+</div></section>"""
+    return page("Atolls & Islands – statistics.mv", body, "Maldives statistics by atoll, city and island.", "/places/", built,
+                scripts=["/assets/series.js", "/assets/places.js"])
+
+
+def query_page(built):
+    body = """<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › Query</div>
+<h1>Time-Series Query</h1>
+<p class="lede2">Pick up to 8 series of the same frequency, from any theme. The chart and table update as you go; copy or download the result as CSV.</p>
+<div class="q">
+<aside class="picker" aria-label="Select series"><label class="sr" for="pkTheme">Theme</label><select id="pkTheme"></select>
+<label class="sr" for="pkQ">Filter series</label><input type="search" id="pkQ" placeholder="Filter series…" autocomplete="off"><div id="pkList" class="pklist"></div></aside>
+<div class="qmain">
+<div class="viz-ctl" id="qctl"></div>
+<div class="qsel" id="qsel"></div>
+<div class="qbar"><div class="seg" id="qview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
+<div class="tools"><button type="button" id="qcopy">Copy CSV</button><button type="button" id="qdl">Download CSV</button><button type="button" id="qclear">Clear all</button></div></div>
+<div id="qout"></div>
+<div class="src" id="qsrc"></div>
+</div></div>
+<noscript><p>The query tool needs JavaScript.</p></noscript>
+</div></section>"""
+    return page("Query – statistics.mv", body, "Chart and compare up to eight Maldives statistical series.", "/query/", built,
+                scripts=["/assets/series.js", "/assets/query.js"])
 
 
 def build(db_path, out, data):
@@ -744,8 +811,20 @@ def build(db_path, out, data):
         if sid in by_id:
             write(out, f"series/{sid}/view.json", json.dumps(data_json(by_id[sid], default_only=True, since=since),
                                                              ensure_ascii=False, separators=(",", ":")))
+    rank = {}
+    for s in series:
+        for o in s.obs:
+            lab = s.place_label(o[2]) or ""
+            if lab and lab not in rank:
+                aid, iid = o[2]
+                rank[lab] = (0 if lab == "Republic" else 1, aid if not iid else 999, lab)
     for th in themes:
         write(out, f"theme/{th['code']}/index.html", theme_page(th, themes, series, cats, built))
+        mine = [s for s in series if s.theme_id == th["id"]]
+        write(out, f"theme/{th['code']}/index.json", json.dumps(theme_index(mine, rank), ensure_ascii=False, separators=(",", ":")))
+    write(out, "places/index.json", json.dumps(places_index(db_path, series), ensure_ascii=False, separators=(",", ":")))
+    write(out, "places/index.html", places_page(built))
+    write(out, "query/index.html", query_page(built))
     write(out, "index.html", home_page(themes, series, by_id, built, cats))
     write(out, "search.json", json.dumps(search_index(series), ensure_ascii=False, separators=(",", ":")))
     write(out, "search/index.html", page("Search – statistics.mv", """<section class="band"><div class="wrap">
@@ -765,7 +844,7 @@ def build(db_path, out, data):
 <h1>Page not found</h1><p class="lead">This page doesn't exist. Series IDs never change, so try
 <a href="/search/">search</a> or the <a href="/#themes">themes</a>.</p></div></section>""", "Page not found",
                                 "/404.html", built))
-    urls = ["/", "/search/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
+    urls = ["/", "/search/", "/places/", "/query/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
            [f"/series/{s.series_id}/" for s in sorted(series, key=lambda s: s.series_id)]
     write(out, "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE_URL}{u}</loc><lastmod>{built}</lastmod></url>\n" for u in urls) + "</urlset>\n")
