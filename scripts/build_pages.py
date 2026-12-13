@@ -64,6 +64,11 @@ e = html.escape
 
 
 # ----------------------------------------------------------------------------- formatting
+MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+MOON_JS = MOON.replace('"', '\\"')
+SUN_JS = SUN.replace('"', '\\"')
+
 def plabel(code):
     code = code or ""
     m = re.fullmatch(r"(\d{4})-(\d{2})", code)
@@ -370,7 +375,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
-<div class="links"><a href="/#themes">Themes</a><a href="/places/">Atolls &amp; Islands</a><a href="/query/">Query</a><a href="/warehouse/">Downloads</a><a href="/about/">About</a><button type="button" class="mode" id="mode" aria-label="Switch to night mode">☾ Night</button></div>
+<div class="links"><a href="/#themes">Themes</a><a href="/places/">Atolls &amp; Islands</a><a href="/query/">Query</a><a href="/about/">About</a><button type="button" class="mode" id="mode" aria-label="Switch to night mode" title="Switch to night mode">{MOON}</button></div>
 <form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
 <input id="hq" name="q" type="search" placeholder="Search series…"><button type="submit">Search</button></form></div></nav>
 <main>
@@ -378,13 +383,12 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 </main>
 <footer class="band"><div class="wrap">
 <div class="flinks"><a href="/#themes">Themes</a><a href="/places/">Atolls &amp; Islands</a><a href="/query/">Query</a><a href="/search/">Search</a><a href="/warehouse/">Data downloads</a><a href="/about/">About</a><a href="/privacy/">Privacy policy</a></div>
-<p class="proto" style="opacity:.9;max-width:80ch">statistics.mv is an independent website. It is not affiliated with, or endorsed by, the Maldives Monetary Authority (MMA) or the Maldives Bureau of Statistics (MBS). Data are reproduced from their published sources and credited on every series.</p>
 <p class="proto">Pages built {e(built)}.</p>
 </div></footer>
 <div class="tip" id="tip" role="status"></div>
 <script>(()=>{{const r=document.documentElement,b=document.getElementById('mode');
-const set=(x,save)=>{{if(x==='night')r.dataset.mode='night';else delete r.dataset.mode;b.textContent=x==='night'?'☀ Day':'☾ Night';
-b.setAttribute('aria-label',x==='night'?'Switch to day mode':'Switch to night mode');if(save)try{{localStorage.setItem('mode',x)}}catch(e){{}}}};
+const set=(x,save)=>{{if(x==='night')r.dataset.mode='night';else delete r.dataset.mode;b.innerHTML=x==='night'?'{SUN_JS}':'{MOON_JS}';
+const l=x==='night'?'Switch to day mode':'Switch to night mode';b.setAttribute('aria-label',l);b.title=l;if(save)try{{localStorage.setItem('mode',x)}}catch(e){{}}}};
 set(r.dataset.mode==='night'?'night':'day');b.addEventListener('click',()=>set(r.dataset.mode==='night'?'day':'night',true))}})()</script>
 </body>
 </html>

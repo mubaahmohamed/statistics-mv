@@ -147,7 +147,8 @@ nav{color:var(--ink);background:var(--bg)}
 .band:not(.hero),footer,.tip{color-scheme:light}
 :root[data-mode=night] .band:not(.hero),:root[data-mode=night] footer,:root[data-mode=night] .tip{color-scheme:dark}
 body{background:light-dark(#fff,#121314);color-scheme:light}:root[data-mode=night] body{color-scheme:dark}
-.mode{display:inline-flex;align-items:center;gap:6px;min-height:36px!important;padding:4px 12px!important;border-radius:999px;border:1px solid var(--line)!important;font-size:14px!important;color:var(--ink);background:transparent;margin-left:6px;align-self:center}
+.mode{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:999px;border:1px solid var(--line)!important;color:var(--ink);background:transparent;margin-left:6px;align-self:center;cursor:pointer}
+.mode svg{display:block}
 .mode:hover{background:var(--sand)}
 .band.alt{background:var(--bg)}
 .band:not(.hero){border-top:1px solid var(--line);padding-top:56px;padding-bottom:56px}
