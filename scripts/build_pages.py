@@ -453,13 +453,11 @@ def series_page(s, data, built, side=""):
     trs = "".join(f'<tr><td>{e(plabel(p))}</td><td class="n">{fmt(v)}</td><td class="p">{"projection" if fl == "p" else ""}</td></tr>'
                   for p, v, fl in reversed(s.slice()))
     head = e(s.name) + (" · " + e(title_case(" · ".join(lab))) if lab else "") + (f" ({e(s.unit)})" if s.unit else "")
-    credit = []
+    credit = [f"Source: {e(source_name(s))}"]          # the producing agency first, then where the figures were taken from
     if uses_mma:
-        credit.append(f'Data: Maldives Monetary Authority Statistics Database (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')
-    if uses_mbs:
-        credit.append("Data: Maldives Bureau of Statistics")
-    if s.original_source:
-        credit.append(f"Originally published by {e(s.original_source)}")
+        credit.append(f'Taken from the Maldives Monetary Authority Statistics Database (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')
+    if uses_mbs and source_name(s) != "Maldives Bureau of Statistics":
+        credit.append("Taken from the Statistical Yearbook of the Maldives Bureau of Statistics")
     desc = (f"{s.name}, Maldives: {fmt(lt['value'])} {s.unit or ''} ({plabel(lt['period'])}). " if lt else f"{s.name}, Maldives. ") + \
         f"{FREQ_NAME.get(d['f'], '')} data {plabel(s.first_period)}–{plabel(s.last_period)}. Chart, table and CSV download."
     ld = {"@context": "https://schema.org", "@type": "Dataset", "name": f"{s.name} (Maldives)",
@@ -485,7 +483,8 @@ def series_page(s, data, built, side=""):
 <div class="vtable" id="vtable"><table><thead><tr><th>Period</th><th class="n">{head}</th><th></th></tr></thead><tbody>{trs}</tbody></table></div>
 <h2 style="margin-top:34px;font-size:24px">Sources and Downloads</h2>
 <dl class="meta">
-<dt>Built from</dt><dd>{'<br>'.join(srcs) or e(s.original_source or '—')}</dd>
+<dt>Source</dt><dd>{e(source_name(s))}</dd>
+<dt>Built from</dt><dd>{'<br>'.join(srcs) or '—'}</dd>
 <dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
 <dt>Download</dt><dd><a href="/warehouse/csv/series/{e(s.series_id)}.csv">All values (CSV)</a> · <a href="/series/{e(s.series_id)}/data.json">JSON</a> · <a href="/warehouse/">The whole database</a></dd>
 </dl>
@@ -556,12 +555,30 @@ def area_chart(s, w=400, h=120):
             f'<div class="ax"><span>{e(short_period(rows[0][0]))}</span><span>{e(short_period(rows[-1][0]))}</span></div>')
 
 
+# the agency that produced the figures, not the database they were taken from
+SOURCE_SPELLING = {"Aniti Corruption Commision": "Anti-Corruption Commission", "Anti Corruption Commision": "Anti-Corruption Commission",
+                   "Anti Corruption Commission": "Anti-Corruption Commission", "Civil Service Commision": "Civil Service Commission",
+                   "Center for Commununity Health Disease Control": "Centre for Community Health and Disease Control",
+                   "Presidents Office": "President's Office", "Prosecutor General's office": "Prosecutor General's Office",
+                   "Telecom Operators – Dhiraagu and Ooredhoo": "Telecom Operators – Dhiraagu and Ooredoo",
+                   "Ministry Tourism and Civil Aviation": "Ministry of Tourism and Civil Aviation"}
+# MMA database series credited to MMA alone although another agency produces the figures
+SOURCE_OVERRIDE = {"TOU.22.001": "Ministry of Tourism and Environment"}     # bed-night capacity
+
+
 def source_name(s):
-    if s.original_source:
-        return s.original_source
-    if any(c.startswith("mma-") for c in s.lineage):
-        return "Maldives Monetary Authority"
-    return "Maldives Bureau of Statistics"
+    """the original data-providing agency of a series. The MMA database lists itself first when it republishes other
+    agencies' figures (e.g. GDP: 'Maldives Monetary Authority, Ministry of Finance and Planning, Maldives Bureau of
+    Statistics'), so MMA is dropped from a list of several; MMA alone means MMA's own statistics (money and banking,
+    balance of payments). With no source recorded: the publisher (MMA or MBS)."""
+    if s.series_id in SOURCE_OVERRIDE:
+        return SOURCE_OVERRIDE[s.series_id]
+    src = (s.original_source or "").strip()
+    if src.startswith("Maldives Monetary Authority, "):
+        src = src[len("Maldives Monetary Authority, "):]
+    if src:
+        return SOURCE_SPELLING.get(src, src)
+    return "Maldives Monetary Authority" if any(c.startswith("mma-") for c in s.lineage) else "Maldives Bureau of Statistics"
 
 
 def browse_card(s, cats):
