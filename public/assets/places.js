@@ -26,7 +26,7 @@ function init() {
     selA.value = st.a || '';
     islands();
     draw();
-  }).catch(() => { list.innerHTML = '<div class="pempty">The list of places could not be loaded.</div>'; });
+  }).catch(() => { list.innerHTML = '<div class="pempty">The list of locations could not be loaded.</div>'; });
 
   function dressAll() {
     S.closeDD();

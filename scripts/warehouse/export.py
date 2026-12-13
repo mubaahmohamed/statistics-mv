@@ -13,7 +13,7 @@ Output (default dist/warehouse; build_site.py runs this on every deploy):
     csv/series.csv.gz             every series (website and source): ID, name, unit, frequency, method, dates
     csv/website/<THEME>.csv.gz    website series' values with names instead of keys, one file per theme
     csv/source/<THEME>.csv.gz     source series' values, the same way
-    csv/series/<ID>.csv           one plain CSV per website series (opens straight in Excel): period, place,
+    csv/series/<ID>.csv           one plain CSV per website series (opens straight in Excel): period, atoll, island,
                                   breakdown, value, status (its name and unit are in series.csv.gz and the manifest)
     schema.svg, qa_report.md, qa.json
 
@@ -39,10 +39,10 @@ LIMIT = 25 * 1024 * 1024
 TERMS = {"mma": "https://database.mma.gov.mv/api/terms"}
 
 TABLES = {
-    "fact_observation": "Every published value (and projection), one row per series, date, place and breakdown member.",
+    "fact_observation": "Every published value (and projection), one row per series, date, location and breakdown member.",
     "dim_series": "Every series: the website's curated measures and the source series they are built from.",
     "dim_date": "The one calendar: every year, quarter, month and day, plus split years such as 2021/22.",
-    "dim_atoll": "Atolls and cities (0 means 'not by place').",
+    "dim_atoll": "Atolls and cities (0 means 'not by location').",
     "dim_island": "Every island in the official island list (2021-11-01), with Malé's wards.",
     "dim_member": "Breakdown members: sexes, age groups, sectors, nationalities … (0 means 'no breakdown').",
     "dim_dimension": "What each set of breakdown members is (sex, age group …).",
@@ -60,7 +60,7 @@ COLUMNS = {
     "series_key": "Internal key of a series (links to dim_series).",
     "series_id": "Permanent ID of a series, e.g. TOU.19.04.001 (website) or SRC.MBS.00123 (source). Never reused.",
     "date_id": "Key of the period (links to dim_date).",
-    "atoll_id": "Atoll or city (links to dim_atoll; 0 = not by place).",
+    "atoll_id": "Atoll or city (links to dim_atoll; 0 = not by location).",
     "island_id": "Island (links to dim_island; 0 = not by island).",
     "member_id": "First breakdown member (links to dim_member; 0 = none).",
     "member2_id": "Second breakdown member (links to dim_member; 0 = none).",
@@ -90,7 +90,7 @@ COLUMNS = {
     "year": "Year.", "quarter": "Quarter (1-4).", "month": "Month (1-12).", "day": "Day of the month.",
     "start_date": "First day of the period.", "end_date": "Last day of the period.", "days": "Days in the period.",
     "year_id": "The year this period is in.", "quarter_id": "The quarter this period is in.",
-    "month_id": "The month this period is in.", "official_name": "Official name.", "kind": "Kind of place.",
+    "month_id": "The month this period is in.", "official_name": "Official name.", "kind": "Kind of location.",
     "island_code": "Code in the official island list.", "name_dv": "Name in Dhivehi.",
     "category": "Category in the island list (residential, tourism, industrial …).", "sector": "Sector.",
     "usage": "Use.", "agency": "Responsible agency.", "is_atoll_capital": "Whether it is the atoll's capital.",

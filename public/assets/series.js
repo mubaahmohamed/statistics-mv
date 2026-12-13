@@ -352,7 +352,7 @@ class Chart {
     const inWin = r => r[0] >= a && r[0] <= b;
     const all = this.lines.map(l => l.rows.filter(r => r[2] != null && isFinite(r[0])));
     const vis = all.flatMap(rows => rows.filter(inWin));
-    this.msg.textContent = vis.length ? '' : 'No values for this choice. Try another place or breakdown.';
+    this.msg.textContent = vis.length ? '' : 'No values for this choice. Try another location or breakdown.';
     this.xs = null;
     if (this.tb) {
       const codes = vis.map(r => r[1]).sort((p, q) => ptime(p) - ptime(q));
@@ -504,7 +504,7 @@ class Viz {
   }
   label(line) {
     const d = this.d, parts = [];
-    if (d.places.length > 1) parts.push(d.places[line.a] || 'No place');
+    if (d.places.length > 1) parts.push(d.places[line.a] || 'No location');
     if (d.m1.length > 1) parts.push(d.m1[line.m1][0]);
     if (d.m2.length > 1) parts.push(d.m2[line.m2][0]);
     return titleCase(parts.join(' · ') || d.name);
@@ -522,7 +522,7 @@ class Viz {
       const okA = this.available('a'), ok1 = this.available('m1'), ok2 = this.available('m2');
       ctl.innerHTML =
         sel('f', 'Frequency', freqs.map(f => [f, FREQ[f] || f])) +
-        sel('a', 'Place', d.places.map((p, i) => [i, p || 'No place', !okA.has(i)])) +
+        sel('a', 'Location', d.places.map((p, i) => [i, p || 'No location', !okA.has(i)])) +
         sel('m1', d.dims[0] || 'Breakdown', d.m1.map((m, i) => [i, indent(m[0], m[1]), !ok1.has(i)])) +
         sel('m2', d.dims[1] || 'Breakdown', d.m2.map((m, i) => [i, indent(m[0], m[1]), !ok2.has(i)])) +
         `<div class="tools"><button type="button" data-act="csv">Download this view (CSV)</button></div>`;

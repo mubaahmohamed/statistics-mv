@@ -89,7 +89,7 @@ Shared reference tables, used by every series:
 | Table | What it holds |
 |---|---|
 | `periods` | one row per year, quarter, month or day: code (`2025`, `2025-Q3`, `2025-09`, `2025-09-30`, `2019/20`), frequency, year, quarter, month, day, start and end date |
-| `atolls` | Republic, all atolls, Malé City, the 20 administrative atolls and cities (code, name, official name, kind) |
+| `atolls` | Maldives (the whole country), all atolls, Malé City, the 20 administrative atolls and cities (code, name, official name, kind) |
 | `islands` | the 188 inhabited islands and Malé's wards, each linked to its atoll |
 | `themes` / `categories` | 21 themes (the Yearbook chapters) and the topic tree under each |
 | `dimensions` / `members` | other breakdowns: sex, country, world region, industry, age group, item… |

@@ -10,7 +10,7 @@ sync scripts save:
 
 Shared reference tables, used by every series
     periods        one row per year, quarter, month or day (year, quarter, month, day, start, end)
-    atolls         Republic, all atolls, Malé City, the 20 administrative atolls and the cities
+    atolls         Maldives (the whole country), all atolls, Malé City, the 20 administrative atolls and the cities
     islands        every inhabited island (and Malé's wards), linked to its atoll
     themes         21 themes = the Statistical Yearbook chapters
     categories     topic tree under each theme
@@ -195,7 +195,7 @@ CREATE TABLE series (
     frequency TEXT,                       -- main frequency: A Q M D
     frequencies TEXT,                     -- every frequency the series has values for, e.g. "M,A"
     year_value TEXT,                      -- for monthly series that also give a year figure: total | average
-    n_places INTEGER DEFAULT 1,           -- number of atolls/islands the values cover
+    n_locations INTEGER DEFAULT 1,        -- number of locations (atolls, cities, islands) the values cover
     first_period_id INTEGER REFERENCES periods(id), last_period_id INTEGER REFERENCES periods(id),
     n_obs INTEGER, last_value REAL, prev_value REAL,
     updated_at TEXT, latest_edition INTEGER REFERENCES editions(year),
@@ -682,7 +682,7 @@ def build(data, out, today, ids_path=None, assign=False):
         cat_parts = [c["category"]]
         one = next(iter(places_)) if len(places_) == 1 else None
         db.execute("""INSERT INTO series(sid, series_id, code, source_id, source_ref, theme_id, category_id, atoll_id,
-                      island_id, name, full_name, unit, description, frequency, frequencies, year_value, n_places,
+                      island_id, name, full_name, unit, description, frequency, frequencies, year_value, n_locations,
                       first_period_id, last_period_id, n_obs, updated_at, latest_edition, status, has_projection,
                       original_source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                    (sid, code, code, c.get("source_id", "mbs"), c.get("via", "Curated"), THEME_ID[c["theme"]], tree.get(c["theme"], "mbs", cat_parts),

@@ -101,7 +101,7 @@ function init() {
   });
   document.getElementById('bcsv').addEventListener('click', () => {
     const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    const out = [['Series ID', 'Series', 'Topic', 'Place', 'Breakdown', 'Latest value', 'Unit', 'Period', 'Change', 'Frequency', 'Source'].join(',')];
+    const out = [['Series ID', 'Series', 'Topic', 'Location', 'Breakdown', 'Latest value', 'Unit', 'Period', 'Change', 'Frequency', 'Source'].join(',')];
     rows.filter(r => !r.hidden).forEach(r => {
       const td = r.querySelectorAll('td'), sl = st.slice.get(r.dataset.id);
       out.push([r.dataset.id, td[0].querySelector('a').textContent, td[0].querySelector('small').textContent.split(' · ')[0],

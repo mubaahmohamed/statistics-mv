@@ -4,7 +4,7 @@ Build the website's pages from the website database (scripts/build_db.py), as pl
 
     /                       home: headline figures, the themes, two charts, latest figures
     /theme/<CODE>/          every series of a theme, by category, with its latest value and a sparkline
-    /series/<ID>/           one series: latest value, chart (frequency, place, breakdown, compare), values, sources,
+    /series/<ID>/           one series: latest value, chart (frequency, location, breakdown, compare), values, sources,
                             downloads; /series/<ID>/data.json holds its values for the chart
     /search/, /search.json  search over every series (in the browser)
     /about/, /privacy/      text from site/about.html and site/privacy.html
@@ -199,7 +199,9 @@ def load(db_path):
         if iid and iid in islands:
             a = atolls.get(islands[iid]["atoll_id"], {})
             return f"{islands[iid]['name']} ({a.get('code', '')})"
-        return atolls[aid]["name"] if aid in atolls else ""
+        if aid in atolls:                  # the whole country is "Maldives" (older databases call it "Republic")
+            return "Maldives" if atolls[aid]["code"] == "MV" else atolls[aid]["name"]
+        return ""
 
     for s in series.values():
         s.obs.sort(key=lambda o: (o[7], o[0]))
@@ -238,7 +240,7 @@ def choose_default(s):
         if additive and pf == f and v is not None and not fl and p[:4] == top:
             size[(a, m1, m2)] = max(size.get((a, m1, m2), 0), abs(v))
     total = lambda m: m == 0 or bool(s.members.get(m, {}).get("is_total"))
-    a, m1, m2 = min(count, key=lambda k: (newest.get(k, "") != top, s.place_label(k[0]) != "Republic", k[0] != (0, 0),
+    a, m1, m2 = min(count, key=lambda k: (newest.get(k, "") != top, s.place_label(k[0]) != "Maldives", k[0] != (0, 0),
                                           not total(k[1]), not total(k[2]), -size.get(k, 0), -count[k],
                                           s.order.get(k[1], (999, 0))[0], s.order.get(k[2], (999, 0))[0]))
     s.default = {"f": f, "a": a, "m1": m1, "m2": m2}
@@ -410,7 +412,7 @@ def data_json(s, default_only=False, since=None):
     pidx = {}
     for p, f, *_ in obs:
         pidx.setdefault((p, f), len(pidx))
-    places = sorted({o[2] for o in obs}, key=lambda k: (s.place_label(k) != "Republic", s.place_label(k)))
+    places = sorted({o[2] for o in obs}, key=lambda k: (s.place_label(k) != "Maldives", s.place_label(k)))
 
     def mlist(i):
         ms = sorted({o[i] for o in obs}, key=lambda m: (s.order.get(m, (999, 0))[0], s.members.get(m, {}).get("name", "")))
@@ -592,7 +594,7 @@ def browse_card(s, cats):
         unit = "" if (s.unit or "").strip() == "%" else (s.unit or "")
         ch, cls = change(lt["value"], lt["prev"], s.unit)
         place = s.place_label(d["a"])
-        bits = [x for x in (unit, "Maldives" if place in ("", "Republic") else place,
+        bits = [x for x in (unit, "Maldives" if place in ("", "Maldives") else place,
                             s.members[d["m1"]]["name"] if d["m1"] else "", s.members[d["m2"]]["name"] if d["m2"] else "",
                             plabel(lt["period"])) if x]
         chg = (f'<div class="bc-d"><span class="{cls}">{e(ch)}</span> vs {e(plabel(lt["prev_period"]))}</div>'
@@ -731,7 +733,7 @@ def theme_index(mine, place_rank):
     pl = sorted(places, key=lambda p: place_rank.get(p, (9, p)))
     it = sorted(items, key=lambda m: (-items[m], m))
     pi, ii = {p: j for j, p in enumerate(pl)}, {m: j for j, m in enumerate(it)}
-    return {"places": ["Maldives" if p == "Republic" else p for p in pl], "items": it,
+    return {"places": pl, "items": it,
             "s": {sid: {"p": sorted(pi[p] for p in ps), "m": sorted(ii[m] for m in ms), "y": y} for sid, (ps, ms, y) in per.items()}}
 
 
@@ -766,7 +768,7 @@ def places_page(built):
     body = """<section class="band"><div class="wrap">
 <div class="crumbs"><a href="/">Home</a> › Atolls &amp; Islands</div>
 <h1>Atolls &amp; Islands</h1>
-<p class="lede2">Every series with figures for a place. Pick an atoll or city, then an island, to see what we hold about it.</p>
+<p class="lede2">Every series with figures for a location. Pick an atoll or city, then an island, to see what we hold about it.</p>
 <div class="viz-ctl ftr" id="pfilters"><label>Atoll or City<select id="pAtoll"><option value="">Choose…</option></select></label>
 <label>Island<select id="pIsland" disabled><option value="">All islands</option></select></label></div>
 <div class="chipsel" id="pThemes"></div>
@@ -818,7 +820,7 @@ def build(db_path, out, data):
             lab = s.place_label(o[2]) or ""
             if lab and lab not in rank:
                 aid, iid = o[2]
-                rank[lab] = (0 if lab == "Republic" else 1, aid if not iid else 999, lab)
+                rank[lab] = (0 if lab == "Maldives" else 1, aid if not iid else 999, lab)
     for th in themes:
         write(out, f"theme/{th['code']}/index.html", theme_page(th, themes, series, cats, built))
         mine = [s for s in series if s.theme_id == th["id"]]

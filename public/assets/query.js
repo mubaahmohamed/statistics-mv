@@ -159,10 +159,10 @@ function init() {
       const idx = S.indexRows(d), ok = (dim, v) => [...idx.keys()].some(k => { const p = k.split('|'); return p[0] === x.f && +p[dim] === v; });
       const s = (dim, name, opts, pos) => opts.length < 2 ? '' :
         `<label>${esc(name)}<select data-n="${n}" data-dim="${dim}" data-k="q${n}${dim}">${opts.map((o, i) =>
-          `<option value="${i}"${i === x[dim] ? ' selected' : ''}${ok(pos, i) ? '' : ' disabled'}>${esc('  '.repeat(Math.min(o[1] || 0, 6)) + titleCase(o[0] || 'No place'))}</option>`).join('')}</select></label>`;
+          `<option value="${i}"${i === x[dim] ? ' selected' : ''}${ok(pos, i) ? '' : ' disabled'}>${esc('  '.repeat(Math.min(o[1] || 0, 6)) + titleCase(o[0] || 'No location'))}</option>`).join('')}</select></label>`;
       return `<div class="qrow"><i style="background:${COLORS[x.c % COLORS.length]}"></i><div class="qn"><a href="/series/${esc(x.id)}/">${esc(titleCase(d.name))}</a>` +
         `<small>${esc((BY.get(x.id) || {}).t || '')} · ${esc(d.unit || '')}</small></div>` +
-        `<div class="viz-ctl">${s('a', 'Place', d.places.map(p => [p === 'Republic' ? 'Maldives' : p, 0]), 1)}${s('m1', d.dims[0] || 'Breakdown', d.m1, 2)}${s('m2', d.dims[1] || 'Breakdown', d.m2, 3)}</div>` +
+        `<div class="viz-ctl">${s('a', 'Location', d.places.map(p => [p === 'Republic' ? 'Maldives' : p, 0]), 1)}${s('m1', d.dims[0] || 'Breakdown', d.m1, 2)}${s('m2', d.dims[1] || 'Breakdown', d.m2, 3)}</div>` +
         `<button type="button" class="qx" data-del="${n}" aria-label="Remove ${esc(d.name)}">✕</button></div>`;
     }).join('');
     sel.querySelectorAll('select').forEach(s => S.dress(s, null));

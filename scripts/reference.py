@@ -10,7 +10,7 @@ import re
 
 # code, common name, official (geographic) name, kind
 ATOLLS = [
-    ("MV", "Republic", "Republic of Maldives", "national"),
+    ("MV", "Maldives", "Republic of Maldives", "national"),
     ("ATL", "All atolls", "Atolls (excluding Malé City)", "aggregate"),
     ("MLE", "Malé City", "Maale (Male' Region)", "city"),
     ("HA", "Haa Alif", "North Thiladhunmathi", "atoll"),
