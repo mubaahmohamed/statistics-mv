@@ -41,7 +41,7 @@ function run(q) {
   count.textContent = hits.length ? `${hits.length} series found${hits.length > 60 ? '; the first 60 are shown' : ''}.` :
     'Nothing found. Try fewer or simpler words, or browse the themes.';
   box.innerHTML = hits.slice(0, 60).map(([, x]) =>
-    `<a href="/series/${esc(x.i)}/"><b>${mark(x.n0, words)}</b><small>${esc(x.t)} › ${esc(x.c)} · ${esc(x.f)} ${esc(x.r)}${x.v ? ` · latest ${esc(x.v)}` : ''} · ${esc(x.i)}</small></a>`).join('');
+    `<a href="/series/${esc(x.i)}/"><b>${mark(x.n0, words)}</b><small>${esc(x.t)} › ${esc(x.c)} · ${esc(x.f)}${x.v ? ` · latest ${esc(x.v)}` : ''}</small></a>`).join('');
 }
 
 document.addEventListener('DOMContentLoaded', () => {

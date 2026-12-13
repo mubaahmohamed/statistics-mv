@@ -35,6 +35,77 @@ function titleCase(text) {
   return parts.join('');
 }
 
+// Dropdowns: each native <select> in the chart controls gets a styled button and option list (the native select stays,
+// hidden, and still fires 'change'). Long lists get a filter box; options without values for this choice are dimmed.
+let ddOpen = null;
+function closeDD(focus) {
+  if (!ddOpen) return;
+  const {wrap, btn} = ddOpen;
+  wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
+  wrap.querySelector('.dd-pop')?.remove();
+  ddOpen = null;
+  if (focus) btn.focus();
+}
+document.addEventListener('click', e => { if (ddOpen && !ddOpen.wrap.contains(e.target)) closeDD(); });
+function dress(select) {
+  const wrap = document.createElement('div'), btn = document.createElement('button');
+  wrap.className = 'dd'; wrap.dataset.k = select.dataset.k || '';
+  btn.type = 'button'; btn.className = 'dd-btn';
+  btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+  const text = () => (select.selectedOptions[0]?.textContent || '').trim();
+  btn.innerHTML = `<span class="dd-t">${esc(text())}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  select.classList.add('dd-native'); select.tabIndex = -1; select.setAttribute('aria-hidden', 'true');
+  select.after(wrap); wrap.append(btn);
+  const label = select.closest('label');
+  if (label) { btn.setAttribute('aria-label', `${label.firstChild.textContent.trim()}: ${text()}`); label.addEventListener('click', e => { if (e.target === label) e.preventDefault(); }); }
+  const open = () => {
+    closeDD();
+    const opts = [...select.options], long = opts.length > 10;
+    const pop = document.createElement('div');
+    pop.className = 'dd-pop';
+    pop.innerHTML = (long ? '<input type="search" class="dd-q" placeholder="Filter…" aria-label="Filter the list">' : '') +
+      '<div class="dd-list" role="listbox">' + opts.map((o, i) => {
+        const lvl = (o.textContent.match(/^ */)[0].length / 2) | 0, on = o.value === select.value;
+        return `<div class="dd-o${on ? ' on' : ''}${o.disabled ? ' off' : ''}" role="option" tabindex="-1" data-i="${i}" aria-selected="${on}"` +
+          `${o.disabled ? ' aria-disabled="true" title="No values for this choice"' : ''} style="padding-left:${12 + lvl * 14}px">` +
+          `<span>${esc(o.textContent.trim())}</span>${on ? '<i aria-hidden="true">✓</i>' : ''}</div>`;
+      }).join('') + '</div>';
+    wrap.append(pop); wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+    ddOpen = {wrap, btn};
+    const r = btn.getBoundingClientRect();
+    if (r.bottom + 330 > innerHeight && r.top > 330) pop.classList.add('up');
+    const items = () => [...pop.querySelectorAll('.dd-o:not(.off):not([hidden])')];
+    const cur = pop.querySelector('.dd-o.on') || items()[0];
+    if (cur) { cur.scrollIntoView({block: 'nearest'}); (long ? pop.querySelector('.dd-q') : cur).focus(); }
+    const pick = el => {
+      if (!el || el.classList.contains('off')) return;
+      const k = wrap.dataset.k;
+      select.selectedIndex = +el.dataset.i;
+      closeDD();
+      select.dispatchEvent(new Event('change', {bubbles: true}));
+      document.querySelector(`.dd[data-k="${k}"] .dd-btn`)?.focus();
+    };
+    pop.addEventListener('click', e => pick(e.target.closest('.dd-o')));
+    pop.addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      pop.querySelectorAll('.dd-o').forEach(o => { o.hidden = !!q && !o.textContent.toLowerCase().includes(q); });
+    });
+    pop.addEventListener('keydown', e => {
+      const list = items(), i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); (list[i + 1] || list[0])?.focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? list[i - 1] : list[list.length - 1])?.focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0]?.focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1]?.focus(); }
+      else if (e.key === 'Enter' || (e.key === ' ' && document.activeElement.classList.contains('dd-o'))) {
+        e.preventDefault(); pick(document.activeElement.classList.contains('dd-o') ? document.activeElement : list[0]);
+      } else if (e.key === 'Escape') { e.preventDefault(); closeDD(true); }
+      else if (e.key === 'Tab') closeDD();
+    });
+  };
+  btn.addEventListener('click', () => (ddOpen && ddOpen.wrap === wrap ? closeDD() : open()));
+  btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+}
+
 function plabel(c) {
   let m;
   if ((m = /^(\d{4})-(\d{2})$/.exec(c))) return `${MON[+m[2] - 1]} ${m[1]}`;
@@ -153,6 +224,8 @@ class Viz {
         `<div class="tools">${this.many ? `<button type="button" data-act="add"${this.lines.length >= MAX_LINES ?
           ' disabled' : ''}>+ Compare a line</button>` : ''}<button type="button" data-act="csv">Download this view (CSV)</button></div>`;
       for (const s of ctl.querySelectorAll('select')) s.value = s.dataset.k === 'f' ? this.f : L[s.dataset.k];
+      closeDD();
+      for (const s of ctl.querySelectorAll('select')) dress(s);
       const box = document.getElementById('lines');
       box.innerHTML = !this.many ? '' : this.lines.map((l, i) =>
         `<span${i === this.active ? ' style="border-color:var(--ink)"' : ''}><i style="background:${COLORS[i]}"></i>` +
@@ -189,7 +262,7 @@ class Viz {
         this.lines.push({...this.lines[this.active]});
         this.active = this.lines.length - 1;
         this.update();
-        ctl.querySelector('select:not([data-k=f])')?.focus();
+        ctl.querySelector('.dd:not([data-k=f]) .dd-btn')?.focus();
       }
       if (b.dataset.act === 'csv') this.csv();
     });

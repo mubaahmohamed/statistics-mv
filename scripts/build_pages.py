@@ -397,8 +397,7 @@ def series_card(s):
            ("<span class='tag'>projections</span>" if s.has_projection else "")
     return (f'<a class="scard2" href="/series/{e(s.series_id)}/"><h3>{e(s.name)}{tags}</h3>'
             f'<div><div class="v">{val}</div><div class="m">{e(when)} <span class="{cls}">{e(ch)}</span></div></div>'
-            f'{sparkline(s)}<div class="m">{e(FREQ_NAME.get(s.default["f"], ""))} · {e(plabel(s.first_period))}'
-            f'–{e(plabel(s.last_period))}</div></a>')
+            f'{sparkline(s)}<div class="m">{e(FREQ_NAME.get(s.default["f"], ""))}</div></a>')
 
 
 # ----------------------------------------------------------------------------- pages
@@ -448,11 +447,6 @@ def series_page(s, data, built, side=""):
             cha, clsa = change(lt["value"], lt["ago"], s.unit)
             kp.append(f'<div><div class="k">A year earlier · {e(plabel(lt["ago_period"]))}</div>'
                       f'<b>{value_html(lt["ago"], s.unit)}</b><div class="s"><span class="{clsa}">{e(cha)}</span> since</div></div>')
-    kp.append(f'<div><div class="k">Coverage</div><b>{e(plabel(s.first_period))}–{e(plabel(s.last_period))}</b>'
-              f'<div class="s">{len(s.obs):,} values{" · includes projections" if s.has_projection else ""}</div></div>')
-    freqs = ", ".join(FREQ_NAME.get(f, f) for f in (s.frequencies or s.frequency or "").split(",") if f)
-    kp.append(f'<div><div class="k">Series ID</div><b style="font-size:20px">{e(s.series_id)}</b>'
-              f'<div class="s">{e(freqs)}{" · discontinued" if s.status == "discontinued" else ""}</div></div>')
     many_places = len({o[2] for o in s.obs}) > 1
     lab = [x for x in (s.place_label(d["a"]) if many_places else "",
                        s.members[d["m1"]]["name"] if d["m1"] else "", s.members[d["m2"]]["name"] if d["m2"] else "") if x]
@@ -494,7 +488,6 @@ def series_page(s, data, built, side=""):
 <dt>Built from</dt><dd>{'<br>'.join(srcs) or e(s.original_source or '—')}</dd>
 <dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
 <dt>Download</dt><dd><a href="/warehouse/csv/series/{e(s.series_id)}.csv">All values (CSV)</a> · <a href="/series/{e(s.series_id)}/data.json">JSON</a> · <a href="/warehouse/">The whole database</a></dd>
-<dt>Permanent ID</dt><dd><code>{e(s.series_id)}</code> never changes. In the database downloads, <code>values_as_of('{e(s.series_id)}', DATE '2026-01-01')</code> gives the values as they were published on a date.</dd>
 </dl>
 </div></div></section>"""
     return page(f"{s.name} – {th['name']} – statistics.mv", body, desc, f"/series/{s.series_id}/", built,
@@ -601,11 +594,11 @@ def browse_card(s, cats):
 def browse_row(s, cats):
     lt = s.latest
     ch, cls = change(lt["value"], lt["prev"], s.unit) if lt else ("", "")
-    return (f'<tr data-cat="{s.category_id}"><td class="s"><a href="/series/{e(s.series_id)}/">{e(s.name)}</a>'
-            f'<small>{e(cats.get(s.category_id, {}).get("name", ""))} · <span class="sid">{e(s.series_id)}</span></small></td>'
+    return (f'<tr data-cat="{s.category_id}" data-id="{e(s.series_id)}"><td class="s"><a href="/series/{e(s.series_id)}/">{e(s.name)}</a>'
+            f'<small>{e(cats.get(s.category_id, {}).get("name", ""))}</small></td>'
             f'<td class="n">{fmt(lt["value"]) if lt else "–"}</td><td class="u">{e(s.unit or "")}</td>'
             f'<td>{e(plabel(lt["period"])) if lt else ""}</td><td class="n"><span class="{cls}">{e(ch)}</span></td>'
-            f'<td>{e(FREQ_NAME.get(s.default["f"], ""))}</td><td>{e(plabel(s.first_period))}–{e(plabel(s.last_period))}</td>'
+            f'<td>{e(FREQ_NAME.get(s.default["f"], ""))}</td>'
             f'<td>{e(source_name(s))}</td></tr>')
 
 
@@ -625,10 +618,10 @@ const vb=document.getElementById('bview');vb.addEventListener('click',e=>{const 
  vb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const t=b.dataset.v==='table';
  document.getElementById('bcards').hidden=t;document.getElementById('btable').hidden=!t});
 document.getElementById('bcsv').addEventListener('click',()=>{const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
- const out=[['Series ID','Series','Topic','Latest value','Unit','Period','Change','Frequency','Coverage','Source'].join(',')];
- rows.filter(r=>!r.hidden).forEach(r=>{const td=r.querySelectorAll('td');out.push([td[0].querySelector('.sid').textContent,td[0].querySelector('a').textContent,
+ const out=[['Series ID','Series','Topic','Latest value','Unit','Period','Change','Frequency','Source'].join(',')];
+ rows.filter(r=>!r.hidden).forEach(r=>{const td=r.querySelectorAll('td');out.push([r.dataset.id,td[0].querySelector('a').textContent,
   td[0].querySelector('small').textContent.split(' · ')[0],td[1].textContent.replace(/,/g,''),td[2].textContent,td[3].textContent,td[4].textContent.replace('▲ ','+').replace('▼ ','-'),
-  td[5].textContent,td[6].textContent,td[7].textContent].map(q).join(','))});
+  td[5].textContent,td[6].textContent].map(q).join(','))});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n')+'\n'],{type:'text/csv'}));
  a.download=(base.replace(/[^A-Za-z0-9]+/g,'-')||'series')+'.csv';document.body.appendChild(a);a.click();a.remove()});
 })()</script>"""
@@ -644,7 +637,7 @@ def browse_panel(th, mine, cats, tree, tag="h2", about=""):
 <div class="btools"><button type="button" id="bcsv">Download CSV</button>
 <div class="seg" id="bview"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
 <div class="bcards" id="bcards">{''.join(browse_card(s, cats) for s in mine)}</div>
-<div class="vtable" id="btable" hidden><table><thead><tr><th>Series</th><th class="n">Latest</th><th>Unit</th><th>Period</th><th class="n">Change</th><th>Frequency</th><th>Coverage</th><th>Source</th></tr></thead>
+<div class="vtable" id="btable" hidden><table><thead><tr><th>Series</th><th class="n">Latest</th><th>Unit</th><th>Period</th><th class="n">Change</th><th>Frequency</th><th>Source</th></tr></thead>
 <tbody>{''.join(browse_row(s, cats) for s in mine)}</tbody></table></div>
 </div></div>{BROWSE_JS}"""
 
