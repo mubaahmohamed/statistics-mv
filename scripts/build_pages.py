@@ -498,12 +498,12 @@ def series_shell(s, th, meta, head, trs):
     return f"""<div class="crumbs"><a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
 <div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">Source: {e(source_name(s))}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p></div>
 <div class="sxtools"><button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
-<div class="seg" id="sxview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
+<div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
 <p class="chnote" id="chnote" hidden></p>
-<div class="sxchart"><div class="legend" id="lines"></div><div class="viz" id="viz" data-src="/series/{e(s.series_id)}/data.json" role="img" aria-label="Chart of {e(s.name)}; the values are in the table view"></div></div>
-<div class="sxtable" hidden><div id="vtable"><div class="vtable"><table><thead><tr><th>Period</th><th class="n">{head}</th><th></th></tr></thead><tbody>{trs}</tbody></table></div></div></div>
-<noscript><style>.sxtable[hidden]{{display:block!important}}.sxchart,.sxtools,#sxview{{display:none!important}}</style></noscript>
+<div class="sxchart" hidden><div class="legend" id="lines"></div><div class="viz" id="viz" data-src="/series/{e(s.series_id)}/data.json" role="img" aria-label="Chart of {e(s.name)}; the values are in the table view"></div></div>
+<div class="sxtable"><div id="vtable"><div class="vtable"><table><thead><tr><th>Period</th><th class="n">{head}</th><th></th></tr></thead><tbody>{trs}</tbody></table></div></div></div>
+<noscript><style>.sxtools,#sxview{{display:none!important}}</style></noscript>
 <p class="sxnote" role="status"></p>"""
 
 
@@ -843,7 +843,7 @@ def query_page(built):
 <div class="qmain">
 <div class="viz-ctl" id="qctl"></div>
 <div class="qsel" id="qsel"></div>
-<div class="qbar"><div class="seg" id="qview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
+<div class="qbar"><div class="seg" id="qview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div>
 <div class="tools"><button type="button" id="qcopy">Copy CSV</button><button type="button" id="qdl">Download CSV</button><button type="button" id="qclear">Clear all</button></div></div>
 <div id="qout"></div>
 <div class="src" id="qsrc"></div>

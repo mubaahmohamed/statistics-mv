@@ -581,7 +581,7 @@ class Viz {
     this.P = init && d.places.length > 1 ? new Set([df.a]) : new Set();
     this.I1 = init && init.m1 ? multi(d.m1.length, df.m1) : new Set();
     this.I2 = init && init.m2 ? multi(d.m2.length, df.m2) : new Set();
-    this.view = 'chart'; this.open = false;
+    this.view = 'table'; this.open = false;
     this.uopts = unitOptions(d.unit); this.unit = unitNow(d.unit, this.uopts);
     this.many = d.places.length > 1 || d.m1.length > 1 || d.m2.length > 1;
     this.setRange(true);
@@ -822,11 +822,11 @@ function shell(o) {
   return `<div class="crumbs">${o.crumbs}</div>
 <div class="sxhead"><div><${o.tag || 'h2'} class="sxh">${esc(o.name)}</${o.tag || 'h2'}><p class="srcl">Source: ${esc(o.src || '')}</p><p class="sxmeta" id="sxmeta">${esc(o.meta || '')}</p></div>
 <div class="sxtools">${o.extra || ''}<button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
-<div class="seg" id="sxview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
+<div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
 <p class="chnote" id="chnote" hidden></p>
-<div class="sxchart"><div class="legend" id="lines"></div><div class="viz" id="${o.vid || 'viz'}" role="img" aria-label="Chart of ${esc(o.name)}; the values are in the table view">${o.loading ? '<div class="msg">Loading…</div>' : ''}</div></div>
-<div class="sxtable" hidden><div id="vtable"></div></div>
+<div class="sxchart" hidden><div class="legend" id="lines"></div><div class="viz" id="${o.vid || 'viz'}" role="img" aria-label="Chart of ${esc(o.name)}; the values are in the table view">${o.loading ? '<div class="msg">Loading…</div>' : ''}</div></div>
+<div class="sxtable"><div id="vtable"></div></div>
 <p class="sxnote" role="status"></p>`;
 }
 
