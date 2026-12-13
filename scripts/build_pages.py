@@ -355,6 +355,9 @@ LOGO = ('<svg class="mark" width="30" height="30" aria-hidden="true" viewBox="0 
         '</g></svg>')
 
 
+HSEARCH = """<form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
+<input id="hq" name="q" type="search" placeholder="Search series…"><button type="submit">Search</button></form>"""
+
 def page(title, body, desc, path, built, extra_head="", scripts=()):
     js = "".join(f'<script src="{s}" defer></script>' for s in scripts)
     return f"""<!DOCTYPE html>
@@ -376,8 +379,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 <body>
 <nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
 <div class="links"><a href="/#themes">Themes</a><a href="/places/">Atolls &amp; Islands</a><a href="/query/">Query</a><a href="/about/">About</a><button type="button" class="mode" id="mode" aria-label="Switch to night mode" title="Switch to night mode">{MOON}</button></div>
-<form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
-<input id="hq" name="q" type="search" placeholder="Search series…"><button type="submit">Search</button></form></div></nav>
+{"" if path == "/" else HSEARCH}</div></nav>
 <main>
 {body}
 </main>
