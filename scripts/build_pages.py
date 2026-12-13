@@ -454,11 +454,11 @@ def series_page(s, data, built, side=""):
     trs = "".join(f'<tr><td>{e(plabel(p))}</td><td class="n">{fmt(v)}</td><td class="p">{"projection" if fl == "p" else ""}</td></tr>'
                   for p, v, fl in reversed(s.slice()))
     head = e(s.name) + (" · " + e(title_case(" · ".join(lab))) if lab else "") + (f" ({e(s.unit)})" if s.unit else "")
-    credit = [f"Source: {e(source_name(s))}"]          # the producing agency first, then where the figures were taken from
+    taken = []                                         # where the figures were taken from (the Source line names only the agency)
     if uses_mma:
-        credit.append(f'Taken from the Maldives Monetary Authority Statistics Database (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')
+        taken.append(f'the Maldives Monetary Authority Statistics Database (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')
     if uses_mbs and source_name(s) != "Maldives Bureau of Statistics":
-        credit.append("Taken from the Statistical Yearbook of the Maldives Bureau of Statistics")
+        taken.append("the Statistical Yearbook of the Maldives Bureau of Statistics")
     desc = (f"{s.name}, Maldives: {fmt(lt['value'])} {s.unit or ''} ({plabel(lt['period'])}). " if lt else f"{s.name}, Maldives. ") + \
         f"{FREQ_NAME.get(d['f'], '')} data {plabel(s.first_period)}–{plabel(s.last_period)}. Chart, table and CSV download."
     ld = {"@context": "https://schema.org", "@type": "Dataset", "name": f"{s.name} (Maldives)",
@@ -471,12 +471,13 @@ def series_page(s, data, built, side=""):
     meta = " · ".join(x for x in (s.unit or "", f"{years[0]}–{years[-1]}" if years else "") if x)
     body = f"""<section class="band"><div class="wrap sgrid">
 {side}<div class="smain sxpage">
-{series_shell(s, th, meta, credit, head, trs)}
+{series_shell(s, th, meta, head, trs)}
 """
     body += f"""<h2 style="margin-top:34px;font-size:24px">Sources and Downloads</h2>
 <dl class="meta">
 {f'<dt>About</dt><dd>{e(s.description)}</dd>' if s.description else ''}
 <dt>Source</dt><dd>{e(source_name(s))}</dd>
+{f'<dt>Taken from</dt><dd>{"<br>".join(t[0].upper() + t[1:] for t in taken)}</dd>' if taken else ''}
 <dt>Built from</dt><dd>{'<br>'.join(srcs) or '—'}</dd>
 <dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
 <dt>Download</dt><dd><a href="/warehouse/csv/series/{e(s.series_id)}.csv">All values (CSV)</a> · <a href="/series/{e(s.series_id)}/data.json">JSON</a> · <a href="/warehouse/">The whole database</a></dd>
@@ -486,12 +487,12 @@ def series_page(s, data, built, side=""):
                 f'<script type="application/ld+json">{ld_json}</script>', ["/assets/series.js"])
 
 
-def series_shell(s, th, meta, credit, head, trs):
+def series_shell(s, th, meta, head, trs):
     """the series view of the uploaded design (the same markup as shell() in public/assets/series.js): crumb, title,
     source, unit and years, Add to query / Download CSV / Chart-Table, the filter row the script fills, the chart and
     the table. Without the script the table of the default view shows instead of the chart."""
     return f"""<div class="crumbs"><a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
-<div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">{' · '.join(credit)}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p></div>
+<div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">Source: {e(source_name(s))}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p></div>
 <div class="sxtools"><button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
@@ -571,7 +572,10 @@ SOURCE_SPELLING = {"Aniti Corruption Commision": "Anti-Corruption Commission", "
                    "Center for Commununity Health Disease Control": "Centre for Community Health and Disease Control",
                    "Presidents Office": "President's Office", "Prosecutor General's office": "Prosecutor General's Office",
                    "Telecom Operators – Dhiraagu and Ooredhoo": "Telecom Operators – Dhiraagu and Ooredoo",
-                   "Ministry Tourism and Civil Aviation": "Ministry of Tourism and Civil Aviation"}
+                   "Ministry Tourism and Civil Aviation": "Ministry of Tourism and Civil Aviation",
+                   "Data provided by Atolls Offices and Island Offices": "Atoll and Island Offices",
+                   "Health Protection Agency / EPI program": "Health Protection Agency",
+                   "Maldives Pension Administration Office": "Maldives Pension Administration", "Aasandha": "Aasandha Pvt Ltd"}
 # MMA database series credited to MMA alone although another agency produces the figures
 SOURCE_OVERRIDE = {"TOU.22.001": "Ministry of Tourism and Environment"}     # bed-night capacity
 
