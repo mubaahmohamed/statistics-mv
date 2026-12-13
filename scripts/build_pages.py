@@ -198,10 +198,19 @@ def load(db_path):
         aid, iid = k
         if iid and iid in islands:
             a = atolls.get(islands[iid]["atoll_id"], {})
-            return f"{islands[iid]['name']} ({a.get('code', '')})"
+            return f"{a['code']}. {islands[iid]['name']}" if a.get("code") else islands[iid]["name"]   # "HDh. Hanimaadhoo"
         if aid in atolls:                  # the whole country is "Maldives" (older databases call it "Republic")
             return "Maldives" if atolls[aid]["code"] == "MV" else atolls[aid]["name"]
         return ""
+
+    def place_key(k):                      # order of locations: Maldives, then atolls and cities north to south, each
+        aid, iid = k                       # followed by its islands
+        lab = place_label(k)
+        if lab == "Maldives":
+            return (0, 0, 0, lab)
+        if iid and iid in islands:
+            return (1, islands[iid]["atoll_id"], 1, lab)
+        return (1, aid, 0, lab) if aid in atolls else (2, 0, 0, lab)
 
     for s in series.values():
         s.obs.sort(key=lambda o: (o[7], o[0]))
@@ -210,7 +219,7 @@ def load(db_path):
         s.name = title_case(s.name)
         s.category = cats.get(s.category_id, {}).get("name", "")
         s.lineage, s.order = lineage[s.sid], order[s.sid]
-        s.place_label, s.members, s.dims = place_label, members, dims
+        s.place_label, s.place_key, s.members, s.dims = place_label, place_key, members, dims
         choose_default(s)
         s.latest = latest(s)
     return themes, cats, series
@@ -412,7 +421,7 @@ def data_json(s, default_only=False, since=None):
     pidx = {}
     for p, f, *_ in obs:
         pidx.setdefault((p, f), len(pidx))
-    places = sorted({o[2] for o in obs}, key=lambda k: (s.place_label(k) != "Maldives", s.place_label(k)))
+    places = sorted({o[2] for o in obs}, key=s.place_key)
 
     def mlist(i):
         ms = sorted({o[i] for o in obs}, key=lambda m: (s.order.get(m, (999, 0))[0], s.members.get(m, {}).get("name", "")))
@@ -439,16 +448,6 @@ def series_page(s, data, built, side=""):
     lt = s.latest
     srcs, uses_mma, uses_mbs = describe_sources(s.lineage, data)
     th, d = s.theme, s.default
-    kp = []
-    if lt:
-        ch, cls = change(lt["value"], lt["prev"], s.unit)
-        since = f'<span class="{cls}">{e(ch)}</span> on {e(plabel(lt["prev_period"]))}' if ch else ""
-        kp.append(f'<div><div class="k">Latest · {e(plabel(lt["period"]))}</div><b>{value_html(lt["value"], s.unit)}</b>'
-                  f'<div class="s">{since}</div></div>')
-        if lt["ago"] is not None and d["f"] in ("M", "Q"):
-            cha, clsa = change(lt["value"], lt["ago"], s.unit)
-            kp.append(f'<div><div class="k">A year earlier · {e(plabel(lt["ago_period"]))}</div>'
-                      f'<b>{value_html(lt["ago"], s.unit)}</b><div class="s"><span class="{clsa}">{e(cha)}</span> since</div></div>')
     many_places = len({o[2] for o in s.obs}) > 1
     lab = [x for x in (s.place_label(d["a"]) if many_places else "",
                        s.members[d["m1"]]["name"] if d["m1"] else "", s.members[d["m2"]]["name"] if d["m2"] else "") if x]
@@ -468,23 +467,15 @@ def series_page(s, data, built, side=""):
           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv",
                             "contentUrl": f"{SITE_URL}/warehouse/csv/series/{s.series_id}.csv"}]}
     ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    years = sorted({o[0][:4] for o in s.obs if o[1] == d["f"]})
+    meta = " · ".join(x for x in (s.unit or "", f"{years[0]}–{years[-1]}" if years else "") if x)
     body = f"""<section class="band"><div class="wrap sgrid">
-{side}<div class="smain">
-<div class="crumbs"><a href="/">Home</a> › <a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
-<h1>{e(s.name)}</h1>
-{f'<p class="lede2">{e(s.description)}</p>' if s.description else ''}
-<div class="kpis">{''.join(kp)}</div>
-<div class="panel" style="margin-top:22px">
-<div class="viz-ctl" id="ctl"></div>
-<div class="lines" id="lines"></div>
-<div class="viz" id="viz" data-src="/series/{e(s.series_id)}/data.json" role="img" aria-label="Chart of {e(s.name)}; the values are in the table below"><noscript><div class="msg">Turn on JavaScript to see the chart. Every value is in the table below.</div></noscript></div>
-<div class="src">{' · '.join(credit)}</div>
-</div>
-<h2 style="margin-top:34px;font-size:24px">Values</h2>
-<p class="lede2" id="vnote">{e(", ".join(lab) or s.name)}, newest first.</p>
-<div class="vtable" id="vtable"><table><thead><tr><th>Period</th><th class="n">{head}</th><th></th></tr></thead><tbody>{trs}</tbody></table></div>
-<h2 style="margin-top:34px;font-size:24px">Sources and Downloads</h2>
+{side}<div class="smain sxpage">
+{series_shell(s, th, meta, credit, head, trs)}
+"""
+    body += f"""<h2 style="margin-top:34px;font-size:24px">Sources and Downloads</h2>
 <dl class="meta">
+{f'<dt>About</dt><dd>{e(s.description)}</dd>' if s.description else ''}
 <dt>Source</dt><dd>{e(source_name(s))}</dd>
 <dt>Built from</dt><dd>{'<br>'.join(srcs) or '—'}</dd>
 <dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
@@ -493,6 +484,22 @@ def series_page(s, data, built, side=""):
 </div></div></section>"""
     return page(f"{s.name} – {th['name']} – statistics.mv", body, desc, f"/series/{s.series_id}/", built,
                 f'<script type="application/ld+json">{ld_json}</script>', ["/assets/series.js"])
+
+
+def series_shell(s, th, meta, credit, head, trs):
+    """the series view of the uploaded design (the same markup as shell() in public/assets/series.js): crumb, title,
+    source, unit and years, Add to query / Download CSV / Chart-Table, the filter row the script fills, the chart and
+    the table. Without the script the table of the default view shows instead of the chart."""
+    return f"""<div class="crumbs"><a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
+<div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">{' · '.join(credit)}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p></div>
+<div class="sxtools"><button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
+<div class="seg" id="sxview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
+<div class="viz-ctl ftr sxf" id="ctl"></div>
+<p class="chnote" id="chnote" hidden></p>
+<div class="sxchart"><div class="legend" id="lines"></div><div class="viz" id="viz" data-src="/series/{e(s.series_id)}/data.json" role="img" aria-label="Chart of {e(s.name)}; the values are in the table view"></div></div>
+<div class="sxtable" hidden><div id="vtable"><div class="vtable"><table><thead><tr><th>Period</th><th class="n">{head}</th><th></th></tr></thead><tbody>{trs}</tbody></table></div></div></div>
+<noscript><style>.sxtable[hidden]{{display:block!important}}.sxchart,.sxtools,#sxview{{display:none!important}}</style></noscript>
+<p class="sxnote" role="status"></p>"""
 
 
 def series_nav(cur, themes, series, cats, theme_id=None):
@@ -819,8 +826,7 @@ def build(db_path, out, data):
         for o in s.obs:
             lab = s.place_label(o[2]) or ""
             if lab and lab not in rank:
-                aid, iid = o[2]
-                rank[lab] = (0 if lab == "Maldives" else 1, aid if not iid else 999, lab)
+                rank[lab] = s.place_key(o[2])
     for th in themes:
         write(out, f"theme/{th['code']}/index.html", theme_page(th, themes, series, cats, built))
         mine = [s for s in series if s.theme_id == th["id"]]

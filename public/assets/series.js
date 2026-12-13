@@ -55,8 +55,10 @@ function dress(select, multi) {
   btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
   const text = () => {
     if (!multi) return (select.selectedOptions[0]?.textContent || '').trim();
-    const on = [...select.options].filter(o => multi.checked.has(+o.value));
-    if (!on.length && multi.empty) return multi.empty;
+    const opts = [...select.options].filter(o => !o.disabled || multi.checked.has(+o.value));
+    const on = opts.filter(o => multi.checked.has(+o.value));
+    if ((!on.length || (multi.word && on.length === opts.length)) && multi.empty) return multi.empty;
+    if (multi.word) return on.length <= 2 ? on.map(o => o.textContent.trim()).join(', ') : `${on.length} ${multi.word}`;
     return on.length === 1 ? on[0].textContent.trim() : `${on.length} selected`;
   };
   btn.innerHTML = `<span class="dd-t">${esc(text())}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -470,7 +472,72 @@ function indexRows(d) {
   return (d._index = index);
 }
 
-// The series chart with its controls (#ctl), line chips (#lines) and table (#vtable), found inside root.
+// Units a reader can switch between (as the uploaded design): °C/°F, mm/cm/inches, a count in thousands or millions…
+const UFAM = {
+  rain: [['millimetres', .001], ['centimetres', .01], ['inches', .0254]],
+  distance: [['metres', 1], ['kilometres', 1000], ['miles', 1609.344]],
+  temperature: [['°C', 0], ['°F', 0]],
+  speed: [['km per hour', 1 / 3.6], ['miles per hour', .44704], ['metres per second', 1], ['knots', .514444]],
+  mass: [['kilograms', 1], ['tonnes', 1000], ['thousand tonnes', 1e6]],
+  area: [['square metres', 1e-6], ['hectares', .01], ['square kilometres', 1], ['acres', .00404686]],
+  scale: [['', 1], ['thousand', 1e3], ['million', 1e6], ['billion', 1e9]],
+};
+function parseUnit(u) {
+  const t = (u || '').toLowerCase().replace(/^in\s+/, '').trim();
+  if (!t || /%|percent|index|=|point|ratio|rate/.test(t)) return null;
+  const sc = /billion/.test(t) ? 1e9 : /million/.test(t) ? 1e6 : /thousand|'000|000s?\b/.test(t) ? 1e3 : 1;
+  if (/millimet|\bmm\b/.test(t)) return {fam: 'rain', f: .001};
+  if (/centimet|\bcm\b/.test(t)) return {fam: 'rain', f: .01};
+  if (/inch/.test(t)) return {fam: 'rain', f: .0254};
+  if (/kilomet(?!.*(per|\/))|\bkm\b(?!.*(per|\/|h))/.test(t) && !/sq|square|km2/.test(t)) return {fam: 'distance', f: 1000};
+  if (/^met(re|er)s?$/.test(t)) return {fam: 'distance', f: 1};
+  if (/^miles?$/.test(t)) return {fam: 'distance', f: 1609.344};
+  if (/°\s*c|celsius|degrees? c/.test(t)) return {fam: 'temperature', k: '°C'};
+  if (/°\s*f|fahrenheit/.test(t)) return {fam: 'temperature', k: '°F'};
+  if (/miles? per hour|mph/.test(t)) return {fam: 'speed', f: .44704};
+  if (/km\s*(per|\/)\s*h/.test(t)) return {fam: 'speed', f: 1 / 3.6};
+  if (/knot/.test(t)) return {fam: 'speed', f: .514444};
+  if (/metric ton|tonne|\btons?\b/.test(t)) return {fam: 'mass', f: 1000 * sc};
+  if (/kilogram|\bkg\b/.test(t)) return {fam: 'mass', f: sc};
+  if (/hectare/.test(t)) return {fam: 'area', f: .01};
+  if (/sq(uare)?\.? ?k|km2|km²/.test(t)) return {fam: 'area', f: 1};
+  const cur = /us ?dollar|usd|us\$/.test(t) ? 'US dollars' : /mvr|rufiyaa|\brf\b/.test(t) ? 'MVR' : null;
+  if (cur) return {fam: 'scale', f: sc, noun: cur, cur: true};
+  const noun = t.replace(/\b(in|million|thousand|billion|'000|000s?)\b/g, '').trim();
+  if (/^(persons|people|tourists|numbers|units|beds|bednights|bed nights|flights|establishments|vessels|visitors|passengers|employees|students|households)$/.test(noun)) return {fam: 'scale', f: sc, noun};
+  return null;
+}
+function unitOptions(u) {                 // [[name, factor]] or null when the unit has no alternatives
+  const p = parseUnit(u);
+  if (!p) return null;
+  const o = p.fam === 'scale' ? UFAM.scale.map(([w, f]) => [p.cur ? `${p.noun}${w ? ' ' + w : ''}` : `${w ? w + ' ' : ''}${p.noun}`, f]) : UFAM[p.fam];
+  return o && o.length > 1 ? o : null;
+}
+function unitNow(u, opts) {               // the option that is the series' own unit
+  const p = parseUnit(u);
+  if (!p || !opts) return u;
+  const m = opts.find(o => p.fam === 'temperature' ? o[0] === p.k : Math.abs(o[1] - p.f) < 1e-12);
+  return m ? m[0] : u;
+}
+function converter(u, target) {           // value in unit u -> value in target, or null when nothing changes
+  const opts = unitOptions(u), p = parseUnit(u), to = opts && opts.find(o => o[0] === target);
+  if (!to || target === unitNow(u, opts)) return null;
+  if (p.fam === 'temperature') {
+    const toC = p.k === '°F' ? v => (v - 32) * 5 / 9 : v => v, fromC = target === '°F' ? c => c * 9 / 5 + 32 : c => c;
+    return v => fromC(toC(v));
+  }
+  const k = p.f / to[1];
+  return v => v * k;
+}
+
+// The series view, as in the uploaded design: a filter row (Locations, breakdowns, Frequency, From / To, Unit), the
+// lines as a legend over a zoomable chart, or a table of the latest 12 periods that expands to every period, a CSV
+// of what is shown and Add to query. It fills these elements inside root: #ctl (filters), #lines (legend), #chnote,
+// #vtable, #sxmeta, the #sxview Chart/Table switch, [data-act=csv] and [data-addq] buttons and .sxnote.
+// The home page (data-compact) shows the default line only.
+const plural = w => / of /.test(w) ? w.replace(/^(\w+)/, x => plural(x)) : /(species|series|status)$/i.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + (/(x|s|sh|ch)$/.test(w) ? 'es' : 's');
+const MAXC = 8;                           // coloured lines in one chart; more go to the table
+const isTotal = m => !!(m && (m[2] || /^(all|all .*|both sexes|total|total .*)$/i.test(m[0])));
 class Viz {
   constructor(box, d, init, root) {
     this.box = box; this.d = d; this.root = root || document;
@@ -478,148 +545,263 @@ class Viz {
     this.index = indexRows(d);
     const df = init || d.default;
     this.f = df.f;
-    this.lines = [{a: df.a, m1: df.m1, m2: df.m2}];
-    this.active = 0;
-    this.many = d.places.length > 1 || d.m1.length > 1 || d.m2.length > 1;
     this.chart = new Chart(box, {compact: this.compact, unit: d.unit});
-    if (!this.compact) this.controls();
+    if (this.compact) {
+      this.lines = [{a: df.a, m1: df.m1, m2: df.m2}]; this.active = 0;
+      this.chart.set([{label: d.name, color: COLORS[0], rows: this.series(this.lines[0])}], PERIOD[this.f] || 1, d.unit);
+      return;
+    }
+    const multi = (n, v) => n > 1 && v != null ? new Set([v]) : new Set();
+    // a slice picked elsewhere (a card for one location or item) opens with that location / item ticked
+    this.P = init && d.places.length > 1 ? new Set([df.a]) : new Set();
+    this.I1 = init && init.m1 ? multi(d.m1.length, df.m1) : new Set();
+    this.I2 = init && init.m2 ? multi(d.m2.length, df.m2) : new Set();
+    this.view = 'chart'; this.open = false;
+    this.uopts = unitOptions(d.unit); this.unit = unitNow(d.unit, this.uopts);
+    this.many = d.places.length > 1 || d.m1.length > 1 || d.m2.length > 1;
+    this.setRange(true);
+    this.bind();
     this.update();
   }
   $(id) { return this.root.querySelector('#' + id); }
   series(line) { return this.index.get(`${this.f}|${line.a}|${line.m1}|${line.m2}`) || []; }
-  firstKey(prefix) {                      // the first view with values whose key starts with prefix
-    for (const k of this.index.keys()) if (k.startsWith(prefix)) return k.split('|');
-    return null;
+  keys() { return [...this.index.keys()].map(k => k.split('|')).filter(k => k[0] === this.f).map(k => [+k[1], +k[2], +k[3]]); }
+  freqs() { return ['A', 'F', 'Q', 'M', 'D'].filter(f => [...this.index.keys()].some(k => k.startsWith(f + '|'))); }
+  setRange(reset) {                       // years (and months) of the frequency; keep the picked range where it fits
+    const codes = [...new Set(this.keys().flatMap(([a, m1, m2]) => this.series({a, m1, m2}).map(r => r[1])))].sort();
+    this.years = [...new Set(codes.map(c => c.slice(0, 4)))];
+    const Y = this.years, fit = y => (Y.includes(y) ? y : null);
+    if (reset || !fit(this.y0)) this.y0 = Y[0];
+    if (reset || !fit(this.y1)) this.y1 = Y[Y.length - 1];
+    if (reset) { this.mo0 = '01'; this.mo1 = '12'; }
+    this.chart.win = null;
   }
-  available(dim) {                        // options with values at this frequency, given the active line's other picks
-    const L = this.lines[this.active], out = new Set();
-    for (const k of this.index.keys()) {
-      const [f, a, m1, m2] = k.split('|');
-      if (f !== this.f) continue;
-      if (dim === 'a') out.add(+a);
-      if (dim === 'm1' && +a === L.a) out.add(+m1);
-      if (dim === 'm2' && +a === L.a && +m1 === L.m1) out.add(+m2);
+  inRange(code) {
+    const y = code.slice(0, 4);
+    if (this.f === 'M' && code.length >= 7) { const k = code.slice(0, 7); return k >= `${this.y0}-${this.mo0}` && k <= `${this.y1}-${this.mo1}`; }
+    return y >= this.y0 && y <= this.y1;
+  }
+  // every line the picks give (the table shows them all); the chart shows a readable part of them
+  allLines() {
+    const d = this.d, K = this.keys();
+    const tot2 = d.m2.length > 1 ? d.m2.map((m, i) => (isTotal(m) ? i : -1)).filter(i => i >= 0) : [];
+    const ok = ([a, m1, m2]) => (!this.P.size || this.P.has(a)) && (!this.I1.size || this.I1.has(m1)) &&
+      (this.I2.size ? this.I2.has(m2) : !tot2.length || tot2.includes(m2) || !K.some(k => k[0] === a && k[1] === m1 && tot2.includes(k[2])));
+    return K.filter(ok).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]).map(([a, m1, m2]) => ({a, m1, m2}));
+  }
+  chartLines(all) {
+    const d = this.d, lv = l => d.m1[l.m1] ? d.m1[l.m1][1] : 0, n0 = all.length;
+    let L = all, note = '';
+    const locsOf = () => new Set(L.map(l => l.a)), itsOf = () => new Set(L.map(l => l.m1 + '|' + l.m2));
+    const word = d.dims[0] ? plural(d.dims[0].toLowerCase()) : 'items';
+    if (L.length > MAXC && !this.I2.size && new Set(L.map(l => l.m2)).size > 1) {   // second breakdown: its main view
+      const t = L.filter(l => l.m2 === d.default.m2);
+      if (t.length) { L = t; note = `${esc(d.m2[d.default.m2][0].toLowerCase())}. Pick ${esc(d.dims[1] ? plural(d.dims[1].toLowerCase()) : 'items')} to chart others`; }
     }
-    return out;
-  }
-  label(line) {
-    const d = this.d, parts = [];
-    if (d.places.length > 1) parts.push(d.places[line.a] || 'No location');
-    if (d.m1.length > 1) parts.push(d.m1[line.m1][0]);
-    if (d.m2.length > 1) parts.push(d.m2[line.m2][0]);
-    return titleCase(parts.join(' · ') || d.name);
-  }
-  controls() {
-    const ctl = this.$('ctl'), d = this.d;
-    if (!ctl) { this.renderControls = () => {}; return; }
-    const freqs = [...new Set(d.periods.map(p => p[1]))];
-    const sel = (key, label, opts) => opts.length < 2 ? '' :
-      `<label>${esc(label)}<select data-k="${key}">${opts.map(([v, t, off]) =>
-        `<option value="${esc(v)}"${off ? ' disabled' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-    const indent = (name, lvl) => '  '.repeat(Math.min(lvl, 6)) + name;
-    this.renderControls = () => {
-      const L = this.lines[this.active];
-      const okA = this.available('a'), ok1 = this.available('m1'), ok2 = this.available('m2');
-      ctl.innerHTML =
-        sel('f', 'Frequency', freqs.map(f => [f, FREQ[f] || f])) +
-        sel('a', 'Location', d.places.map((p, i) => [i, p || 'No location', !okA.has(i)])) +
-        sel('m1', d.dims[0] || 'Breakdown', d.m1.map((m, i) => [i, indent(m[0], m[1]), !ok1.has(i)])) +
-        sel('m2', d.dims[1] || 'Breakdown', d.m2.map((m, i) => [i, indent(m[0], m[1]), !ok2.has(i)])) +
-        `<div class="tools"><button type="button" data-act="csv">Download this view (CSV)</button></div>`;
-      for (const s of ctl.querySelectorAll('select')) s.value = s.dataset.k === 'f' ? this.f : L[s.dataset.k];
-      closeDD();
-      for (const s of ctl.querySelectorAll('select')) {
-        const k = s.dataset.k;
-        dress(s, k === 'f' || !this.many ? null : {
-          checked: new Set(this.lines.map(l => l[k])),
-          toggle: (v, on) => this.toggleValue(k, v, on),
-          all: () => { for (const o of s.options) if (!o.disabled) this.toggleValue(k, +o.value, true, true); this.update(); },
-          clear: () => { this.lines = [this.lines[0]]; this.active = 0; this.update(); },
-        });
+    if (!this.P.size && locsOf().size > MAXC && itsOf().size === 1) {   // many locations: one, until some are picked
+      const a = locsOf().has(d.default.a) ? d.default.a : L[0].a;
+      L = L.filter(l => l.a === a);
+      note = `${esc(d.places[a] || 'one location')}. Pick locations to compare them`;
+    }
+    if (L.length > 12 && locsOf().size > 1 && itsOf().size > 1) {
+      if (!this.P.size && !this.I1.size && !this.I2.size) {
+        const a = locsOf().has(d.default.a) ? d.default.a : L[0].a;
+        L = L.filter(l => l.a === a);
+        note = `${esc(d.places[a] || 'One location')} by ${esc(word)}. Pick locations to compare them`;
+      } else if (!this.I1.size) {
+        const t = L.filter(l => lv(l) === 0 || isTotal(d.m1[l.m1]));
+        if (t.length) { L = t; note = `the total for each location. Pick ${esc(word)} to chart them`; }
       }
-      const box = this.$('lines');
-      if (box) box.innerHTML = !this.many ? '' : this.lines.map((l, i) =>
-        `<span${i === this.active ? ' style="border-color:var(--ink)"' : ''}><i style="background:${COLORS[i]}"></i>` +
-        `<button type="button" data-pick="${i}" style="width:auto;border-radius:6px;padding:0 4px;font-weight:${i === this.active ? 600 : 400}" ` +
-        `aria-pressed="${i === this.active}" title="Select this line, then change it with the menus">${esc(this.label(l))}</button>` +
-        (this.lines.length > 1 ? `<button type="button" data-del="${i}" aria-label="Remove ${esc(this.label(l))}">✕</button>` : '') +
-        '</span>').join('');
-    };
+    }
+    if (L.length > 12 && !this.I1.size) {
+      const top = L.filter(l => lv(l) <= 1);
+      if (top.length && top.length < L.length) { L = top; note = `the ${top.length} main lines of ${n0}. Pick ${esc(word)} in the filter to chart them`; }
+    }
+    // a total beside its parts is drawn in plain ink; the parts take the colours in order
+    const one = new Set(L.map(l => l.a)).size === 1 && new Set(L.map(l => l.m1)).size > 1;
+    const ti = one ? L.findIndex(l => lv(l) === 0 && isTotal(d.m1[l.m1])) : -1;
+    if (L.length - (ti >= 0 ? 1 : 0) > MAXC) {
+      const keep = L.filter((l, i) => i !== ti).slice(0, MAXC);
+      L = ti >= 0 ? [L[ti], ...keep] : keep;
+      note = `the first ${L.length} lines of ${n0}. Pick fewer in the filters to chart others`;
+    }
+    let ci = 0;
+    const col = L.map(l => (one && lv(l) === 0 && isTotal(d.m1[l.m1]) && L.length > 1 ? 'var(--ink)' : COLORS[ci++ % MAXC]));
+    return {L, col, note: note ? `The chart shows ${note}, or switch to Table for every line (${n0}).` : ''};
+  }
+  label(line, set) {                      // the parts that differ between the lines shown
+    const d = this.d, S = set || [line], p = [];
+    if (new Set(S.map(l => l.a)).size > 1) p.push(d.places[line.a] || 'No location');
+    if (new Set(S.map(l => l.m1)).size > 1) p.push(d.m1[line.m1][0]);
+    if (new Set(S.map(l => l.m2)).size > 1) p.push(d.m2[line.m2][0]);
+    return titleCase(p.join(' · ') || d.places[line.a] || (d.m1.length > 1 ? d.m1[line.m1][0] : '') || d.name);
+  }
+  rows(line) {                            // the line's rows in the range, in the unit picked
+    const cv = converter(this.d.unit, this.unit);
+    const r = this.series(line).filter(x => this.inRange(x[1]));
+    return cv ? r.map(x => [x[0], x[1], x[2] == null ? null : cv(x[2]), x[3]]) : r;
+  }
+  bind() {
+    const ctl = this.$('ctl');
+    if (!ctl) return;
     ctl.addEventListener('change', e => {
       const k = e.target.dataset.k;
-      if (!k) return;
-      if (k === 'f') {
-        this.f = e.target.value;
-        for (const l of this.lines) if (!this.series(l).length) {
-          const x = this.firstKey(`${this.f}|${l.a}|${l.m1}|`) || this.firstKey(`${this.f}|${l.a}|`) || this.firstKey(`${this.f}|`);
-          if (x) [l.a, l.m1, l.m2] = x.slice(1).map(Number);
-        }
-      } else {
-        const L = this.lines[this.active];
-        L[k] = +e.target.value;
-        if (!this.series(L).length) {     // the combination has no values: keep the choice, change the others
-          const x = k === 'm2' ? this.firstKey(`${this.f}|`) :
-            k === 'm1' ? this.firstKey(`${this.f}|${L.a}|${L.m1}|`) :
-            this.firstKey(`${this.f}|${L.a}|${L.m1}|`) || this.firstKey(`${this.f}|${L.a}|`);
-          if (x) [L.a, L.m1, L.m2] = x.slice(1).map(Number);
-        }
-      }
+      if (!k || e.target.dataset.multi) return;
+      const v = e.target.value;
+      if (k === 'f') { this.f = v; this.setRange(false); }
+      else if (k === 'y0') { this.y0 = v; if (this.y1 < v) this.y1 = v; }
+      else if (k === 'y1') { this.y1 = v; if (this.y0 > v) this.y0 = v; }
+      else if (k === 'mo0') this.mo0 = v;
+      else if (k === 'mo1') this.mo1 = v;
+      else if (k === 'u') this.unit = v;
+      this.chart.win = null;
       this.update();
     });
-    ctl.addEventListener('click', e => {
-      const b = e.target.closest('button[data-act]');
-      if (b && b.dataset.act === 'csv') this.csv();
+    this.root.addEventListener('click', e => {
+      if (!this.root.contains(this.box)) return;
+      const b = e.target.closest('button');
+      if (!b || !this.root.contains(b)) return;
+      if (b.dataset.act === 'csv') this.csv();
+      else if (b.closest('#sxview')) {
+        this.view = b.dataset.v;
+        this.root.querySelectorAll('#sxview button').forEach(x => x.setAttribute('aria-pressed', x === b));
+        this.update();
+      } else if (b.dataset.gx != null) { this.open = !this.open; this.table(); }
+      else if (b.dataset.gs) { const w = this.root.querySelector('.dtw.wide'); if (w) w.scrollBy({left: +b.dataset.gs * 72, behavior: 'smooth'}); }
+      else if (b.dataset.addq != null) this.addQuery();
     });
-    this.$('lines')?.addEventListener('click', e => {
-      const p = e.target.closest('button[data-pick]'), x = e.target.closest('button[data-del]');
-      if (p) { this.active = +p.dataset.pick; this.renderControls(); }
-      if (x) { this.lines.splice(+x.dataset.del, 1); this.active = Math.min(this.active, this.lines.length - 1); this.update(); }
+    this.root.addEventListener('change', e => {
+      if (!e.target.matches('.gjump')) return;
+      const w = this.root.querySelector('.dtw.wide'), th = w && w.querySelector(`th[data-y="${e.target.value}"]`);
+      if (th) w.scrollLeft = th.offsetLeft - w.querySelector('th.s').offsetWidth;
     });
   }
-  toggleValue(k, v, on, quiet) {           // tick or untick a place or item in a multi-select list: one chart line each
-    if (on) {
-      if (this.lines.some(l => l[k] === v) || this.lines.length >= MAX_LINES) { if (!quiet) this.update(); return; }
-      const L = {...this.lines[this.active], [k]: v};
-      if (!this.series(L).length) {
-        const x = k === 'a' ? this.firstKey(`${this.f}|${v}|${L.m1}|`) || this.firstKey(`${this.f}|${v}|`) :
-          k === 'm1' ? this.firstKey(`${this.f}|${L.a}|${v}|`) : null;
-        if (x) [L.a, L.m1, L.m2] = x.slice(1).map(Number);
-      }
-      this.lines.push(L);
-      this.active = this.lines.length - 1;
-    } else {
-      const keep = this.lines.filter(l => l[k] !== v);
-      if (keep.length) { this.lines = keep; this.active = Math.min(this.active, keep.length - 1); }
+  pick(set, v, on) { if (on) set.add(v); else set.delete(v); this.chart.win = null; this.update(); }
+  controls(all) {
+    const ctl = this.$('ctl'), d = this.d, K = this.keys();
+    const has = (i, x) => K.some(k => k[i] === x);
+    const opt = (v, t, off) => `<option value="${esc(v)}"${off ? ' disabled' : ''}>${esc(t)}</option>`;
+    const lab = (k, label, opts, multiple) => `<label>${esc(label)}<select data-k="${k}"${multiple ? ' data-multi="1"' : ''}>${opts}</select></label>`;
+    const indent = (name, lvl) => '  '.repeat(Math.min(lvl, 6)) + name;
+    const fq = this.freqs(), Y = this.years, M = this.f === 'M';
+    const yo = Y.map(y => opt(y, y)).join(''), mo = MON.map((m, i) => opt(String(i + 1).padStart(2, '0'), m)).join('');
+    let h = '';
+    if (d.places.length > 1) h += lab('a', 'Locations', d.places.map((p, i) => opt(i, p || 'No location', !has(0, i))).join(''), 1);
+    if (d.m1.length > 1) h += lab('m1', d.dims[0] || 'Breakdown', d.m1.map((m, i) => opt(i, indent(m[0], m[1]), !has(1, i))).join(''), 1);
+    if (d.m2.length > 1) h += lab('m2', d.dims[1] || 'Breakdown', d.m2.map((m, i) => opt(i, indent(m[0], m[1]), !has(2, i))).join(''), 1);
+    if (fq.length > 1) h += lab('f', 'Frequency', fq.map(f => opt(f, FREQ[f] || f)).join(''));
+    h += `<label>From<span class="ym">${M ? `<select data-k="mo0" aria-label="From month">${mo}</select>` : ''}<select data-k="y0" aria-label="From year">${yo}</select></span></label>`;
+    h += `<label>To<span class="ym">${M ? `<select data-k="mo1" aria-label="To month">${mo}</select>` : ''}<select data-k="y1" aria-label="To year">${yo}</select></span></label>`;
+    if (this.uopts) h += lab('u', 'Unit', this.uopts.map(([n]) => opt(n, n)).join(''));
+    h += `<span class="cnt" id="vcnt"></span>`;
+    closeDD();
+    ctl.innerHTML = h;
+    const val = {f: this.f, y0: this.y0, y1: this.y1, mo0: this.mo0, mo1: this.mo1, u: this.unit};
+    for (const s of ctl.querySelectorAll('select')) {
+      const k = s.dataset.k;
+      if (!s.dataset.multi) { s.value = val[k]; dress(s); continue; }
+      const set = k === 'a' ? this.P : k === 'm1' ? this.I1 : this.I2;
+      const dim = k === 'a' ? 'location' : (k === 'm1' ? d.dims[0] : d.dims[1]) || 'item';
+      const word = plural(dim.toLowerCase());
+      dress(s, {
+        checked: set, note: '', empty: `All ${word}`, word,
+        toggle: (v, on) => this.pick(set, v, on),
+        all: () => { set.clear(); this.update(); },
+        clear: () => { set.clear(); this.update(); },
+      });
     }
-    if (!quiet) this.update();
   }
   update() {
-    if (this.renderControls) this.renderControls();
-    this.chart.set(this.lines.map((l, i) => ({label: this.label(l), color: COLORS[i], rows: this.series(l)})), PERIOD[this.f] || 1, this.d.unit);
-    if (!this.compact) this.table();
+    const all = this.allLines(), {L, col, note} = this.chartLines(all);
+    this.lines = L.length ? L : [{a: this.d.default.a, m1: this.d.default.m1, m2: this.d.default.m2}]; this.active = 0;
+    this.all = all;
+    this.controls(all);
+    const P = new Set(all.flatMap(l => this.rows(l).map(r => r[1])));
+    const cnt = this.$('vcnt');
+    if (cnt) cnt.textContent = P.size ? `${P.size.toLocaleString('en-US')} periods` : 'No values in this range';
+    const meta = this.$('sxmeta');
+    if (meta) meta.textContent = [this.unit, this.years.length ? `${this.years[0]}–${this.years[this.years.length - 1]}` : ''].filter(Boolean).join(' · ');
+    const tbl = this.view === 'table';
+    const ch = this.root.querySelector('.sxchart'), tb = this.root.querySelector('.sxtable');
+    if (ch) ch.hidden = tbl;
+    if (tb) tb.hidden = !tbl;
+    const cn = this.$('chnote');
+    if (cn) { cn.textContent = tbl ? '' : note; cn.hidden = tbl || !note; }
+    const lg = this.$('lines');
+    if (lg) lg.innerHTML = L.length > 1 || this.many ? L.map((l, i) => `<span><i style="background:${col[i]}"></i>${esc(this.label(l, L))}</span>`).join('') : '';
+    if (tbl) this.table();
+    else this.chart.set(L.map((l, i) => ({label: this.label(l, L), color: col[i], rows: this.rows(l)})), PERIOD[this.f] || 1, this.unit);
   }
-  table() {                               // the table view of exactly what the chart shows
+  table() {                               // latest 12 periods; Expand for every period in the range
     const box = this.$('vtable');
     if (!box) return;
-    const cols = this.lines.map(l => new Map(this.series(l).map(r => [r[1], r])));
-    const periods = [...new Set(this.lines.flatMap(l => this.series(l).map(r => r[1])))].sort((a, b) => ptime(b) - ptime(a));
-    const u = this.d.unit ? ` (${esc(this.d.unit)})` : '';
-    box.innerHTML = `<table><thead><tr><th>Period</th>${this.lines.map(l => `<th class="n">${esc(this.label(l))}${u}</th>`).join('')}</tr></thead><tbody>` +
-      periods.map(p => `<tr><td>${esc(plabel(p))}</td>${cols.map(c => {
-        const r = c.get(p);
-        return `<td class="n${r && r[3] === 'p' ? ' pj' : ''}">${r ? fmt(r[2]) + (r[3] === 'p' ? ' <small>(projection)</small>' : '') : '–'}</td>`;
-      }).join('')}</tr>`).join('') + '</tbody></table>';
-    const note = this.$('vnote');
-    if (note) note.textContent = `${FREQ[this.f] || this.f} values${this.many ? ' of the lines in the chart' : ''}, newest first.`;
+    const d = this.d, all = this.all, R = all.map(l => ({l, m: new Map(this.rows(l).map(r => [r[1], r]))})).filter(x => x.m.size);
+    const P = [...new Set(R.flatMap(x => [...x.m.keys()]))].sort((a, b) => ptime(a) - ptime(b));
+    if (!P.length) { box.innerHTML = '<p class="cnt">No values in this range</p>'; return; }
+    const what = {M: 'months', Q: 'quarters', D: 'days'}[this.f] || 'years';
+    const open = this.open && P.length > 12, cols = open ? P : P.slice(-12);
+    const locs = new Set(R.map(x => x.l.a)), hasIt = new Set(R.map(x => x.l.m1)).size > 1, two = new Set(R.map(x => x.l.m2)).size > 1;
+    const onlyLoc = locs.size > 1 && !hasIt && !two, grp = locs.size > 1 && (hasIt || two);
+    const head = onlyLoc || (!hasIt && !two) ? 'Location' : [hasIt ? d.dims[0] || 'Breakdown' : '', two ? d.dims[1] || 'Breakdown' : ''].filter(Boolean).join(' · ');
+    const pj = k => R.some(x => (x.m.get(k) || [])[3] === 'p');
+    const th = (k, i) => {
+      const y = k.slice(0, 4), first = i === 0 || cols[i - 1].slice(0, 4) !== y;
+      const top = /-Q/.test(k) ? k.slice(5) : k.length >= 7 && this.f === 'M' ? MON[+k.slice(5, 7) - 1] : k.length >= 7 ? plabel(k) : y;
+      const sub = /-Q|^\d{4}-\d{2}$/.test(k) ? `<br><small class="u">${y}</small>` : '';
+      return `<th class="n${pj(k) ? ' pj' : ''}"${first ? ` data-y="${y}"` : ''}>${top}${sub}</th>`;
+    };
+    let cur = null;
+    const body = R.map(x => {
+      const l = x.l, lv = hasIt && d.m1[l.m1] ? d.m1[l.m1][1] : 0;
+      let g = '';
+      if (grp && l.a !== cur) { cur = l.a; g = `<tr class="gh"><td class="s" colspan="${cols.length + 1}">${esc(d.places[l.a] || 'No location')}</td></tr>`; }
+      const name = onlyLoc || (!hasIt && !two) ? d.places[l.a] || d.name : [hasIt ? d.m1[l.m1][0] : '', two ? d.m2[l.m2][0] : ''].filter(Boolean).join(' · ');
+      const pad = (grp ? 22 : 12) + lv * 14;
+      return g + `<tr${hasIt && lv === 0 && R.some(y => d.m1[y.l.m1] && d.m1[y.l.m1][1] > 0) ? ' class="lv0"' : ''}><td class="s"${pad !== 12 ? ` style="padding-left:${pad}px"` : ''}>${esc(titleCase(name))}</td>` +
+        cols.map(k => { const r = x.m.get(k); return `<td class="n${r && r[3] === 'p' ? ' pj' : ''}">${r && r[2] != null ? fmt(r[2]) : ''}</td>`; }).join('') + '</tr>';
+    }).join('');
+    const ys = [...new Set(P.map(k => k.slice(0, 4)))].reverse();
+    const bar = open ? `<div class="gbar"><span><b>All ${what}</b> · ${esc(plabel(P[0]))} – ${esc(plabel(P[P.length - 1]))} · ${P.length.toLocaleString('en-US')} ${what}</span>
+<span class="gnav"><button type="button" data-gs="-12" aria-label="Earlier">‹ Earlier</button><button type="button" data-gs="12" aria-label="Later">Later ›</button>
+<label class="gj">Jump to<select class="gjump" aria-label="Jump to year">${ys.map(y => `<option>${y}</option>`).join('')}</select></label></span></div>` : '';
+    const anyPj = cols.some(pj);
+    box.innerHTML = `<div class="gt"><h4>${open || P.length <= 12 ? 'All ' + what : 'Latest 12 ' + what}</h4><span class="u">${esc(this.unit || '')}</span>` +
+      (P.length > 12 ? `<button type="button" class="gx" data-gx aria-expanded="${open}">${open ? 'Collapse ▴' : 'Expand ▾'}</button>` : '') + '</div>' +
+      bar + `<div class="dtw${open ? ' wide' : ''}"><table class="dt"><thead><tr><th class="s">${esc(head)}</th>${cols.map(th).join('')}</tr></thead><tbody>${body}</tbody></table></div>` +
+      (anyPj ? '<p class="pjnote">Shaded figures are projections.</p>' : '');
+    const w = box.querySelector('.dtw');
+    if (w) w.scrollLeft = w.scrollWidth;
   }
-  csv() {
-    const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s;
-    const out = ['series,period,line,value,unit,status'];
-    for (const l of this.lines) for (const r of this.series(l)) {
-      out.push([this.d.id, r[1], q(this.label(l)), r[2], q(this.d.unit), r[3] === 'p' ? 'projection' : 'published'].join(','));
+  addQuery() {
+    const L = this.lines[0], d = this.d, note = this.root.querySelector('.sxnote');
+    const res = query.add({id: this.d.id, f: this.f, a: L.a, m1: L.m1, m2: L.m2});
+    if (!note) return;
+    note.innerHTML = res === 'full' ? 'The query already holds 8 series. <a href="/query/">Open the query</a> to remove some.' :
+      res === 'freq' ? 'The query holds series of another frequency. <a href="/query/">Open the query</a> to clear it first.' :
+      `${res === 'have' ? 'Already in' : 'Added to'} the query: ${esc(titleCase(this.d.name))}${this.many ? ' · ' + esc(titleCase([d.places.length > 1 ? d.places[L.a] : '', d.m1.length > 1 ? d.m1[L.m1][0] : '', d.m2.length > 1 ? d.m2[L.m2][0] : ''].filter(Boolean).join(' · '))) : ''}. <a href="/query/">Open the query ›</a>`;
+  }
+  csv() {                                 // every line of the view, in the range and unit picked
+    const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s, d = this.d;
+    const out = [['series', 'period', 'location', d.dims[0] || 'breakdown', d.dims[1] || 'breakdown 2', 'value', 'unit', 'status'].map(q).join(',')];
+    for (const l of this.all) for (const r of this.rows(l)) {
+      out.push([d.id, r[1], q(d.places[l.a] || ''), q(d.m1.length > 1 ? d.m1[l.m1][0] : ''), q(d.m2.length > 1 ? d.m2[l.m2][0] : ''),
+        r[2] == null ? '' : +r[2].toFixed(6), q(this.unit || ''), r[3] === 'p' ? 'projection' : 'published'].join(','));
     }
-    download(out.join('\n') + '\n', `${this.d.id}-${FREQ[this.f] || this.f}.csv`.toLowerCase());
+    download(out.join('\n') + '\n', `${d.id}-${FREQ[this.f] || this.f}.csv`.toLowerCase());
   }
+}
+
+// The markup of the series view (the same as series_shell() in scripts/build_pages.py), for the panel's Expand
+function shell(o) {
+  return `<div class="crumbs">${o.crumbs}</div>
+<div class="sxhead"><div><${o.tag || 'h2'} class="sxh">${esc(o.name)}</${o.tag || 'h2'}><p class="srcl">Source: ${esc(o.src || '')}</p><p class="sxmeta" id="sxmeta">${esc(o.meta || '')}</p></div>
+<div class="sxtools">${o.extra || ''}<button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
+<div class="seg" id="sxview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
+<div class="viz-ctl ftr sxf" id="ctl"></div>
+<p class="chnote" id="chnote" hidden></p>
+<div class="sxchart"><div class="legend" id="lines"></div><div class="viz" id="${o.vid || 'viz'}" role="img" aria-label="Chart of ${esc(o.name)}; the values are in the table view">${o.loading ? '<div class="msg">Loading…</div>' : ''}</div></div>
+<div class="sxtable" hidden><div id="vtable"></div></div>
+<p class="sxnote" role="status"></p>`;
 }
 
 function download(text, name, type) {
@@ -666,7 +848,7 @@ const query = {                           // the series picked for the query too
     q.push(item); this.set(q); return 'ok';
   },
 };
-window.SMV = {Viz, Chart, change, valueHtml, dress, closeDD, titleCase, fmt, plabel, ptime, esc, short, niceTicks, indexRows, loadSeries,
+window.SMV = {Viz, Chart, shell, change, valueHtml, dress, closeDD, titleCase, fmt, plabel, ptime, esc, short, niceTicks, indexRows, loadSeries,
   download, query, FREQ, PERIOD, COLORS, MON, base};
 
 document.addEventListener('DOMContentLoaded', () => {

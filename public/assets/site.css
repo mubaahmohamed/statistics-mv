@@ -375,3 +375,44 @@ td.pj,.vtable td.pj{background:light-dark(rgba(217,119,6,.12),rgba(245,158,11,.1
 [hidden]{display:none!important}
 .sn-s{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline}
 .sn-s .sn-u{font-size:11.5px;color:var(--mute);text-align:right;max-width:8.5em;line-height:1.3}.sn-s.on .sn-u{color:var(--acc)}
+/* the series view of the uploaded design: title, tools, a filter row, a legend over the chart, a 12-period table */
+.sxhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:4px}
+.sxhead .sxh{font-size:clamp(24px,2.8vw,30px);line-height:1.2;margin:2px 0 0}
+.srcl{margin:6px 0 0;font-size:14px;color:var(--mute)}.srcl a{color:var(--acc)}
+.sxmeta{margin:12px 0 0;font-size:17px;color:var(--mute)}
+.sxtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sxtools>button{min-height:42px;padding:6px 16px!important;border-radius:10px!important;font-size:14.5px;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--ink)!important}
+.sxtools>button:hover{border-color:var(--ink)!important}
+.sxtools .seg{margin-left:22px}
+.sxf{border-bottom:0;padding-bottom:0;gap:14px;align-items:flex-end}
+.sxf .ym{display:flex;gap:10px}
+.sxf .cnt{margin:0 0 10px auto;font-size:14.5px}
+.sxpage .sxchart .legend,#bseries .sxchart .legend{margin:18px 0 4px;color:var(--mute);font-size:14.5px;gap:8px 20px}
+.chnote{font-size:13px;color:var(--mute);margin:12px 2px 0}
+.gt{display:flex;align-items:baseline;gap:12px;margin:22px 0 0}.gt h4{margin:0;font:600 17px Inter,system-ui,sans-serif}.gt .u{font-size:13px;color:var(--mute)}
+.gt .gx{margin-left:auto;border:1px solid var(--line)!important;background:transparent!important;color:var(--acc)!important;border-radius:8px!important;min-height:32px;padding:2px 12px!important;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.gt .gx:hover{border-color:var(--acc)!important}.gt .gx[aria-expanded=true]{background:var(--acc)!important;color:var(--bg)!important;border-color:var(--acc)!important}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-top:12px}
+.gbar b{color:var(--ink)}.gnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gnav button{min-height:34px!important;padding:2px 12px!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--bg)!important;color:var(--ink)!important;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.gnav button:hover{border-color:var(--acc)!important;color:var(--acc)!important}
+.gnav .gj{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.gnav .gj select{min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:2px 8px;font:500 13px Inter,system-ui,sans-serif}
+.dtw{margin-top:12px;max-height:640px;overflow:auto;border:1px solid var(--line);border-radius:10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+.dt{border-collapse:separate;border-spacing:0;font-size:13.5px;width:max-content;min-width:100%}
+.dt th,.dt td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
+.dt thead th{position:sticky;top:0;z-index:2;font-size:12px;font-weight:600;color:var(--mute);text-align:left}
+.dt thead th.n{text-align:right}
+.dt .s{position:sticky;left:0;z-index:1;max-width:340px;min-width:200px;white-space:normal;border-right:1px solid var(--line)}
+.dt thead .s{z-index:3}
+.dt .n{text-align:right;font-variant-numeric:tabular-nums}.dt .u{color:var(--mute);font-size:11.5px;font-weight:500}
+.dt tbody tr:hover td{background:var(--accsoft)}
+.dt tr.gh td{font-weight:600;font-size:12.5px;background:var(--sand)}
+.dt tr.lv0 td{font-weight:600}
+.dt td.pj{background:rgba(217,119,6,.12);font-style:italic}.dt th.pj{background:rgba(217,119,6,.16);color:#b45309}
+html[data-mode="night"] .dt td.pj{background:rgba(245,158,11,.14)}html[data-mode="night"] .dt th.pj{background:rgba(245,158,11,.2);color:#fbbf24}
+@media (max-width:700px){.sxtools{flex:1 1 100%}.sxtools .seg{margin-left:auto}.sxf .cnt{margin:0;flex-basis:100%}.dt .s{min-width:140px}}
+.band:not(.hero) .sxhead h1.sxh,.sxhead h2.sxh{font:600 clamp(24px,2.8vw,30px)/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.sxhead>div:first-child{flex:1 1 300px}.sxtools{flex:0 0 auto}
+.sxf .dd,.sxf .dd-btn{min-width:0}.sxf .ym .dd-btn{min-width:96px}.sxf label>.dd .dd-btn{min-width:140px}
+@media (max-width:700px){.sxtools{flex:1 1 100%}}

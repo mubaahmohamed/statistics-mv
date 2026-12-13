@@ -149,7 +149,7 @@ function init() {
       `<label>From<select data-k="by0">${years.map(y => `<option${y === st.y0 ? ' selected' : ''}>${y}</option>`).join('')}</select></label>` +
       `<label>To<select data-k="by1">${years.map(y => `<option${y === st.y1 ? ' selected' : ''}>${y}</option>`).join('')}</select></label>` +
       (filtered() ? '<button type="button" class="freset" data-reset>Reset filters</button>' : '');
-    fbox.hidden = false;
+    if (sx.hidden) fbox.hidden = false; else fbox.dataset.was = '';
     S.closeDD();
     for (const sel of fbox.querySelectorAll('select')) {
       const k = sel.dataset.k;
@@ -239,25 +239,17 @@ function init() {
     if (!c) return;
     if (sx.hidden) scrollBack = scrollY;
     const name = c.querySelector('h3 a').textContent, cat = c.querySelector('.bc-c').textContent;
-    const src = c.querySelector('.bc-m span').textContent, full = `/series/${id}/`;
+    const src = c.querySelector('.bc-m span').textContent.replace(/^Source:\s*/, ''), full = `/series/${id}/`;
     if (sx.hidden) parts.forEach(p => { p.dataset.was = p.hidden ? '1' : ''; p.hidden = true; });
     sx.hidden = false;
-    sx.innerHTML = `<div class="crumbs"><a href="#" data-back>${esc(base)}</a> › ${esc(cat)}</div>
-<div class="bhead"><div><h2 class="sxh">${esc(name)}</h2><p class="lede2 sxs">${esc(src)}</p></div>
-<div class="btools"><button type="button" data-addq>Add to query</button><a class="sxfull" href="${full}">Full page ›</a>
-<div class="seg" id="sxview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
-<div class="sxchart"><div class="viz-ctl" id="ctl"></div><div class="lines" id="lines"></div>
-<div class="viz" id="sxviz" role="img" aria-label="Chart of ${esc(name)}; the values are in the table view"><div class="msg">Loading…</div></div></div>
-<div class="sxtable" hidden><p class="lede2" id="vnote"></p><div class="vtable" id="vtable"></div></div>
-<p class="sxnote" role="status"></p>
-<button type="button" class="sxback" data-back>‹ Back to all series</button>`;
+    sx.innerHTML = S.shell({crumbs: `<a href="#" data-back>${esc(base)}</a> › ${esc(cat)}`, name, src, vid: 'sxviz', loading: true,
+      extra: `<a class="sxfull" href="${full}">Full page ›</a>`}) + '<button type="button" class="sxback" data-back>‹ Back to all series</button>';
     if (push && !window.PROTO) history.pushState({sx: id}, '', '#s=' + encodeURIComponent(id));
     box.scrollIntoView({block: 'start'});
     let d;
     try { d = await S.loadSeries(id); } catch (err) { sx.querySelector('.msg').textContent = 'The chart could not be loaded.'; return; }
     if (sx.hidden || !document.getElementById('sxviz')) return;
-    sx.querySelector('.sxs').textContent = [src, d.unit].filter(Boolean).join(' · ');
-    const sl = st.slice.get(id);
+    const sl = st.P.size || st.I.size ? st.slice.get(id) : null;
     sx._viz = new S.Viz(document.getElementById('sxviz'), d, sl ? {f: sl.f, a: sl.a, m1: sl.m1, m2: sl.m2} : null, sx);
   }
   function closeSeries(pop) {
@@ -270,21 +262,6 @@ function init() {
   }
   sx.addEventListener('click', e => {
     if (e.target.closest('[data-back]')) { e.preventDefault(); closeSeries(); return; }
-    const v = e.target.closest('#sxview button');
-    if (v) {
-      sx.querySelectorAll('#sxview button').forEach(b => b.setAttribute('aria-pressed', b === v));
-      const t = v.dataset.v === 'table';
-      sx.querySelector('.sxchart').hidden = t; sx.querySelector('.sxtable').hidden = !t;
-      return;
-    }
-    if (e.target.closest('[data-addq]') && sx._viz) {
-      const z = sx._viz, L = z.lines[z.active];
-      const res = S.query.add({id: z.d.id, f: z.f, a: L.a, m1: L.m1, m2: L.m2});
-      const note = sx.querySelector('.sxnote');
-      note.innerHTML = res === 'full' ? 'The query already holds 8 series. <a href="/query/">Open the query</a> to remove some.' :
-        res === 'freq' ? 'The query holds series of another frequency. <a href="/query/">Open the query</a> to clear it first.' :
-        `${res === 'have' ? 'Already in' : 'Added to'} the query: ${esc(titleCase(z.d.name))}${z.many ? ' · ' + esc(z.label(L)) : ''}. <a href="/query/">Open the query ›</a>`;
-    }
   });
   if (!window.PROTO) {
     addEventListener('popstate', () => {
