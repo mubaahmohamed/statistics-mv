@@ -416,3 +416,7 @@ html[data-mode="night"] .dt td.pj{background:rgba(245,158,11,.14)}html[data-mode
 .sxhead>div:first-child{flex:1 1 300px}.sxtools{flex:0 0 auto}
 .sxf .dd,.sxf .dd-btn{min-width:0}.sxf .ym .dd-btn{min-width:96px}.sxf label>.dd .dd-btn{min-width:140px}
 @media (max-width:700px){.sxtools{flex:1 1 100%}}
+.viz .bar.pj{fill-opacity:.4}
+.viz.zoomable .bar{shape-rendering:crispEdges}
+.area .ab{fill:var(--acc);opacity:.55}.area .ab.al2{opacity:1}
+.viz .xb{fill:var(--ink);opacity:.07;pointer-events:none}

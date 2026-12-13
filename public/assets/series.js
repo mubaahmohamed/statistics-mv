@@ -197,7 +197,7 @@ function xTicks(t0, t1, iw) {             // x-axis ticks: years, or months and 
 // zooms (wheel, pinch, + and − buttons), pans (drag) and has an overview strip whose window can be dragged.
 class Chart {
   constructor(box, opts = {}) {
-    this.box = box; this.compact = !!opts.compact; this.unit = opts.unit || '';
+    this.box = box; this.compact = !!opts.compact; this.unit = opts.unit || ''; this.bar = !!opts.bar;
     this.lines = []; this.per = 1; this.win = null;
     this.svg = el('svg', {'aria-hidden': 'true'});
     box.innerHTML = '';
@@ -220,6 +220,10 @@ class Chart {
     if (unit != null) this.unit = unit;
     const ts = lines.flatMap(l => l.rows.filter(r => r[2] != null && isFinite(r[0])).map(r => r[0]));
     this.full = ts.length ? [Math.min(...ts) - this.per / 2, Math.max(...ts) + this.per / 2] : null;
+    if (this.bar && !this.win && this.full && !this.compact) {   // bars open on the latest periods; zoom out for the rest
+      const k = Math.max(12, Math.floor(120 / Math.max(1, lines.length)));
+      if ((this.full[1] - this.full[0]) / this.per > k * 1.15) this.win = [this.full[1] - k * this.per, this.full[1]];
+    }
     this.clamp();
     this.draw();
   }
@@ -365,8 +369,8 @@ class Chart {
     const vals = vis.map(r => r[2]);
     let lo = Math.min(...vals);
     const hi = Math.max(...vals);
-    if (lo > 0 && lo < hi * 0.35) lo = 0;                // start at zero when it costs little
-    const ticks = niceTicks(lo, hi, this.compact || narrow ? 4 : 6);
+    if (lo > 0 && (this.bar || lo < hi * 0.35)) lo = 0;  // start at zero when it costs little (bars always do)
+    const ticks = niceTicks(lo, this.bar ? Math.max(hi, 0) : hi, this.compact || narrow ? 4 : 6);
     const y0 = ticks[0], y1 = ticks[ticks.length - 1];
     const pad = {l: Math.max(...ticks.map(t => short(t).length)) * 7 + 12, r: narrow ? 10 : 18, t: 10, b: 26};
     const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
@@ -384,8 +388,26 @@ class Chart {
     const cid = 'clip' + Math.random().toString(36).slice(2, 8);
     el('rect', {x: pad.l - 6, y: 0, width: iw + 12, height: H, fill: 'none'}, el('clipPath', {id: cid}, el('defs', {}, svg)));
     const plot = el('g', {'clip-path': `url(#${cid})`}, svg);
-    // one 2px line per selection; projections dashed; a gap of more than two periods breaks a sub-annual line
     const per = this.per;
+    if (this.bar) {                      // stocks: a bar per period (grouped when several lines), projections lighter
+      const n = all.length, slot = per / (b - a) * iw, gw = slot * (slot > 6 ? 0.78 : 1), gap = gw / n > 6 ? 2 : 0;
+      const bw = Math.max(0.6, gw / n - gap), base = Y(Math.max(y0, Math.min(0, y1)));
+      all.forEach((rows, i) => {
+        const color = this.lines[i].color;
+        for (const r of rows) {
+          if (r[0] < a - per || r[0] > b + per) continue;
+          const x = X(r[0]) - gw / 2 + i * (bw + gap) + gap / 2, y = Y(r[2]);
+          el('rect', {x: x.toFixed(1), y: Math.min(y, base).toFixed(1), width: bw.toFixed(1), height: Math.max(0.5, Math.abs(base - y)).toFixed(1),
+            rx: bw > 6 ? 2 : 0, fill: color, class: 'bar' + (r[3] === 'p' ? ' pj' : '')}, plot);
+        }
+      });
+      this.xs = [...new Set(vis.map(r => r[0]))].sort((p, q) => p - q);
+      this.data = all;
+      this.hl = el('g', {}, svg);
+      this.drawOverview();
+      return;
+    }
+    // one 2px line per selection; projections dashed; a gap of more than two periods breaks a sub-annual line
     all.forEach((rows, i) => {
       const color = this.lines[i].color;
       const i0 = Math.max(0, rows.findIndex(r => r[0] >= a) - 1);
@@ -432,14 +454,17 @@ class Chart {
     this.hi = i;
     const t = this.xs[i], hl = this.hl;
     hl.innerHTML = '';
-    el('line', {x1: this.X(t), x2: this.X(t), y1: this.pad.t, y2: this.pad.t + this.ih, class: 'xh'}, hl);
+    if (this.bar) {                      // a soft band over the period's bars
+      const [va, vb] = this.view(), w = this.per / (vb - va) * this.iw;
+      el('rect', {x: this.X(t) - w / 2, y: this.pad.t, width: w, height: this.ih, class: 'xb'}, hl);
+    } else el('line', {x1: this.X(t), x2: this.X(t), y1: this.pad.t, y2: this.pad.t + this.ih, class: 'xh'}, hl);
     let code = '';
     const many = this.lines.length > 1;
     const items = this.data.map((rows, j) => {
       const r = rows.find(x => x[0] === t), L = this.lines[j];
       if (!r) return '';
       code = r[1];
-      el('circle', {cx: this.X(t), cy: this.Y(r[2]), r: 5, fill: L.color, class: 'dot'}, hl);
+      if (!this.bar) el('circle', {cx: this.X(t), cy: this.Y(r[2]), r: 5, fill: L.color, class: 'dot'}, hl);
       const lab = many ? `<i style="display:inline-block;width:10px;height:3px;background:${L.color};margin-right:6px;vertical-align:middle"></i>${esc(L.label)}: ` : '';
       return `<div>${lab}<b>${fmt(r[2])}</b>${L.unit && many ? ' ' + esc(L.unit) : ''}${r[3] === 'p' ? ' (projection)' : ''}</div>`;
     }).join('');
@@ -545,7 +570,7 @@ class Viz {
     this.index = indexRows(d);
     const df = init || d.default;
     this.f = df.f;
-    this.chart = new Chart(box, {compact: this.compact, unit: d.unit});
+    this.chart = new Chart(box, {compact: this.compact, unit: d.unit, bar: d.kind === 'bar'});
     if (this.compact) {
       this.lines = [{a: df.a, m1: df.m1, m2: df.m2}]; this.active = 0;
       this.chart.set([{label: d.name, color: COLORS[0], rows: this.series(this.lines[0])}], PERIOD[this.f] || 1, d.unit);
@@ -620,8 +645,9 @@ class Viz {
     // a total beside its parts is drawn in plain ink; the parts take the colours in order
     const one = new Set(L.map(l => l.a)).size === 1 && new Set(L.map(l => l.m1)).size > 1;
     const ti = one ? L.findIndex(l => lv(l) === 0 && isTotal(d.m1[l.m1])) : -1;
-    if (L.length - (ti >= 0 ? 1 : 0) > MAXC) {
-      const keep = L.filter((l, i) => i !== ti).slice(0, MAXC);
+    const maxc = d.kind === 'bar' ? 4 : MAXC;               // grouped bars stay readable with a few per period
+    if (L.length - (ti >= 0 ? 1 : 0) > maxc) {
+      const keep = L.filter((l, i) => i !== ti).slice(0, maxc);
       L = ti >= 0 ? [L[ti], ...keep] : keep;
       note = `the first ${L.length} lines of ${n0}. Pick fewer in the filters to chart others`;
     }

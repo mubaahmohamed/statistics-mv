@@ -438,7 +438,7 @@ def data_json(s, default_only=False, since=None):
         if fl:
             r.append(fl)
         rows.append(r)
-    return {"id": s.series_id, "name": s.name, "unit": s.unit or "",
+    return {"id": s.series_id, "name": s.name, "unit": s.unit or "", "kind": "bar" if is_stock(s) else "line",
             "periods": [[p, f] for p, f in pidx], "places": [s.place_label(k) or "" for k in places],
             "dims": [d1, d2], "m1": m1, "m2": m2, "rows": rows,
             "default": {"f": d["f"], "a": ra.get(d["a"], 0), "m1": r1.get(d["m1"], 0), "m2": r2.get(d["m2"], 0)}}
@@ -550,6 +550,20 @@ def area_chart(s, w=400, h=120):
     rows = [r for r in s.slice() if not r[2] and r[1] is not None]
     if len(rows) < 2:
         return ""
+    if is_stock(s):                       # stocks as bars: the latest 40 periods at most
+        rows = rows[-40:]
+        vs = [r[1] for r in rows]
+        lo, hi = min(min(vs), 0), max(max(vs), 0)
+        span = (hi - lo) or 1
+        slot = (w - 4) / len(rows)
+        bw = max(1.0, slot * (0.72 if slot > 5 else 1))
+        base = h - 2 - (0 - lo) / span * (h - 10)
+        bars = "".join(f'<rect class="ab{" al2" if i == len(rows) - 1 else ""}" x="{2 + i * slot + (slot - bw) / 2:.1f}" '
+                       f'y="{min(base, h - 2 - (v - lo) / span * (h - 10)):.1f}" width="{bw:.1f}" '
+                       f'height="{max(0.5, abs((v - lo) / span * (h - 10) - (0 - lo) / span * (h - 10))):.1f}" rx="{1.5 if bw > 4 else 0}"/>'
+                       for i, v in enumerate(vs))
+        return (f'<svg class="area" viewBox="0 0 {w} {h}" aria-hidden="true" focusable="false">{bars}</svg>'
+                f'<div class="ax"><span>{e(short_period(rows[0][0]))}</span><span>{e(short_period(rows[-1][0]))}</span></div>')
     if len(rows) > 480:
         step = len(rows) / 480
         rows = [rows[int(i * step)] for i in range(480)] + [rows[-1]]
@@ -578,6 +592,29 @@ SOURCE_SPELLING = {"Aniti Corruption Commision": "Anti-Corruption Commission", "
                    "Maldives Pension Administration Office": "Maldives Pension Administration", "Aasandha": "Aasandha Pvt Ltd"}
 # MMA database series credited to MMA alone although another agency produces the figures
 SOURCE_OVERRIDE = {"TOU.22.001": "Ministry of Tourism and Environment"}     # bed-night capacity
+
+# Stock figures (a level at a point in time: people, places, things, money outstanding) are drawn as bars; flows over
+# a period (arrivals, catch, trade), rates, prices and indices as lines. End-of-period series are stocks unless they are
+# ratios; these yearbook series carry no year_value, so they are listed.
+STOCK = {
+    "EDU.36.001", "EDU.36.002", "EDU.36.003", "EDU.36.005", "EDU.36.006", "EDU.37.001", "EDU.37.004", "EDU.37.005",
+    "ELW.26.002", "EMP.20.001", "EMP.20.002", "EMP.20.003", "EMP.20.004", "EMP.20.005", "EMP.20.006", "EMP.20.007",
+    "EMP.20.008", "EMP.21.001", "EMP.21.002", "EMP.21.003", "EMP.22.001", "ENV.16.001", "ENV.16.002", "ENV.16.003",
+    "ENV.17.005", "FIS.27.003", "FIS.31.001", "FIS.32.001", "HEA.35.003", "HEA.35.005", "HEA.37.001", "HEA.37.002",
+    "HEA.38.008", "HED.09.001", "HED.10.001", "HED.10.002", "LAW.71.006", "LAW.73.008", "LAW.73.009", "LAW.75.001",
+    "LAW.75.002", "LAW.75.006", "LAW.76.004", "MON.38.001", "MON.38.002", "PEN.37.002", "PEN.38.004", "PEN.38.005",
+    "PEN.38.006", "PEN.38.008", "PEN.38.009", "PEN.39.003", "PEN.39.004", "PFI.34.001", "PFI.34.004", "PFI.35.001",
+    "POL.11.002", "POL.11.003", "POL.12.002", "POL.13.001", "POP.35.001", "POP.35.003", "POP.35.004",
+    "TOU.22.002", "TOU.22.004", "TOU.25.001", "TOU.25.002", "TOU.25.003", "TOU.25.004", "TOU.25.005", "TOU.25.006",
+    "TRA.36.001", "TRA.36.002", "TRA.36.004", "TRA.37.002", "TRA.38.002", "TRA.38.003"}
+NOT_STOCK = {"TRD.28.001"}                # marked end-of-period, but disbursements and debt service are flows
+
+
+def is_stock(s):
+    if s.series_id in STOCK:
+        return True
+    ratio = re.search(r"%|percent|basis points|\bratios?\b|\brates?\b|\bindex\b", f"{s.unit or ''} {s.name}", re.I)
+    return s.year_value == "end" and not ratio and s.series_id not in NOT_STOCK
 
 
 def source_name(s):

@@ -13,9 +13,18 @@ function shortPeriod(c) {                 // "Jan '88", "Q3 '26", "2026": the en
   if ((m = /^(\d{4})-Q([1-4])$/.exec(c))) return `Q${m[2]} '${m[1].slice(2)}`;
   return c || '';
 }
-function areaChart(rows, w = 400, h = 120) {   // as area_chart() in scripts/build_pages.py; rows [[t, code, v, flag]]
+function areaChart(rows, bar, w = 400, h = 120) {   // as area_chart() in scripts/build_pages.py; rows [[t, code, v, flag]]
   rows = rows.filter(r => r[2] != null && r[3] !== 'p');
   if (rows.length < 2) return '';
+  const ax = () => `<div class="ax"><span>${esc(shortPeriod(rows[0][1]))}</span><span>${esc(shortPeriod(rows[rows.length - 1][1]))}</span></div>`;
+  if (bar) {                              // stocks: bars of the latest 40 periods
+    rows = rows.slice(-40);
+    const vs = rows.map(r => r[2]), lo = Math.min(...vs, 0), hi = Math.max(...vs, 0), span = (hi - lo) || 1;
+    const slot = (w - 4) / vs.length, bw = Math.max(1, slot * (slot > 5 ? 0.72 : 1)), Y = v => (v - lo) / span * (h - 10);
+    return `<svg class="area" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">` + vs.map((v, i) =>
+      `<rect class="ab${i === vs.length - 1 ? ' al2' : ''}" x="${(2 + i * slot + (slot - bw) / 2).toFixed(1)}" y="${Math.min(h - 2 - Y(0), h - 2 - Y(v)).toFixed(1)}" ` +
+      `width="${bw.toFixed(1)}" height="${Math.max(0.5, Math.abs(Y(v) - Y(0))).toFixed(1)}" rx="${bw > 4 ? 1.5 : 0}"/>`).join('') + '</svg>' + ax();
+  }
   if (rows.length > 480) { const st = rows.length / 480, last = rows[rows.length - 1]; rows = [...Array(480)].map((_, i) => rows[Math.floor(i * st)]).concat([last]); }
   const vs = rows.map(r => r[2]), lo = Math.min(Math.min(...vs), 0), hi = Math.max(...vs), span = (hi - lo) || 1;
   const xs = vs.map((_, i) => i * (w - 8) / (vs.length - 1) + 2), ys = vs.map(v => h - 2 - (v - lo) / span * (h - 10));
@@ -216,7 +225,7 @@ function init() {
     c.innerHTML = orig.get(id);
     c.querySelector('.bc-v').innerHTML = `<b>${fmt(last[2])}${pct ? '%' : ''}</b> <small>${esc(bits.join(' · '))}</small>`;
     c.querySelector('.bc-d').innerHTML = ch ? `<span class="${cls}">${esc(ch)}</span> vs ${esc(plabel(prev[1]))}` : '&nbsp;';
-    c.querySelector('.bc-f').innerHTML = areaChart(rs);
+    c.querySelector('.bc-f').innerHTML = areaChart(rs, d.kind === 'bar');
     if (r) {
       r.innerHTML = origRow.get(id);
       const td = r.querySelectorAll('td');
