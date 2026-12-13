@@ -373,3 +373,4 @@ td.pj,.vtable td.pj{background:light-dark(rgba(217,119,6,.12),rgba(245,158,11,.1
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
 .qtable{margin-top:16px}.qtable th small{display:block;font-weight:400}.qdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 [hidden]{display:none!important}
+.sn-s .sn-u{display:block;font-size:11.5px;color:var(--mute);opacity:.85;margin-top:1px}.sn-s.on .sn-u{color:var(--acc)}

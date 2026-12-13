@@ -512,7 +512,8 @@ def series_nav(cur, themes, series, cats, theme_id=None):
         for cid in sorted(by_cat, key=lambda c: cats.get(c, {}).get("code") or ""):
             items = "".join(
                 f'<a class="sn-s{ON if s is cur else ""}" href="/series/{e(s.series_id)}/"{CUR if s is cur else ""}>'
-                f'{e(s.name)}</a>' for s in sorted(by_cat[cid], key=lambda s: s.series_id))
+                f'{e(s.name)}{f"<small class=sn-u>{e(s.unit)}</small>" if s.unit else ""}</a>'
+                for s in sorted(by_cat[cid], key=lambda s: s.series_id))
             here = cur is not None and cid == cur.category_id and th["id"] == cur.theme_id
             groups.append(f'<details class="sn-c" data-cat="{cid}"{" open" if here else ""}><summary>{tw}<span class="nm">'
                           f'{e(cats.get(cid, {}).get("name", "Other"))}</span><span class="n">{len(by_cat[cid])}</span>'
