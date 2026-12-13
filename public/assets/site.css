@@ -423,3 +423,13 @@ html[data-mode="night"] .dt td.pj{background:rgba(245,158,11,.14)}html[data-mode
 .viz.zoomable .bar{shape-rendering:crispEdges}
 .area .ab{fill:var(--acc);opacity:.55}.area .ab.al2{opacity:1}
 .viz .xb{fill:var(--ink);opacity:.07;pointer-events:none}
+/* report an error, reported errors register, AI declaration */
+.srep{margin:6px 0 0;font-size:14px}.srep a{color:var(--acc)}
+.estat{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 16px;font-size:14px;color:var(--mute)}.estat b{color:var(--ink);font-size:18px;margin-right:4px}
+#efilters input{font:15px Inter,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:14em}
+.etable td,.etable th{vertical-align:top;white-space:normal}.etable td.s{min-width:16em}.etable td:not(.s){white-space:nowrap}
+.eempty{color:var(--mute);padding:18px 12px!important}
+.es{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.es-open{color:light-dark(#b3261e,#ff8a7a);border-color:currentColor}.es-under-review,.es-confirmed{color:var(--acc);border-color:currentColor}
+.es-fixed{background:var(--acc);color:var(--bg);border-color:var(--acc)}.es-not-an-error{color:var(--mute)}
+.aidecl{max-width:80ch;opacity:.9}.aidecl a{color:inherit;text-decoration:underline}

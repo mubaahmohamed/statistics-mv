@@ -251,7 +251,7 @@ function init() {
     const src = c.querySelector('.bc-m span').textContent.replace(/^Source:\s*/, ''), full = `/series/${id}/`;
     if (sx.hidden) parts.forEach(p => { p.dataset.was = p.hidden ? '1' : ''; p.hidden = true; });
     sx.hidden = false;
-    sx.innerHTML = S.shell({crumbs: `<a href="#" data-back>${esc(base)}</a> › ${esc(cat)}`, name, src, vid: 'sxviz', loading: true,
+    sx.innerHTML = S.shell({crumbs: `<a href="#" data-back>${esc(base)}</a> › ${esc(cat)}`, name, src, id, vid: 'sxviz', loading: true,
       extra: `<a class="sxfull" href="${full}">Full page ›</a>`}) + '<button type="button" class="sxback" data-back>‹ Back to all series</button>';
     if (push && !window.PROTO) history.pushState({sx: id}, '', '#s=' + encodeURIComponent(id));
     box.scrollIntoView({block: 'start'});
