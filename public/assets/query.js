@@ -40,7 +40,8 @@ function toFreq(d, x, f) {
 // the choice that "+ Another …" varies: the place if there are several, else the first breakdown, else the second
 const addDim = d => d.places.length > 1 ? 'a' : d.m1.length > 1 ? 'm1' : d.m2.length > 1 ? 'm2' : null;
 // search words: each must appear, a plural matches its singular ("tourists" finds Tourist Arrivals)
-const stem = w => w.length > 3 ? w.replace(/ies$/, 'y').replace(/([^s])s$/, '$1') : w;
+// (as in search.js: short enough to be found in both forms, vacancy/vacancies -> vacanc)
+const stem = w => w.length <= 3 || /\d/.test(w) ? w : w.replace(/ies$|y$/, '').replace(/(s|x|z|ch|sh)es$/, '$1').replace(/([^su])s$/, '$1');
 
 function init() {
   const list = document.getElementById('pkList');

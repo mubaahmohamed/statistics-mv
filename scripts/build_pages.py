@@ -995,8 +995,8 @@ def search_index(series):
                     "f": FREQ_NAME.get(s.default["f"], ""), "fc": s.default["f"], **({"fa": fa} if len(fa := "".join(sorted({o[1] for o in s.obs if o[5] is not None}))) > 1 else {}),
                     "s": source_name(s), "r": f"{plabel(s.first_period)}–{plabel(s.last_period)}",
                     "v": f"{fmt(lt['value'])} {s.unit or ''} ({plabel(lt['period'])})" if lt else "",
-                    "k": " ".join([s.full_name or "", s.description or "", " ".join(places[:40]),
-                                   " ".join(mem[:200])])[:4000]})
+                    "k": " ".join([s.full_name or "", s.description or "", " ".join(places),   # every place, so an
+                                   " ".join(mem[:200])])[:6000]})                                 # island name finds it
     return out
 
 

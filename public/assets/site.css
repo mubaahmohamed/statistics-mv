@@ -738,3 +738,5 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
  .sxf .ffold .ff-l{font-weight:600;flex:none}.sxf .ffold .ff-s{color:var(--mute);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .sxf .ffold b{flex:none;transition:transform .15s;font-weight:400}.sxf .ffold[aria-expanded="true"] b{transform:rotate(180deg)}
  .sxf.folded>label{display:none}}
+.results .snone{margin:10px 2px;color:var(--mute);font-size:14.5px}.results .pmore{align-self:flex-start}
+.results .snone a{display:inline;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline}
