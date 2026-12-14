@@ -412,7 +412,6 @@ GOV_LINKS = [   # Maldivian government websites that publish the statistics on t
     ("Maldives Bureau of Statistics", "https://statisticsmaldives.gov.mv/"),
     ("Maldives Monetary Authority", "https://www.mma.gov.mv/"),
     ("MMA Statistics Database", "https://database.mma.gov.mv/"),
-    ("MMA terms of use", "https://database.mma.gov.mv/api/terms"),
     ("Ministry of Finance", "https://www.finance.gov.mv/"),
     ("Ministry of Tourism", "https://www.tourism.gov.mv/"),
     ("Ministry of Health", "https://health.gov.mv/"),
