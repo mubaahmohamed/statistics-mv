@@ -211,11 +211,35 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
   const activity = () => `<div class="ahead"><h2>Activity log</h2></div><p class="lede2 asmall">Every change made in the portal, newest first.</p>${logTable(S.log)}`;
 
   // ---------- dialogs ----------
+  // every drop-down in the portal is the site's own (smvPicker in picker.js) over the native <select>, which keeps the
+  // value, the form field and the change event: a hint under each choice, a coloured dot for a status, a filter for long lists
+  const STATUS = new Set(['Active', 'Suspended', 'Invited', 'Trialing', 'Past due', 'Cancelled', 'Open', 'Under review', 'Confirmed', 'Fixed', 'Not an error']);
+  const dot = v => `<circle cx="12" cy="12" r="5" class="es-${v.replace(/ /g, '-').toLowerCase()}" fill="currentColor" stroke="none"/>`;
+  function hintOf(sel, v) {
+    const k = sel.dataset.a || sel.name || sel.id;
+    if (!v) return '';
+    if (/^(role|auRole)$/.test(k)) return ROLES[v] || '';
+    if (/^(subplan|plan|auPlan)$/.test(k)) { const p = S.plans.find(x => x.id === v); return p ? (p.price ? `${mvr(p.price)} a month` : 'No charge') : ''; }
+    if (k === 'slot') return SLOTS[v] ? SLOTS[v].size + ' px' : '';
+    if (k === 'eassign') { const u = S.users.find(x => x.name === v); return u ? u.role : ''; }
+    return '';
+  }
+  function pretty(scope) {
+    if (!window.smvPicker || !scope) return;
+    for (const sel of scope.querySelectorAll('select:not(.dd-native)')) {
+      const items = [...sel.options].map(o => ({value: o.value, name: o.textContent, hint: hintOf(sel, o.value),
+        icon: STATUS.has(o.value) ? dot(o.value) : ''}));
+      const lab = sel.getAttribute('aria-label') || (sel.closest('label') ? sel.closest('label').firstChild.textContent.trim() : '');
+      window.smvPicker(sel, items, {label: lab, search: items.length > 8 ? 'Filter' : '', minWidth: items.some(x => x.hint) ? 300 : 200});
+      if (sel.closest('td')) sel.nextElementSibling.classList.add('kp-sm');
+    }
+  }
   function dialog(title, fields, onSave, saveLabel) {
     const d = document.createElement('dialog');
     d.className = 'adlg';
     d.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>${fields}<div class="adlgb"><button type="button" data-close>Cancel</button><button type="submit" class="abtn">${esc(saveLabel || 'Save')}</button></div></form>`;
     document.body.appendChild(d);
+    pretty(d);
     d.querySelector('[data-close]').addEventListener('click', () => d.close());
     d.addEventListener('close', () => d.remove());
     d.querySelector('form').addEventListener('submit', e => {
@@ -224,7 +248,7 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
       if (onSave(fd) === false) e.preventDefault(); else render();
     });
     d.showModal();
-    const first = d.querySelector('input,select,textarea'); if (first) first.focus();
+    const first = d.querySelector('input:not([type=hidden]),textarea,.kp-btn'); if (first) first.focus();
   }
   const fld = (label, html) => `<label class="af">${label}${html}</label>`;
 
@@ -444,6 +468,7 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
     const keep = document.activeElement && root.contains(document.activeElement) && document.activeElement.id;
     const level = CAN[m.role][AREAS.indexOf(tab)];
     root.querySelector('#amain').innerHTML = (level === 1 && tab !== 'Overview' && tab !== 'Activity log' ? `<p class="aview">View only for your role (${esc(m.role)})${m.role === 'Support' && tab === 'Users & access' ? ', except suspending, reactivating and resetting sign-in' : m.role === 'Support' && tab === 'Subscriptions' ? ', except payment reminders' : ''}.</p>` : '') + views[tab]();
+    pretty(root.querySelector('#amain'));
     if (keep && root.querySelector('#' + keep)) { const el = root.querySelector('#' + keep); el.focus(); if (el.type === 'search') el.setSelectionRange(el.value.length, el.value.length); }
   }
 

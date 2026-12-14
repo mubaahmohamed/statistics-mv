@@ -754,3 +754,9 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .qbrowse label.off{opacity:.55;pointer-events:none}
 .dlnote{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .ahelp{margin:14px 0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}.ahelp b{font-weight:600}
+/* admin: the site's drop-downs; compact in tables, full width in dialogs */
+.adm .kp-sm .kp-btn{min-height:36px!important;padding:4px 10px!important;font-size:14px;border-radius:9px!important;min-width:132px}
+.adm .kp-sm{display:inline-block}
+.adlg .kp,.adlg .kp-btn{width:100%;max-width:none}
+.kp-i circle[class^=es-]{border:0}
+
