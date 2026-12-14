@@ -768,9 +768,13 @@ def home_page(themes, series, by_id, built, cats):
         note = f'<span class="{cls}">{e(ch)}</span> on {e(plabel(lt["prev_period"]))}' if ch else e(s.unit or "")
         tiles.append(f'<a class="tile" href="/series/{sid}/" style="text-decoration:none"><div class="lab">{e(title_case(label))}, '
                      f'{e(plabel(lt["period"]))}</div><b>{big}</b><small>{note}</small></a>')
-    first = next((t for t in themes if t["code"] == "TOU"), themes[0])     # the theme the home page opens with
+    def topics(t):          # the theme's categories, in the order of the sector tree
+        ids = {s.category_id for s in series if s.theme_id == t["id"]}
+        return [cats.get(c, {}).get("name", "Other") for c in sorted(ids, key=lambda c: cats.get(c, {}).get("code") or "")]
     cards = "".join(f'<a class="tcard" href="/theme/{e(t["code"])}/"><h3>{e(t["name"])}</h3><p>{e(THEME_ABOUT.get(t["code"], ""))}</p>'
-                    f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>' for t in themes)
+                    f'<p class="ttop">{" · ".join(e(c) for c in topics(t))}</p>'
+                    f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>'
+                    for t in themes if any(s.theme_id == t["id"] for s in series))
     feats = "".join(f'<div class="panel"><h3><a href="/series/{sid}/">{e(title)}</a></h3><p class="lede2" style="font-size:14px">{e(text)}</p>'
                     f'<div class="viz small" data-src="/series/{sid}/view.json" data-compact="1" role="img" aria-label="{e(title)}"></div></div>'
                     for sid, title, text, _ in ((a, title_case(b), c, d) for a, b, c, d in FEATURED) if sid in by_id)
@@ -788,8 +792,8 @@ def home_page(themes, series, by_id, built, cats):
 </div></header>
 <section class="band" id="themes"><div class="wrap">
 <h2>Browse by Theme</h2>
-<p class="lede2">{len(themes)} themes, following the national Statistical Yearbook. Pick a theme, then open a topic to narrow down.</p>
-{browse_panel(first, [s for s in series if s.theme_id == first["id"]], cats, series_nav(None, themes, series, cats, first["id"]))}
+<p class="lede2">{len(themes)} themes, following the national Statistical Yearbook. Pick a theme to see its topics and series, then a series to see its figures.</p>
+<div class="sgrid hbrowse">{series_nav(None, themes, series, cats)}<div class="smain"><div class="themes">{cards}</div></div></div>
 </div></section>
 <section class="band alt"><div class="wrap">
 <h2>In Charts</h2>
