@@ -591,3 +591,20 @@ dialog.rdlg::backdrop{background:rgba(4,14,20,.55)}
 .etable tr.edet td{background:var(--card);white-space:normal}
 .etable .edl{margin:4px 0}.etable .edl dd{overflow-wrap:anywhere}
 .rdlg small.u{color:var(--mute);font-size:12px;font-weight:500}.etable td.s .u{color:var(--mute)}
+/* the Type of error picker in the report form (kindPicker() in report.js), on top of the .dd drop-down look */
+.rdlg .kp,.rdlg .kp-btn{max-width:none;width:100%}
+.rdlg .kp-btn .kp-v{display:flex;align-items:center;gap:10px;min-width:0}
+.rdlg .kp-btn .kp-i{color:var(--acc);flex:none}
+.rdlg .kp-ph{color:var(--mute);font-weight:400}
+.kp-pop{position:fixed;z-index:10;min-width:0;max-width:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.kp-pop.up{top:auto}
+.kp-o{justify-content:flex-start;gap:12px;padding:10px 12px;white-space:normal;align-items:flex-start}
+.kp-o .kp-i{flex:none;margin-top:1px;color:var(--acc);padding:6px;box-sizing:content-box;border-radius:9px;background:var(--accsoft)}
+.kp-o .kp-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.kp-o .kp-tx b{font-weight:600;color:var(--ink)}
+.kp-o .kp-tx small{font-weight:400;font-size:12.5px;color:var(--mute);line-height:1.35}
+.kp-o i{flex:none;align-self:center;width:14px;font-weight:700}
+.kp-o.on{background:color-mix(in srgb,var(--accsoft) 70%,transparent)}.kp-o.on .kp-tx b{color:var(--acc)}
+.kp-o:hover .kp-i,.kp-o:focus .kp-i,.kp-o.on .kp-i{background:var(--acc);color:var(--bg)}
+.kp-o:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
+.rdlg .kp-btn .kp-i{transform:none!important;transition:none}
