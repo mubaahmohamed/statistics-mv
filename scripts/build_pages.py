@@ -1177,11 +1177,15 @@ def build(db_path, out, data):
 <div class="results" id="results"></div>
 <noscript><p>Search needs JavaScript. Browse the <a href="/#themes">themes</a> instead.</p></noscript>
 </div></section>""", "Search Maldives statistics by name, topic or series ID.", "/search/", built, scripts=["/assets/search.js"]))
-    for name, title in (("about", "About statistics.mv"), ("privacy", "Privacy policy")):
+    for name, title, desc in (
+            ("about", "About", "Where the Maldives statistics on statistics.mv come from, how often they are updated, "
+                               "the site's independence and AI use, and how to reuse the figures."),
+            ("privacy", "Privacy policy", "What statistics.mv collects (as little as possible), why, and how long it is "
+                                          "kept. No sign-in needed, no tracking cookies, nothing sold.")):
         text = (ROOT / "site" / f"{name}.html").read_text(encoding="utf-8")
         write(out, f"{name}/index.html", page(f"{title} – statistics.mv",
                                               f'<section class="band"><div class="wrap doc">{text}</div></section>',
-                                              title, f"/{name}/", built))
+                                              desc, f"/{name}/", built))
     write(out, "404.html", page("Page not found – statistics.mv", """<section class="band"><div class="wrap doc">
 <h1>Page not found</h1><p class="lead">This page doesn't exist. Series IDs never change, so try
 <a href="/search/">search</a> or the <a href="/#themes">themes</a>.</p></div></section>""", "Page not found",
