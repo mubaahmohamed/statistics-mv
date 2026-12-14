@@ -6,7 +6,8 @@
 const S = window.SMV;
 const {esc, fmt, plabel, titleCase, COLORS, FREQ} = S;
 const MAX = 8;
-const PER = {M: 'month', Q: 'quarter', A: 'year'};
+const PER = {D: 'day', M: 'month', Q: 'quarter', A: 'year'};
+const FORDER = ['A', 'Q', 'M', 'D'];
 // starting points for an empty query: each pick is a series and, if given, a place by name; a pick whose series is
 // not in the index is left out
 const EXAMPLES = [
@@ -25,6 +26,15 @@ function fit(d, x, dim, v) {
     const k = [...idx.keys()].find(z => { const p = z.split('|'); return p[0] === x.f && +p[POS[dim]] === v; });
     if (k) [x.a, x.m1, x.m2] = k.split('|').slice(1).map(Number);
   }
+  return x;
+}
+// the frequencies a series has figures for
+const freqsOf = d => new Set([...S.indexRows(d).keys()].map(k => k.split('|')[0]));
+// move a pick to another frequency: the same place and breakdown if it has figures there, else the same place, else any
+function toFreq(d, x, f) {
+  const ks = [...S.indexRows(d).keys()].filter(k => k.startsWith(f + '|'));
+  const k = ks.find(z => z === key({...x, f})) || ks.find(z => +z.split('|')[1] === x.a) || ks[0];
+  if (k) { [x.a, x.m1, x.m2] = k.split('|').slice(1).map(Number); x.f = f; }
   return x;
 }
 // the choice that "+ Another …" varies: the place if there are several, else the first breakdown, else the second
@@ -67,18 +77,18 @@ function init() {
     const it = items(), f = it[0] && it[0].f, have = new Set(it.map(x => x.id));
     const t = selT.value, ws = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).map(stem);
     const rows = META.filter(x => { if (t && x.t !== t) return false; const h = `${x.n} ${x.c} ${x.i} ${x.t}`.toLowerCase(); return ws.every(k => h.includes(k)); });
-    const fl = f && (FREQ[f] || f).toLowerCase(), others = f && rows.some(x => x.fc !== f);
+    const fl = f && (FREQ[f] || f).toLowerCase(), fits = x => x.fc === f || (x.fa || '').includes(f), others = f && rows.some(x => !fits(x));
     if (ws.length) {                  // names that hold every word come before matches on the theme or category alone
       const inName = x => ws.every(k => x.n.toLowerCase().includes(k));
       rows.sort((p, r) => inName(r) - inName(p));
     }
-    if (f) rows.sort((p, r) => (p.fc !== f) - (r.fc !== f));     // series that can be added first
+    if (f) rows.sort((p, r) => !fits(p) - !fits(r));     // series that can be added first
     list.innerHTML = (others ? `<p class="pkfreq">Your query is ${esc(fl)}, so ${esc(fl)} series come first. To use another frequency, <button type="button" data-clear>clear the query</button>.</p>` : '') +
       rows.slice(0, limit).map(x => {
-      const on = have.has(x.i), other = !on && f && x.fc !== f, full = !on && it.length >= MAX;
+      const on = have.has(x.i), other = !on && f && !fits(x), full = !on && it.length >= MAX;
       const why = other ? `Your query is ${fl}; this series is ${x.f.toLowerCase()}. Clear the query to switch.` : full ? `The query holds ${MAX} series` : '';
       return `<label class="${other || full ? 'off' : ''}"${why ? ` title="${esc(why)}"` : ''}><input type="checkbox" data-id="${esc(x.i)}"${on ? ' checked' : ''}${other || full ? ' disabled' : ''}>` +
-        `<span>${esc(x.n)}<small>${esc(x.t)} · ${esc(x.c)} · ${esc(x.f)}${other ? ` · can't mix with ${esc(fl)}` : ''}</small></span></label>`;
+        `<span>${esc(x.n)}<small>${esc(x.t)} · ${esc(x.c)} · ${esc(x.f)}${f && !other && x.fc !== f ? ` · ${esc(fl)} too` : ''}${other ? ` · can't mix with ${esc(fl)}` : ''}</small></span></label>`;
     }).join('') + (rows.length > limit ? `<button type="button" class="pkshow" data-more>Show ${rows.length - limit} more</button>` : '') ||
       '<p class="pkmore">No series match.</p>';
   }
@@ -95,8 +105,9 @@ function init() {
     if (!cb.checked) { save(items().filter(x => x.id !== id)); return; }
     cb.disabled = true;
     try {
-      const d = await S.loadSeries(id), df = d.default;
-      const res = S.query.add({id, f: df.f, a: df.a, m1: df.m1, m2: df.m2});
+      const d = await S.loadSeries(id), df = d.default, qf = (items()[0] || {}).f;
+      const x = {id, f: df.f, a: df.a, m1: df.m1, m2: df.m2};    // in a query of another frequency: its figures at that one
+      const res = S.query.add(qf && qf !== df.f && freqsOf(d).has(qf) ? toFreq(d, x, qf) : x);
       if (res !== 'ok') cb.checked = false;
     } catch (err) { cb.checked = false; }
     picker(); render();
@@ -116,6 +127,11 @@ function init() {
   });
   ctl.addEventListener('change', e => {
     const k = e.target.dataset.k;
+    if (k === 'f') {                   // every pick to the frequency chosen; two picks that become one are kept once
+      const it = items().map(x => toFreq(DATA.get(x.id), x, e.target.value)), seen = new Set();
+      save(it.filter(x => { const z = x.id + '|' + key(x); return !seen.has(z) && seen.add(z); }));
+      return;
+    }
     if (k === 'y0') st.y0 = +e.target.value;
     if (k === 'y1') st.y1 = +e.target.value;
     if (st.y0 > st.y1) { if (k === 'y0') st.y1 = st.y0; else st.y0 = st.y1; }
@@ -254,9 +270,12 @@ function init() {
       if (!years.has(st.y1)) st.y1 = [...ys].reverse().find(y => y <= st.y1);
       if (st.y0 > st.y1) st.y0 = st.y1;
     }
+    // the frequencies every pick has figures for: a choice when there is more than one
+    const fq = FORDER.filter(c => it.length && it.every(x => DATA.has(x.id) && freqsOf(DATA.get(x.id)).has(c)));
     const yo = v => ys.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join('');
     ctl.innerHTML = !it.length ? '' :
-      `<div class="qf"><span>Frequency</span><b>${esc(FREQ[f] || f)}</b></div>` +
+      (fq.length > 1 ? `<label>Frequency<select data-k="f">${fq.map(c => `<option value="${c}"${c === f ? ' selected' : ''}>${esc(FREQ[c] || c)}</option>`).join('')}</select></label>`
+        : `<div class="qf"><span>Frequency</span><b>${esc(FREQ[f] || f)}</b></div>`) +
       `<label>From<select data-k="y0">${yo(st.y0)}</select></label><label>To<select data-k="y1">${yo(st.y1)}</select></label>` +
       `<div class="qf"><span>Show</span><div class="seg"><button type="button" data-mode="lvl" aria-pressed="${st.mode === 'lvl'}">Values</button>` +
       `<button type="button" data-mode="chg" aria-pressed="${st.mode === 'chg'}">Year-on-year change</button></div></div>` +
@@ -269,7 +288,7 @@ function init() {
       const s = (dim, name, opts, pos) => opts.length < 2 ? '' :
         `<label>${esc(name)}<select data-n="${n}" data-dim="${dim}" data-k="q${n}${dim}">${opts.map((o, i) =>
           `<option value="${i}"${i === x[dim] ? ' selected' : ''}${ok(pos, i) ? '' : ' disabled'}>${esc('  '.repeat(Math.min(o[1] || 0, 6)) + titleCase(o[0] || 'No location'))}</option>`).join('')}</select></label>`;
-      return `<div class="qrow"><i style="background:${COLORS[x.c % COLORS.length]}"></i><div class="qn"><a href="/series/${esc(x.id)}/">${esc(titleCase(d.name))}</a>` +
+      return `<div class="qrow"><i style="background:${COLORS[x.c % COLORS.length]}"></i><div class="qn"><a href="/series/${esc(x.id)}/${window.PROTO ? '' : '#' + esc(new URLSearchParams({p: d.places[x.a] || '', f: x.f, m1: x.m1, m2: x.m2}))}">${esc(titleCase(d.name))}</a>` +
         `<small>${esc((BY.get(x.id) || {}).t || '')} · ${esc(d.unit || '')}</small></div>` +
         `<div class="viz-ctl">${s('a', 'Location', d.places.map(p => [p === 'Republic' ? 'Maldives' : p, 0]), 1)}${s('m1', d.dims[0] || 'Breakdown', d.m1, 2)}${s('m2', d.dims[1] || 'Breakdown', d.m2, 3)}</div>` +
         (() => { const dim = addDim(d); if (!dim) return '';
