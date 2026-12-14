@@ -964,10 +964,17 @@ class Viz {
     const w = box.querySelector('.dtw');
     if (w) w.scrollLeft = w.scrollWidth;
   }
-  csv() {                                 // every line of the view, in the range and unit picked
+  shownCols() {                           // the table's periods: the latest 12, or every one in the range once expanded
+    const R = this.all.map(l => ({l, rows: this.rows(l)})).filter(x => x.rows.length);
+    const P = [...new Set(R.flatMap(x => x.rows.map(r => r[1])))].sort((a, b) => ptime(a) - ptime(b));
+    return {R, P, cols: this.open && P.length > 12 ? P : P.slice(-12)};
+  }
+  csv() {                                 // what the table shows: its lines and periods, in the unit picked
     const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s, d = this.d;
     const out = [['series', 'period', 'location', d.dims[0] || 'breakdown', d.dims[1] || 'breakdown 2', 'value', 'unit', 'status'].map(q).join(',')];
-    for (const l of this.all) for (const r of this.rows(l)) {
+    const {R, cols} = this.shownCols(), keep = new Set(cols);
+    for (const {l, rows} of R) for (const r of rows) {
+      if (!keep.has(r[1])) continue;
       out.push([d.id, r[1], q(d.places[l.a] || ''), q(d.m1.length > 1 ? d.m1[l.m1][0] : ''), q(d.m2.length > 1 ? d.m2[l.m2][0] : ''),
         r[2] == null ? '' : +r[2].toFixed(6), q(this.shown() || ''), r[3] === 'p' ? 'projection' : 'published'].join(','));
     }
