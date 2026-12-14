@@ -8,11 +8,10 @@
 'use strict';
 const S = window.SMV;
 const $ = id => document.getElementById(id);
-const root = document.querySelector('.qx');
-if (!root || !S) return;
+if (!S) return;
 const {esc, plabel, titleCase, FREQ} = S;
-let box = $('qviz');
-const input = $('qfind'), sug = $('qsug');
+const PROTO = !!window.PROTO;            // the prototype routes its pages by the address hash: it keeps no view there
+let root, box, input, sug;
 // word stems, so "arrival" finds "Arrivals" and "industries" finds "industry"
 const stem = w => w.length <= 3 || /\d/.test(w) ? w : w.replace(/ies$|y$/, '').replace(/(s|x|z|ch|sh)es$/, '$1').replace(/([^su])s$/, '$1');
 const words = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean).map(stem);
@@ -65,25 +64,12 @@ function mark(i) {
   input.setAttribute('aria-activedescendant', 'qs' + hi);
   o[hi].scrollIntoView({block: 'nearest'});
 }
-const closeSug = () => { sug.hidden = true; input.setAttribute('aria-expanded', 'false'); };
-input.addEventListener('focus', () => load());
-input.addEventListener('input', () => load().then(suggest));
-input.addEventListener('keydown', e => {
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (sug.hidden) suggest(); else mark(hi + (e.key === 'ArrowDown' ? 1 : -1)); }
-  else if (e.key === 'Enter') { const o = sug.querySelectorAll('[role=option]')[hi]; if (o) { e.preventDefault(); open(o.dataset.id); } }
-  else if (e.key === 'Escape') { closeSug(); if (cur) picked(true); }
-});
-sug.addEventListener('pointerdown', e => { const o = e.target.closest('[data-id]'); if (o) { e.preventDefault(); open(o.dataset.id); } });
-document.addEventListener('pointerdown', e => { if (!$('qbox').contains(e.target)) closeSug(); });
-$('qpop').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id); });
-$('qchange').addEventListener('click', () => {
-  picked(false);
-  input.value = ''; input.focus();
-});
+const closeSug = () => { if (!sug) return; sug.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+document.addEventListener('pointerdown', e => { const q = $('qbox'); if (q && !q.contains(e.target)) closeSug(); });
 function picked(on) {                     // the chosen series' name in place of the search box
   const x = items.get(cur) || {};
   $('qpn').textContent = D ? D.name : x.n || cur || '';
-  $('qpm').innerHTML = esc([x.t, x.c].filter(Boolean).join(' › ')) + (cur ? ` · <a href="${S.base()}series/${esc(cur)}/">Series page</a>` : '');
+  $('qpm').innerHTML = esc([x.t, x.c].filter(Boolean).join(' › ')) + (cur ? ` · <a href="/series/${esc(cur)}/">Series page</a>` : '');
   input.hidden = on; $('qpick').hidden = !on; $('qchange').hidden = !on || !cur; $('qpop').hidden = on;
   closeSug();
 }
@@ -189,7 +175,7 @@ function head() {
   $('qtitle').textContent = D.name;
   $('qmeta').textContent = [v.shown(), P.length ? `${plabel(P[0])} – ${plabel(P[P.length - 1])}` : 'no values in this period', FREQ[v.f] || ''].filter(Boolean).join(' · ');
   const x = items.get(cur) || {}, mma = x.s === 'Maldives Monetary Authority';
-  $('qsrc').innerHTML = `Source: ${esc(x.s || 'see the series page')}${mma ? ' Statistics Database' : ' · via the Maldives Monetary Authority Statistics Database'}. <a href="${S.base()}series/${esc(cur)}/">About this series</a>`;
+  $('qsrc').innerHTML = `Source: ${esc(x.s || 'see the series page')}${mma ? ' Statistics Database' : ' · via the Maldives Monetary Authority Statistics Database'}. <a href="/series/${esc(cur)}/">About this series</a>`;
 }
 function seg(name, opts, now, attr) {
   return `<div class="seg" role="group" aria-label="${esc(name)}">${opts.map(([k, t, off]) =>
@@ -242,53 +228,77 @@ function controls() {
       {placeholder: first, label: first.slice(2), search: opts.length > 8 ? 'Filter' : ''});
   }
 }
-$('qrows').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b || !v) return;
-  if (b.dataset.rm) {
-    const set = DIMS.find(x => x[0] === b.dataset.rm)[1];
-    if (v[set].size > 1) v[set].delete(+b.dataset.v);
-    render(); $('qlive').textContent = 'Removed.';
-  } else if (b.dataset.per) { per = b.dataset.per; render(); }
-  else if (b.dataset.show && !b.disabled) { show = b.dataset.show; render(); }
-});
-$('qrows').addEventListener('change', e => {
-  const s = e.target;
-  if (!v) return;
-  if (s.dataset.add) {
-    if (s.value === '') return;
-    const set = DIMS.find(x => x[0] === s.dataset.add)[1];
-    v[set].add(+s.value);
-    render(); $('qlive').textContent = 'Added.';
-    return;
-  }
-  const k = s.dataset.k, x = s.value;
-  if (k === 'f') { v.f = x; v.setRange(true); fix(); }
-  else if (k === 'y0') { v.y0 = x; if (v.y1 < x) v.y1 = x; }
-  else if (k === 'y1') { v.y1 = x; if (v.y0 > x) v.y0 = x; }
-  else if (k === 'mo0') v.mo0 = x;
-  else if (k === 'mo1') v.mo1 = x;
-  else if (k === 'u') v.unit = x;
-  else return;
-  render();
-});
-
 // ---- the address keeps the view ----
 function state() {
+  if (PROTO) return;
   const p = new URLSearchParams({s: cur, f: v.f});
   for (const [k, set] of DIMS) if (v[set].size) p.set({a: 'p', m1: 'i', m2: 'j'}[k], [...v[set]].sort((x, y) => x - y).join(','));
   p.set('r', per === 'custom' ? `${v.y0}${v.f === 'M' ? '.' + v.mo0 : ''}-${v.y1}${v.f === 'M' ? '.' + v.mo1 : ''}` : per);
   if (show !== 'lvl') p.set('show', show);
   history.replaceState(null, '', '#' + p.toString().replace(/%2C/g, ','));
 }
-$('qlink').addEventListener('click', () => {
-  const b = $('qlink'), done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
-  (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject(new Error('no clipboard'))).then(() => done('Link copied ✓'), () => done('Copy the address bar'));
-});
 function fromHash() {                     // a shared link, or a link from elsewhere (#s=ID)
   const h = new URLSearchParams(location.hash.slice(1)), id = h.get('s');
   if (id) load().then(() => { if (items.has(id)) open(id, {f: h.get('f'), a: h.get('p'), m1: h.get('i'), m2: h.get('j'), r: h.get('r'), show: h.get('show')}); });
 }
-addEventListener('hashchange', fromHash);
-fromHash();
+// the page's elements and their handlers; the prototype puts the page in after this script has run and calls initQuery
+function init() {
+  root = document.querySelector('.qx');
+  if (!root || root.dataset.on) return;
+  root.dataset.on = '1';
+  box = $('qviz'); input = $('qfind'); sug = $('qsug');
+  cur = null; v = null; D = null;
+  input.addEventListener('focus', () => load());
+  input.addEventListener('input', () => load().then(suggest));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (sug.hidden) suggest(); else mark(hi + (e.key === 'ArrowDown' ? 1 : -1)); }
+    else if (e.key === 'Enter') { const o = sug.querySelectorAll('[role=option]')[hi]; if (o) { e.preventDefault(); open(o.dataset.id); } }
+    else if (e.key === 'Escape') { closeSug(); if (cur) picked(true); }
+  });
+  sug.addEventListener('pointerdown', e => { const o = e.target.closest('[data-id]'); if (o) { e.preventDefault(); open(o.dataset.id); } });
+  $('qpop').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id); });
+  $('qchange').addEventListener('click', () => {
+    picked(false);
+    input.value = ''; input.focus();
+  });
+  $('qrows').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || !v) return;
+    if (b.dataset.rm) {
+      const set = DIMS.find(x => x[0] === b.dataset.rm)[1];
+      if (v[set].size > 1) v[set].delete(+b.dataset.v);
+      render(); $('qlive').textContent = 'Removed.';
+    } else if (b.dataset.per) { per = b.dataset.per; render(); }
+    else if (b.dataset.show && !b.disabled) { show = b.dataset.show; render(); }
+  });
+  $('qrows').addEventListener('change', e => {
+    const s = e.target;
+    if (!v) return;
+    if (s.dataset.add) {
+      if (s.value === '') return;
+      const set = DIMS.find(x => x[0] === s.dataset.add)[1];
+      v[set].add(+s.value);
+      render(); $('qlive').textContent = 'Added.';
+      return;
+    }
+    const k = s.dataset.k, x = s.value;
+    if (k === 'f') { v.f = x; v.setRange(true); fix(); }
+    else if (k === 'y0') { v.y0 = x; if (v.y1 < x) v.y1 = x; }
+    else if (k === 'y1') { v.y1 = x; if (v.y0 > x) v.y0 = x; }
+    else if (k === 'mo0') v.mo0 = x;
+    else if (k === 'mo1') v.mo1 = x;
+    else if (k === 'u') v.unit = x;
+    else return;
+    render();
+  });
+
+  $('qlink').addEventListener('click', () => {
+    const b = $('qlink'), done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
+    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject(new Error('no clipboard'))).then(() => done('Link copied ✓'), () => done('Copy the address bar'));
+  });
+  if (!PROTO) fromHash();
+}
+addEventListener('hashchange', () => { if (!PROTO && document.querySelector('.qx')) fromHash(); });
+window.initQuery = init;
+init();
 })();
