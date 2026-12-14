@@ -560,7 +560,8 @@ function converter(u, target) {           // value in unit u -> value in target,
 // of what is shown and Add to query. It fills these elements inside root: #ctl (filters), #lines (legend), #chnote,
 // #vtable, #sxmeta, the #sxview Chart/Table switch, [data-act=csv] and [data-addq] buttons and .sxnote.
 // The home page (data-compact) shows the default line only.
-const plural = w => / of /.test(w) ? w.replace(/^(\w+)/, x => plural(x)) : /(species|series|status)$/i.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + (/(x|s|sh|ch)$/.test(w) ? 'es' : 's');
+// a name that already holds a plural word stays as it is ("teachers counted", "flights")
+const plural = w => / of /.test(w) ? w.replace(/^(\w+)/, x => plural(x)) : /(species|series|status)$/i.test(w) || /[^su]s\b/i.test(w) && !/ss\b/i.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + (/(x|s|sh|ch)$/.test(w) ? 'es' : 's');
 const MAXC = 8;                           // coloured lines in one chart; more go to the table
 const isTotal = m => !!(m && (m[2] || /^(all|all .*|both sexes|total|total .*)$/i.test(m[0])));
 class Viz {
@@ -699,7 +700,8 @@ class Viz {
     this.root.addEventListener('change', e => {
       if (!e.target.matches('.gjump')) return;
       const w = this.root.querySelector('.dtw.wide'), th = w && w.querySelector(`th[data-y="${e.target.value}"]`);
-      if (th) w.scrollLeft = th.offsetLeft - w.querySelector('th.s').offsetWidth;
+      // from where the year's column is now, measured in the table's own box (offsetLeft counts from the page)
+      if (th) w.scrollLeft += th.getBoundingClientRect().left - w.getBoundingClientRect().left - w.querySelector('th.s').offsetWidth;
     });
   }
   pick(set, v, on) { if (on) set.add(v); else set.delete(v); this.chart.win = null; this.update(); }
@@ -754,7 +756,10 @@ class Viz {
     const cn = this.$('chnote');
     if (cn) { cn.textContent = tbl ? '' : note; cn.hidden = tbl || !note; }
     const lg = this.$('lines');
-    if (lg) lg.innerHTML = L.length > 1 || this.many ? L.map((l, i) => `<span><i style="background:${col[i]}"></i>${esc(this.label(l, L))}</span>`).join('') : '';
+    // projections: dashed lines or paler bars on the chart, named in the legend
+    const pjk = !tbl && L.some(l => this.rows(l).some(r => r[3] === 'p')) ?
+      `<span class="pjk${this.d.kind === 'bar' ? ' bar' : ''}"><i></i>${this.d.kind === 'bar' ? 'Paler bars' : 'Dashed line'}: projection</span>` : '';
+    if (lg) lg.innerHTML = (L.length > 1 || this.many ? L.map((l, i) => `<span><i style="background:${col[i]}"></i>${esc(this.label(l, L))}</span>`).join('') : '') + pjk;
     if (tbl) this.table();
     else this.chart.set(L.map((l, i) => ({label: this.label(l, L), color: col[i], rows: this.rows(l)})), PERIOD[this.f] || 1, this.unit);
   }

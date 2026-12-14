@@ -534,7 +534,10 @@ def national_accounts(docs, put, report):
             elif name == "Real GDP growth rate":                   # published as a fraction (0.0387 = 3.87%)
                 put("growth", scaled(d, 100), kind, None, None)
             elif re.match(r"(quarterly )?(nominal|real) gdp( at market price)? \(usd\)", name.lower()):
-                put("gdp_usd", scaled(d, 1e-6), kind, None,
+                # the MMA labels them all "US dollar", but only the annual figures are in dollars: the quarterly ones
+                # are already in millions (2,046 for a quarter, beside 7,740,104,911 for its year)
+                dollars = any(abs(p["value"]) > 1e6 for p in d.get("data", []) if p.get("value") is not None)
+                put("gdp_usd", scaled(d, 1e-6 if dollars else 1), kind, None,
                     "Current prices" if "nominal" in name.lower() else "Constant 2019 prices")
             elif "per capita" in name.lower():
                 put("pc_usd" if "usd" in name.lower() else "pc_mvr", d, kind, None,
