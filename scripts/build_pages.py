@@ -406,8 +406,21 @@ def report_row(i):
             "c": i["created_at"][:10], "d": i["updated_at"][:10], "x": (i.get("closed_at") or "")[:10]}
 
 
-HSEARCH = """<form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
-<input id="hq" name="q" type="search" placeholder="Search series…"><button type="submit">Search</button></form>"""
+SEARCH_I = ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+            'stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>')
+MENU_I = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+          'stroke-linecap="round" aria-hidden="true"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg>')
+HSEARCH = f"""<form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
+<button type="submit" aria-label="Search">{SEARCH_I}</button><input id="hq" name="q" type="search" placeholder="Search series…" autocomplete="off"><kbd aria-hidden="true">/</kbd></form>"""
+NAV = [("Themes", "/#themes"), ("Atolls &amp; Islands", "/places/"), ("Query", "/query/"), ("About", "/about/")]
+
+
+def nav_section(path):
+    """Which header link the page belongs to (themes and series pages sit under Themes)."""
+    if path.startswith(("/theme/", "/series/", "/browse")):
+        return "/#themes"
+    return next((u for _, u in NAV if u != "/#themes" and path.startswith(u)), "")
+
 
 EXT = ' target="_blank" rel="noopener"'
 GOV_LINKS = [   # the statistics pages of Maldivian government bodies (footer "Links"); names as since the April 2026 changes
@@ -459,9 +472,11 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 {TS_META}{extra_head}<script src="/assets/picker.js" defer></script>{js}<script src="/assets/report.js" defer></script>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
-<div class="links"><a href="/#themes">Themes</a><a href="/places/">Atolls &amp; Islands</a><a href="/query/">Query</a><a href="/about/">About</a><button type="button" class="mode" id="mode" aria-label="Switch to night mode" title="Switch to night mode">{MOON}</button></div>
-{"" if path == "/" else HSEARCH}</div></nav>
+<nav id="nav"><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
+<div class="nmenu" id="nmenu"><div class="links">{"".join(f'<a href="{u}"' + (' class="on" aria-current="page"' if u == nav_section(path) else "") + f'>{n}</a>' for n, u in NAV)}</div>
+{"" if path == "/" else HSEARCH}</div>
+<button type="button" class="mode" id="mode" aria-label="Switch to night mode" title="Switch to night mode">{MOON}</button>
+<button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nmenu" aria-label="Menu">{MENU_I}</button></div></nav>
 <main>
 {body}
 </main>
@@ -471,6 +486,13 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 const set=(x,save)=>{{if(x==='night')r.dataset.mode='night';else delete r.dataset.mode;b.innerHTML=x==='night'?'{SUN_JS}':'{MOON_JS}';
 const l=x==='night'?'Switch to day mode':'Switch to night mode';b.setAttribute('aria-label',l);b.title=l;if(save)try{{localStorage.setItem('mode',x)}}catch(e){{}}}};
 set(r.dataset.mode==='night'?'night':'day');b.addEventListener('click',()=>set(r.dataset.mode==='night'?'day':'night',true))}})()</script>
+<script>(()=>{{const n=document.getElementById('nav'),m=document.getElementById('menu'),q=document.getElementById('hq');
+const show=o=>{{n.classList.toggle('open',o);m.setAttribute('aria-expanded',o);m.setAttribute('aria-label',o?'Close menu':'Menu')}};
+m.addEventListener('click',()=>show(!n.classList.contains('open')));
+document.addEventListener('click',e=>{{if(!n.contains(e.target)||e.target.closest('.nmenu a'))show(false)}});
+const sh=()=>n.classList.toggle('lift',scrollY>4);addEventListener('scroll',sh,{{passive:true}});sh();
+document.addEventListener('keydown',e=>{{if(e.key==='Escape'&&n.classList.contains('open')){{show(false);m.focus()}}
+if(q&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable],dialog')){{e.preventDefault();q.focus()}}}})}})()</script>
 </body>
 </html>
 """
