@@ -1053,7 +1053,7 @@ def query_page(built):
     body = """<section class="band"><div class="wrap">
 <div class="crumbs"><a href="/">Home</a> › Query</div>
 <h1>Query</h1>
-<p class="lede2">Pick up to 8 series of the same frequency, from any theme. The chart and table update as you go; copy or download the result as CSV.</p>
+<p class="lede2">Compare up to 8 series of the same frequency, from any theme.<span class="lmore"> The chart and table update as you go; copy or download the result as CSV.</span></p>
 <div class="q">
 <aside class="picker" aria-label="Select series"><label class="sr" for="pkTheme">Theme</label><select id="pkTheme"></select>
 <label class="sr" for="pkQ">Filter series</label><input type="search" id="pkQ" placeholder="Filter series…" autocomplete="off"><div id="pkList" class="pklist"></div></aside>
@@ -1064,7 +1064,9 @@ def query_page(built):
 <div class="tools"><button type="button" id="qcopy">Copy CSV</button><button type="button" id="qdl">Download CSV</button><button type="button" id="qclear">Clear all</button></div></div>
 <div id="qout"></div>
 <div class="src" id="qsrc"></div>
-</div></div>
+<p class="sr" id="qlive" role="status" aria-live="polite"></p>
+</div>
+<button type="button" class="qjump" id="qjump" hidden></button></div>
 <noscript><p>The query tool needs JavaScript.</p></noscript>
 </div></section>"""
     return page("Query – statistics.mv", body, "Chart and compare up to eight Maldives statistical series.", "/query/", built,

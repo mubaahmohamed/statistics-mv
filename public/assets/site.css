@@ -702,3 +702,17 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .qundo{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--sand);font-size:14px}
 .qundo button{min-height:32px;padding:2px 12px;font-size:14px;border-radius:8px}
 .pkshow{display:block;width:100%;margin-top:8px;min-height:38px!important;border-radius:9px!important;font-size:14px!important}
+/* Query: usability fixes */
+.qrow{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.qadd{border:0!important;background:transparent!important;color:var(--acc)!important;font:600 13px Inter,system-ui,sans-serif;min-height:34px;padding:4px 6px!important;white-space:nowrap}
+.qadd:hover{text-decoration:underline}.qadd:disabled{color:var(--mute)!important;opacity:.6;text-decoration:none;cursor:default}
+.qhint{flex-basis:100%;grid-column:1/-1;margin:-6px 0 0;font-size:13px;color:var(--mute)}
+.pkfreq{font-size:12.5px;color:var(--mute);margin:0 0 6px;padding:8px 8px;background:var(--sand);border-radius:8px;line-height:1.45}
+.pkfreq button{border:0!important;background:transparent!important;padding:0!important;min-height:0;color:var(--acc)!important;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.pempty p{margin:0 0 12px}.qex{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.qex button{border:1px solid var(--line)!important;border-radius:999px!important;min-height:38px;padding:6px 14px!important;font-size:14px;color:var(--ink)!important;background:var(--bg)!important}
+.qex button:hover{border-color:var(--acc)!important;color:var(--acc)!important}
+.qjump{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;border:0!important;border-radius:999px!important;background:var(--acc)!important;color:#fff!important;font:600 14.5px Inter,system-ui,sans-serif;min-height:44px;padding:8px 20px!important;box-shadow:0 6px 20px rgba(0,0,0,.22);white-space:nowrap}
+@media(max-width:900px){.q .pklist{max-height:45vh;overflow:auto}.q .picker{max-height:none!important;overflow:visible}}
+@media(max-width:700px){.qrow{grid-template-columns:auto minmax(0,1fr) auto}.qrow .qadd{grid-column:2/4;justify-self:start;padding-left:0!important}}
+@media(max-width:600px){.lmore{display:none}}
