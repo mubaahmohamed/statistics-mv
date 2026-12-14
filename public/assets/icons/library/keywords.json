@@ -1,0 +1,245 @@
+{
+ "_about": "Icons for themes that have no icon of their own in ../themes/<CODE>.svg. scripts/build_pages.py (theme_icon) picks the icon whose keywords best match the theme's name (and, less strongly, its description); chart-column is the fallback. To give a theme its own icon, add icons/themes/<CODE>.svg.",
+ "ship": [
+  "maritime",
+  "shipping",
+  "sea transport",
+  "port",
+  "ports",
+  "harbour",
+  "vessels"
+ ],
+ "anchor": [
+  "marine",
+  "harbours",
+  "anchorage"
+ ],
+ "waves": [
+  "ocean",
+  "sea",
+  "coastal",
+  "coral",
+  "reef",
+  "reefs",
+  "sea level"
+ ],
+ "cloud-sun": [
+  "weather",
+  "climate",
+  "meteorology",
+  "rainfall"
+ ],
+ "thermometer": [
+  "temperature",
+  "heat"
+ ],
+ "droplets": [
+  "water",
+  "sanitation",
+  "sewerage",
+  "desalination"
+ ],
+ "flame": [
+  "fuel",
+  "oil",
+  "gas",
+  "petroleum"
+ ],
+ "sun": [
+  "solar",
+  "renewable",
+  "renewables"
+ ],
+ "factory": [
+  "industry",
+  "industrial",
+  "manufacturing",
+  "production"
+ ],
+ "hard-hat": [
+  "construction",
+  "works",
+  "infrastructure"
+ ],
+ "wifi": [
+  "internet",
+  "digital",
+  "ict",
+  "broadband",
+  "telecommunication",
+  "telecommunications"
+ ],
+ "smartphone": [
+  "mobile",
+  "phones"
+ ],
+ "shopping-bag": [
+  "retail",
+  "consumption",
+  "household spending",
+  "consumer"
+ ],
+ "store": [
+  "business",
+  "businesses",
+  "enterprise",
+  "enterprises",
+  "sme",
+  "companies"
+ ],
+ "utensils": [
+  "food",
+  "nutrition",
+  "restaurants"
+ ],
+ "wheat": [
+  "crops",
+  "farming",
+  "food security",
+  "livestock"
+ ],
+ "trees": [
+  "forestry",
+  "forests",
+  "biodiversity",
+  "nature"
+ ],
+ "recycle": [
+  "waste",
+  "recycling",
+  "pollution"
+ ],
+ "baby": [
+  "children",
+  "child",
+  "births",
+  "maternal",
+  "youth"
+ ],
+ "users-round": [
+  "gender",
+  "women",
+  "family",
+  "families"
+ ],
+ "accessibility": [
+  "disability",
+  "disabilities"
+ ],
+ "heart-handshake": [
+  "welfare",
+  "social",
+  "volunteering",
+  "charity"
+ ],
+ "siren": [
+  "emergency",
+  "emergencies",
+  "disaster",
+  "disasters",
+  "fire",
+  "rescue"
+ ],
+ "shield": [
+  "security",
+  "defence",
+  "defense",
+  "safety",
+  "military"
+ ],
+ "gavel": [
+  "justice",
+  "courts",
+  "judiciary",
+  "crime",
+  "legal"
+ ],
+ "building": [
+  "government",
+  "administration",
+  "civil service",
+  "councils",
+  "local government"
+ ],
+ "globe": [
+  "international",
+  "migration",
+  "foreign",
+  "diplomacy",
+  "aid",
+  "global"
+ ],
+ "bus": [
+  "public transport",
+  "transport",
+  "buses"
+ ],
+ "car": [
+  "vehicles",
+  "road",
+  "roads",
+  "traffic"
+ ],
+ "trophy": [
+  "sport",
+  "sports",
+  "games"
+ ],
+ "palette": [
+  "culture",
+  "arts",
+  "heritage",
+  "museums"
+ ],
+ "newspaper": [
+  "media",
+  "press",
+  "broadcasting",
+  "news"
+ ],
+ "microscope": [
+  "research",
+  "science",
+  "innovation",
+  "technology"
+ ],
+ "piggy-bank": [
+  "savings",
+  "credit",
+  "loans",
+  "microfinance"
+ ],
+ "coins": [
+  "finance",
+  "revenue",
+  "budget",
+  "investment",
+  "investments"
+ ],
+ "receipt": [
+  "tax",
+  "taxes",
+  "taxation",
+  "customs"
+ ],
+ "percent": [
+  "rates",
+  "interest",
+  "inflation",
+  "indices"
+ ],
+ "hospital": [
+  "hospital",
+  "hospitals",
+  "healthcare",
+  "medical"
+ ],
+ "map-pin": [
+  "atolls",
+  "islands",
+  "regions",
+  "regional",
+  "local"
+ ],
+ "chart-column": []
+}

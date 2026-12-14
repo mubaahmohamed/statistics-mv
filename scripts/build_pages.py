@@ -591,6 +591,32 @@ def series_shell(s, th, meta, head, trs):
 <p class="sxnote" role="status"></p>"""
 
 
+ICONS = ROOT / "public" / "assets" / "icons"
+_icon_cache = {}
+
+
+def theme_icon(th):
+    """the theme's icon, as inline SVG: public/assets/icons/themes/<CODE>.svg if the theme has one; otherwise, for a new
+    theme, the icon in icons/library/ whose keywords (keywords.json) best match its name (3 points a word) and
+    description (1 point), or a bar chart. The build log says which icon a new theme got, so it can be given its own."""
+    code = th["code"]
+    if code not in _icon_cache:
+        own = ICONS / "themes" / f"{code}.svg"
+        if own.exists():
+            f = own
+        else:
+            kw = {k: v for k, v in json.loads((ICONS / "library" / "keywords.json").read_text(encoding="utf-8")).items()
+                  if not k.startswith("_")}
+            name, about = th["name"].lower(), THEME_ABOUT.get(code, (th.get("description") or "")).lower()
+            hit = lambda w, t: re.search(r"\b" + re.escape(w) + r"\b", t) is not None
+            score = {k: sum(3 * hit(w, name) + hit(w, about) for w in ws) for k, ws in kw.items()}
+            best = max(score, key=lambda k: score[k])
+            f = ICONS / "library" / f"{best if score[best] else 'chart-column'}.svg"
+            print(f"theme {code} ({th['name']}) has no icon of its own: using {f.stem}; add icons/themes/{code}.svg to choose one")
+        _icon_cache[code] = re.sub(r"<!--.*?-->\s*", "", f.read_text(encoding="utf-8"), flags=re.S).strip()
+    return _icon_cache[code]
+
+
 def series_nav(cur, themes, series, cats, theme_id=None):
     """the left-hand tree on a series page, by sector as in the uploaded design: every theme opens to its categories
     and each category to its series (native <details>, so it needs no script). The current theme and category start
@@ -617,7 +643,8 @@ def series_nav(cur, themes, series, cats, theme_id=None):
                           f'{e(cats.get(cid, {}).get("name", "Other"))}</span><span class="n">{len(by_cat[cid])}</span>'
                           f'</summary>{items}</details>')
         here = th["id"] == open_theme
-        rows.append(f'<details class="sn-t{" cur" if here else ""}" data-href="/theme/{e(th["code"])}/"{" open" if here else ""}><summary>{tw}<span class="nm">'
+        rows.append(f'<details class="sn-t{" cur" if here else ""}" data-href="/theme/{e(th["code"])}/"{" open" if here else ""}><summary>{tw}'
+                    f'<span class="sn-i">{theme_icon(th)}</span><span class="nm">'
                     f'{e(th["name"])}</span><span class="n">{len(mine)}</span></summary>'
                     f'<div class="sub">{"".join(groups)}</div></details>')
     return f'<aside class="snav" aria-label="Series by sector"><div class="sn-h">Sectors</div>{"".join(rows)}</aside>'
@@ -763,7 +790,7 @@ def browse_panel(th, mine, cats, tree, tag="h2", about=""):
     cards (or a table), narrowed to one topic when a topic is opened in the tree."""
     mine = sorted(mine, key=lambda s: (cats.get(s.category_id, {}).get("code") or "", s.series_id))
     return f"""<div class="sgrid" id="browse" data-theme="{e(th['code'])}">{tree}<div class="smain">
-<div class="bhead"><div><div class="crumbs" id="bcrumb">{e(th['name'])}</div><{tag} id="btitle">{e(th['name'])}</{tag}>
+<div class="bhead"><div><div class="crumbs" id="bcrumb">{e(th['name'])}</div><div class="bth"><span class="ticon lg">{theme_icon(th)}</span><{tag} id="btitle">{e(th['name'])}</{tag}></div>
 {f'<p class="lede2">{e(about)}</p>' if about else ''}<p class="lede2" id="bcount">{len(mine)} series · open a topic on the left to narrow down</p></div>
 <div class="btools"><button type="button" id="bcsv">Download CSV</button>
 <div class="seg" id="bview"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div></div>
@@ -802,7 +829,7 @@ def home_page(themes, series, by_id, built, cats):
     def topics(t):          # the theme's categories, in the order of the sector tree
         ids = {s.category_id for s in series if s.theme_id == t["id"]}
         return [cats.get(c, {}).get("name", "Other") for c in sorted(ids, key=lambda c: cats.get(c, {}).get("code") or "")]
-    cards = "".join(f'<a class="tcard" href="/theme/{e(t["code"])}/"><h3>{e(t["name"])}</h3><p>{e(THEME_ABOUT.get(t["code"], ""))}</p>'
+    cards = "".join(f'<a class="tcard" href="/theme/{e(t["code"])}/"><span class="ticon">{theme_icon(t)}</span><h3>{e(t["name"])}</h3><p>{e(THEME_ABOUT.get(t["code"], ""))}</p>'
                     f'<p class="ttop">{" · ".join(e(c) for c in topics(t))}</p>'
                     f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>'
                     for t in themes if any(s.theme_id == t["id"] for s in series))

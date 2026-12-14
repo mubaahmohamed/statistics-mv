@@ -290,6 +290,12 @@ so they are never out of date and nothing is typed in by hand:
   compare, the values table, sources (with the MMA terms link where MMA data is used), CSV download.
 - `/search/`: search by name, topic or ID. Also `/about/`, `/privacy/` (text in `site/`), `/sitemap.xml`, `/404.html`.
 
+Theme icons: every theme shows an icon on the home page cards, in the sector list and on its theme page. A theme's
+own icon is `public/assets/icons/themes/<CODE>.svg`. A new theme without one gets an icon automatically, picked by
+keywords in its name and description from `public/assets/icons/library/` (the keywords are in `keywords.json`; a bar
+chart if nothing matches), and the build log says which. To choose one, add `icons/themes/<CODE>.svg`. The icons are
+from [Lucide](https://lucide.dev) (ISC licence, kept next to them).
+
 Look and behaviour: `public/assets/site.css`, `series.js` (charts), `search.js`. To try it locally:
 `python3 scripts/build_site.py`, then `python3 -m http.server -d dist` and open http://localhost:8000.
 
