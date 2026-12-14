@@ -20,7 +20,7 @@
     select.after(wrap); wrap.append(btn);
     const lab = select.closest('label');
     const label = o.label || (lab && lab.firstChild.textContent.trim()) || '';
-    if (lab) lab.addEventListener('click', e => { if (!btn.contains(e.target)) e.preventDefault(); });   // not the hidden select
+    if (lab) lab.addEventListener('click', e => { if (!btn.contains(e.target)) { e.preventDefault(); btn.focus(); if (!pop && e.target === lab) open(); } });   // the caption opens the list, not the hidden select
     let pop = null;
     const draw = () => {
       const k = items.find(x => x.value === select.value);

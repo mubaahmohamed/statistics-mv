@@ -678,7 +678,7 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 
 /* ===== Atolls & Islands: the three filters (smvPicker), with search, headings and atoll codes ===== */
 .pfil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sand)}
-.pfil label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);min-width:0}
+.pfil label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:light-dark(#555c60,#a9b0b3);min-width:0;cursor:pointer}
 .pfil .kp,.pfil .kp-btn{max-width:none;width:100%}
 .pfil .kp-btn{background:var(--bg);text-transform:none;letter-spacing:0}
 .pfil .pclear{min-height:44px;border-radius:10px;font-size:14px;padding:8px 16px}
@@ -694,3 +694,4 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 @media(max-width:800px){.pfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pfil label:first-child{grid-column:1/-1}}
 @media(max-width:480px){.pfil{grid-template-columns:minmax(0,1fr);padding:12px}.pfil label:first-child{grid-column:auto}}
 .psrc{margin:8px 2px 0;font-size:12.5px;color:var(--mute)}
+@media(max-width:600px){#pThemes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(5vw,16px));padding-right:max(5vw,16px);-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}#pThemes::-webkit-scrollbar{display:none}#pThemes button{flex:none}}

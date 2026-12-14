@@ -123,8 +123,20 @@ function init() {
     const a = d.places.findIndex(p => want.includes(p));
     if (a < 0) return null;
     const idx = S.indexRows(d), df = d.default, f = df.f;
-    let k = `${f}|${a}|${df.m1}|${df.m2}`;
-    if (!idx.has(k)) k = [...idx.keys()].find(z => z.startsWith(`${f}|${a}|`)) || [...idx.keys()].find(z => z.split('|')[1] === String(a));
+    // of the views with figures for the place: the series' frequency, then the totals ("Both sexes", "All levels"),
+    // then the series' own default, then the newest figures, then the most of them
+    const tot = (ms, m) => ms.length < 2 || !ms[m] || ms[m][2] === 1;
+    const score = z => {
+      const [kf, , m1, m2] = z.split('|'), rs = idx.get(z).filter(r => r[2] != null);
+      return [kf === f, tot(d.m1, +m1) && tot(d.m2, +m2), +m1 === df.m1 && +m2 === df.m2, rs.length ? rs[rs.length - 1][0] : -Infinity, rs.length];
+    };
+    const better = (x, y) => { for (let j = 0; j < x.length; j++) if (x[j] !== y[j]) return x[j] > y[j]; return false; };
+    let k = null, best = null;
+    for (const z of idx.keys()) {
+      if (z.split('|')[1] !== String(a)) continue;
+      const sc = score(z);
+      if (!best || better(sc, best)) { k = z; best = sc; }
+    }
     if (!k) return null;
     const [kf, , m1, m2] = k.split('|');
     return {f: kf, a, m1: +m1, m2: +m2, rows: idx.get(k).filter(r => r[2] != null)};
@@ -145,7 +157,11 @@ function init() {
     });
   }
   list.addEventListener('click', e => {
-    if (e.target.closest('[data-more]')) { st.shown += PAGE; draw(); return; }
+    if (e.target.closest('[data-more]')) {      // keep the keyboard where it was: on the first of the new rows
+      const n = st.shown; st.shown += PAGE; draw();
+      const r = list.querySelectorAll('.rrow a')[n]; if (r) r.focus();
+      return;
+    }
     const b = e.target.closest('[data-add]');
     if (!b) return;
     const row = b.closest('.rrow'), d = row._d, sl = row._slice;
