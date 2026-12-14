@@ -202,7 +202,8 @@ function xTicks(t0, t1, iw, per) {
 // zooms (wheel, pinch, + and − buttons), pans (drag) and has an overview strip whose window can be dragged.
 class Chart {
   constructor(box, opts = {}) {
-    this.box = box; this.compact = !!opts.compact; this.unit = opts.unit || ''; this.bar = !!opts.bar;
+    this.box = box; this.compact = !!opts.compact; this.unit = opts.unit || ''; this.bar = !!opts.bar || !!opts.stack;
+    this.stack = !!opts.stack;            // bars stacked: each line a part, the bar's height their total
     this.lines = []; this.per = 1; this.win = null;
     this.svg = el('svg', {'aria-hidden': 'true'});
     box.innerHTML = '';
@@ -226,7 +227,8 @@ class Chart {
     const ts = lines.flatMap(l => l.rows.filter(r => r[2] != null && isFinite(r[0])).map(r => r[0]));
     this.full = ts.length ? [Math.min(...ts) - this.per / 2, Math.max(...ts) + this.per / 2] : null;
     if (this.bar && !this.win && this.full && !this.compact) {   // bars open on the latest periods; zoom out for the rest
-      const k = Math.max(12, Math.floor(120 / Math.max(1, lines.length)));
+      const k = this.stack ? Math.max(12, Math.min(60, Math.floor((this.box.clientWidth || 800) / 16)))
+        : Math.max(12, Math.floor(120 / Math.max(1, lines.length)));
       if ((this.full[1] - this.full[0]) / this.per > k * 1.15) this.win = [this.full[1] - k * this.per, this.full[1]];
     }
     this.clamp();
@@ -371,7 +373,11 @@ class Chart {
     }
     if (!vis.length || !W) { this.drawOverview(); return; }
     const narrow = W < 480;
-    const vals = vis.map(r => r[2]);
+    // stacked: the axis spans the totals of each period (parts above zero up, below zero down)
+    const sums = this.stack ? (() => { const up = new Map(), dn = new Map();
+      for (const r of vis) (r[2] >= 0 ? up : dn).set(r[0], ((r[2] >= 0 ? up : dn).get(r[0]) || 0) + r[2]);
+      return [...up.values(), ...dn.values()]; })() : null;
+    const vals = sums ? [...sums, 0] : vis.map(r => r[2]);
     let lo = Math.min(...vals);
     const hi = Math.max(...vals);
     if (lo > 0 && (this.bar || lo < hi * 0.35)) lo = 0;  // start at zero when it costs little (bars always do)
@@ -394,6 +400,26 @@ class Chart {
     el('rect', {x: pad.l - 6, y: 0, width: iw + 12, height: H, fill: 'none'}, el('clipPath', {id: cid}, el('defs', {}, svg)));
     const plot = el('g', {'clip-path': `url(#${cid})`}, svg);
     const per = this.per;
+    if (this.stack) {                    // one bar per period, its parts stacked in legend order, a 2px gap between them
+      const slot = per / (b - a) * iw, bw = Math.max(0.6, slot * (slot > 6 ? 0.78 : 1)), gap = bw > 6 ? 2 : 0;
+      const up = new Map(), dn = new Map();
+      all.forEach((rows, i) => {
+        const color = this.lines[i].color;
+        for (const r of rows) {
+          if (r[0] < a - per || r[0] > b + per || !r[2]) continue;
+          const m = r[2] > 0 ? up : dn, v0 = m.get(r[0]) || 0, v1 = v0 + r[2];
+          m.set(r[0], v1);
+          const ya = Y(v0), yb = Y(v1), h = Math.abs(ya - yb);
+          el('rect', {x: (X(r[0]) - bw / 2).toFixed(1), y: (Math.min(ya, yb) + (h > gap * 2 ? gap / 2 : 0)).toFixed(1), width: bw.toFixed(1),
+            height: Math.max(0.5, h - (h > gap * 2 ? gap : 0)).toFixed(1), rx: bw > 6 ? 2 : 0, fill: color, class: 'bar' + (r[3] === 'p' ? ' pj' : '')}, plot);
+        }
+      });
+      this.xs = [...new Set(vis.map(r => r[0]))].sort((p, q) => p - q);
+      this.data = all;
+      this.hl = el('g', {}, svg);
+      this.drawOverview();
+      return;
+    }
     if (this.bar) {                      // stocks: a bar per period (grouped when several lines), projections lighter
       const n = all.length, slot = per / (b - a) * iw, gw = slot * (slot > 6 ? 0.78 : 1), gap = gw / n > 6 ? 2 : 0;
       const bw = Math.max(0.6, gw / n - gap), base = Y(Math.max(y0, Math.min(0, y1)));
@@ -472,7 +498,9 @@ class Chart {
       if (!this.bar) el('circle', {cx: this.X(t), cy: this.Y(r[2]), r: 5, fill: L.color, class: 'dot'}, hl);
       const lab = many ? `<i style="display:inline-block;width:10px;height:3px;background:${L.color};margin-right:6px;vertical-align:middle"></i>${esc(L.label)}: ` : '';
       return `<div>${lab}<b>${fmt(r[2])}</b>${L.unit && many ? ' ' + esc(L.unit) : ''}${r[3] === 'p' ? ' (projection)' : ''}</div>`;
-    }).join('');
+    }).join('') + (this.stack && many ? (() => {     // stacked: the bar's height, the total of the parts
+      const v = this.data.reduce((sum, rows) => { const r = rows.find(x => x[0] === t); return r ? sum + r[2] : sum; }, 0);
+      return `<div style="border-top:1px solid rgba(255,255,255,.25);margin-top:4px;padding-top:4px">Total: <b>${fmt(v)}</b></div>`; })() : '');
     if (!this.tip) return;
     this.tip.innerHTML = `<div style="opacity:.8">${esc(plabel(code))}</div>${items}<div style="opacity:.7;font-size:12px">${esc(this.unit)}</div>`;
     this.tip.style.opacity = 1;
@@ -576,7 +604,7 @@ class Viz {
     this.index = indexRows(d);
     const df = init || d.default;
     this.f = df.f;
-    this.chart = new Chart(box, {compact: this.compact, unit: d.unit, bar: d.kind === 'bar'});
+    this.chart = new Chart(box, {compact: this.compact, unit: d.unit, bar: d.kind === 'bar', stack: d.kind === 'stack'});
     if (this.compact) {
       this.lines = [{a: df.a, m1: df.m1, m2: df.m2}]; this.active = 0;
       this.chart.set([{label: d.name, color: COLORS[0], rows: this.series(this.lines[0])}], PERIOD[this.f] || 1, d.unit);
@@ -648,6 +676,15 @@ class Viz {
     if (L.length > 12 && !this.I1.size) {
       const top = L.filter(l => lv(l) <= 1);
       if (top.length && top.length < L.length) { L = top; note = `the ${top.length} main lines of ${n0}. Pick ${esc(word)} in the filter to chart them`; }
+    }
+    if (d.kind === 'stack') {             // stacked: a line whose parts are also shown is their sum, so it is left out
+      const under = (i, j) => { const l = d.m1[i][1]; if (j <= i || d.m1[j][1] <= l) return false;
+        for (let k = i + 1; k <= j; k++) if (d.m1[k][1] <= l) return false; return true; };
+      const kept = L.filter(l => !L.some(o => o !== l && o.a === l.a && o.m2 === l.m2 && under(l.m1, o.m1)));
+      if (kept.length && kept.length < L.length) {
+        L = kept;
+        note = `the ${L.length} main lines of ${n0}, stacked: each bar's height is their total. Pick ${esc(word)} in the filter to chart others`;
+      }
     }
     // a total beside its parts is drawn in plain ink; the parts take the colours in order
     const one = new Set(L.map(l => l.a)).size === 1 && new Set(L.map(l => l.m1)).size > 1;
@@ -772,9 +809,10 @@ class Viz {
       cn.textContent = tbl ? '' : note; cn.hidden = tbl || !note;
     }
     const lg = this.$('lines');
+    if (lg) lg.classList.toggle('lgbar', this.d.kind !== 'line');   // square swatches for bars
     // projections: dashed lines or paler bars on the chart, named in the legend
     const pjk = !tbl && L.some(l => this.rows(l).some(r => r[3] === 'p')) ?
-      `<span class="pjk${this.d.kind === 'bar' ? ' bar' : ''}"><i></i>${this.d.kind === 'bar' ? 'Paler bars' : 'Dashed line'}: projection</span>` : '';
+      `<span class="pjk${this.d.kind !== 'line' ? ' bar' : ''}"><i></i>${this.d.kind !== 'line' ? 'Paler bars' : 'Dashed line'}: projection</span>` : '';
     if (lg) lg.innerHTML = (L.length > 1 || this.many ? L.map((l, i) => `<span><i style="background:${col[i]}"></i>${esc(this.label(l, L))}</span>`).join('') : '') + pjk;
     if (tbl) this.table();
     else this.chart.set(L.map((l, i) => ({label: this.label(l, L), color: col[i], rows: this.rows(l)})), PERIOD[this.f] || 1, this.unit);

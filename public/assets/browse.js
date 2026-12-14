@@ -229,7 +229,7 @@ function init() {
     c.querySelector('.bc-v').innerHTML = `<b>${fmt(last[2])}${pct ? '%' : ''}</b> <small>${esc(bits.join(' · '))}</small>`;
     c.querySelector('.bc-d').innerHTML = ch ? `<span class="${cls}">${esc(ch)}</span> vs ${esc(plabel(prev[1]))}` : '&nbsp;';
     const pubRows = rs.filter(x => x[3] !== 'p');
-    c.querySelector('.bc-f').innerHTML = areaChart(rs, d.kind === 'bar') ||
+    c.querySelector('.bc-f').innerHTML = areaChart(rs, d.kind === 'bar' || d.kind === 'stack') ||
       (pubRows.length === 1 ? `<p class="bc-one">Only ${esc(plabel(pubRows[0][1]))} in the years picked, so there is no trend to show.</p>` : '');
     if (r) {
       r.innerHTML = origRow.get(id);

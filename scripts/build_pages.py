@@ -596,7 +596,7 @@ def data_json(s, default_only=False, since=None):
         if fl:
             r.append(fl)
         rows.append(r)
-    return {"id": s.series_id, "name": s.name, "unit": s.unit or "", "kind": "bar" if is_stock(s) else "line",
+    return {"id": s.series_id, "name": s.name, "unit": s.unit or "", "kind": "stack" if s.series_id in STACKED else "bar" if is_stock(s) else "line",
             "periods": [[p, f] for p, f in pidx], "places": [s.place_label(k) or "" for k in places],
             "dims": [d1, d2], "m1": m1, "m2": m2, "rows": rows,
             "default": {"f": d["f"], "a": ra.get(d["a"], 0), "m1": r1.get(d["m1"], 0), "m2": r2.get(d["m2"], 0)}}
@@ -801,6 +801,10 @@ STOCK = {
     "TOU.22.002", "TOU.22.004", "TOU.25.001", "TOU.25.002", "TOU.25.003", "TOU.25.004", "TOU.25.005", "TOU.25.006",
     "TRA.36.001", "TRA.36.002", "TRA.36.004", "TRA.37.002", "TRA.38.002", "TRA.38.003"}
 NOT_STOCK = {"TRD.28.001"}                # marked end-of-period, but disbursements and debt service are flows
+
+
+# series charted as stacked bars: parts that add up to the total (the bar's height), e.g. exports by region
+STACKED = {"TRD.26.001"}
 
 
 def is_stock(s):
