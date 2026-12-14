@@ -675,3 +675,21 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .hero .tile .chg.up{background:rgba(63,214,176,.14)}.hero .tile .chg.down{background:rgba(255,129,114,.14)}
 @media(max-width:600px){.hero .tile .lab{text-transform:none;letter-spacing:0;font-size:13px}.hero .tile small{flex-wrap:wrap;justify-content:flex-start;gap:4px 8px}}
 @media(prefers-reduced-motion:reduce){.hero .tile,.hero .chip{transition:none}.hero .tile:hover{transform:none}}
+
+/* ===== Atolls & Islands: the three filters (smvPicker), with search, headings and atoll codes ===== */
+.pfil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sand)}
+.pfil label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);min-width:0}
+.pfil .kp,.pfil .kp-btn{max-width:none;width:100%}
+.pfil .kp-btn{background:var(--bg);text-transform:none;letter-spacing:0}
+.pfil .pclear{min-height:44px;border-radius:10px;font-size:14px;padding:8px 16px}
+.pfil .pclear:hover{border-color:var(--acc);color:var(--acc)}
+.kp-bd{display:inline-grid!important;place-items:center;min-width:18px;height:18px;padding:6px!important;font:700 11px/1 Inter,sans-serif;letter-spacing:.02em;color:var(--acc);background:var(--accsoft);border-radius:9px}
+.kp-btn .kp-bd{padding:3px 6px!important;height:auto;min-width:0;border-radius:6px}
+.kp-qw{position:sticky;top:0;z-index:1;padding:8px;margin:-6px -6px 4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.kp-q{width:100%;box-sizing:border-box;font:15px Inter,sans-serif;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--sand);color:var(--ink)}
+.kp-q:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);background:var(--bg)}
+.kp-g{padding:10px 12px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.kp-none{padding:14px 12px;color:var(--mute);font-size:14px}
+.kp-o[hidden],.kp-g[hidden]{display:none!important}
+@media(max-width:800px){.pfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pfil label:first-child{grid-column:1/-1}}
+@media(max-width:480px){.pfil{grid-template-columns:minmax(0,1fr);padding:12px}.pfil label:first-child{grid-column:auto}}

@@ -1004,7 +1004,7 @@ def places_index(db_path, series):
             for i in {k[1] for k in keys if k[1]}:
                 i_n[i] += 1
     return {"atolls": [[a["id"], a["name"], a["code"], a["kind"], a_n[a["id"]]] for a in atolls.values() if a_n[a["id"]]],
-            "islands": [[i["id"], i["atoll_id"], i["name"], i_n[i["id"]]] for i in islands.values() if i_n[i["id"]]],
+            "islands": [[i["id"], i["atoll_id"], i["name"], i_n[i["id"]], i["kind"]] for i in islands.values() if i_n[i["id"]]],
             "s": {sid: [list(k) for k in ks] for sid, ks in s_places.items()}}
 
 
@@ -1012,9 +1012,11 @@ def places_page(built):
     body = """<section class="band"><div class="wrap">
 <div class="crumbs"><a href="/">Home</a> › Atolls &amp; Islands</div>
 <h1>Atolls &amp; Islands</h1>
-<p class="lede2">Every series with figures for a location. Pick an atoll or city, then an island, to see what we hold about it.</p>
-<div class="viz-ctl ftr" id="pfilters"><label>Atoll or City<select id="pAtoll"><option value="">Choose…</option></select></label>
-<label>Island<select id="pIsland" disabled><option value="">All islands</option></select></label></div>
+<p class="lede2">Every series with figures for a location. Pick an atoll or city, a type of island or an island to see what we hold about it.</p>
+<div class="pfil" id="pfilters"><label>Atoll or City<select id="pAtoll"><option value="">All atolls and cities</option></select></label>
+<label>Type of island<select id="pKind"><option value="">All types</option></select></label>
+<label>Island<select id="pIsland"><option value="">All islands</option></select></label>
+<button type="button" class="pclear" id="pClear" hidden>Clear</button></div>
 <div class="chipsel" id="pThemes"></div>
 <div class="cnt" id="pCount" role="status"></div>
 <div class="plist" id="pList"><div class="pempty">Choose an atoll or city to see its series.</div></div>

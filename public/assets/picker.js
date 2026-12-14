@@ -1,14 +1,16 @@
 // A drop-down with an icon and a one-line hint per choice, styled like the site's other drop-downs (.dd in site.css,
 // .kp-* for the icons and hints). It sits over a native <select>, which keeps the value and gets a 'change' event.
-// Used by report.js (Type of error) and errors.js (the Status filter on /errors/). Loaded on every page by page() in
-// scripts/build_pages.py.
-//   smvPicker(select, items, {placeholder, minWidth, label}) -> {draw, close, focus}
-//   items: [{value, name, hint, icon}], icon being the inside of a 24x24 line SVG
+// Used by report.js (Type of error), errors.js (the Status filter on /errors/) and places.js (Atolls & Islands). Loaded
+// on every page by page() in scripts/build_pages.py.
+//   smvPicker(select, items, {placeholder, minWidth, label, search}) -> {draw, close, focus}
+//   items: [{value, name, hint, icon, badge, group}]: icon is the inside of a 24x24 line SVG; badge a short code shown
+//   in its place (an atoll's code); group a heading the choice sits under. search: a placeholder for a filter box.
 (() => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const svg = (inner, n = 18) => `<svg class="kp-i" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
   const CHEV = '<svg class="kp-chev" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let n = 0;
+  const mark = k => (k.icon ? svg(k.icon) : k.badge ? `<span class="kp-i kp-bd">${esc(k.badge)}</span>` : '');
 
   window.smvPicker = function (select, items, o = {}) {
     const id = 'kp' + (++n), wrap = document.createElement('div'), btn = document.createElement('button');
@@ -22,7 +24,7 @@
     let pop = null;
     const draw = () => {
       const k = items.find(x => x.value === select.value);
-      btn.innerHTML = (k && (k.value || !o.placeholder) ? `<span class="kp-v">${svg(k.icon)}<span class="dd-t">${esc(k.name)}</span></span>`
+      btn.innerHTML = (k && (k.value || !o.placeholder) ? `<span class="kp-v">${mark(k)}<span class="dd-t">${esc(k.name)}</span></span>`
         : `<span class="dd-t kp-ph">${esc(o.placeholder || '')}</span>`) + CHEV;
       btn.setAttribute('aria-label', `${label}: ${k && (k.value || !o.placeholder) ? k.name : 'not chosen'}`);
     };
@@ -44,11 +46,14 @@
       pop = document.createElement('div');
       pop.className = 'dd-pop kp-pop'; pop.id = id; pop.setAttribute('role', 'listbox');
       if (label) pop.setAttribute('aria-label', label);
-      pop.innerHTML = items.map((k, i) => {
-        const on = k.value === select.value;
-        return `<div class="dd-o kp-o${on ? ' on' : ''}" role="option" tabindex="-1" data-i="${i}" aria-selected="${on}">${svg(k.icon)}` +
-          `<span class="kp-tx"><b>${esc(k.name)}</b>${k.hint ? `<small>${esc(k.hint)}</small>` : ''}</span><i aria-hidden="true">${on ? '✓' : ''}</i></div>`;
-      }).join('');
+      let g;
+      pop.innerHTML = (o.search ? `<div class="kp-qw"><input class="kp-q" type="search" placeholder="${esc(o.search)}" aria-label="${esc(o.search)}" autocomplete="off"></div>` : '') +
+        items.map((k, i) => {
+          const on = k.value === select.value, head = k.group && k.group !== g ? `<div class="kp-g" role="presentation">${esc(k.group)}</div>` : '';
+          g = k.group;
+          return head + `<div class="dd-o kp-o${on ? ' on' : ''}${mark(k) ? '' : ' kp-ni'}" role="option" tabindex="-1" data-i="${i}" aria-selected="${on}">${mark(k)}` +
+            `<span class="kp-tx"><b>${esc(k.name)}</b>${k.hint ? `<small>${esc(k.hint)}</small>` : ''}</span><i aria-hidden="true">${on ? '✓' : ''}</i></div>`;
+        }).join('') + (o.search ? '<div class="kp-none" hidden>Nothing matches</div>' : '');
       (select.closest('dialog') || document.body).append(pop);       // a modal dialog is the only part that takes clicks
       const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12;
       const up = below < 260 && above > below, w = Math.min(Math.max(r.width, o.minWidth || 0), innerWidth - 24);
@@ -56,18 +61,43 @@
       pop.style.maxHeight = Math.max(160, Math.min(440, up ? above : below) - 6) + 'px';
       if (up) { pop.classList.add('up'); pop.style.bottom = (innerHeight - r.top + 6) + 'px'; } else pop.style.top = (r.bottom + 6) + 'px';
       wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-controls', id);
-      const list = [...pop.querySelectorAll('.kp-o')];
-      (pop.querySelector('.kp-o.on') || list[0]).focus();
+      const all = [...pop.querySelectorAll('.kp-o')], q = pop.querySelector('.kp-q');
+      let list = all;
+      const filter = () => {                       // the filter box: hide choices (and headings) that do not match
+        const t = q.value.trim().toLowerCase();
+        all.forEach(x => { x.hidden = !!t && !x.textContent.toLowerCase().includes(t); });
+        pop.querySelectorAll('.kp-g').forEach(h => {
+          let x = h.nextElementSibling, any = false;
+          while (x && !x.classList.contains('kp-g')) { if (x.classList.contains('kp-o') && !x.hidden) any = true; x = x.nextElementSibling; }
+          h.hidden = !any;
+        });
+        list = all.filter(x => !x.hidden);
+        pop.querySelector('.kp-none').hidden = list.length > 0;
+      };
+      if (q) {
+        q.addEventListener('input', filter);
+        q.addEventListener('keydown', e => {
+          if (e.key === 'ArrowDown' && list.length) { e.preventDefault(); list[0].focus(); }
+          else if (e.key === 'Enter') { e.preventDefault(); if (list.length) pick(+list[0].dataset.i); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+          else if (e.key === 'Tab') close(false);
+        });
+        q.focus();
+        const on = pop.querySelector('.kp-o.on');
+        if (on) on.scrollIntoView({block: 'nearest'});
+      } else (pop.querySelector('.kp-o.on') || list[0]).focus();
       pop.addEventListener('click', e => { const x = e.target.closest('.kp-o'); if (x) pick(+x.dataset.i); });
       pop.addEventListener('keydown', e => {
         const i = list.indexOf(document.activeElement);
+        if (e.target === q) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); (list[i + 1] || list[0]).focus(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? list[i - 1] : list[list.length - 1]).focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (q && i === 0) q.focus(); else (i > 0 ? list[i - 1] : list[list.length - 1]).focus(); }
         else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
         else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
         else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) pick(i); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
         else if (e.key === 'Tab') close(false);
+        else if (q && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.value += e.key; filter(); q.focus(); }
         else if (/^[a-z]$/i.test(e.key)) {          // type-ahead: the next choice starting with that letter
           const l = e.key.toLowerCase(), m = list.length;
           for (let j = 1; j <= m; j++) { const x = list[(i + j + m) % m]; if (x.textContent.trim().toLowerCase().startsWith(l)) { x.focus(); break; } }

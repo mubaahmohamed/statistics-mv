@@ -6,43 +6,82 @@ const S = window.SMV;
 const {esc, plabel, titleCase} = S;
 const PAGE = 40;
 
+// island types, as the database calls them (islands.kind); a type not listed here is shown by its own name
+const KIND = {
+  island: {name: 'Islands', hint: 'Islands of the atolls and cities',
+    icon: '<path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/>'},
+  ward: {name: 'City wards', hint: 'Districts of a city, such as Malé',
+    icon: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>'},
+  resort: {name: 'Resort islands', hint: 'Islands leased for tourist resorts', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'},
+  industrial: {name: 'Industrial islands', hint: 'Islands used for industry', icon: '<path d="M2 20V9l6 4V9l6 4V4h8v16Z"/>'},
+};
+const ALL_I = '<path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>';
+const PIN_I = '<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>';
+const kindOf = k => KIND[k] || {name: titleCase(k), hint: '', icon: PIN_I};
+
 function init() {
   const selA = document.getElementById('pAtoll');
   if (!selA || selA.dataset.ready) return;
   selA.dataset.ready = '1';
-  const selI = document.getElementById('pIsland'), chips = document.getElementById('pThemes');
-  const count = document.getElementById('pCount'), list = document.getElementById('pList');
-  const st = {a: 0, i: 0, t: '', shown: PAGE};
+  const selI = document.getElementById('pIsland'), selK = document.getElementById('pKind'), clear = document.getElementById('pClear');
+  const chips = document.getElementById('pThemes'), count = document.getElementById('pCount'), list = document.getElementById('pList');
+  const st = {a: 0, k: '', i: 0, t: '', shown: PAGE};
   let IX, META, ATOLL, ISL;
 
   Promise.all([fetch(`${S.base()}places/index.json`).then(r => r.json()), fetch(`${S.base()}search.json`).then(r => r.json())]).then(([ix, meta]) => {
     IX = ix; META = new Map(meta.map(m => [m.i, m]));
     ATOLL = new Map(ix.atolls.map(a => [a[0], {id: a[0], name: a[1], code: a[2], kind: a[3], n: a[4]}]));
-    ISL = new Map(ix.islands.map(i => [i[0], {id: i[0], a: i[1], name: i[2], n: i[3]}]));
-    selA.innerHTML = '<option value="">Choose…</option>' + [...ATOLL.values()].map(a =>
-      `<option value="${a.id}">${esc(a.name)}${a.kind === 'atoll' && a.code.length <= 3 ? ` (${esc(a.code)})` : ''} · ${a.n}</option>`).join('');
-    const m = /(?:^|[#&])a=(\d+)(?:&i=(\d+))?/.exec(window.PROTO ? '' : location.hash);
-    if (m && ATOLL.has(+m[1])) { st.a = +m[1]; st.i = +m[2] || 0; }
-    selA.value = st.a || '';
-    islands();
+    ISL = new Map(ix.islands.map(i => [i[0], {id: i[0], a: i[1], name: i[2], n: i[3], k: i[4] || 'island'}]));
+    const m = /(?:^|[#&])a=(\d+)/.exec(window.PROTO ? '' : location.hash), mk = /[#&]k=([a-z]+)/.exec(window.PROTO ? '' : location.hash),
+      mi = /[#&]i=(\d+)/.exec(window.PROTO ? '' : location.hash);
+    if (m && ATOLL.has(+m[1])) st.a = +m[1];
+    if (mk) st.k = mk[1];
+    if (mi && ISL.has(+mi[1])) { st.i = +mi[1]; st.a = ISL.get(st.i).a; }
+    pickers();
     draw();
   }).catch(() => { list.innerHTML = '<div class="pempty">The list of locations could not be loaded.</div>'; });
 
-  function dressAll() {
-    S.closeDD();
-    document.querySelectorAll('#pfilters .dd').forEach(d => d.remove());
-    S.dress(selA, null);
-    if (!selI.disabled) S.dress(selI, null);
+  // the three drop-downs; each one's choices follow the others (the islands of the chosen atoll and type, the types
+  // found in the chosen atoll)
+  function pk(sel, items, o) {
+    const old = sel.nextElementSibling;
+    if (old && old.classList.contains('kp')) old.remove();
+    sel.innerHTML = items.map(x => `<option value="${esc(x.value)}">${esc(x.name)}</option>`).join('');
+    sel.value = items.some(x => x.value === sel.dataset.v) ? sel.dataset.v : '';
+    window.smvPicker(sel, items, o);
   }
-  function islands() {
-    const isl = [...ISL.values()].filter(i => i.a === st.a);
-    selI.innerHTML = '<option value="">All islands</option>' + isl.map(i => `<option value="${i.id}">${esc(i.name)} · ${i.n}</option>`).join('');
-    selI.disabled = !isl.length;
-    selI.value = st.i || '';
-    dressAll();
+  function pickers() {
+    S.closeDD && S.closeDD();
+    const at = [...ATOLL.values()];
+    selA.dataset.v = st.a ? String(st.a) : '';
+    pk(selA, [{value: '', name: 'All atolls and cities', hint: 'Every location', icon: ALL_I}].concat(
+      at.filter(a => a.kind !== 'atoll').map(a => ({value: String(a.id), name: a.name, hint: `${a.n} series`, badge: a.code, group: 'Cities'})),
+      at.filter(a => a.kind === 'atoll').map(a => ({value: String(a.id), name: a.name, hint: `${a.n} series`, badge: a.code, group: 'Atolls'}))),
+    {label: 'Atoll or City', minWidth: 300, search: 'Find an atoll or city'});
+    const inA = [...ISL.values()].filter(i => !st.a || i.a === st.a), kinds = new Map();
+    inA.forEach(i => kinds.set(i.k, (kinds.get(i.k) || 0) + 1));
+    if (st.k && !kinds.has(st.k)) st.k = '';
+    selK.dataset.v = st.k;
+    pk(selK, [{value: '', name: 'All types', hint: `${inA.length} islands`, icon: ALL_I}].concat(
+      [...kinds].map(([k, n]) => ({value: k, name: kindOf(k).name, hint: `${n} ${n === 1 ? 'place' : 'places'} · ${kindOf(k).hint}`, icon: kindOf(k).icon}))),
+    {label: 'Type of island', minWidth: 300});
+    const isl = inA.filter(i => !st.k || i.k === st.k)
+      .sort((p, q) => (st.a ? 0 : p.a - q.a) || p.name.localeCompare(q.name));
+    if (st.i && !isl.some(i => i.id === st.i)) st.i = 0;
+    selI.dataset.v = st.i ? String(st.i) : '';
+    pk(selI, [{value: '', name: 'All islands', hint: `${isl.length} with figures`, icon: ALL_I}].concat(isl.map(i => ({
+      value: String(i.id), name: i.name, hint: `${i.n} series`, badge: ATOLL.get(i.a).code,
+      group: st.a ? '' : ATOLL.get(i.a).name}))),
+    {label: 'Island', minWidth: 300, search: 'Find an island'});
+    clear.hidden = !(st.a || st.k || st.i);
   }
-  selA.addEventListener('change', () => { st.a = +selA.value || 0; st.i = 0; st.t = ''; st.shown = PAGE; islands(); draw(); });
-  selI.addEventListener('change', () => { st.i = +selI.value || 0; st.t = ''; st.shown = PAGE; dressAll(); draw(); });
+  selA.addEventListener('change', () => { st.a = +selA.value || 0; st.i = 0; st.t = ''; st.shown = PAGE; pickers(); draw(); });
+  selK.addEventListener('change', () => { st.k = selK.value; st.t = ''; st.shown = PAGE; pickers(); draw(); });
+  selI.addEventListener('change', () => {
+    st.i = +selI.value || 0; if (st.i) st.a = ISL.get(st.i).a;
+    st.t = ''; st.shown = PAGE; pickers(); draw();
+  });
+  clear.addEventListener('click', () => { Object.assign(st, {a: 0, k: '', i: 0, t: '', shown: PAGE}); pickers(); draw(); selA.nextElementSibling.querySelector('button').focus(); });
   chips.addEventListener('click', e => {
     const b = e.target.closest('button[data-t]');
     if (b) { st.t = b.dataset.t; st.shown = PAGE; draw(); }
@@ -50,16 +89,18 @@ function init() {
 
   const label = (aid, iid) => (iid ? `${ISL.get(iid).name} (${ATOLL.get(aid).code})` : ATOLL.get(aid).name);
   function draw() {
-    if (!window.PROTO) history.replaceState(null, '', st.a ? `#a=${st.a}${st.i ? '&i=' + st.i : ''}` : location.pathname);
-    if (!st.a) { chips.innerHTML = ''; count.textContent = ''; list.innerHTML = '<div class="pempty">Choose an atoll or city to see its series.</div>'; return; }
-    const here = Object.entries(IX.s).filter(([, ks]) => ks.some(([a, i]) => a === st.a && (!st.i || i === st.i)))
+    const h = [st.a && 'a=' + st.a, st.k && 'k=' + st.k, st.i && 'i=' + st.i].filter(Boolean).join('&');
+    if (!window.PROTO) history.replaceState(null, '', h ? '#' + h : location.pathname);
+    if (!st.a && !st.k && !st.i) { chips.innerHTML = ''; count.textContent = ''; list.innerHTML = '<div class="pempty">Choose an atoll or city, a type of island or an island to see its series.</div>'; return; }
+    const isK = i => { const x = ISL.get(i); return x && x.k === st.k; };
+    const here = Object.entries(IX.s).filter(([, ks]) => ks.some(([a, i]) => (!st.a || a === st.a) && (st.i ? i === st.i : !st.k || isK(i))))
       .map(([id, ks]) => ({id, m: META.get(id), ks})).filter(x => x.m);
     const byT = new Map();
     here.forEach(x => byT.set(x.m.t, (byT.get(x.m.t) || 0) + 1));
     chips.innerHTML = `<button type="button" data-t="" aria-pressed="${!st.t}">All · ${here.length}</button>` +
       [...byT].sort((p, q) => q[1] - p[1]).map(([t, n]) => `<button type="button" data-t="${esc(t)}" aria-pressed="${st.t === t}">${esc(t)} · ${n}</button>`).join('');
     const rows = here.filter(x => !st.t || x.m.t === st.t).sort((p, q) => p.m.t.localeCompare(q.m.t) || p.m.n.localeCompare(q.m.n));
-    const where = st.i ? label(st.a, st.i) : ATOLL.get(st.a).name;
+    const where = st.i ? label(st.a, st.i) : [st.k && kindOf(st.k).name.toLowerCase(), st.a && (st.k ? 'in ' : '') + ATOLL.get(st.a).name].filter(Boolean).join(' ');
     count.textContent = `${rows.length} series with figures for ${where}${st.t ? ` · ${st.t}` : ''}`;
     list.innerHTML = rows.slice(0, st.shown).map(x => `<div class="rrow" data-id="${esc(x.id)}"><div>` +
       `<a href="/series/${esc(x.id)}/"><b>${esc(x.m.n)}</b></a><small>${esc(x.m.t)} · ${esc(x.m.c)} · ${esc(x.m.f)}</small></div>` +
@@ -70,7 +111,8 @@ function init() {
   }
   // the latest value for the chosen place: the place itself, else (an atoll whose figures are by island) a note
   function slice(d, x) {
-    const want = st.i ? [label(st.a, st.i)] : [ATOLL.get(st.a).name];
+    if (!st.a) return null;
+    const want = st.i ? [`${ATOLL.get(st.a).code}. ${ISL.get(st.i).name}`, label(st.a, st.i)] : [ATOLL.get(st.a).name];   // the data says "R. Alifushi"
     const a = d.places.findIndex(p => want.includes(p));
     if (a < 0) return null;
     const idx = S.indexRows(d), df = d.default, f = df.f;
@@ -86,7 +128,7 @@ function init() {
       if (!row) return;
       const sl = slice(d, x), out = row.querySelector('.rv');
       row._slice = sl; row._d = d;
-      if (!sl || !sl.rows.length) { out.innerHTML = '<small>Figures by island: pick an island</small>'; return; }
+      if (!sl || !sl.rows.length) { out.innerHTML = `<small>Figures by island: pick ${st.a ? 'an island' : 'an atoll or island'}</small>`; return; }
       const pub = sl.rows.filter(r => r[3] !== 'p'), last = (pub.length ? pub : sl.rows).slice(-1)[0];
       const item = [sl.m1 ? d.m1[sl.m1][0] : '', sl.m2 ? d.m2[sl.m2][0] : ''].filter(Boolean).join(' · ');
       out.innerHTML = `<b>${S.valueHtml(last[2], d.unit)}</b><small>${esc(plabel(last[1]))}${item ? ' · ' + esc(titleCase(item)) : ''}</small>`;
