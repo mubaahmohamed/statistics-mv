@@ -515,7 +515,7 @@ function parseUnit(u) {
   if (/centimet|\bcm\b/.test(t)) return {fam: 'rain', f: .01};
   if (/inch/.test(t)) return {fam: 'rain', f: .0254};
   if (/kilomet(?!.*(per|\/))|\bkm\b(?!.*(per|\/|h))/.test(t) && !/sq|square|km2/.test(t)) return {fam: 'distance', f: 1000};
-  if (/^met(re|er)s?$/.test(t)) return {fam: 'distance', f: 1};
+  if (/^metres?$/.test(t)) return {fam: 'distance', f: 1};      // not "meters": electricity meters (PEN.39.003) are a count
   if (/^miles?$/.test(t)) return {fam: 'distance', f: 1609.344};
   if (/°\s*c|celsius|degrees? c/.test(t)) return {fam: 'temperature', k: '°C'};
   if (/°\s*f|fahrenheit/.test(t)) return {fam: 'temperature', k: '°F'};
