@@ -25,8 +25,6 @@
     {name: 'Wrong or missing source', hint: 'The source is wrong or not credited', icon: 'source'},
     {name: 'Duplicate series or values', hint: 'The same data appears twice', icon: 'duplicate'},
     {name: 'Other', hint: 'Something else', icon: 'other'}];
-  const svg = (k, n = 18) => `<svg class="kp-i" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-  const CHEV = '<svg class="kp-chev" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const MAX = {period: 40, problem: 2000, correct: 500, email: 200};
   const ERR = {
     series: 'Choose the series the error is in.', kind: 'Choose the type of error.', problem: 'Please describe what is wrong (at least 20 characters).',
@@ -61,7 +59,7 @@
 <div class="rbody">
 <p class="rintro">Tell us which figure looks wrong. We check every report against the original source.</p>
 <div class="rf"><span class="rl" id="rSerL">Series</span><div id="rSer"></div></div>
-<div class="rf"><span class="rl" id="rKindL">Type of error</span><select name="kind" class="dd-native" tabindex="-1" aria-hidden="true"><option value=""></option>${KINDS.map(k => `<option>${esc(k.name)}</option>`).join('')}</select><div class="dd kp" id="rKind"></div></div>
+<div class="rf"><span class="rl" id="rKindL">Type of error</span><select name="kind"><option value=""></option>${KINDS.map(k => `<option>${esc(k.name)}</option>`).join('')}</select></div>
 <label class="rf"><span class="rl">Period affected <small>(optional)</small></span><input name="period" maxlength="${MAX.period}" placeholder="For example 2023, or March 2024" autocomplete="off"></label>
 <label class="rf"><span class="rl">What is wrong</span><textarea name="problem" rows="4" maxlength="${MAX.problem}" required placeholder="The figure shown, and why you think it is wrong"></textarea><small class="rc" data-for="problem"></small></label>
 <label class="rf"><span class="rl">The correct figure, and where it comes from <small>(optional)</small></span><textarea name="correct" rows="2" maxlength="${MAX.correct}"></textarea></label>
@@ -84,69 +82,13 @@
     kindPicker(form.kind);
   }
 
-  // the Type of error picker: a button and a list of the types with icons and hints, styled like the site's other
-  // drop-downs (.dd in site.css); the hidden <select name="kind"> holds the value the form sends
+  // the Type of error picker (smvPicker in picker.js): the types with icons and hints; the hidden <select name="kind">
+  // holds the value the form sends
   let kp = null;
   function kindPicker(select) {
-    const wrap = dlg.querySelector('#rKind'), btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'dd-btn kp-btn';
-    btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
-    wrap.append(btn);
-    let pop = null;
-    const draw = () => {
-      const k = KINDS.find(x => x.name === select.value);
-      btn.innerHTML = (k ? `<span class="kp-v">${svg(k.icon)}<span class="dd-t">${esc(k.name)}</span></span>`
-        : '<span class="dd-t kp-ph">Choose the type of error</span>') + CHEV;
-      btn.setAttribute('aria-label', 'Type of error: ' + (k ? k.name : 'not chosen'));
-    };
-    const close = focus => {
-      if (!pop) return;
-      pop.remove(); pop = null; wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
-      removeEventListener('resize', onMove); dlg.querySelector('.rbody').removeEventListener('scroll', onMove);
-      if (focus) btn.focus();
-    };
-    const onMove = () => close(false);
-    const pick = i => { select.selectedIndex = i + 1; draw(); close(true); dlg.querySelector('#rMsg').textContent = ''; };
-    const open = () => {
-      pop = document.createElement('div');
-      pop.className = 'dd-pop kp-pop'; pop.setAttribute('role', 'listbox'); pop.setAttribute('aria-labelledby', 'rKindL');
-      pop.innerHTML = KINDS.map((k, i) => {
-        const on = k.name === select.value;
-        return `<div class="dd-o kp-o${on ? ' on' : ''}" role="option" tabindex="-1" data-i="${i}" aria-selected="${on}">${svg(k.icon)}` +
-          `<span class="kp-tx"><b>${esc(k.name)}</b><small>${esc(k.hint)}</small></span><i aria-hidden="true">${on ? '✓' : ''}</i></div>`;
-      }).join('');
-      dlg.append(pop);
-      const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12;
-      const up = below < 260 && above > below;
-      pop.style.left = r.left + 'px'; pop.style.width = r.width + 'px';
-      pop.style.maxHeight = Math.max(160, Math.min(420, up ? above : below) - 6) + 'px';
-      if (up) { pop.classList.add('up'); pop.style.bottom = (innerHeight - r.top + 6) + 'px'; } else pop.style.top = (r.bottom + 6) + 'px';
-      wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
-      const items = [...pop.querySelectorAll('.kp-o')];
-      (pop.querySelector('.kp-o.on') || items[0]).focus({preventScroll: false});
-      pop.addEventListener('click', e => { const o = e.target.closest('.kp-o'); if (o) pick(+o.dataset.i); });
-      pop.addEventListener('keydown', e => {
-        const i = items.indexOf(document.activeElement);
-        if (e.key === 'ArrowDown') { e.preventDefault(); (items[i + 1] || items[0]).focus(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? items[i - 1] : items[items.length - 1]).focus(); }
-        else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
-        else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
-        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) pick(i); }
-        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-        else if (e.key === 'Tab') close(false);
-        else if (/^[a-z]$/i.test(e.key)) {          // type-ahead: the next type starting with that letter
-          const l = e.key.toLowerCase(), n = items.length;
-          for (let j = 1; j <= n; j++) { const o = items[(i + j + n) % n]; if (o.textContent.trim().toLowerCase().startsWith(l)) { o.focus(); break; } }
-        }
-      });
-      addEventListener('resize', onMove); dlg.querySelector('.rbody').addEventListener('scroll', onMove);
-    };
-    btn.addEventListener('click', () => (pop ? close(true) : open()));
-    btn.addEventListener('keydown', e => { if (!pop && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(); } });
-    dlg.addEventListener('click', e => { if (pop && !pop.contains(e.target) && !btn.contains(e.target)) close(false); });
-    dlg.addEventListener('close', () => close(false));
-    kp = {draw, close, focus: () => btn.focus()};
-    draw();
+    kp = window.smvPicker(select, KINDS.map(k => ({value: k.name, name: k.name, hint: k.hint, icon: ICON[k.icon]})),
+      {placeholder: 'Choose the type of error', label: 'Type of error'});
+    select.addEventListener('change', () => { dlg.querySelector('#rMsg').textContent = ''; });
   }
 
   function seriesField(id, name) {

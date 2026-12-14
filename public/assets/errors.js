@@ -27,6 +27,15 @@
       stat.innerHTML = `<span><b>${rows.length}</b> reported</span>` + ORDER.map(s => `<span><b>${n[s] || 0}</b> ${s.toLowerCase()}</span>`).join('');
       note.textContent = source;
     }
+    // the Status filter as the site's picker (picker.js), with the meaning of each status
+    if (window.smvPicker && !st.classList.contains('dd-native')) window.smvPicker(st, [
+      {value: '', name: 'All statuses', hint: 'Every report', icon: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'},
+      {value: 'Open', name: 'Open', hint: 'Reported, not yet looked at', icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>'},
+      {value: 'Under review', name: 'Under review', hint: 'Being checked against the original source', icon: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'},
+      {value: 'Confirmed', name: 'Confirmed', hint: 'The figure is wrong here; a correction is on the way', icon: '<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17h.01"/>'},
+      {value: 'Fixed', name: 'Fixed', hint: 'Corrected on the site', icon: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/>'},
+      {value: 'Not an error', name: 'Not an error', hint: 'The figure matches the original source', icon: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'}],
+      {minWidth: 300, label: 'Status'});
     st.addEventListener('change', draw); q.addEventListener('input', draw);
     draw();
     // one report, shown under its row

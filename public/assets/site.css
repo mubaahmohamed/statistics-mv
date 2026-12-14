@@ -139,14 +139,14 @@ code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--sand);padd
 
 /* ===== Clean theme below the hero (from the uploaded statistics.mv design): white page, ink text,
    one teal accent, hairline rules. Nav and hero keep the lagoon look; Day unless the reader picks Night. ===== */
-.band:not(.hero),footer,dialog.rdlg{--bg:light-dark(#ffffff,#121314);--card:var(--bg);--ink:light-dark(#1a1a1a,#e8e8e8);--mute:light-dark(#767676,#8d9295);
+.band:not(.hero),footer,dialog.rdlg,.kp-pop{--bg:light-dark(#ffffff,#121314);--card:var(--bg);--ink:light-dark(#1a1a1a,#e8e8e8);--mute:light-dark(#767676,#8d9295);
  --line:light-dark(#ececec,#26292b);--sand:light-dark(#f6f8f8,#1a1d1f);--acc:light-dark(#0d6b6f,#6cc4c1);--accsoft:light-dark(#eef6f6,#1a2223);
  --s1soft:light-dark(#b9d3d4,#2c4d4e);background:var(--bg);color:var(--ink)}
 .tip{--acc:light-dark(#0d6b6f,#6cc4c1)}
 nav,.hero{color-scheme:dark}
 nav{color:var(--ink);background:var(--bg)}
 .band:not(.hero),footer,.tip{color-scheme:light}
-:root[data-mode=night] .band:not(.hero),:root[data-mode=night] footer,:root[data-mode=night] .tip,:root[data-mode=night] dialog.rdlg{color-scheme:dark}
+:root[data-mode=night] .band:not(.hero),:root[data-mode=night] footer,:root[data-mode=night] .tip,:root[data-mode=night] dialog.rdlg,:root[data-mode=night] .kp-pop{color-scheme:dark}
 body{background:light-dark(#fff,#121314);color-scheme:light}:root[data-mode=night] body{color-scheme:dark}
 .mode{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:8px;border:0!important;box-shadow:none!important;color:var(--ink);background:transparent;margin-left:6px;align-self:center;cursor:pointer}
 .mode svg{display:block}
@@ -593,10 +593,10 @@ dialog.rdlg::backdrop{background:rgba(4,14,20,.55)}
 .rdlg small.u{color:var(--mute);font-size:12px;font-weight:500}.etable td.s .u{color:var(--mute)}
 /* the Type of error picker in the report form (kindPicker() in report.js), on top of the .dd drop-down look */
 .rdlg .kp,.rdlg .kp-btn{max-width:none;width:100%}
-.rdlg .kp-btn .kp-v{display:flex;align-items:center;gap:10px;min-width:0}
-.rdlg .kp-btn .kp-i{color:var(--acc);flex:none}
-.rdlg .kp-ph{color:var(--mute);font-weight:400}
-.kp-pop{position:fixed;z-index:10;min-width:0;max-width:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.kp-btn .kp-v{display:flex;align-items:center;gap:10px;min-width:0}
+.kp-btn .kp-i{color:var(--acc);flex:none}
+.kp-ph{color:var(--mute);font-weight:400}
+.kp-pop{position:fixed;z-index:50;min-width:0;max-width:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .kp-pop.up{top:auto}
 .kp-o{justify-content:flex-start;gap:12px;padding:10px 12px;white-space:normal;align-items:flex-start}
 .kp-o .kp-i{flex:none;margin-top:1px;color:var(--acc);padding:6px;box-sizing:content-box;border-radius:9px;background:var(--accsoft)}
@@ -607,4 +607,4 @@ dialog.rdlg::backdrop{background:rgba(4,14,20,.55)}
 .kp-o.on{background:color-mix(in srgb,var(--accsoft) 70%,transparent)}.kp-o.on .kp-tx b{color:var(--acc)}
 .kp-o:hover .kp-i,.kp-o:focus .kp-i,.kp-o.on .kp-i{background:var(--acc);color:var(--bg)}
 .kp-o:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
-.rdlg .kp-btn .kp-i{transform:none!important;transition:none}
+.kp-btn .kp-i{transform:none!important;transition:none}

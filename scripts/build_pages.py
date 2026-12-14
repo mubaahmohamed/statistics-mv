@@ -457,7 +457,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-{TS_META}{extra_head}{js}<script src="/assets/report.js" defer></script>
+{TS_META}{extra_head}<script src="/assets/picker.js" defer></script>{js}<script src="/assets/report.js" defer></script>
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
