@@ -392,8 +392,8 @@ ${D.sources.length ? `<div class="dxsrcs">${custom}</div>` : srcEdit ? '' : '<p 
 <label class="af">Figures go into the series<select id="dxs-sid"><option value="">Choose a series…</option>${ids.map(id => `<option value="${esc(id)}"${id === s._sid ? ' selected' : ''}>${esc((names[id] || {}).n || id)}</option>`).join('')}</select></label>
 <label class="af">…and its source line${lineSel}</label>
 <label class="af">Key header <small class="u">(optional)</small><input id="dxs-header" value="${esc(s.header || '')}" placeholder="X-Api-Key"></label>
-<label class="af">GitHub secret with the key<input id="dxs-secret" value="${esc(s.secret || '')}" placeholder="TOURISM_API_KEY"></label></div>
-<p class="asmall u">A key is never kept here: add it on GitHub (Settings → Secrets and variables → Actions) under the secret's name. New figures become <b>add</b> rows and changed ones <b>correct</b> rows, noted with this source.</p>
+<label class="af">GitHub secret with the key<input id="dxs-secret" value="${esc(s.secret || '')}" placeholder="API_SOURCE_TOURISM"></label></div>
+<p class="asmall u">A key is never kept here: add it on GitHub (Settings → Secrets and variables → Actions) under the secret's name, which must start with <code>API_SOURCE_</code>. New figures become <b>add</b> rows and changed ones <b>correct</b> rows, noted with this source.</p>
 ${t ? `<div class="dxtest">${t.error ? `<p class="dxno">${esc(t.error)}</p>` : `<p class="dxok">${t.records} records · fields: ${esc(t.fields.join(', '))}</p><table class="dt atable"><thead><tr><th>Period</th><th>Figure</th></tr></thead><tbody>${t.sample.map(x => `<tr><td>${esc(x.period)}</td><td class="n">${fmt(num(x.value) == null ? x.value : num(x.value))}</td></tr>`).join('')}</tbody></table>`}</div>` : ''}
 <p class="dxmsg" id="dxsmsg" role="alert"></p>
 <div class="eact"><button type="button" data-a="di:testsrc">Test</button><button type="button" class="abtn" data-a="di:savesrc">Save the source</button><button type="button" class="alink" data-a="di:cancelsrc">Cancel</button></div></div>`;
@@ -600,7 +600,7 @@ ${shown.slice(0, 200).map(r => `<tr><td class="s"><b><a href="/series/${esc(r.id
       if (!/^https:\/\/\S+$/.test(o.url)) return 'The web address must start with https://.';
       if (!o.period || !o.value) return 'Say which fields hold the period and the figure.';
       if (!/^((mma|mbs|man)-[\w.-]+|SRC\.[A-Z]+\.\d+)$/.test(o.series)) return 'Choose the series and the source line the figures go into.';
-      if (o.header && !/^[A-Z][A-Z0-9_]*$/.test(o.secret)) return 'Give the name of the GitHub secret that holds the key (A–Z, 0–9, _).';
+      if (o.header && !/^API_SOURCE_[A-Z0-9_]+$/.test(o.secret)) return 'Give the name of the GitHub secret that holds the key: it must start with API_SOURCE_ (A–Z, 0–9, _).';
       if (!s._old && D.sources.some(x => x.id === o.id)) return 'There is already a source with that id.';
       return o;
     }

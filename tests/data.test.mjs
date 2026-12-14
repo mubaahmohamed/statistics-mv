@@ -99,8 +99,10 @@ test('API source records and the stored source', () => {
   assert.match(cleanSource({...SRC, series: 'drop table'}), /the series/);
   assert.match(cleanSource({...SRC, series: '', new: {theme: 'TOU'}}), /new series needs/);
   assert.match(cleanSource({...SRC, header: 'X-Api-Key', secret: 'bad secret'}), /GitHub secret/);
-  const o = cleanSource({...SRC, header: 'X-Api-Key', secret: 'tourism_key', token: 'never kept'});
-  assert.equal(o.secret, 'TOURISM_KEY'); assert.equal(o.token, undefined);
+  assert.match(cleanSource({...SRC, header: 'X-Api-Key', secret: 'MMA_API_TOKEN'}), /API_SOURCE_/, 'other secrets can never be sent');
+  assert.match(cleanSource({...SRC, header: 'X-Api-Key', secret: 'GITHUB_TOKEN'}), /API_SOURCE_/);
+  const o = cleanSource({...SRC, header: 'X-Api-Key', secret: 'api_source_tourism', token: 'never kept'});
+  assert.equal(o.secret, 'API_SOURCE_TOURISM'); assert.equal(o.token, undefined);
 });
 
 test('the data API: Access, same-site, Admin-only actions', async () => {
@@ -155,7 +157,7 @@ test('undo, run, sources and test', async () => {
   j = await r.json();
   assert.equal(r.status, 200);
   assert.deepEqual(j, {records: 2, fields: ['month', 'n'], sample: [{period: '2026-10', value: 5}, {period: '2026-11', value: 6}]});
-  r = await act(await ctx('test', 'editor@example.com', {source: {...SRC, header: 'X-Api-Key', secret: 'K'}}));
+  r = await act(await ctx('test', 'editor@example.com', {source: {...SRC, header: 'X-Api-Key', secret: 'API_SOURCE_K'}}));
   assert.equal(r.status, 400, 'a source with a key is not fetched here');
 });
 

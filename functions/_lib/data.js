@@ -133,7 +133,7 @@ export function cleanSource(s) {
   }
   if (s.header) {
     o.header = str(s.header, 60); o.secret = str(s.secret, 60).toUpperCase();
-    if (!/^[A-Za-z0-9-]+$/.test(o.header) || !/^[A-Z][A-Z0-9_]*$/.test(o.secret)) return 'the key: a header name, and the name of a GitHub secret (A–Z, 0–9, _)';
+    if (!/^[A-Za-z0-9-]+$/.test(o.header) || !/^API_SOURCE_[A-Z0-9_]+$/.test(o.secret)) return 'the key: a header name, and the name of a GitHub secret starting with API_SOURCE_ (A–Z, 0–9, _)';
   }
   return o;
 }

@@ -34,7 +34,7 @@ jobs:
       - name: Import the files in the inbox
         id: import
         run: |
-          pip install openpyxl duckdb
+          pip install openpyxl==3.1.5 duckdb==2.0.1 defusedxml==0.7.1
           set +e
           python3 scripts/import_data.py --inbox
           echo "status=$?" >> "$GITHUB_OUTPUT"

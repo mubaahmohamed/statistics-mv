@@ -16,7 +16,7 @@ sources.json:
                   "period": "month", "value": "arrivals",      (the fields)
                   "series": "mma-10",               (or "new": {"theme": ..., "table": ..., "name": ..., "unit": ...,
                                                                "frequency": "M", "source": ..., "place": "MV"})
-                  "header": "X-Api-Key", "secret": "TOURISM_API_KEY"}]}   (optional: a key, kept as a GitHub secret)
+                  "header": "X-Api-Key", "secret": "API_SOURCE_TOURISM"}]}   (optional: a key, kept as a GitHub secret)
 
 Usage:  python3 scripts/api_sources.py [--only ID] [--dry-run]
 A source's key is read from the environment variable named by "secret", or from SOURCE_SECRETS (a JSON object of
@@ -48,8 +48,11 @@ def load(path=None):
     return json.loads(path.read_text(encoding="utf-8")).get("sources", []) if path.exists() else []
 
 
+SECRET_PREFIX = "API_SOURCE_"     # only keys made for API sources: never MMA_API_TOKEN, GITHUB_TOKEN or the runner's own
+
+
 def secret(name):
-    if not name:
+    if not name or not re.fullmatch(SECRET_PREFIX + r"[A-Z0-9_]+", str(name)):
         return ""
     if os.environ.get(name):
         return os.environ[name]
@@ -67,7 +70,8 @@ def fetch(src):
     if src.get("header"):
         key = secret(src.get("secret"))
         if not key:
-            raise Rejected(f"the secret {src.get('secret')!r} is not set (GitHub: Settings → Secrets → Actions)")
+            raise Rejected(f"the secret {src.get('secret')!r} is not set, or its name does not start with {SECRET_PREFIX}"
+                           " (GitHub: Settings → Secrets → Actions)")
         req.add_header(src["header"], key)
     with urllib.request.urlopen(req, timeout=60) as r:
         body = r.read(MAX_BYTES + 1)

@@ -57,7 +57,8 @@ The admin portal's **Data imports** area does the same without GitHub, for Admin
   value fields and the source line they go into. **Test** reads the address once and shows the first records.
   `scripts/api_sources.py` (workflow **Sync API sources**, daily) turns their new and changed figures into add and
   correct rows for the importer. The sources are kept in `public/data/manual/sources.json`. An API key is never kept
-  there: add it as a GitHub secret (Settings → Secrets and variables → Actions) under the name given in the source.
+  there: add it as a GitHub secret (Settings → Secrets and variables → Actions) under the name given in the source,
+  which must start with `API_SOURCE_`: no other secret (such as `MMA_API_TOKEN`) can ever be sent to an API source.
 - **History**: every import with its state (waiting, checking, errors to fix, imported, live), the rows it changed,
   and **Undo** (Admins): it sends the rows that put each figure back as it was, from `imports.csv`. Taking back a
   *revert* can't be done automatically; those rows are listed so they can be entered again by hand.
