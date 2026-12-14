@@ -242,6 +242,10 @@ POP_SERIES = {
                         category="Population size", dim="Population group", dim2="Sex", horizon=40,
                         about="Projections to 2062 from the 2022 census, by atoll. Maldives Bureau of Statistics, "
                               "Data Explorer Portal."),
+    "estimates": dict(name="Mid-year population estimates, 2003–2021", unit="persons", category="Population size",
+                      about="Revised to the 2022 census. From 2022, see the population projections (2022 census "
+                            "base), whose figures the MMA uses too. MMA Statistics Database.",
+                      source_id="mma", via="MMA Statistics Database"),
     "projected": dict(name="Projected mid-year population, 2014 census base", unit="persons",
                       category="Population size", dim="Population group", dim2="Sex"),
     "births": dict(name="Live births", unit="births", category="Births and deaths", dim2="Sex", year_value="total", months_must_match=True),
@@ -298,6 +302,11 @@ def population(docs, put, report):
                      "resident foreigners": ("Resident foreigners", "Both sexes"),
                      "foreign males": ("Resident foreigners", "Male"), "foreign females": ("Resident foreigners", "Female")}
     for d in docs:
+        if d.get("mma"):        # the MMA's population (GDP per person): from 2022 the MBS projections themselves
+            put("projected22", dict(d, data=[p for p in d["data"] if str(p["period"]) >= "2022"]), "A", ("MV", None),
+                "All residents", "Both sexes")
+            put("estimates", dict(d, data=[p for p in d["data"] if str(p["period"]) < "2022"]), "A", ("MV", None), None)
+            continue
         if d.get("portal"):
             g = portal_groups.get((d.get("label") or "").split(" › ")[-1].strip().lower())
             if d.get("table") == "Population projections" and g and d.get("place"):
@@ -470,13 +479,14 @@ INDUSTRY_NAMES = {
     "electricity and water": "Electricity, water and waste management",
     "other manufacturing products": "Other manufacturing", "other accomodation services": "Other accommodation services",
     "insurance and auxiliary to financial intermediation": "Insurance and auxiliary financial services",
-    "real estate activities": "Real estate",
+    "real estate activities": "Real estate", "real estate": "Real estate",
     "public administration and defence; compulsory social security": "Public administration",
     "entertainment, recreation and other services": "Arts, entertainment, recreation and other services",
     "arts, entertainment and recreation & other service activities": "Arts, entertainment, recreation and other services",
     "accommodation and food services": "Tourism"}
-NAC_ABOUT = ("Latest MBS release, 2019 base year. Annual and quarterly figures from the MMA Statistics Database; "
-             "monthly figures from the MBS Data Explorer Portal.")
+NAC_ABOUT = ("Latest MBS release, 2019 base year. Annual and quarterly figures from the MMA Statistics Database. "
+             "Monthly figures from the MMA Statistics Database and the MBS Data Explorer Portal; where they differ "
+             "(revisions from 2023), the MMA's newer copy is used, as its months add up to the annual figures.")
 NAC_SERIES = {
     "gdp_current": dict(name="GDP at current prices", unit="MVR million", category="Gross domestic product",
                         dim="Industry", year_value="total", order=INDUSTRY_ORDER),
@@ -512,7 +522,10 @@ def national_accounts(docs, put, report):
             path, name, f = d.get("path") or [], d.get("name") or "", d.get("frequency")
             kind = "A" if f == "A" else f
             block = path[3] if len(path) > 3 else ""
-            if block in ("Nominal GDP", "Quarterly Nominal GDP"):
+            if len(path) > 1 and path[1] == "Monthly Gross Domestic Product (Constant Prices)":
+                # the same figures as the Data Explorer Portal's monthly GDP, but a newer release: ranked first
+                put("gdp_constant", dict(scaled(d, 1e-6), rank=1), "M", None, industry(name))
+            elif block in ("Nominal GDP", "Quarterly Nominal GDP"):
                 put("gdp_current", scaled(d, 1e-6), kind, None, industry(name))
             elif block in ("Real GDP", "Quarterly Real GDP"):
                 put("gdp_constant", scaled(d, 1e-6), kind, None, industry(name))
@@ -1883,7 +1896,7 @@ MMA_SRC = dict(source_id="mma", via="MMA Statistics Database")
 EST_TREE = TREE([("All establishments", 0), ("Resorts", 1), ("Hotels", 1), ("Guest houses", 1), ("Safari vessels", 1)])
 TOU_SERIES = {
     "arrivals": dict(name="Tourist arrivals", unit="tourists", category="Tourist arrivals", dim="Nationality",
-                     year_value="total", **MMA_SRC),
+                     year_value="total", main_frequency="M", **MMA_SRC),       # daily figures start only in 2025
     "flights": dict(name="International arrival flights", unit="flights", category="Tourist arrivals",
                     dim="Type of flight", year_value="total", **MMA_SRC,
                     **TREE([("All flights", 0), ("Scheduled flights", 1), ("General flights", 1)])),
@@ -1926,6 +1939,12 @@ def island_in(atoll_hint, name):
     return hits[0] if len(hits) == 1 else None
 
 
+DAILY_COUNTRY = {   # the daily arrivals' country names -> the names in the monthly tree
+    "Islamic Republic of Iran": "Iran", "Republic of Korea (South Korea)": "Korea", "Netherlands": "Netherlands / Holland",
+    "Republic of North Macedonia": "North Macedonia", "Russian Federation": "Russia", "Sri Lanka": "Sri lanka",
+    "Syrian Arab Republic": "Syria", "Türkiye": "Turkey", "United States": "U.S.A.", "Viet Nam": "Vietnam"}
+
+
 def tourism(docs, put0, report):
     copied = copied_tables(docs, report)
 
@@ -1959,6 +1978,7 @@ def tourism(docs, put0, report):
     TOU_SERIES["arrivals"].update(order=order, levels=levels)
     for n, d in node.items():
         put("arrivals", d, "M", ("MV", None), n)
+    daily_only = []
 
     for d in docs:
         if d.get("mma"):
@@ -1967,8 +1987,11 @@ def tourism(docs, put0, report):
             blk = path[2] if len(path) > 2 else ""
             if blk in ("Monthly Tourist Arrivals",):
                 continue
-            if blk == "Daily Tourist Arrivals by Country":
-                report["skipped"]["MMA daily arrivals by country (monthly series are used)"] += 1
+            if blk == "Daily Tourist Arrivals by Country":      # daily figures of the same arrivals series
+                n = "All countries" if len(path) <= 3 else DAILY_COUNTRY.get(short(d), short(d))
+                if n not in levels and n not in daily_only:
+                    daily_only.append(n)
+                put("arrivals", d, "D", ("MV", None), n)
                 continue
             if blk == "International Flight Movements":
                 item = "All flights" if "arrival flights" in low else \
@@ -2024,6 +2047,11 @@ def tourism(docs, put0, report):
                 report["skipped"]["establishments by island: island name not matched"] += 1
         else:
             report["skipped"]["Yearbook tables covered by the MMA series (arrivals, beds, bed-nights)"] += 1
+    for n in sorted(daily_only):        # countries the monthly figures count under "Other ...": after the tree
+        order.append(n); levels[n] = 1
+    TOU_SERIES["arrivals"]["about"] = ("MMA Statistics Database: monthly arrivals by region and country, and daily "
+                                       "arrivals by country from January 2025. Countries the monthly figures count "
+                                       "under \"Other ...\" are listed after the tree, with daily figures only.")
     return {k: dict({"about": "MMA Statistics Database." if v.get("source_id") == "mma" else
                      "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."}, **v)
             for k, v in TOU_SERIES.items()}, None
@@ -2636,11 +2664,87 @@ def money_banking(docs, put0, report):
                              dim2="Indicator", year_value="average", **MON_MMA)
     defs["ins_pen"] = dict(name="Insurance penetration (premiums as % of GDP)", unit="%", category="Insurance", **MON_MMA)
     defs["ins_den"] = dict(name="Insurance density (premium per person)", unit="USD", category="Insurance", **MON_MMA)
+    fsi_underlying(by_block.pop("Financial Soundness Indicators (FSIs) underlying series", []), defs, put0, scale,
+                   unit_of, kind_of)
     for blk, L in by_block.items():
         report["skipped"]["MMA: " + blk] += len(L)
     for k, v in defs.items():
         v.setdefault("about", "MMA Statistics Database.")
     return defs, None
+
+
+FSI_PARTS = [   # (sector, statement, series key, name, year value)
+    ("Deposit Takers", "Balance Sheet", "fsi_dt_bs", "Balance sheet of deposit takers (FSI data)", "end"),
+    ("Deposit Takers", "Income and Expense Statement", "fsi_dt_inc", "Income and expenses of deposit takers (FSI data)",
+     "end"),
+    ("Deposit Takers", "Memorandum Series", "fsi_dt_memo", "Memorandum items of deposit takers (FSI data)", "end"),
+    ("Other Financial Corporations - Insurance Corporations", "Balance Sheet", "fsi_ins_bs",
+     "Balance sheet of insurance corporations (FSI data)", "end"),
+    ("Other Financial Corporations - Insurance Corporations", "Income and Expense Statement", "fsi_ins_inc",
+     "Income and expenses of insurance corporations (FSI data)", "end"),
+    ("Other Financial Corporations - Insurance Corporations", "Memorandum Series", "fsi_ins_memo",
+     "Memorandum items of insurance corporations (FSI data)", "end"),
+]
+FSI_ABOUT = ("The figures the MMA compiles its financial soundness indicators from, on the IMF's FSI basis, so they "
+             "differ from the balance sheets in the monetary statistics. MMA Statistics Database.")
+
+
+def fsi_underlying(docs, defs, put0, scale, unit_of, kind_of):
+    """The MMA's 'FSIs underlying series': one series per statement, the MMA's tree as the breakdown. A name used
+    twice in a statement (deposits and loans on both sides of the balance sheet, resident and nonresident under
+    both interbank items) is named after its parent, or after the liabilities side."""
+    groups = defaultdict(list)
+    for d in docs:
+        path = [tidy(x) for x in d.get("path") or []]
+        part = next((p for p in FSI_PARTS if path[2:4] == [p[0], p[1]]), None)
+        groups[part[2] if part else "fsi_other"].append(d)
+    other_names = {"total financial system assets": ("fsi_sys", "Financial system assets by sector", "end"),
+                   "household debt": ("fsi_hh", "Household debt", "end"),
+                   "herfindahl": ("fsi_hhi", "Asset concentration of deposit takers (Herfindahl index)", "average")}
+    for key, L in groups.items():
+        L.sort(key=lambda d: int(d.get("id") or 0))
+        if key == "fsi_other":
+            for d in L:
+                path, name = [tidy(x) for x in d.get("path") or []], tidy(d.get("name"))
+                hit = next(v for k, v in other_names.items() if k in " ".join(path[3:] + [name]).lower())
+                k2, nm, yv = hit
+                item = None if k2 != "fsi_sys" else ("All sectors" if name.lower() == "total financial system assets"
+                                                     else name.replace("(OFIs)", "").strip().capitalize())
+                lv = max(0, len(path) - 4) + (0 if item in (None, "All sectors") else 1)
+                spec = defs.setdefault(k2, dict(name=nm, unit=unit_of(d), category="Financial soundness",
+                                                year_value=yv, about=FSI_ABOUT, **MON_MMA,
+                                                **({"dim": "Sector", "order": [], "levels": {}} if item else {})))
+                if item:
+                    spec["order"].append(item); spec["levels"][item] = lv
+                put0(k2, scale(d), kind_of(d), ("MV", None), item)
+            continue
+        part = next(p for p in FSI_PARTS if p[2] == key)
+        names = defaultdict(int)
+        for d in L:
+            names[tidy(d.get("name")).lower()] += 1
+        by_unit = defaultdict(list)
+        liab = False
+        for d in L:
+            path, name = [tidy(x) for x in d.get("path") or []], tidy(d.get("name")).strip()
+            name = name[:1] + name[1:].lower()
+            if name.lower() == "liabilities":
+                liab = True
+            item = name
+            if names[name.lower()] > 1:
+                item = f"{name} ({path[-1].lower()})" if len(path) > 4 else \
+                    f"{name} (liabilities)" if liab else name
+            by_unit[unit_of(d)].append((d, item, len(path) - 4))
+        main = max(by_unit, key=lambda u: len(by_unit[u]))
+        for u, rows in by_unit.items():
+            k2 = key if u == main else f"{key}_{re.sub(r'[^a-z]', '', u.lower())}"
+            nm = part[3] if u == main else part[3].replace("Memorandum items", "Reference interest rates")
+            defs[k2] = dict(name=nm, unit=u if u != "Basis points" else "basis points", category="Financial soundness",
+                            dim="Item", order=[i for _, i, _ in rows], levels={i: lv for _, i, lv in rows},
+                            year_value=part[4], **MON_MMA,
+                            about=FSI_ABOUT + (" Income and expenses are cumulative from the start of the year, so "
+                                               "December gives the year." if "inc" in key else ""))
+            for d, item, _ in rows:
+                put0(k2, scale(d), kind_of(d), ("MV", None), item)
 
 
 def by_block_loans(mma, lender, who):
@@ -2965,8 +3069,8 @@ def foreign_trade(docs, put0, report):
     for d in by_block.get("Exchange Rates (MVR per Foreign Currency)", []):
         used.add(id(d))
         name = tidy(d.get("name"))
-        if (d.get("unit") or "").lower() != "rufiyaa":
-            report["skipped"]["exchange rates: memorandum items in other units"] += 1
+        if (d.get("unit") or "").lower() != "rufiyaa":              # US dollars per SDR: its own unit
+            put0("fx_usd", d, d.get("frequency") or "M", ("MV", None), None)
             continue
         if d.get("frequency") == "D":
             by = defaultdict(list)
@@ -2977,6 +3081,10 @@ def foreign_trade(docs, put0, report):
         put0("fx", d, "M", ("MV", None), name)
     defs["fx"] = dict(name="Exchange rates", unit="MVR per unit of foreign currency", category="Exchange rates",
                       dim="Currency", year_value="average", source_id="mma", via="MMA Statistics Database")
+    defs["fx_usd"] = dict(name="US dollars per SDR", unit="USD per SDR", category="Exchange rates",
+                          year_value="average", source_id="mma", via="MMA Statistics Database",
+                          about="The value of the IMF's special drawing right (SDR) in US dollars. "
+                                "MMA Statistics Database.")
     for d in by_block.get("Trade Indicators", []):
         used.add(id(d))
         put0("oil", d, "M", None, None)
@@ -3273,12 +3381,14 @@ def curate(theme, docs):
                 per = per[:4]
             elif kind == "Q" and re.fullmatch(r"\d{4}Q[1-4]", per):
                 per = per[:4] + "-" + per[4:]
-            cands[(key, atoll, island, item, item2, per)].append((p.get("edition") or 0, bool(d.get("archive")), v))
+            cands[(key, atoll, island, item, item2, per)].append((p.get("edition") or 0, bool(d.get("archive")), v,
+                                                                  d.get("rank", 0)))
 
     defs, default_source = CURATED[theme](docs, put, report)
     values = defaultdict(list)
     for (key, atoll, island, item, item2, per), cs in cands.items():
-        cs.sort(key=lambda c: (c[0], not c[1]), reverse=True)        # newest edition; Yearbook before archive
+        # newest edition; then the newer of two sources of the same release (rank); Yearbook before archive
+        cs.sort(key=lambda c: (c[0], c[3], not c[1]), reverse=True)
         best = cs[0]
         others = {round(c[2], 1) for c in cs[1:]}
         if others and any(abs(o - best[2]) > max(0.15, abs(best[2]) * 0.01) for o in others):

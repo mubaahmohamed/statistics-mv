@@ -132,9 +132,10 @@ reorganised this way one at a time (`scripts/curate.py`):
   waste disposed, registrations for collection, islands with waste management centres), Protected
   areas and species, and Environmental issues (islands reporting severe erosion). Table 2.7 (Greater Malé monthly waste) is left out until its
   column headings can be read.
-- Population: 12 series in 3 categories: Population size (census population by sex, growth rate, sex
+- Population: 14 series in 3 categories: Population size (census population by sex, growth rate, sex
   ratio by atoll, population projections: 2022 census base to 2062 by atoll from the Data Explorer
-  Portal, and 2014 census base to 2030 by area; both by population group and sex), Births and
+  Portal, and 2014 census base to 2030 by area; both by population group and sex; mid-year population
+  estimates for 2003–2021 from the MMA Statistics Database, revised to the 2022 census), Births and
   deaths (live births, deaths by age group, sex and atoll, natural increase, infant deaths, infant
   mortality rate, life expectancy, accidental and violent deaths), and Marriages registered. Values carry
   a second breakdown (`member2_id`, usually sex). Tables left out because their columns were misread:
@@ -142,8 +143,9 @@ reorganised this way one at a time (`scripts/curate.py`):
   and inhabited islands by size.
 - National Accounts: 7 series in 2 categories, all from the latest MBS release (2019 base year):
   Gross domestic product (GDP at current prices and at constant 2019 prices by industry, annual and
-  quarterly from the MMA Statistics Database, monthly constant-price GDP from the MBS Data Explorer
-  Portal; implicit price deflator by industry; real GDP growth rate) and GDP in US dollars and per
+  quarterly from the MMA Statistics Database, monthly constant-price GDP from the MMA Statistics Database
+  and the MBS Data Explorer Portal combined: the MMA's copy is the newer release, so it is kept where the two
+  differ and it adds the latest months; implicit price deflator by industry; real GDP growth rate) and GDP in US dollars and per
   person. Values for a period that has not ended are flagged as projections. Yearbook national accounts
   tables (older base years, unreadable quarterly columns) are left out.
 - Public Finance: 15 series in 5 categories, all from the MMA Statistics Database (Ministry of Finance
@@ -194,7 +196,9 @@ reorganised this way one at a time (`scripts/curate.py`):
   nationality (region > sub-region > country, in the MMA's order), arrival flights, average stay, bed-nights,
   bed-night capacity, occupancy rate, registered and operational beds and establishments by type, and travel
   receipts (USD million). From the Yearbook: resorts and resort beds by atoll, and tourist establishments and
-  beds by island and type. MMA daily arrivals and Yearbook tables that repeat the MMA series are left out.
+  beds by island and type. The MMA's daily arrivals by country (from January 2025) are daily values of the same
+  arrivals series; countries the monthly figures count under "Other ..." follow the tree. Yearbook tables that
+  repeat the MMA series are left out.
 - Transport & Communication: 14 series in 4 categories, all from the Yearbook (the MMA has no transport or
   telecom statistics). Air transport: passengers, aircraft movements, cargo and mail by airport (Velana, Gan,
   Hanimaadhoo, Maafaru and the domestic airports), monthly where months are labelled; where a table lost its
@@ -212,7 +216,7 @@ reorganised this way one at a time (`scripts/curate.py`):
   billed consumption and customers by type of user for Malé, Villimalé and Hulhumalé; emergency water supply
   (islands, tonnes, cost); imports of mineral water by country. Lubrication oil (island names lost), emergency
   water by atoll (atoll names lost), tariff rates and percentage rows are left out.
-- Money & Banking: 29 series in 7 categories, all from the MMA Statistics Database (the Yearbook tables are
+- Money & Banking: 39 series in 7 categories, all from the MMA Statistics Database (the Yearbook tables are
   copies of it). Monetary surveys (depository, central bank, other depository, other financial and financial
   corporations surveys; dollarization ratio) and balance sheets (MMA, banks, other financial corporations),
   each as the MMA's own item tree and order; loans and advances by economic activity for each lender group,
@@ -221,7 +225,10 @@ reorganised this way one at a time (`scripts/curate.py`):
   financial soundness indicators; financial access; insurance (balance sheet, financial position, income
   statement, premiums, claims and ratios by class, penetration and density). Values in rufiyaa are shown in
   MVR million and rates in %. Balances take the end-of-year value for a year, flows the year total, rates the
-  year average. FSI underlying series are left out.
+  year average. The FSI underlying series (the figures behind the soundness indicators, on the IMF's FSI basis)
+  are their own series: balance sheet, income and expenses (cumulative from January) and memorandum items of
+  deposit takers and of insurance corporations, reference interest rates, financial system assets by sector,
+  household debt and the Herfindahl index of asset concentration.
 - Pension & Social Protection: 22 series in 4 categories, all from the Yearbook. Pensions: beneficiaries by
   scheme and sex, beneficiaries by age (monthly), pension paid out by scheme (monthly and annual). Retirement
   pension scheme: contributions by sector and by industry (monthly), contributing members by sector and sex,
@@ -232,13 +239,13 @@ reorganised this way one at a time (`scripts/curate.py`):
   month labels), persons covered by scheme and atoll, electricity subsidy expenditure and meters by atoll.
   Tables whose atoll names were lost, the Malé electricity subsidy table (its years do not match the atoll
   table) and percentage rows are left out.
-- Foreign Trade & Balance of Payments: 19 series in 5 categories, all from the MMA Statistics Database (the
+- Foreign Trade & Balance of Payments: 20 series in 5 categories, all from the MMA Statistics Database (the
   Yearbook tables are copies of it). Balance of payments (analytical and IMF standard presentations, and as %
   of GDP; years not yet ended are shown as projections); monthly exports and imports by commodity, by
   destination / origin, by HS chapter and by sector, and fish exports by product and country, each in the MMA's
   own tree and order; official reserves; external debt (quarterly), central government debt disbursements and
   debt service, external debt as % of GDP and the debt service ratio; exchange rates (monthly averages; the US
-  dollar is published daily and is averaged by month); crude oil price. US dollar values are shown in USD
+  dollar is published daily and is averaged by month) and US dollars per SDR; crude oil price. US dollar values are shown in USD
   million.
 - Prices: 5 series in 3 categories. The consumer price index and the inflation rate (change over 12 months)
   for the Maldives, Malé and the atolls, monthly from the MMA Statistics Database, with the full group tree

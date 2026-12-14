@@ -132,10 +132,13 @@ FREQ = {"annual": "A", "quarterly": "Q", "monthly": "M", "daily": "D", "weekly":
 THAANA = re.compile(r"[ހ-޿]")
 
 
-def mma_theme(path):
+def mma_theme(path, name=""):
     sector, topic = (path + ["", ""])[:2]
+    if path[-1:] == ["Memorandum Items"] and name == "Population":     # the population the MMA divides GDP by
+        return "Population"
     t = topic.lower()
     if sector == "Real Sector":
+        if "domestic product" in t: return "National Accounts"         # "Monthly GDP (Constant Prices)"
         if "price" in t: return "Prices"
         if "touris" in t: return "Tourism"
         if "fish" in t: return "Fisheries & Agriculture"
@@ -674,7 +677,8 @@ def build(data, out, today, ids_path=None, assign=False):
             db.execute("INSERT INTO series_members VALUES (?,?,?,?)", (sid, pos, m, lv.get(n, 0)))
         freqs = sorted({period_row(o[0])[0] for o in obs}, key="DMQAF".index)
         cnt = {f: sum(1 for o in obs if period_row(o[0])[0] == f) for f in freqs}
-        main = max(freqs, key=lambda f: (cnt[f], -"DMQAF".index(f)))          # the frequency with most values
+        main = c.get("main_frequency") if c.get("main_frequency") in freqs else \
+            max(freqs, key=lambda f: (cnt[f], -"DMQAF".index(f)))              # the frequency with most values
         mine = sorted((o for o in obs if period_row(o[0])[0] == main), key=lambda o: o[0])
         places_ = {(o[1], o[2]) for o in obs if o[1]}
         status = "discontinued" if is_stale(mine[-1][0], main, today) else "active"
@@ -705,8 +709,8 @@ def build(data, out, today, ids_path=None, assign=False):
         overlay.patch(f"mma-{d['id']}", d)
         path = d.get("path") or [d.get("sector", ""), d.get("category", "")]
         freq = FREQ.get((d.get("frequency") or "").lower(), "M")
-        if mma_theme(path) in curated_docs:                          # MMA series of a curated theme
-            curated_docs[mma_theme(path)].append(dict(
+        if mma_theme(path, d.get("name")) in curated_docs:           # MMA series of a curated theme
+            curated_docs[mma_theme(path, d.get("name"))].append(dict(
                 d, mma=True, frequency=freq, table_source=", ".join(d.get("source") or []) or "Maldives Monetary Authority",
                 data=[{"period": norm_period(p["date"], freq), "value": p.get("value")} for p in d.get("data", [])]))
             continue
