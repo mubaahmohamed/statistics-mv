@@ -3,7 +3,7 @@
 // period (presets or a custom From/To), what to show (the number, its change on a year earlier, or its share of the
 // total), the frequency and unit. The chart and the table come from the series view (SMV.Viz in series.js), driven
 // through its picks (P, I1, I2), range, mode and both; Download CSV gives what is shown. The view is kept in the
-// address (#s=ID&f=…&p=…&i=…&j=…&r=…&show=…), so Copy link shares it.
+// address (#s=ID&f=…&p=…&i=…&j=…&r=…&show=…), so the address bar shares it.
 (() => {
 'use strict';
 const S = window.SMV;
@@ -290,11 +290,6 @@ function init() {
     else if (k === 'u') v.unit = x;
     else return;
     render();
-  });
-
-  $('qlink').addEventListener('click', () => {
-    const b = $('qlink'), done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
-    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject(new Error('no clipboard'))).then(() => done('Link copied ✓'), () => done('Copy the address bar'));
   });
   if (!PROTO) fromHash();
 }

@@ -1197,7 +1197,7 @@ def query_page(built):
 <div class="qhd"><h2 id="qtitle"></h2><span class="qmeta" id="qmeta"></span></div>
 <p class="chnote" id="chnote" hidden></p>
 <div class="sxchart"><div class="legend" id="lines"></div><div class="viz" id="qviz" role="img" aria-label="Chart of the series picked; the values are in the table below"></div></div>
-<div class="qfoot"><p class="qsrc" id="qsrc"></p><div class="qtools"><button type="button" id="qlink">Copy link</button><button type="button" class="qdl" data-act="csv">Download CSV</button></div></div>
+<div class="qfoot"><p class="qsrc" id="qsrc"></p><div class="qtools"><button type="button" class="qdl" data-act="csv">Download CSV</button></div></div>
 <h2 class="qnum">The numbers</h2>
 <div class="sxtable"><div id="vtable"></div></div>
 <div id="ctl" hidden></div>
