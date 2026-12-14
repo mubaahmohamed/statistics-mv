@@ -548,3 +548,8 @@ html:root footer.sfoot{color-scheme:dark;--bg:#08161e;--ink:#e8f4f5;--mute:#93a9
 .sfoot .fbottom p{margin:0;font-size:13px;line-height:1.55;color:var(--mute);max-width:90ch;opacity:1}
 .sfoot .fbottom b{color:var(--ink);font-weight:600}.sfoot .fbottom a{color:var(--ink)}
 @media(max-width:900px){.sfoot .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sfoot .fbrand{grid-column:1/-1}}
+/* footer "Links": government sites in two columns */
+.sfoot .fgrid{grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr))}
+.sfoot .flinks2{grid-column:span 2}.sfoot .flinks2 ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.sfoot .fcol a{font-size:14px;line-height:1.4}
+@media(max-width:900px){.sfoot .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sfoot .flinks2{grid-column:1/-1}}
