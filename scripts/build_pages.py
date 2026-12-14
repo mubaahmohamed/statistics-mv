@@ -658,12 +658,12 @@ def series_page(s, data, built, side=""):
 
 def series_shell(s, th, meta, head, trs, credit=""):
     """the series view of the uploaded design (the same markup as shell() in public/assets/series.js): crumb, title,
-    source, unit and years, Add to query / Download CSV / Chart-Table, the filter row the script fills, the chart and
+    source, unit and years, Download CSV / Chart-Table, the filter row the script fills, the chart and
     the table. Without the script the table of the default view shows instead of the chart."""
     return f"""<div class="crumbs"><a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
 <div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">Source: {e(source_name(s))}{credit}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p>
 <p class="srep"><a {report_attrs(s.series_id, s.name)}>Report an error</a> · <a href="/errors/">Reported errors</a></p></div>
-<div class="sxtools"><button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
+<div class="sxtools"><button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
 <p class="chnote" id="chnote" hidden></p>
@@ -1173,27 +1173,41 @@ def places_page(built):
 
 
 def query_page(built):
-    body = """<section class="band"><div class="wrap">
+    """/query/: one series at a time (query.js): find it, then compare its places and breakdowns as chips, pick the
+    period and what to show (the number, its change on a year earlier, or its share of the total); one chart, the
+    table under it, a CSV of what is shown and a link to this view."""
+    body = """<section class="band"><div class="wrap qx">
 <div class="crumbs"><a href="/">Home</a> › Query</div>
 <h1>Query</h1>
-<p class="lede2">Compare up to 8 series of the same frequency, from any theme.<span class="lmore"> The chart and table update as you go; copy or download the result as CSV.</span></p>
-<div class="q">
-<aside class="picker" aria-label="Select series"><label class="sr" for="pkTheme">Theme</label><select id="pkTheme"></select>
-<label class="sr" for="pkQ">Filter series</label><input type="search" id="pkQ" placeholder="Filter series…" autocomplete="off"><div id="pkList" class="pklist"></div></aside>
-<div class="qmain">
-<div class="viz-ctl" id="qctl"></div>
-<div class="qsel" id="qsel"></div>
-<div class="qbar"><div class="seg" id="qview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
-<div class="tools"><button type="button" id="qcopy">Copy CSV</button><button type="button" id="qdl">Download CSV</button><button type="button" id="qclear">Clear all</button></div></div>
-<div id="qout"></div>
-<div class="src" id="qsrc"></div>
-<p class="sr" id="qlive" role="status" aria-live="polite"></p>
+<p class="lede2">Pick one series, then compare its places, breakdowns and years in one chart. Download exactly what you see.</p>
+<div class="qstep">
+<label class="qlab" for="qfind">1 · What do you want to look at?</label>
+<div class="qfind" id="qbox">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input type="search" id="qfind" placeholder="Search for a series, e.g. tourist arrivals" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list">
+<div class="qpick" id="qpick" hidden><span class="qpn" id="qpn"></span><span class="qpm" id="qpm"></span></div>
+<button type="button" class="qchange" id="qchange" hidden>Change series</button>
+<ul class="qsug" id="qsug" role="listbox" aria-label="Series" hidden></ul>
 </div>
-<button type="button" class="qjump" id="qjump" hidden></button></div>
-<noscript><p>The query tool needs JavaScript.</p></noscript>
+<p class="qpop" id="qpop">Popular: <button type="button" data-id="PRI.18.002">Inflation rate</button> · <button type="button" data-id="TOU.24.003">Tourist arrivals</button> · <button type="button" data-id="NAC.25.002">GDP</button> · <button type="button" data-id="POP.35.003">Population projections</button> · <button type="button" data-id="TRD.27.004">Imports by origin</button></p>
+</div>
+<div id="qwork" hidden>
+<section class="qcmp" aria-labelledby="qcmph"><h2 class="qlab" id="qcmph">2 · Compare</h2><div id="qrows"></div></section>
+<section class="qres" id="qres">
+<div class="qhd"><h2 id="qtitle"></h2><span class="qmeta" id="qmeta"></span></div>
+<p class="chnote" id="chnote" hidden></p>
+<div class="sxchart"><div class="legend" id="lines"></div><div class="viz" id="qviz" role="img" aria-label="Chart of the series picked; the values are in the table below"></div></div>
+<div class="qfoot"><p class="qsrc" id="qsrc"></p><div class="qtools"><button type="button" id="qlink">Copy link</button><button type="button" class="qdl" data-act="csv">Download CSV</button></div></div>
+<h2 class="qnum">The numbers</h2>
+<div class="sxtable"><div id="vtable"></div></div>
+<div id="ctl" hidden></div>
+</section>
+</div>
+<p class="sr" id="qlive" role="status" aria-live="polite"></p>
+<noscript><p>The query page needs JavaScript.</p></noscript>
 </div></section>"""
-    return page("Query – statistics.mv", body, "Chart and compare up to eight Maldives statistical series.", "/query/", built,
-                scripts=["/assets/series.js", "/assets/query.js"])
+    return page("Query – statistics.mv", body, "Chart any Maldives statistical series: compare its places, breakdowns and years, and download what you see.",
+                "/query/", built, scripts=["/assets/series.js", "/assets/query.js"])
 
 
 def errors_page(built, reports):

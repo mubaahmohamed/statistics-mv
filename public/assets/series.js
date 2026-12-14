@@ -601,8 +601,9 @@ function converter(u, target) {           // value in unit u -> value in target,
 
 // The series view, as in the uploaded design: a filter row (Locations, breakdowns, Frequency, From / To, Unit), the
 // lines as a legend over a zoomable chart, or a table of the latest 12 periods that expands to every period, a CSV
-// of what is shown and Add to query. It fills these elements inside root: #ctl (filters), #lines (legend), #chnote,
-// #vtable, #sxmeta, the #sxview Chart/Table switch, [data-act=csv] and [data-addq] buttons and .sxnote.
+// of what is shown. It fills these elements inside root: #ctl (filters), #lines (legend), #chnote, #vtable, #sxmeta,
+// the #sxview Chart/Table switch and [data-act=csv] buttons. The Query page (query.js) drives it from its own controls:
+// it sets the picks (P, I1, I2), the range, mode ('lvl', 'yoy' or 'share') and both (chart and table together).
 // The home page (data-compact) shows the default line only.
 // a name that already holds a plural word stays as it is ("teachers counted", "flights")
 const plural = w => / of /.test(w) ? w.replace(/^(\w+)/, x => plural(x)) : /(species|series|status)$/i.test(w) || /[^su]s\b/i.test(w) && !/ss\b/i.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + (/(x|s|sh|ch)$/.test(w) ? 'es' : 's');
@@ -627,7 +628,7 @@ class Viz {
     this.P = init && d.places.length > 1 ? new Set([df.a]) : new Set();
     this.I1 = init && init.m1 != null ? multi(d.m1.length, df.m1) : new Set();
     this.I2 = init && init.m2 != null ? multi(d.m2.length, df.m2) : new Set();
-    this.view = 'table'; this.open = false;
+    this.view = 'table'; this.open = false; this.mode = 'lvl'; this.both = false;
     this.uopts = unitOptions(d.unit); this.unit = unitNow(d.unit, this.uopts);
     this.many = d.places.length > 1 || d.m1.length > 1 || d.m2.length > 1;
     this.setRange(true);
@@ -786,9 +787,32 @@ class Viz {
       return this.rows({a: line.a, m1: line.m1, m2: line.m2}).map(r => [r[0], r[1],
         r[2] == null ? null : Math.max(0, r[2] - ps.reduce((s, m) => s + (m.get(r[1]) || 0), 0)), r[3]]);
     }
+    const all = this.series(line), r = all.filter(x => this.inRange(x[1]));
+    if (this.mode === 'yoy') {            // change on the same period a year earlier: % (points for a rate in %)
+      const m = new Map(all.map(x => [x[1], x[2]])), pts = pctUnit(this.d.unit);
+      return r.map(x => { const p = m.get(String(+x[1].slice(0, 4) - 1) + x[1].slice(4)), v = x[2];
+        return [x[0], x[1], v == null || p == null ? null : pts ? v - p : p === 0 || (p < 0) !== (v < 0) ? null : (v - p) / Math.abs(p) * 100, x[3]]; });
+    }
+    if (this.mode === 'share') {          // % of the total the line is part of
+      const t = this.totalOf(line), m = new Map(t ? this.series(t).map(x => [x[1], x[2]]) : []);
+      return r.map(x => { const T = m.get(x[1]); return [x[0], x[1], x[2] == null || !T ? null : x[2] / T * 100, x[3]]; });
+    }
     const cv = converter(this.d.unit, this.unit);
-    const r = this.series(line).filter(x => this.inRange(x[1]));
     return cv ? r.map(x => [x[0], x[1], x[2] == null ? null : cv(x[2]), x[3]]) : r;
+  }
+  totalOf(line) {                         // the line's total: its item's parent (or the list's total item), else the
+    const d = this.d, i = line.m1, l = d.m1[i] ? d.m1[i][1] : 0;   // total of the second breakdown; null if none
+    if (d.m1.length > 1) {
+      if (l > 0) { for (let j = i - 1; j >= 0; j--) if (d.m1[j][1] < l) return {a: line.a, m1: j, m2: line.m2}; }
+      const ft = d.m1.findIndex(m => !m[1] && isTotal(m));
+      if (ft >= 0) return {a: line.a, m1: ft, m2: line.m2};
+    }
+    const t2 = d.m2.length > 1 ? d.m2.findIndex(isTotal) : -1;
+    return t2 >= 0 ? {a: line.a, m1: line.m1, m2: t2} : null;
+  }
+  shown() {                               // the unit of what is shown
+    return this.mode === 'yoy' ? (pctUnit(this.d.unit) ? 'percentage points, change on a year earlier' : '% change on a year earlier')
+      : this.mode === 'share' ? '% of the total' : this.unit;
   }
   bind() {
     const ctl = this.$('ctl');
@@ -817,7 +841,6 @@ class Viz {
         this.update();
       } else if (b.dataset.gx != null) { this.open = !this.open; this.table(); }
       else if (b.dataset.gs) { const w = this.root.querySelector('.dtw.wide'); if (w) w.scrollBy({left: +b.dataset.gs * 72, behavior: 'smooth'}); }
-      else if (b.dataset.addq != null) this.addQuery();
       else if (b.dataset.fold != null) { this.fold = !this.fold; this.$('ctl').classList.toggle('folded', this.fold); b.setAttribute('aria-expanded', !this.fold); }
     });
     this.root.addEventListener('change', e => {
@@ -881,10 +904,10 @@ class Viz {
     if (cnt) cnt.textContent = P.size ? `${P.size.toLocaleString('en-US')} periods` : 'No values in this range';
     const meta = this.$('sxmeta');
     if (meta) meta.textContent = [this.unit, this.years.length ? `${this.years[0]}–${this.years[this.years.length - 1]}` : ''].filter(Boolean).join(' · ');
-    const tbl = this.view === 'table';
+    const tbl = this.view === 'table' && !this.both;
     const ch = this.root.querySelector('.sxchart'), tb = this.root.querySelector('.sxtable');
     if (ch) ch.hidden = tbl;
-    if (tb) tb.hidden = !tbl;
+    if (tb) tb.hidden = !tbl && !this.both;
     const cn = this.$('chnote');
     if (cn) {
       cn.textContent = tbl ? '' : note; cn.hidden = tbl || !note;
@@ -897,8 +920,9 @@ class Viz {
     const seen = new Set();                // the legend names each part once (stacked bars repeat them per group)
     if (lg) lg.innerHTML = (L.length > 1 || this.many ? L.map((l, i) => { const t = name(l, i);
       if (seen.has(t)) return ''; seen.add(t); return `<span><i style="background:${col[i]}"></i>${esc(t)}</span>`; }).join('') : '') + pjk;
-    if (tbl) this.table();
-    else this.chart.set(L.map((l, i) => ({label: name(l, i), color: col[i], rows: this.rows(l), group: l.group, gname: l.gname, other: l.other})), PERIOD[this.f] || 1, this.unit);
+    this.cols = col;
+    if (tbl || this.both) this.table();
+    if (!tbl) this.chart.set(L.map((l, i) => ({label: name(l, i), color: col[i], rows: this.rows(l), group: l.group, gname: l.gname, other: l.other})), PERIOD[this.f] || 1, this.shown());
   }
   table() {                               // latest 12 periods; Expand for every period in the range
     const box = this.$('vtable');
@@ -933,27 +957,19 @@ class Viz {
 <span class="gnav"><button type="button" data-gs="-12" aria-label="Earlier">‹ Earlier</button><button type="button" data-gs="12" aria-label="Later">Later ›</button>
 <label class="gj">Jump to<select class="gjump" aria-label="Jump to year">${ys.map(y => `<option>${y}</option>`).join('')}</select></label></span></div>` : '';
     const anyPj = cols.some(pj);
-    box.innerHTML = `<div class="gt"><h4>${open || P.length <= 12 ? 'All ' + what : 'Latest 12 ' + what}</h4><span class="u">${esc(this.unit || '')}</span>` +
+    box.innerHTML = `<div class="gt"><h4>${open || P.length <= 12 ? 'All ' + what : 'Latest 12 ' + what}</h4><span class="u">${esc(this.shown() || '')}</span>` +
       (P.length > 12 ? `<button type="button" class="gx" data-gx aria-expanded="${open}">${open ? 'Collapse ▴' : 'Expand ▾'}</button>` : '') + '</div>' +
       bar + `<div class="dtw${open ? ' wide' : ''}"><table class="dt"><thead><tr><th class="s">${esc(head)}</th>${cols.map(th).join('')}</tr></thead><tbody>${body}</tbody></table></div>` +
       (anyPj ? '<p class="pjnote">Shaded figures are projections.</p>' : '');
     const w = box.querySelector('.dtw');
     if (w) w.scrollLeft = w.scrollWidth;
   }
-  addQuery() {
-    const L = this.lines[0], d = this.d, note = this.root.querySelector('.sxnote');
-    const res = query.add({id: this.d.id, f: this.f, a: L.a, m1: L.m1, m2: L.m2});
-    if (!note) return;
-    note.innerHTML = res === 'full' ? 'The query already holds 8 series. <a href="/query/">Open the query</a> to remove some.' :
-      res === 'freq' ? 'The query holds series of another frequency. <a href="/query/">Open the query</a> to clear it first.' :
-      `${res === 'have' ? 'Already in' : 'Added to'} the query: ${esc(titleCase(this.d.name))}${this.many ? ' · ' + esc(titleCase([d.places.length > 1 ? d.places[L.a] : '', d.m1.length > 1 ? d.m1[L.m1][0] : '', d.m2.length > 1 ? d.m2[L.m2][0] : ''].filter(Boolean).join(' · '))) : ''}. <a href="/query/">Open the query ›</a>`;
-  }
   csv() {                                 // every line of the view, in the range and unit picked
     const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s, d = this.d;
     const out = [['series', 'period', 'location', d.dims[0] || 'breakdown', d.dims[1] || 'breakdown 2', 'value', 'unit', 'status'].map(q).join(',')];
     for (const l of this.all) for (const r of this.rows(l)) {
       out.push([d.id, r[1], q(d.places[l.a] || ''), q(d.m1.length > 1 ? d.m1[l.m1][0] : ''), q(d.m2.length > 1 ? d.m2[l.m2][0] : ''),
-        r[2] == null ? '' : +r[2].toFixed(6), q(this.unit || ''), r[3] === 'p' ? 'projection' : 'published'].join(','));
+        r[2] == null ? '' : +r[2].toFixed(6), q(this.shown() || ''), r[3] === 'p' ? 'projection' : 'published'].join(','));
     }
     download(out.join('\n') + '\n', `${d.id}-${FREQ[this.f] || this.f}.csv`.toLowerCase());
   }
@@ -963,7 +979,7 @@ class Viz {
 function shell(o) {
   return `<div class="crumbs">${o.crumbs}</div>
 <div class="sxhead"><div><${o.tag || 'h2'} class="sxh">${esc(o.name)}</${o.tag || 'h2'}><p class="srcl">Source: ${esc(o.src || '')}</p><p class="sxmeta" id="sxmeta">${esc(o.meta || '')}</p>${o.id ? `<p class="srep"><a href="/errors/#report" data-report="${esc(o.id)}" data-name="${esc(o.name)}">Report an error</a> · <a href="${o.errors || '/errors/'}">Reported errors</a></p>` : ''}</div>
-<div class="sxtools">${o.extra || ''}<button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
+<div class="sxtools">${o.extra || ''}<button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
 <p class="chnote" id="chnote" hidden></p>
@@ -1005,20 +1021,8 @@ function loadSeries(id) {                 // /series/<ID>/data.json, fetched onc
   if (!cache.has(id)) cache.set(id, fetch(`${base()}series/${id}/data.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
   return cache.get(id);
 }
-const QKEY = 'query';
-const query = {                           // the series picked for the query tool, kept in this browser only
-  get() { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch (e) { return []; } },
-  set(v) { try { localStorage.setItem(QKEY, JSON.stringify(v.slice(0, 8))); } catch (e) {} },
-  add(item) {
-    const q = this.get();
-    if (q.some(x => x.id === item.id && x.a === item.a && x.m1 === item.m1 && x.m2 === item.m2)) return 'have';
-    if (q.length && q[0].f !== item.f) return 'freq';
-    if (q.length >= 8) return 'full';
-    q.push(item); this.set(q); return 'ok';
-  },
-};
 window.SMV = {Viz, Chart, shell, change, valueHtml, dress, closeDD, titleCase, fmt, plabel, ptime, esc, short, niceTicks, indexRows, loadSeries,
-  download, query, pctUnit, FREQ, PERIOD, COLORS, MON, base};
+  download, pctUnit, FREQ, PERIOD, COLORS, MON, base};
 
 // a link that names a place (from the Atolls & Islands page): #p=R.%20Alifushi&f=A&m1=0&m2=0 opens the series on it
 function fromHash(d) {

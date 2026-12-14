@@ -111,7 +111,7 @@ function init() {
     count.textContent = `${rows.length} series with figures for ${where}${st.t ? ` · ${st.t}` : ''}`;
     list.innerHTML = rows.slice(0, st.shown).map(x => `<div class="rrow" data-id="${esc(x.id)}"><div>` +
       `<a href="/series/${esc(x.id)}/"><b>${esc(x.m.n)}</b></a><small>${esc(x.m.t)} · ${esc(x.m.c)} · ${esc(x.m.f)}</small></div>` +
-      `<div class="rv"><span class="ld">…</span></div><button type="button" data-add>Add to query</button></div>`).join('') +
+      `<div class="rv"><span class="ld">…</span></div></div>`).join('') +
       (rows.length > st.shown ? `<button type="button" class="pmore" data-more>Show ${Math.min(PAGE, rows.length - st.shown)} more of ${rows.length - st.shown}</button>` : '') ||
       '<div class="pempty">No series.</div>';
     for (const x of rows.slice(0, st.shown)) value(x);
@@ -162,16 +162,7 @@ function init() {
     if (e.target.closest('[data-more]')) {      // keep the keyboard where it was: on the first of the new rows
       const n = st.shown; st.shown += PAGE; draw();
       const r = list.querySelectorAll('.rrow a')[n]; if (r) r.focus();
-      return;
     }
-    const b = e.target.closest('[data-add]');
-    if (!b) return;
-    const row = b.closest('.rrow'), d = row._d, sl = row._slice;
-    if (!d) return;
-    const df = d.default, it = sl ? {id: d.id, f: sl.f, a: sl.a, m1: sl.m1, m2: sl.m2} : {id: d.id, f: df.f, a: df.a, m1: df.m1, m2: df.m2};
-    const res = S.query.add(it);
-    b.textContent = res === 'ok' ? 'Added ✓' : res === 'have' ? 'In the query' : res === 'full' ? 'Query full (8)' : 'Other frequency';
-    b.title = res === 'freq' ? 'The query holds series of another frequency; clear it on the Query page first' : '';
   });
 }
 

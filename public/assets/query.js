@@ -1,358 +1,294 @@
-// statistics.mv: the Query page. Up to 8 series of one frequency, from any theme, each with its own place and
-// breakdown; From/To years; level or change on a year earlier; chart (one per unit, never two y-axes) or table;
-// copy or download as CSV. The picks are kept in this browser's localStorage (see SMV.query in series.js).
+// statistics.mv: the Query page. One series at a time: find it, then compare within it. Each breakdown it has
+// (locations, items, sexes…) is a row of chips: the values charted, with × to drop one and "+ Add" for more. The
+// period (presets or a custom From/To), what to show (the number, its change on a year earlier, or its share of the
+// total), the frequency and unit. The chart and the table come from the series view (SMV.Viz in series.js), driven
+// through its picks (P, I1, I2), range, mode and both; Download CSV gives what is shown. The view is kept in the
+// address (#s=ID&f=…&p=…&i=…&j=…&r=…&show=…), so Copy link shares it.
 (() => {
 'use strict';
 const S = window.SMV;
-const {esc, fmt, plabel, titleCase, COLORS, FREQ} = S;
-const MAX = 8;
-const PER = {D: 'day', M: 'month', Q: 'quarter', A: 'year'};
-const FORDER = ['A', 'Q', 'M', 'D'];
-// starting points for an empty query: each pick is a series and, if given, a place by name; a pick whose series is
-// not in the index is left out
-const EXAMPLES = [
-  ['Inflation and tourist arrivals', [['PRI.18.002'], ['TOU.24.003']]],
-  ['Inflation: Malé City and the atolls', [['PRI.18.002', 'Malé City'], ['PRI.18.002', 'All Atolls']]],
-  ['Projected population: Malé City and the atolls', [['POP.35.003', 'Malé City'], ['POP.35.003', 'All atolls']]],
-  ['Real GDP growth and GDP per person', [['NAC.25.004'], ['NAC.24.003']]],
-];
-const key = x => `${x.f}|${x.a}|${x.m1}|${x.m2}`;
-const POS = {a: 1, m1: 2, m2: 3};
-// set one choice of a pick; if that leaves no figures, change its other choices to ones that have them
-function fit(d, x, dim, v) {
-  const idx = S.indexRows(d);
-  x[dim] = v;
-  if (!idx.has(key(x))) {
-    const k = [...idx.keys()].find(z => { const p = z.split('|'); return p[0] === x.f && +p[POS[dim]] === v; });
-    if (k) [x.a, x.m1, x.m2] = k.split('|').slice(1).map(Number);
-  }
-  return x;
-}
-// the frequencies a series has figures for
-const freqsOf = d => new Set([...S.indexRows(d).keys()].map(k => k.split('|')[0]));
-// move a pick to another frequency: the same place and breakdown if it has figures there, else the same place, else any
-function toFreq(d, x, f) {
-  const ks = [...S.indexRows(d).keys()].filter(k => k.startsWith(f + '|'));
-  const k = ks.find(z => z === key({...x, f})) || ks.find(z => +z.split('|')[1] === x.a) || ks[0];
-  if (k) { [x.a, x.m1, x.m2] = k.split('|').slice(1).map(Number); x.f = f; }
-  return x;
-}
-// the choice that "+ Another …" varies: the place if there are several, else the first breakdown, else the second
-const addDim = d => d.places.length > 1 ? 'a' : d.m1.length > 1 ? 'm1' : d.m2.length > 1 ? 'm2' : null;
-// search words: each must appear, a plural matches its singular ("tourists" finds Tourist Arrivals)
-// (as in search.js: short enough to be found in both forms, vacancy/vacancies -> vacanc)
+const $ = id => document.getElementById(id);
+const root = document.querySelector('.qx');
+if (!root || !S) return;
+const {esc, plabel, titleCase, FREQ} = S;
+let box = $('qviz');
+const input = $('qfind'), sug = $('qsug');
+// word stems, so "arrival" finds "Arrivals" and "industries" finds "industry"
 const stem = w => w.length <= 3 || /\d/.test(w) ? w : w.replace(/ies$|y$/, '').replace(/(s|x|z|ch|sh)es$/, '$1').replace(/([^su])s$/, '$1');
+const words = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean).map(stem);
+const DIMS = [['a', 'P', 0], ['m1', 'I1', 1], ['m2', 'I2', 2]];   // [line key, Viz set, place in a key]
+const PRESETS = {
+  M: [['1', '1 year'], ['5', '5 years'], ['10', '10 years'], ['all', 'All']],
+  Q: [['5', '5 years'], ['10', '10 years'], ['all', 'All']],
+  D: [['1', '1 year'], ['5', '5 years'], ['all', 'All']],
+  A: [['10', '10 years'], ['20', '20 years'], ['all', 'All']],
+};
+PRESETS.F = PRESETS.A;
+const SHOW = [['lvl', 'Number'], ['yoy', 'Change on a year ago'], ['share', 'Share of total']];
+const nOf = k => (k === 'a' ? D.places.length : D[k].length);
 
-function init() {
-  const list = document.getElementById('pkList');
-  if (!list || list.dataset.ready) return;
-  list.dataset.ready = '1';
-  const selT = document.getElementById('pkTheme'), q = document.getElementById('pkQ');
-  const ctl = document.getElementById('qctl'), sel = document.getElementById('qsel'), out = document.getElementById('qout');
-  const src = document.getElementById('qsrc'), vb = document.getElementById('qview');
-  const live = document.getElementById('qlive'), jump = document.getElementById('qjump');
-  const st = {view: 'chart', mode: 'lvl', y0: null, y1: null};
-  vb.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === st.view));   // the page opens on the chart
-  let META = [], BY = new Map(), DATA = new Map(), SRC = new Set(), limit = 300, undo = null;
+let index = [], items = new Map(), cur = null, v = null, D = null, per = 'all', show = 'lvl', hi = -1, ready = null;
 
-  fetch(`${S.base()}search.json`).then(r => r.json()).then(m => {
-    META = m; BY = new Map(m.map(x => [x.i, x])); SRC = new Set(m.map(x => x.s).filter(Boolean));
-    const themes = [...new Set(m.map(x => x.t))];
-    selT.innerHTML = '<option value="">All themes</option>' + themes.map(t => `<option>${esc(t)}</option>`).join('');
-    S.dress(selT, null);
-    picker();
-    render();
+// ---- step 1: find a series ----
+function load() {
+  if (!ready) ready = fetch(`${S.base()}search.json`).then(r => r.json()).then(m => {
+    index = m.map(x => ({x, n: words(x.n), h: words([x.n, x.c, x.t, x.k].join(' '))}));
+    items = new Map(m.map(x => [x.i, x]));
   });
-  selT.addEventListener('change', () => { limit = 300; picker(); });
-  q.addEventListener('input', () => { limit = 300; picker(); });
-
-  const items = () => {                   // the saved picks, each with a colour slot that stays with it
-    const it = S.query.get().filter(x => x && x.id);
-    const used = new Set(it.map(x => x.c).filter(c => c != null));
-    for (const x of it) if (x.c == null) { x.c = [...Array(MAX).keys()].find(c => !used.has(c)); used.add(x.c); }
-    return it;
-  };
-  const save = it => { if (it.length) undo = null; S.query.set(it); picker(); return render(); };
-
-  function picker() {
-    const it = items(), f = it[0] && it[0].f, have = new Set(it.map(x => x.id));
-    const t = selT.value, ws = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).map(stem);
-    const rows = META.filter(x => { if (t && x.t !== t) return false; const h = `${x.n} ${x.c} ${x.i} ${x.t}`.toLowerCase(); return ws.every(k => h.includes(k)); });
-    const fl = f && (FREQ[f] || f).toLowerCase(), fits = x => x.fc === f || (x.fa || '').includes(f), others = f && rows.some(x => !fits(x));
-    if (ws.length) {                  // names that hold every word come before matches on the theme or category alone
-      const inName = x => ws.every(k => x.n.toLowerCase().includes(k));
-      rows.sort((p, r) => inName(r) - inName(p));
-    }
-    if (f) rows.sort((p, r) => !fits(p) - !fits(r));     // series that can be added first
-    list.innerHTML = (others ? `<p class="pkfreq">Your query is ${esc(fl)}, so ${esc(fl)} series come first. To use another frequency, <button type="button" data-clear>clear the query</button>.</p>` : '') +
-      rows.slice(0, limit).map(x => {
-      const on = have.has(x.i), other = !on && f && !fits(x), full = !on && it.length >= MAX;
-      const why = other ? `Your query is ${fl}; this series is ${x.f.toLowerCase()}. Clear the query to switch.` : full ? `The query holds ${MAX} series` : '';
-      return `<label class="${other || full ? 'off' : ''}"${why ? ` title="${esc(why)}"` : ''}><input type="checkbox" data-id="${esc(x.i)}"${on ? ' checked' : ''}${other || full ? ' disabled' : ''}>` +
-        `<span>${esc(x.n)}<small>${esc(x.t)} · ${esc(x.c)} · ${esc(x.f)}${f && !other && x.fc !== f ? ` · ${esc(fl)} too` : ''}${other ? ` · can't mix with ${esc(fl)}` : ''}</small></span></label>`;
-    }).join('') + (rows.length > limit ? `<button type="button" class="pkshow" data-more>Show ${rows.length - limit} more</button>` : '') ||
-      '<p class="pkmore">No series match.</p>';
+  return ready;
+}
+function find(q) {
+  const t = words(q);
+  if (!t.length) return [];
+  const out = [];
+  for (const e of index) {
+    if (!t.every(w => e.h.some(h => h.startsWith(w)))) continue;
+    const inName = t.filter(w => e.n.some(h => h.startsWith(w))).length;
+    out.push([inName * 10 + (e.n[0] && e.n[0].startsWith(t[0]) ? 5 : 0) - e.x.n.length / 100, e.x]);
   }
-  list.addEventListener('click', e => {
-    if (e.target.closest('[data-clear]')) { undo = items(); save([]); q.focus(); return; }
-    if (!e.target.closest('[data-more]')) return;
-    const n = limit; limit = Infinity; picker();
-    const c = list.querySelectorAll('input[data-id]')[n]; if (c) c.focus();     // keep the keyboard on the first new one
-  });
-  list.addEventListener('change', async e => {
-    const cb = e.target.closest('input[data-id]');
-    if (!cb) return;
-    const id = cb.dataset.id;
-    if (!cb.checked) { save(items().filter(x => x.id !== id)); return; }
-    cb.disabled = true;
-    try {
-      const d = await S.loadSeries(id), df = d.default, qf = (items()[0] || {}).f;
-      const x = {id, f: df.f, a: df.a, m1: df.m1, m2: df.m2};    // in a query of another frequency: its figures at that one
-      const res = S.query.add(qf && qf !== df.f && freqsOf(d).has(qf) ? toFreq(d, x, qf) : x);
-      if (res !== 'ok') cb.checked = false;
-    } catch (err) { cb.checked = false; }
-    picker(); render();
-  });
-
-  // ---- the controls, the picked series and the output
-  vb.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    st.view = b.dataset.v;
-    vb.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    draw();
-  });
-  ctl.addEventListener('click', e => {
-    const b = e.target.closest('[data-mode]');
-    if (b) { st.mode = b.dataset.mode; render(); }
-  });
-  ctl.addEventListener('change', e => {
-    const k = e.target.dataset.k;
-    if (k === 'f') {                   // every pick to the frequency chosen; two picks that become one are kept once
-      const it = items().map(x => toFreq(DATA.get(x.id), x, e.target.value)), seen = new Set();
-      save(it.filter(x => { const z = x.id + '|' + key(x); return !seen.has(z) && seen.add(z); }));
-      return;
-    }
-    if (k === 'y0') st.y0 = +e.target.value;
-    if (k === 'y1') st.y1 = +e.target.value;
-    if (st.y0 > st.y1) { if (k === 'y0') st.y1 = st.y0; else st.y0 = st.y1; }
-    render();
-  });
-  sel.addEventListener('change', e => {
-    const s = e.target.closest('select[data-n]');
-    if (!s) return;
-    const it = items(), x = it[+s.dataset.n];
-    fit(DATA.get(x.id), x, s.dataset.dim, +s.value);
-    save(it);
-  });
-  sel.addEventListener('click', e => {
-    const b = e.target.closest('[data-del]');
-    if (b) { const it = items(); it.splice(+b.dataset.del, 1); save(it); return; }
-    const a = e.target.closest('[data-dup]');
-    if (a) another(+a.dataset.dup);
-  });
-  // "+ Another place": the same series again, at the next place (or breakdown) with figures that is not in the query yet
-  function another(n) {
-    const it = items(), x = it[n], d = x && DATA.get(x.id), dim = d && addDim(d);
-    if (!dim || it.length >= MAX) return;
-    const len = dim === 'a' ? d.places.length : d[dim].length, idx = S.indexRows(d);
-    const taken = new Set(it.filter(y => y.id === x.id).map(key));
-    for (let s = 1; s < len; s++) {
-      const v = (x[dim] + s) % len, y = fit(d, {id: x.id, f: x.f, a: x.a, m1: x.m1, m2: x.m2}, dim, v);
-      if (y[dim] !== v || !idx.has(key(y)) || taken.has(key(y))) continue;
-      it.splice(n + 1, 0, y);
-      save(it).then(() => {           // the keyboard goes to the new row's choice, to change it at once
-        const row = sel.querySelectorAll('.qrow')[n + 1], c = row && row.querySelector(`select[data-dim="${dim}"]`);
-        const btn = c && c.parentNode.querySelector('.dd-btn');
-        if (btn) btn.focus();
-      });
-      return;
-    }
-  }
-  // the examples on the empty page
-  async function example(i) {
-    const picks = await Promise.all(EXAMPLES[i][1].filter(([id]) => BY.has(id)).map(async ([id, place]) => {
-      const d = await S.loadSeries(id), df = d.default, x = {id, f: df.f, a: df.a, m1: df.m1, m2: df.m2};
-      DATA.set(id, d);
-      const v = place ? d.places.findIndex(p => p.toLowerCase() === place.toLowerCase()) : -1;
-      return v >= 0 ? fit(d, x, 'a', v) : x;
-    }).map(p => p.catch(() => null)));
-    const it = picks.filter(Boolean);
-    if (it.length) { undo = null; await save(it); }
-  }
-  document.getElementById('qclear').addEventListener('click', () => { undo = items(); save([]); });
-  out.addEventListener('click', e => {
-    if (e.target.closest('[data-undo]') && undo) { const u = undo; undo = null; save(u); return; }
-    const x = e.target.closest('[data-ex]');
-    if (x) example(+x.dataset.ex);
-  });
-  // on a phone the picker sits above the chart: while the chart is off the screen, a bar at the bottom leads to it
-  const narrow = window.matchMedia('(max-width: 900px)');
-  function bar() {
-    const n = items().length, below = out.getBoundingClientRect().top > window.innerHeight - 120;
-    jump.hidden = !(narrow.matches && n && below);
-    jump.textContent = `${n} selected · View ${st.view === 'table' ? 'table' : 'chart'} ↓`;
-  }
-  jump.addEventListener('click', () => { sel.scrollIntoView({behavior: 'smooth', block: 'start'}); jump.hidden = true; });
-  window.addEventListener('scroll', bar, {passive: true});
-  window.addEventListener('resize', bar);
-  document.getElementById('qcopy').addEventListener('click', async e => {
-    const b = e.target, text = csv();
-    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; }
-    catch (err) { b.textContent = 'Copy failed'; }
-    setTimeout(() => { b.textContent = 'Copy CSV'; }, 1600);
-  });
-  document.getElementById('qdl').addEventListener('click', () => S.download(csv(), 'statistics-mv-query.csv'));
-
-  const label = (x, d) => {
-    const bits = [];
-    if (d.places.length > 1) bits.push(d.places[x.a] === 'Republic' || !d.places[x.a] ? 'Maldives' : d.places[x.a]);
-    if (d.m1.length > 1) bits.push(d.m1[x.m1][0]);
-    if (d.m2.length > 1) bits.push(d.m2[x.m2][0]);
-    return titleCase(d.name) + (bits.length ? ' · ' + titleCase(bits.join(' · ')) : '');
-  };
-  // a source line may name several sources, joined by ", ": split it only where every part is a source of its own
-  // ("Ministry of Health, Family & Welfare" stays whole)
-  function sources(t) {
-    if (!t) return [];
-    const bits = t.split(', '), n = bits.length, go = (i) => {
-      if (i === n) return [];
-      for (let j = n; j > i; j--) {
-        const name = bits.slice(i, j).join(', ');
-        if (SRC.has(name) && !(i === 0 && j === n)) { const rest = go(j); if (rest) return [name, ...rest]; }
-      }
-      return null;
-    };
-    return go(0) || [t];
-  }
-  const agoCode = c => c.replace(/^\d{4}/, y => String(+y - 1));
-  // the lines to show: [{x, d, label, color, unit, rows [[t, code, v, flag]]}] in the year range, level or change
-  function lines() {
-    return items().filter(x => DATA.has(x.id)).map(x => {
-      const d = DATA.get(x.id), all = S.indexRows(d).get(`${x.f}|${x.a}|${x.m1}|${x.m2}`) || [];
-      let rows = all.filter(r => r[2] != null);
-      let unit = d.unit || '', gap = false;
-      if (st.mode === 'chg') {   // as elsewhere on the site: points for a percentage, else percent change (not across zero)
-        const by = new Map(rows.map(r => [r[1], r[2]])), pts = S.pctUnit(unit);
-        rows = rows.map(r => {
-          const p = by.get(agoCode(r[1]));
-          if (p == null) return null;
-          if (pts) return [r[0], r[1], r[2] - p, r[3]];
-          return p !== 0 && (p < 0) === (r[2] < 0) ? [r[0], r[1], (r[2] - p) / Math.abs(p) * 100, r[3]] : null;
-        }).filter(Boolean);
-        unit = pts ? 'year-on-year change, % points' : 'year-on-year change, %';
-      }
-      const inRange = r => { const y = +r[1].slice(0, 4); return y >= st.y0 && y <= st.y1; };
-      rows = rows.filter(inRange);
-      // figures in the years shown, but none a year apart (census years): no change to show
-      if (st.mode === 'chg' && !rows.length) gap = all.some(r => r[2] != null && inRange(r));
-      return {x, d, label: label(x, d), color: COLORS[x.c % COLORS.length], unit, rows, gap};
-    });
-  }
-
-  async function render() {
-    const it = items();
-    S.closeDD();
-    await Promise.all(it.map(x => S.loadSeries(x.id).then(d => DATA.set(x.id, d)).catch(() => {})));
-    const f = it[0] && it[0].f;
-    if (f !== st.f) { st.f = f; st.y0 = st.y1 = null; }   // a new query (cleared, or another frequency): the default years
-    const years = new Set();
-    for (const x of it) {
-      const d = DATA.get(x.id);
-      if (d) for (const k of S.indexRows(d).keys()) if (k.startsWith(f + '|')) S.indexRows(d).get(k).forEach(r => years.add(+r[1].slice(0, 4)));
-    }
-    const ys = [...years].sort((a, b) => a - b);
-    if (ys.length) {
-      const lo = ys[0], hi = ys[ys.length - 1];
-      if (st.y0 == null || st.y0 < lo || st.y0 > hi) st.y0 = Math.max(lo, hi - 25);
-      if (st.y1 == null || st.y1 > hi || st.y1 < lo) st.y1 = hi;
-      // a year the lists offer, so From and To show the range in use (census years leave gaps)
-      if (!years.has(st.y0)) st.y0 = ys.find(y => y >= st.y0);
-      if (!years.has(st.y1)) st.y1 = [...ys].reverse().find(y => y <= st.y1);
-      if (st.y0 > st.y1) st.y0 = st.y1;
-    }
-    // the frequencies every pick has figures for: a choice when there is more than one
-    const fq = FORDER.filter(c => it.length && it.every(x => DATA.has(x.id) && freqsOf(DATA.get(x.id)).has(c)));
-    const yo = v => ys.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join('');
-    ctl.innerHTML = !it.length ? '' :
-      (fq.length > 1 ? `<label>Frequency<select data-k="f">${fq.map(c => `<option value="${c}"${c === f ? ' selected' : ''}>${esc(FREQ[c] || c)}</option>`).join('')}</select></label>`
-        : `<div class="qf"><span>Frequency</span><b>${esc(FREQ[f] || f)}</b></div>`) +
-      `<label>From<select data-k="y0">${yo(st.y0)}</select></label><label>To<select data-k="y1">${yo(st.y1)}</select></label>` +
-      `<div class="qf"><span>Show</span><div class="seg"><button type="button" data-mode="lvl" aria-pressed="${st.mode === 'lvl'}">Values</button>` +
-      `<button type="button" data-mode="chg" aria-pressed="${st.mode === 'chg'}">Year-on-year change</button></div></div>` +
-      (st.mode === 'chg' ? `<p class="qhint">${f === 'A' || !PER[f] ? 'Each year against the year before' : `Each ${PER[f]} against the same ${PER[f]} a year earlier`}${it.some(x => S.pctUnit((DATA.get(x.id) || {}).unit || '')) ? '; percentages as a difference in points' : ''}.</p>` : '');
-    ctl.querySelectorAll('select').forEach(s => S.dress(s, null));
-    sel.innerHTML = it.map((x, n) => {
-      const d = DATA.get(x.id);
-      if (!d) return `<div class="qrow"><i style="background:${COLORS[x.c % COLORS.length]}"></i><div class="qn">${esc(x.id)} <small>could not be loaded</small></div><button type="button" class="qx" data-del="${n}" aria-label="Remove">✕</button></div>`;
-      const idx = S.indexRows(d), ok = (dim, v) => [...idx.keys()].some(k => { const p = k.split('|'); return p[0] === x.f && +p[dim] === v; });
-      const s = (dim, name, opts, pos) => opts.length < 2 ? '' :
-        `<label>${esc(name)}<select data-n="${n}" data-dim="${dim}" data-k="q${n}${dim}">${opts.map((o, i) =>
-          `<option value="${i}"${i === x[dim] ? ' selected' : ''}${ok(pos, i) ? '' : ' disabled'}>${esc('  '.repeat(Math.min(o[1] || 0, 6)) + titleCase(o[0] || 'No location'))}</option>`).join('')}</select></label>`;
-      return `<div class="qrow"><i style="background:${COLORS[x.c % COLORS.length]}"></i><div class="qn"><a href="/series/${esc(x.id)}/${window.PROTO ? '' : '#' + esc(new URLSearchParams({p: d.places[x.a] || '', f: x.f, m1: x.m1, m2: x.m2}))}">${esc(titleCase(d.name))}</a>` +
-        `<small>${esc((BY.get(x.id) || {}).t || '')} · ${esc(d.unit || '')}</small></div>` +
-        `<div class="viz-ctl">${s('a', 'Location', d.places.map(p => [p === 'Republic' ? 'Maldives' : p, 0]), 1)}${s('m1', d.dims[0] || 'Breakdown', d.m1, 2)}${s('m2', d.dims[1] || 'Breakdown', d.m2, 3)}</div>` +
-        (() => { const dim = addDim(d); if (!dim) return '';
-          const what = dim === 'a' ? 'place' : titleCase(d.dims[dim === 'm1' ? 0 : 1] || 'breakdown').toLowerCase(), full = it.length >= MAX;
-          return `<button type="button" class="qadd" data-dup="${n}"${full ? ` disabled title="The query holds ${MAX} series"` : ''} aria-label="Add ${esc(titleCase(d.name))} again for another ${esc(what)}">+ Another ${esc(what)}</button>`; })() +
-        `<button type="button" class="qx" data-del="${n}" aria-label="Remove ${esc(d.name)}">✕</button></div>`;
-    }).join('');
-    sel.querySelectorAll('select').forEach(s => S.dress(s, null));
-    const srcs = [...new Set(it.flatMap(x => sources((BY.get(x.id) || {}).s)))];
-    src.textContent = srcs.length ? `Source${srcs.length > 1 ? 's' : ''}: ${srcs.join('; ')}` : '';
-    draw();
-  }
-
-  function draw() {
-    out.innerHTML = '';
-    const L = lines();
-    document.querySelector('.qbar').hidden = !L.length;
-    live.textContent = L.length ? `Showing ${L.length} series, ${st.y0}–${st.y1}, ${st.mode === 'chg' ? 'year-on-year change' : 'values'}, as a ${st.view}.` : 'No series selected.';
-    bar();
-    if (!L.length) {
-      const ex = EXAMPLES.map((e, i) => [e[0], i, e[1].some(([id]) => BY.has(id))]).filter(e => e[2]);
-      out.innerHTML = (undo && undo.length ? `<div class="qundo" role="status">Cleared ${undo.length} series. <button type="button" data-undo>Undo</button></div>` : '') +
-        `<div class="pempty"><p>Tick series ${narrow.matches ? 'above' : 'on the left'} to chart them, or start from an example:</p>` +
-        (ex.length ? `<div class="qex">${ex.map(([n, i]) => `<button type="button" data-ex="${i}">${esc(n)}</button>`).join('')}</div>` : '') +
-        '<p>You can also add series from a theme page (Expand › Add to query) or from Atolls &amp; Islands.</p></div>';
-      return;
-    }
-    const gaps = L.filter(l => l.gap).map(l => l.label);
-    const note = gaps.length ? `<p class="qnote">No figure a year earlier, so no year-on-year change: ${esc(gaps.join('; '))}</p>` : '';
-    if (st.view === 'table') { out.innerHTML = table(L) + note; return; }
-    const units = [...new Set(L.map(l => l.unit))];
-    for (const u of units) {               // one chart per unit: never two y-axes
-      const ls = L.filter(l => l.unit === u);
-      const fig = document.createElement('div');
-      fig.className = 'qchart';
-      fig.innerHTML = `${units.length > 1 || u ? `<h3>${esc(u || 'No unit')}</h3>` : ''}<div class="legend">${ls.map(l => `<span><i style="background:${l.color}"></i>${esc(l.label)}</span>`).join('')}</div><div class="viz" role="img" aria-label="Chart: ${esc(ls.map(l => l.label).join(', '))}; the values are in the table view"></div>`;
-      out.appendChild(fig);
-      const ch = new S.Chart(fig.querySelector('.viz'), {unit: u});
-      ch.set(ls.map(l => ({label: l.label, color: l.color, rows: l.rows, unit: units.length > 1 ? '' : ''})), S.PERIOD[L[0].x.f] || 1, u);
-    }
-    if (note) out.insertAdjacentHTML('beforeend', note);
-  }
-  function periods(L) {
-    return [...new Set(L.flatMap(l => l.rows.map(r => r[1])))].sort((a, b) => S.ptime(b) - S.ptime(a));
-  }
-  function table(L) {
-    const P = periods(L), maps = L.map(l => new Map(l.rows.map(r => [r[1], r])));
-    return `<div class="vtable qtable"><table><thead><tr><th>Period</th>${L.map(l => `<th class="n"><i class="qdot" style="background:${l.color}"></i>${esc(l.label)}<small>${esc(l.unit)}</small></th>`).join('')}</tr></thead><tbody>` +
-      P.map(p => `<tr><td>${esc(plabel(p))}</td>${maps.map(m => { const r = m.get(p); return `<td class="n${r && r[3] === 'p' ? ' pj' : ''}">${r ? fmt(r[2]) : '–'}</td>`; }).join('')}</tr>`).join('') +
-      '</tbody></table></div>' + (L.some(l => l.rows.some(r => r[3] === 'p')) ? '<p class="pjnote"><i></i>Projection</p>' : '');
-  }
-  function csv() {
-    const L = lines(), P = periods(L).reverse(), maps = L.map(l => new Map(l.rows.map(r => [r[1], r])));
-    const qq = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
-    const pj = L.some(l => l.rows.some(r => r[3] === 'p'));       // a last column names the projected figures
-    const head = ['Period', ...L.map(l => `${l.label} (${l.unit}) [${l.x.id}]`), ...(pj ? ['Projection'] : [])].map(qq).join(',');
-    return [head, ...P.map(p => [p, ...maps.map(m => { const r = m.get(p); return r ? +r[2].toFixed(6) : ''; }),
-      ...(pj ? [qq(L.filter((l, i) => (maps[i].get(p) || [])[3] === 'p').map(l => l.x.id).join(' '))] : [])].join(','))].join('\n') + '\n';
-  }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 8).map(r => r[1]);
+}
+function suggest() {
+  const L = find(input.value);
+  hi = L.length ? 0 : -1;
+  sug.innerHTML = L.length ? L.map((x, i) => `<li role="option" id="qs${i}" data-id="${esc(x.i)}" aria-selected="${i === hi}"><b>${esc(x.n)}</b><small>${esc([x.t, x.f, x.r].filter(Boolean).join(' · '))}</small></li>`).join('')
+    : input.value.trim() ? '<li class="qnone">No series matches. Try fewer or other words.</li>' : '';
+  sug.hidden = !sug.innerHTML;
+  input.setAttribute('aria-expanded', String(!sug.hidden));
+  input.setAttribute('aria-activedescendant', hi >= 0 ? 'qs0' : '');
+}
+function mark(i) {
+  const o = [...sug.querySelectorAll('[role=option]')];
+  if (!o.length) return;
+  hi = (i + o.length) % o.length;
+  o.forEach((x, j) => x.setAttribute('aria-selected', String(j === hi)));
+  input.setAttribute('aria-activedescendant', 'qs' + hi);
+  o[hi].scrollIntoView({block: 'nearest'});
+}
+const closeSug = () => { sug.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+input.addEventListener('focus', () => load());
+input.addEventListener('input', () => load().then(suggest));
+input.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (sug.hidden) suggest(); else mark(hi + (e.key === 'ArrowDown' ? 1 : -1)); }
+  else if (e.key === 'Enter') { const o = sug.querySelectorAll('[role=option]')[hi]; if (o) { e.preventDefault(); open(o.dataset.id); } }
+  else if (e.key === 'Escape') { closeSug(); if (cur) picked(true); }
+});
+sug.addEventListener('pointerdown', e => { const o = e.target.closest('[data-id]'); if (o) { e.preventDefault(); open(o.dataset.id); } });
+document.addEventListener('pointerdown', e => { if (!$('qbox').contains(e.target)) closeSug(); });
+$('qpop').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id); });
+$('qchange').addEventListener('click', () => {
+  picked(false);
+  input.value = ''; input.focus();
+});
+function picked(on) {                     // the chosen series' name in place of the search box
+  const x = items.get(cur) || {};
+  $('qpn').textContent = D ? D.name : x.n || cur || '';
+  $('qpm').innerHTML = esc([x.t, x.c].filter(Boolean).join(' › ')) + (cur ? ` · <a href="${S.base()}series/${esc(cur)}/">Series page</a>` : '');
+  input.hidden = on; $('qpick').hidden = !on; $('qchange').hidden = !on || !cur; $('qpop').hidden = on;
+  closeSug();
 }
 
-window.initQuery = init;
-if (!window.PROTO) {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+// ---- step 2: the series, compared within itself ----
+function open(id, st) {
+  closeSug();
+  $('qlive').textContent = 'Loading the series…';
+  return Promise.all([load(), S.loadSeries(id)]).then(([, d]) => {
+    cur = id; D = d; show = 'lvl';
+    $('qwork').hidden = false;
+    const ch = box.closest('.sxchart');   // a fresh chart box (the last series' zoom bar and overview go with the old one)
+    ch.innerHTML = '<div class="legend" id="lines"></div>'; box = box.cloneNode(false); box.innerHTML = ''; ch.append(box);
+    v = new S.Viz(box, d, null, $('qres'));
+    v.view = 'chart'; v.both = true;
+    if (st && st.f && v.freqs().includes(st.f)) { v.f = st.f; v.setRange(true); }
+    const df = d.default, K = v.keys();
+    for (const [k, set, pos] of DIMS) {
+      const n = nOf(k);
+      v[set] = new Set();
+      if (n <= 1) continue;
+      const okv = new Set(K.map(x => x[pos]));
+      const want = st && st[k] ? st[k].split(',').map(Number).filter(i => okv.has(i)) : [];
+      v[set] = new Set(want.length ? want : [df[k]]);
+    }
+    fix();
+    if (st && st.show && SHOW.some(s => s[0] === st.show)) show = st.show;
+    const P = PRESETS[v.f] || PRESETS.A;
+    per = d.rows.some(r => r[5] === 'p') ? 'all'   // projections: all years; else 10 years (monthly, quarterly),
+      : P[P.length - 2][0];               // 20 years (annual), 5 years (daily)
+    if (st && st.r) {
+      const m = /^(\d{4})(?:\.(\d\d))?-(\d{4})(?:\.(\d\d))?$/.exec(st.r);
+      if (m && v.years.includes(m[1]) && v.years.includes(m[3])) {
+        per = 'custom'; v.y0 = m[1]; v.y1 = m[3]; v.mo0 = m[2] || '01'; v.mo1 = m[4] || '12';
+      } else if (st.r === 'all' || P.some(p => p[0] === st.r)) per = st.r;
+    }
+    picked(true);
+    render();
+    $('qlive').textContent = `${d.name} loaded.`;
+    if (!st) $('qcmph').scrollIntoView({behavior: 'smooth', block: 'start'});
+  }).catch(err => { console.error(err); $('qlive').textContent = 'That series could not be loaded. Try again.'; });
 }
+// keep each breakdown's picks to values with figures in this frequency; if the picks give no figures, start again
+// from the default (or the first slice that has figures)
+function fix() {
+  const K = v.keys();
+  for (const [k, set, pos] of DIMS) {
+    if (!v[set].size) continue;
+    const okv = new Set(K.map(x => x[pos]));
+    v[set] = new Set([...v[set]].filter(i => okv.has(i)));
+  }
+  if (!v.allLines().length || DIMS.some(([k, set]) => nOf(k) > 1 && !v[set].size)) {
+    const df = D.default, k0 = K.find(x => x[0] === df.a && x[1] === df.m1 && x[2] === df.m2) || K.find(x => x[0] === df.a) || K[0];
+    if (!k0) return;
+    for (const [k, set, pos] of DIMS) v[set] = nOf(k) > 1 ? new Set([k0[pos]]) : new Set();
+  }
+}
+function applyPeriod() {
+  if (per === 'custom') { v.setRange(false); return; }
+  v.setRange(true);
+  const Y = v.years, n = +per;
+  if (!Y.length || per === 'all') return;
+  const codes = [...new Set(v.allLines().flatMap(l => v.series(l).map(r => r[1])))].sort(), last = codes[codes.length - 1] || '';
+  if (v.f === 'M' && /^\d{4}-\d\d/.test(last)) {   // the latest n×12 months
+    const t = +last.slice(0, 4) * 12 + (+last.slice(5, 7) - 1) - (n * 12 - 1), y0 = String(Math.floor(t / 12));
+    v.y1 = last.slice(0, 4); v.mo1 = last.slice(5, 7);
+    if (y0 >= Y[0]) { v.y0 = y0; v.mo0 = String(t % 12 + 1).padStart(2, '0'); }
+    return;
+  }
+  const ly = Y.includes(last.slice(0, 4)) ? last.slice(0, 4) : Y[Y.length - 1];
+  v.y1 = ly; v.y0 = Y[Math.max(0, Y.indexOf(ly) - n + 1)];
+}
+function kind() {                         // stacked bars split one total; values compared side by side are lines (bars for
+  const cmp = DIMS.some(([, set]) => v[set].size > 1);   // years); a change or a share is a line
+  const k = show !== 'lvl' ? 'line' : D.kind === 'stack' && cmp ? (v.f === 'A' || v.f === 'F' ? 'bar' : 'line') : D.kind;
+  if (v.d.kind !== k) { v.d = Object.assign({}, D, {kind: k}); v.chart.bar = k !== 'line'; v.chart.stack = k === 'stack'; }
+}
+// a share needs a total: some line shown is part of another
+const shareOk = () => v.allLines().some(l => { const t = v.totalOf(l); return t && (t.m1 !== l.m1 || t.m2 !== l.m2); });
+function render() {
+  if (show === 'share' && !shareOk()) show = 'lvl';
+  v.mode = show;
+  kind();
+  applyPeriod();
+  v.chart.win = null;
+  v.update();
+  if (v.chart.stack) {                    // stacked bars: the table and the CSV hold the parts drawn as well as the total
+    const k = l => `${l.a}|${l.m1}|${l.m2}`, seen = new Set(v.all.map(k));
+    v.all = v.all.concat(v.lines.filter(l => !l.other && !seen.has(k(l)) && seen.add(k(l))).map(({a, m1, m2}) => ({a, m1, m2})))
+      .sort((x, y) => x.a - y.a || x.m1 - y.m1 || x.m2 - y.m2);
+    v.table();
+  }
+  const c = v.chart;                      // bars open on the period picked when they stay at least 6px wide
+  if (c.bar && c.win && c.full && box.clientWidth / ((c.full[1] - c.full[0]) / c.per) >= 6 * (c.stack ? c.groups() : Math.max(1, c.lines.length))) { c.win = null; c.draw(); }
+  const cn = $('chnote');                 // the table is always under the chart here
+  cn.textContent = cn.textContent.replace(/, or switch to Table for every line \(\d+\)\./, '; the table below has every line.');
+  controls();
+  head();
+  state();
+}
+function head() {
+  const P = [...new Set(v.all.flatMap(l => v.rows(l).filter(r => r[2] != null).map(r => r[1])))].sort((a, b) => S.ptime(a) - S.ptime(b));
+  $('qtitle').textContent = D.name;
+  $('qmeta').textContent = [v.shown(), P.length ? `${plabel(P[0])} – ${plabel(P[P.length - 1])}` : 'no values in this period', FREQ[v.f] || ''].filter(Boolean).join(' · ');
+  const x = items.get(cur) || {}, mma = x.s === 'Maldives Monetary Authority';
+  $('qsrc').innerHTML = `Source: ${esc(x.s || 'see the series page')}${mma ? ' Statistics Database' : ' · via the Maldives Monetary Authority Statistics Database'}. <a href="${S.base()}series/${esc(cur)}/">About this series</a>`;
+}
+function seg(name, opts, now, attr) {
+  return `<div class="seg" role="group" aria-label="${esc(name)}">${opts.map(([k, t, off]) =>
+    `<button type="button" data-${attr}="${esc(k)}" aria-pressed="${k === now}"${off ? ' disabled title="Nothing shown here is part of a total"' : ''}>${esc(t)}</button>`).join('')}</div>`;
+}
+function controls() {
+  S.closeDD && S.closeDD();
+  const K = v.keys(), drawn = v.lines.filter(l => !l.other);
+  // the chips' colours, when one breakdown varies and each chip is a line on the chart
+  const vary = DIMS.filter(([, set]) => v[set].size > 1);
+  const swatch = (k, i) => {
+    if (vary.length !== 1 || vary[0][0] !== k || drawn.length !== v[vary[0][1]].size) return '';
+    const j = v.lines.findIndex(l => !l.other && l[k] === i);
+    return j >= 0 && v.cols && v.cols[j] ? `<i style="background:${v.cols[j]}"></i>` : '';
+  };
+  let h = '';
+  for (const [k, set, pos] of DIMS) {
+    const names = k === 'a' ? D.places.map(p => [p || 'No location', 0]) : D[k].map(m => [m[0], m[1]]);
+    if (names.length <= 1) continue;
+    const dim = k === 'a' ? 'Location' : D.dims[k === 'm1' ? 0 : 1] || 'Breakdown';
+    const okv = new Set(K.map(x => x[pos])), on = [...v[set]].sort((x, y) => x - y);
+    const chips = on.map(i => `<span class="qchip">${swatch(k, i)}<span>${esc(titleCase(names[i][0]))}</span>${on.length > 1 ? `<button type="button" data-rm="${k}" data-v="${i}" aria-label="Remove ${esc(titleCase(names[i][0]))}">×</button>` : ''}</span>`).join('');
+    const left = names.map((n, i) => i).filter(i => okv.has(i) && !v[set].has(i));
+    const add = `+ Add ${dim.toLowerCase()}`;
+    h += `<div class="qrowc"><span class="qdim">${esc(titleCase(dim))}</span><div class="qchips">${chips}` +
+      (left.length ? `<span class="qadd"><select data-add="${k}" aria-label="${esc(add.slice(2))}"><option value="">${esc(add)}</option>${left.map(i => `<option value="${i}">${esc(names[i][0])}</option>`).join('')}</select></span>` : '') + '</div></div>';
+  }
+  const fq = v.freqs(), M = v.f === 'M';
+  const pre = (PRESETS[v.f] || PRESETS.A).filter(([k]) => k === 'all' || v.years.length > +k).concat([['custom', 'Custom…']]);
+  if (!pre.some(p => p[0] === per)) per = 'all';
+  h += `<div class="qrowc"><span class="qdim">Period</span><div class="qopts">${seg('Period', pre, per, 'per')}`;
+  if (per === 'custom') {
+    const yo = v.years.map(y => `<option>${y}</option>`).join(''), mo = S.MON.map((m, i) => `<option value="${String(i + 1).padStart(2, '0')}">${m}</option>`).join('');
+    h += `<span class="qrange"><label>From<span class="ym">${M ? `<select data-k="mo0" aria-label="From month">${mo}</select>` : ''}<select data-k="y0" aria-label="From year">${yo}</select></span></label>` +
+      `<label>To<span class="ym">${M ? `<select data-k="mo1" aria-label="To month">${mo}</select>` : ''}<select data-k="y1" aria-label="To year">${yo}</select></span></label></span>`;
+  }
+  h += '</div></div>';
+  h += `<div class="qrowc"><span class="qdim">Show</span><div class="qopts">${seg('Show', SHOW.map(([k, t]) => [k, t, k === 'share' && !shareOk()]), show, 'show')}`;
+  if (fq.length > 1) h += `<label class="qsm">Frequency<select data-k="f">${fq.map(f => `<option value="${f}">${esc(FREQ[f] || f)}</option>`).join('')}</select></label>`;
+  if (v.uopts && show === 'lvl') h += `<label class="qsm">Unit<select data-k="u">${v.uopts.map(([n]) => `<option>${esc(n)}</option>`).join('')}</select></label>`;
+  h += '</div></div>';
+  const rows = $('qrows');
+  rows.innerHTML = h;
+  const val = {f: v.f, y0: v.y0, y1: v.y1, mo0: v.mo0, mo1: v.mo1, u: v.unit};
+  for (const s of rows.querySelectorAll('select[data-k]')) { s.value = val[s.dataset.k]; S.dress(s); }
+  for (const s of rows.querySelectorAll('select[data-add]')) {
+    const k = s.dataset.add, opts = [...s.options].slice(1), first = s.options[0].textContent;
+    const parent = i => { if (k === 'a') return ''; const L = D[k], l = L[i][1]; for (let j = i - 1; j >= 0; j--) if (L[j][1] < l) return L[j][0]; return ''; };
+    window.smvPicker(s, opts.map(o => ({value: o.value, name: titleCase(o.textContent), hint: titleCase(parent(+o.value))})),
+      {placeholder: first, label: first.slice(2), search: opts.length > 8 ? 'Filter' : ''});
+  }
+}
+$('qrows').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !v) return;
+  if (b.dataset.rm) {
+    const set = DIMS.find(x => x[0] === b.dataset.rm)[1];
+    if (v[set].size > 1) v[set].delete(+b.dataset.v);
+    render(); $('qlive').textContent = 'Removed.';
+  } else if (b.dataset.per) { per = b.dataset.per; render(); }
+  else if (b.dataset.show && !b.disabled) { show = b.dataset.show; render(); }
+});
+$('qrows').addEventListener('change', e => {
+  const s = e.target;
+  if (!v) return;
+  if (s.dataset.add) {
+    if (s.value === '') return;
+    const set = DIMS.find(x => x[0] === s.dataset.add)[1];
+    v[set].add(+s.value);
+    render(); $('qlive').textContent = 'Added.';
+    return;
+  }
+  const k = s.dataset.k, x = s.value;
+  if (k === 'f') { v.f = x; v.setRange(true); fix(); }
+  else if (k === 'y0') { v.y0 = x; if (v.y1 < x) v.y1 = x; }
+  else if (k === 'y1') { v.y1 = x; if (v.y0 > x) v.y0 = x; }
+  else if (k === 'mo0') v.mo0 = x;
+  else if (k === 'mo1') v.mo1 = x;
+  else if (k === 'u') v.unit = x;
+  else return;
+  render();
+});
+
+// ---- the address keeps the view ----
+function state() {
+  const p = new URLSearchParams({s: cur, f: v.f});
+  for (const [k, set] of DIMS) if (v[set].size) p.set({a: 'p', m1: 'i', m2: 'j'}[k], [...v[set]].sort((x, y) => x - y).join(','));
+  p.set('r', per === 'custom' ? `${v.y0}${v.f === 'M' ? '.' + v.mo0 : ''}-${v.y1}${v.f === 'M' ? '.' + v.mo1 : ''}` : per);
+  if (show !== 'lvl') p.set('show', show);
+  history.replaceState(null, '', '#' + p.toString().replace(/%2C/g, ','));
+}
+$('qlink').addEventListener('click', () => {
+  const b = $('qlink'), done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
+  (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject(new Error('no clipboard'))).then(() => done('Link copied ✓'), () => done('Copy the address bar'));
+});
+function fromHash() {                     // a shared link, or a link from elsewhere (#s=ID)
+  const h = new URLSearchParams(location.hash.slice(1)), id = h.get('s');
+  if (id) load().then(() => { if (items.has(id)) open(id, {f: h.get('f'), a: h.get('p'), m1: h.get('i'), m2: h.get('j'), r: h.get('r'), show: h.get('show')}); });
+}
+addEventListener('hashchange', fromHash);
+fromHash();
 })();
