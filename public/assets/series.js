@@ -875,7 +875,7 @@ const query = {                           // the series picked for the query too
   },
 };
 window.SMV = {Viz, Chart, shell, change, valueHtml, dress, closeDD, titleCase, fmt, plabel, ptime, esc, short, niceTicks, indexRows, loadSeries,
-  download, query, FREQ, PERIOD, COLORS, MON, base};
+  download, query, pctUnit, FREQ, PERIOD, COLORS, MON, base};
 
 document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.snav'), on = nav && nav.querySelector('.on');   // show the current series in the list

@@ -15,6 +15,7 @@ function init() {
   const ctl = document.getElementById('qctl'), sel = document.getElementById('qsel'), out = document.getElementById('qout');
   const src = document.getElementById('qsrc'), vb = document.getElementById('qview');
   const st = {view: 'chart', mode: 'lvl', y0: null, y1: null};
+  vb.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === st.view));   // the page opens on the chart
   let META = [], BY = new Map(), DATA = new Map();
 
   fetch(`${S.base()}search.json`).then(r => r.json()).then(m => {
@@ -120,10 +121,15 @@ function init() {
       const d = DATA.get(x.id), all = S.indexRows(d).get(`${x.f}|${x.a}|${x.m1}|${x.m2}`) || [];
       let rows = all.filter(r => r[2] != null);
       let unit = d.unit || '';
-      if (st.mode === 'chg') {
-        const by = new Map(rows.map(r => [r[1], r[2]]));
-        rows = rows.map(r => { const p = by.get(agoCode(r[1])); return p ? [r[0], r[1], (r[2] / p - 1) * 100, r[3]] : null; }).filter(Boolean);
-        unit = '% change on a year earlier';
+      if (st.mode === 'chg') {   // as elsewhere on the site: points for a percentage, else percent change (not across zero)
+        const by = new Map(rows.map(r => [r[1], r[2]])), pts = S.pctUnit(unit);
+        rows = rows.map(r => {
+          const p = by.get(agoCode(r[1]));
+          if (p == null) return null;
+          if (pts) return [r[0], r[1], r[2] - p, r[3]];
+          return p !== 0 && (p < 0) === (r[2] < 0) ? [r[0], r[1], (r[2] / p - 1) * 100, r[3]] : null;
+        }).filter(Boolean);
+        unit = pts ? 'change on a year earlier, % points' : '% change on a year earlier';
       }
       rows = rows.filter(r => { const y = +r[1].slice(0, 4); return y >= st.y0 && y <= st.y1; });
       return {x, d, label: label(x, d), color: COLORS[x.c % COLORS.length], unit, rows};
@@ -135,6 +141,7 @@ function init() {
     S.closeDD();
     await Promise.all(it.map(x => S.loadSeries(x.id).then(d => DATA.set(x.id, d)).catch(() => {})));
     const f = it[0] && it[0].f;
+    if (f !== st.f) { st.f = f; st.y0 = st.y1 = null; }   // a new query (cleared, or another frequency): the default years
     const years = new Set();
     for (const x of it) {
       const d = DATA.get(x.id);
@@ -145,6 +152,10 @@ function init() {
       const lo = ys[0], hi = ys[ys.length - 1];
       if (st.y0 == null || st.y0 < lo || st.y0 > hi) st.y0 = Math.max(lo, hi - 25);
       if (st.y1 == null || st.y1 > hi || st.y1 < lo) st.y1 = hi;
+      // a year the lists offer, so From and To show the range in use (census years leave gaps)
+      if (!years.has(st.y0)) st.y0 = ys.find(y => y >= st.y0);
+      if (!years.has(st.y1)) st.y1 = [...ys].reverse().find(y => y <= st.y1);
+      if (st.y0 > st.y1) st.y0 = st.y1;
     }
     const yo = v => ys.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join('');
     ctl.innerHTML = !it.length ? '' :

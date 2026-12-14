@@ -1060,7 +1060,7 @@ def query_page(built):
 <div class="qmain">
 <div class="viz-ctl" id="qctl"></div>
 <div class="qsel" id="qsel"></div>
-<div class="qbar"><div class="seg" id="qview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div>
+<div class="qbar"><div class="seg" id="qview"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
 <div class="tools"><button type="button" id="qcopy">Copy CSV</button><button type="button" id="qdl">Download CSV</button><button type="button" id="qclear">Clear all</button></div></div>
 <div id="qout"></div>
 <div class="src" id="qsrc"></div>

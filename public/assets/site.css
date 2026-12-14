@@ -695,3 +695,6 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 @media(max-width:480px){.pfil{grid-template-columns:minmax(0,1fr);padding:12px}.pfil label:first-child{grid-column:auto}}
 .psrc{margin:8px 2px 0;font-size:12.5px;color:var(--mute)}
 @media(max-width:600px){#pThemes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(5vw,16px));padding-right:max(5vw,16px);-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}#pThemes::-webkit-scrollbar{display:none}#pThemes button{flex:none}}
+@media(max-width:600px){#qctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}#qctl>.qf:last-child{grid-column:1/-1}#qctl>label,#qctl>.qf{min-width:0}#qctl .dd,#qctl .dd-btn{width:100%!important;min-width:0!important;max-width:none}}
+@media(max-width:900px){.q .picker{position:static}}
+@media(max-width:600px){#qctl .dd-pop{width:100%;min-width:0;max-width:none}}
