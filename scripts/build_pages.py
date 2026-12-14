@@ -8,6 +8,7 @@ Build the website's pages from the website database (scripts/build_db.py), as pl
                             downloads; /series/<ID>/data.json holds its values for the chart
     /search/, /search.json  search over every series (in the browser)
     /about/, /privacy/      text from site/about.html and site/privacy.html
+    /admin/                 a design prototype of the admin portal (sample data; noindex, not linked)
     /errors/                the register of reported errors (GitHub issues titled "Data error: ...") and their status
     /404.html, /sitemap.xml, /robots.txt
 
@@ -937,6 +938,25 @@ def errors_page(built, reports):
                 scripts=["/assets/errors.js"])
 
 
+def admin_page(built):
+    """/admin/: a clickable design prototype of the admin portal (public/assets/admin.js) with sample data kept in the
+    browser. Not linked from the site, not in the sitemap, and marked noindex."""
+    body = """<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › Admin</div>
+<h1>Admin portal</h1>
+<div class="abanner"><b>Design prototype – sample data.</b> Users, subscriptions, adverts and payments here are examples kept only in
+this browser, so every button can be tried; nothing is emailed, charged or published. Reported errors are read live from GitHub.
+The working portal needs a server: Cloudflare Pages Functions with a D1 database, sign-in through Cloudflare Access with 2-step
+verification, and Stripe for payments.</div>
+<p id="aflash" class="aflash" role="status" hidden></p>
+<div class="adm" id="admin"><div id="anav" role="navigation" aria-label="Admin sections"></div><div id="amain"></div>
+<div class="areset"><button type="button" data-a="resetdemo">Reset sample data</button></div></div>
+<noscript><p>The admin portal needs JavaScript.</p></noscript>
+</div></section>"""
+    return page("Admin portal – statistics.mv", body, "statistics.mv admin portal (prototype).", "/admin/", built,
+                '<meta name="robots" content="noindex,nofollow">', ["/assets/admin.js"])
+
+
 def build(db_path, out, data):
     themes, cats, series_map = load(db_path)
     built = date.today().isoformat()
@@ -963,6 +983,7 @@ def build(db_path, out, data):
     write(out, "places/index.html", places_page(built))
     write(out, "query/index.html", query_page(built))
     write(out, "errors/index.html", errors_page(built, fetch_reports()))
+    write(out, "admin/index.html", admin_page(built))
     write(out, "index.html", home_page(themes, series, by_id, built, cats))
     write(out, "search.json", json.dumps(search_index(series), ensure_ascii=False, separators=(",", ":")))
     write(out, "search/index.html", page("Search – statistics.mv", """<section class="band"><div class="wrap">
@@ -986,7 +1007,7 @@ def build(db_path, out, data):
            [f"/series/{s.series_id}/" for s in sorted(series, key=lambda s: s.series_id)]
     write(out, "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE_URL}{u}</loc><lastmod>{built}</lastmod></url>\n" for u in urls) + "</urlset>\n")
-    write(out, "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    write(out, "robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE_URL}/sitemap.xml\n")
     return {"series pages": len(series), "theme pages": len(themes), "series without values": len(series_map) - len(series)}
 
 
