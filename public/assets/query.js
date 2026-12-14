@@ -107,7 +107,7 @@ function open(id, st) {
     const ch = box.closest('.sxchart');   // a fresh chart box (the last series' zoom bar and overview go with the old one)
     ch.innerHTML = '<div class="legend" id="lines"></div>'; box = box.cloneNode(false); box.innerHTML = ''; ch.append(box);
     v = new S.Viz(box, d, null, $('qres'));
-    v.view = 'chart'; v.both = true;
+    v.view = 'chart'; v.both = true; v.csvAll = true;   // the CSV holds the whole period picked, not only the table's 12
     if (st && st.f && v.freqs().includes(st.f)) { v.f = st.f; v.setRange(true); }
     const df = d.default, K = v.keys();
     for (const [k, set, pos] of DIMS) {

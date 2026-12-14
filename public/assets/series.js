@@ -972,7 +972,7 @@ class Viz {
   csv() {                                 // what the table shows: its lines and periods, in the unit picked
     const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s, d = this.d;
     const out = [['series', 'period', 'location', d.dims[0] || 'breakdown', d.dims[1] || 'breakdown 2', 'value', 'unit', 'status'].map(q).join(',')];
-    const {R, cols} = this.shownCols(), keep = new Set(cols);
+    const {R, P, cols} = this.shownCols(), keep = new Set(this.csvAll ? P : cols);   // csvAll (Query page): the whole period picked
     for (const {l, rows} of R) for (const r of rows) {
       if (!keep.has(r[1])) continue;
       out.push([d.id, r[1], q(d.places[l.a] || ''), q(d.m1.length > 1 ? d.m1[l.m1][0] : ''), q(d.m2.length > 1 ? d.m2[l.m2][0] : ''),
