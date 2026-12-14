@@ -752,3 +752,4 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .qbrowse label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);flex:1 1 260px;min-width:0}
 .qbrowse .dd,.qbrowse .dd-btn{width:100%;max-width:none}
 .qbrowse label.off{opacity:.55;pointer-events:none}
+.dlnote{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}

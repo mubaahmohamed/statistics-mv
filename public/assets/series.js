@@ -988,7 +988,26 @@ function shell(o) {
 <p class="sxnote" role="status"></p>`;
 }
 
+// In the prototype (an artifact on claude.ai) the frame cannot start a download: the file goes through the platform's
+// downloads capability, which asks the viewer to confirm. Elsewhere, a link to the file is clicked.
+let saver = null;
+function saveVia(text, name) {
+  if (!saver) saver = window.claude.use('downloads');
+  saver.then(dl => { if (!dl) throw {code: 'unavailable'}; return dl.save({filename: name, data: text}); })
+    .then(() => toast(`${name} saved.`), e => {
+      const c = e && e.code;
+      if (c === 'declined') return;
+      toast(c === 'rate_limited' ? 'A download is already waiting for your answer.' : 'Downloads are not available in this view. Open the prototype in claude.ai in a browser to save the file.');
+    });
+}
+function toast(msg) {
+  let t = document.getElementById('dlnote');
+  if (!t) { t = document.createElement('div'); t.id = 'dlnote'; t.className = 'dlnote'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 4000);
+}
 function download(text, name, type) {
+  if (window.PROTO && window.claude && window.claude.use) { saveVia(text, name); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], {type: type || 'text/csv'}));
   a.download = name;
