@@ -747,3 +747,8 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .qfind{flex-wrap:wrap}.qchange{margin-left:auto}.qtools{width:100%}.qtools button{flex:1}}
 .qrange .ym{display:inline-flex;gap:6px}.qrange .dd-btn{min-width:0!important}
 .qopts .seg{flex-wrap:wrap}.qopts .seg button{white-space:nowrap}
+.qbrowse{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;margin-top:14px}
+.qbrowse .qor{flex-basis:100%;font-size:14px;color:var(--mute)}
+.qbrowse label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);flex:1 1 260px;min-width:0}
+.qbrowse .dd,.qbrowse .dd-btn{width:100%;max-width:none}
+.qbrowse label.off{opacity:.55;pointer-events:none}

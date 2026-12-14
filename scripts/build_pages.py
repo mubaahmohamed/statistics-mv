@@ -1189,6 +1189,9 @@ def query_page(built):
 <button type="button" class="qchange" id="qchange" hidden>Change series</button>
 <ul class="qsug" id="qsug" role="listbox" aria-label="Series" hidden></ul>
 </div>
+<div class="qbrowse" id="qbrowse"><span class="qor">Or browse by theme</span>
+<label>Theme<select id="qtheme" aria-label="Theme"><option value="">Choose a theme</option></select></label>
+<label>Series<select id="qser" aria-label="Series"><option value="">Choose a series</option></select></label></div>
 <p class="qpop" id="qpop">Popular: <button type="button" data-id="PRI.18.002">Inflation rate</button> · <button type="button" data-id="TOU.24.003">Tourist arrivals</button> · <button type="button" data-id="NAC.25.002">GDP</button> · <button type="button" data-id="POP.35.003">Population projections</button> · <button type="button" data-id="TRD.27.004">Imports by origin</button></p>
 </div>
 <div id="qwork" hidden>

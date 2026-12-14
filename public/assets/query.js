@@ -66,11 +66,34 @@ function mark(i) {
 }
 const closeSug = () => { if (!sug) return; sug.hidden = true; input.setAttribute('aria-expanded', 'false'); };
 document.addEventListener('pointerdown', e => { const q = $('qbox'); if (q && !q.contains(e.target)) closeSug(); });
+// browse by theme: a theme, then a series of it, listed by topic
+function pk(sel, items, o) {
+  const old = sel.nextElementSibling;
+  if (old && old.classList.contains('kp')) old.remove();
+  sel.innerHTML = '<option value=""></option>' + items.map(x => `<option value="${esc(x.value)}">${esc(x.name)}</option>`).join('');
+  sel.value = items.some(x => x.value === sel.dataset.v) ? sel.dataset.v : '';
+  window.smvPicker(sel, items, o);
+}
+function themes() {
+  const n = new Map();
+  for (const x of items.values()) n.set(x.t, (n.get(x.t) || 0) + 1);
+  const th = $('qtheme');
+  th.dataset.v = cur && items.get(cur) ? items.get(cur).t : th.value || '';
+  pk(th, [...n.keys()].sort().map(t => ({value: t, name: t, hint: `${n.get(t)} series`})), {placeholder: 'Choose a theme', label: 'Theme', search: 'Filter themes'});
+  series(th.value);
+}
+function series(t) {
+  const L = [...items.values()].filter(x => x.t === t), sel = $('qser');
+  sel.dataset.v = '';
+  pk(sel, L.map(x => ({value: x.i, name: x.n, hint: [x.f, x.r].filter(Boolean).join(' · '), group: x.c})),
+    {placeholder: t ? `Choose one of ${L.length} series` : 'Choose a theme first', label: 'Series', search: L.length > 8 ? 'Filter series' : ''});
+  sel.closest('label').classList.toggle('off', !t);
+}
 function picked(on) {                     // the chosen series' name in place of the search box
   const x = items.get(cur) || {};
   $('qpn').textContent = D ? D.name : x.n || cur || '';
   $('qpm').innerHTML = esc([x.t, x.c].filter(Boolean).join(' › ')) + (cur ? ` · <a href="/series/${esc(cur)}/">Series page</a>` : '');
-  input.hidden = on; $('qpick').hidden = !on; $('qchange').hidden = !on || !cur; $('qpop').hidden = on;
+  input.hidden = on; $('qpick').hidden = !on; $('qchange').hidden = !on || !cur; $('qpop').hidden = on; $('qbrowse').hidden = on;
   closeSug();
 }
 
@@ -256,9 +279,12 @@ function init() {
     else if (e.key === 'Escape') { closeSug(); if (cur) picked(true); }
   });
   sug.addEventListener('pointerdown', e => { const o = e.target.closest('[data-id]'); if (o) { e.preventDefault(); open(o.dataset.id); } });
+  load().then(themes);
+  $('qtheme').addEventListener('change', () => series($('qtheme').value));
+  $('qser').addEventListener('change', () => { if ($('qser').value) open($('qser').value); });
   $('qpop').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id); });
   $('qchange').addEventListener('click', () => {
-    picked(false);
+    picked(false); themes();
     input.value = ''; input.focus();
   });
   $('qrows').addEventListener('click', e => {
