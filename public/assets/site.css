@@ -425,7 +425,7 @@ html[data-mode="night"] .dt td.pj{background:rgba(245,158,11,.14)}html[data-mode
 #anav button[aria-current=true]{background:var(--accsoft);color:var(--acc);font-weight:600}
 #anav button:focus-visible{outline:2px solid var(--acc)}
 .ame{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:2px;font-size:14px}
-.areset{grid-column:1;grid-row:2}.areset button{font-size:13px;min-height:34px;padding:4px 10px;color:var(--mute)}
+.areset{margin-top:10px}.areset button{font-size:13px;min-height:34px;padding:4px 10px;color:var(--mute)}
 #amain{grid-row:1 / span 2;grid-column:2;min-width:0}
 #amain h2{font-size:26px;margin:0 0 14px}
 .ahead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}.ahead h2{margin:0!important}
@@ -475,7 +475,7 @@ dialog.adlg::backdrop{background:rgba(0,0,0,.45)}
 .ack{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink);margin:4px 0}
 .adlgb{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 @media(max-width:800px){.adm{grid-template-columns:minmax(0,1fr)}#anav{position:static;flex-direction:row;flex-wrap:wrap}.ame{display:none}
-.areset{grid-row:auto}#amain{grid-row:auto;grid-column:1}.agrid2{grid-template-columns:minmax(0,1fr)}}
+#amain{grid-row:auto;grid-column:1}.agrid2{grid-template-columns:minmax(0,1fr)}}
 .dt.atable{width:100%}.atable td.aact{display:table-cell}.aact button+button,.aact button+a{margin-left:6px}
 .atable td.aact{white-space:normal;min-width:150px}.atable td.aact button{margin-top:3px;margin-bottom:3px}
 .atable td.aact{white-space:nowrap;min-width:0}.atable td.aact button{margin:0}
@@ -837,3 +837,4 @@ tr.dxbad td{background:light-dark(#fdecea,#2a1513)}
 .dxhist td.s{min-width:240px}
 @media(max-width:700px){.dxnew{grid-template-columns:1fr}.dxsrcs{grid-template-columns:1fr}.dxline{flex-direction:column}.dxhow .edl{grid-template-columns:1fr;gap:2px}.dxhow .edl dd{margin-bottom:6px}}
 .dx .seg.eseg{display:flex;width:fit-content;max-width:100%}
+#anav .areset button{font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:8px;color:var(--mute)}

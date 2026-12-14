@@ -1347,7 +1347,7 @@ The working portal needs a server: Cloudflare Pages Functions with a D1 database
 verification, and Stripe for payments.</div>
 <p id="aflash" class="aflash" role="status" hidden></p>
 <div class="adm" id="admin"><div id="anav" role="navigation" aria-label="Admin sections"></div><div id="amain"></div>
-<div class="areset"><button type="button" data-a="resetdemo">Reset sample data</button></div></div>
+</div>
 <noscript><p>The admin portal needs JavaScript.</p></noscript>
 </div></section>"""
     return page("Admin portal – statistics.mv", body, "statistics.mv admin portal (prototype).", "/admin/", built,

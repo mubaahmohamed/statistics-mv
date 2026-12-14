@@ -519,7 +519,8 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     S.me = m.id;
     if (!CAN[m.role][AREAS.indexOf(tab)]) tab = 'Overview';
     root.querySelector('#anav').innerHTML = AREAS.map((a, i) => CAN[m.role][i] ? `<button type="button" data-tab="${esc(a)}" aria-current="${a === tab}">${esc(a)}</button>` : '').join('') +
-      `<div class="ame"><small class="u">Signed in as</small><b>${esc(m.name)}</b><small class="u">${esc(m.role)}</small><button type="button" class="alink" data-a="signout">Sign out</button></div>`;
+      `<div class="ame"><small class="u">Signed in as</small><b>${esc(m.name)}</b><small class="u">${esc(m.role)}</small><button type="button" class="alink" data-a="signout">Sign out</button></div>` +
+      `<div class="areset"><button type="button" data-a="resetdemo">Reset sample data</button></div>`;
     const keep = document.activeElement && root.contains(document.activeElement) && document.activeElement.id;
     const level = CAN[m.role][AREAS.indexOf(tab)];
     root.querySelector('#amain').innerHTML = (level === 1 && tab !== 'Overview' && tab !== 'Activity log' ? `<p class="aview">View only for your role (${esc(m.role)})${m.role === 'Support' && tab === 'Users & access' ? ', except suspending, reactivating and resetting sign-in' : m.role === 'Support' && tab === 'Subscriptions' ? ', except payment reminders' : ''}.</p>` : '') + views[tab]();
