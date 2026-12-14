@@ -306,6 +306,37 @@ def sparkline(s, w=120, h=34):
     return f'<svg viewBox="0 0 {w} {h}" aria-hidden="true" focusable="false"><polyline class="spark" points="{pts}"/></svg>'
 
 
+def tile_trend(s, how, lt, w=200, h=38):
+    """the home page tile's trend line: the figures the tile's number comes from, up to that number (yearly totals for a
+    year total, the last 3 years of a monthly or quarterly figure, the last 10 of a yearly one), placed by date."""
+    if how == "year_total":
+        per = {"M": 12, "Q": 4}[s.default["f"]]
+        by = defaultdict(list)
+        for p, v, fl in s.slice():
+            if not fl and v is not None:
+                by[p[:4]].append(v)
+        pts = [(int(y), sum(vs)) for y, vs in sorted(by.items()) if len(vs) == per and y <= lt["period"]][-12:]
+    else:
+        def x(p):
+            if s.default["f"] == "M":
+                return int(p[:4]) + (int(p[5:7]) - 1) / 12
+            if s.default["f"] == "Q":
+                return int(p[:4]) + (int(p[-1]) - 1) / 4
+            return int(p[:4])
+        rows = [(x(p), v) for p, v, fl in s.slice() if not fl and v is not None and p <= lt["period"]]
+        pts = rows[-{"M": 36, "Q": 12}.get(s.default["f"], 10):]
+    if len(pts) < 2:
+        return ""
+    x0, x1 = pts[0][0], pts[-1][0]
+    lo, hi = min(v for _, v in pts), max(v for _, v in pts)
+    xy = [(3 + (a - x0) / ((x1 - x0) or 1) * (w - 6), h - 4 - (v - lo) / ((hi - lo) or 1) * (h - 8)) for a, v in pts]
+    line = "".join(f"{'L' if i else 'M'}{a:.1f} {b:.1f}" for i, (a, b) in enumerate(xy))
+    ex, ey = xy[-1]
+    return (f'<svg class="tspark" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+            f'<path class="ta" d="{line}L{ex:.1f} {h}L{xy[0][0]:.1f} {h}Z"/><path class="tl" d="{line}"/></svg>'
+            f'<i class="tdot" style="left:{ex / w * 100:.2f}%;top:{ey / h * 100:.2f}%"></i>')
+
+
 # ----------------------------------------------------------------------------- lineage and credits
 def describe_sources(codes, data):
     """the source series a website series is built from -> (lines of HTML, uses MMA data, uses MBS data)"""
@@ -865,9 +896,12 @@ def home_page(themes, series, by_id, built, cats, reports=None):
         ch, cls = change(lt["value"], lt["prev"], s.unit)
         v = lt["value"]
         big = f"{v / 1e6:.2f} M" if abs(v) >= 1e6 else value_html(v, s.unit) if (s.unit or "").strip() == "%" else fmt(v)
-        note = f'<span class="{cls}">{e(ch)}</span> on {e(plabel(lt["prev_period"]))}' if ch else e(s.unit or "")
+        note = (f'<span class="chg {cls}">{e(ch)}</span><span>on {e(plabel(lt["prev_period"]))}</span>' if ch
+                else f'<span>{e(s.unit or "")}</span>')
+        trend = tile_trend(s, how, lt)
         tiles.append(f'<a class="tile" href="/series/{sid}/" style="text-decoration:none"><div class="lab">{e(title_case(label))}, '
-                     f'{e(plabel(lt["period"]))}</div><b>{big}</b><small>{note}</small></a>')
+                     f'{e(plabel(lt["period"]))}</div><b>{big}</b>'
+                     f'{f"<div class=tw>{trend}</div>" if trend else ""}<small>{note}</small></a>')
     def topics(t):          # the theme's categories, in the order of the sector tree
         ids = {s.category_id for s in series if s.theme_id == t["id"]}
         return [cats.get(c, {}).get("name", "Other") for c in sorted(ids, key=lambda c: cats.get(c, {}).get("code") or "")]
@@ -887,7 +921,7 @@ def home_page(themes, series, by_id, built, cats, reports=None):
 <p class="lede">{len(series)} statistical series from public sources, in one place: tourism, prices, population, the economy and more. Every figure is sourced and can be downloaded.</p>
 <form class="search" action="/search/" role="search"><label class="sr" for="q">Search series</label>
 <input id="q" name="q" type="search" placeholder="Search: fish, inflation, tourists, GDP, electricity…" autocomplete="off"><button type="submit" style="border-radius:10px;background:var(--ink);color:var(--bg);border-color:var(--ink)">Search</button></form>
-<div class="chips">{chips}</div>
+<div class="chips"><span class="clab">Try</span>{chips}</div>
 <div class="tiles">{''.join(tiles)}</div>
 </div></header>
 <section class="band" id="themes"><div class="wrap">
