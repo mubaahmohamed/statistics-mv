@@ -568,7 +568,6 @@ function converter(u, target) {           // value in unit u -> value in target,
 // a name that already holds a plural word stays as it is ("teachers counted", "flights")
 const plural = w => / of /.test(w) ? w.replace(/^(\w+)/, x => plural(x)) : /(species|series|status)$/i.test(w) || /[^su]s\b/i.test(w) && !/ss\b/i.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + (/(x|s|sh|ch)$/.test(w) ? 'es' : 's');
 const MAXC = 8;
-const FOCUS = 12;                         // more lines than this: the series opens on its main line only                           // coloured lines in one chart; more go to the table
 const isTotal = m => !!(m && (m[2] || /^(all|all .*|both sexes|total|total .*)$/i.test(m[0])));
 class Viz {
   constructor(box, d, init, root) {
@@ -593,23 +592,10 @@ class Viz {
     this.many = d.places.length > 1 || d.m1.length > 1 || d.m2.length > 1;
     this.setRange(true);
     this.fold = true;                     // phones: the filters start folded behind one button
-    // a series with many lines (inflation: 3 places x 266 groups) opens on its main line; the menus add others
-    this.focus = null;
-    if (!init) {
-      const n = this.allLines().length;
-      if (n > FOCUS) {
-        if (d.places.length > 1) this.P = new Set([df.a]);
-        if (d.m1.length > 1) this.I1 = new Set([df.m1]);
-        if (d.m2.length > 1) this.I2 = new Set([df.m2]);
-        this.focus = {n, sig: this.sig()};
-      }
-    }
     this.bind();
     this.update();
   }
   $(id) { return this.root.querySelector('#' + id); }
-  sig() { return [this.P, this.I1, this.I2].map(x => [...x].sort((a, b) => a - b).join(',')).join('|'); }
-  focused() { return !!this.focus && this.sig() === this.focus.sig; }
   series(line) { return this.index.get(`${this.f}|${line.a}|${line.m1}|${line.m2}`) || []; }
   keys() { return [...this.index.keys()].map(k => k.split('|')).filter(k => k[0] === this.f).map(k => [+k[1], +k[2], +k[3]]); }
   freqs() { return ['A', 'F', 'Q', 'M', 'D'].filter(f => [...this.index.keys()].some(k => k.startsWith(f + '|'))); }
@@ -716,7 +702,6 @@ class Viz {
       } else if (b.dataset.gx != null) { this.open = !this.open; this.table(); }
       else if (b.dataset.gs) { const w = this.root.querySelector('.dtw.wide'); if (w) w.scrollBy({left: +b.dataset.gs * 72, behavior: 'smooth'}); }
       else if (b.dataset.addq != null) this.addQuery();
-      else if (b.dataset.showall != null) { this.P.clear(); this.I1.clear(); this.I2.clear(); this.focus = null; this.chart.win = null; this.update(); }
       else if (b.dataset.fold != null) { this.fold = !this.fold; this.$('ctl').classList.toggle('folded', this.fold); b.setAttribute('aria-expanded', !this.fold); }
     });
     this.root.addEventListener('change', e => {
@@ -784,15 +769,7 @@ class Viz {
     if (tb) tb.hidden = !tbl;
     const cn = this.$('chnote');
     if (cn) {
-      if (this.focused()) {
-        const what = [this.d.places.length > 1 ? 'locations' : '', this.d.m1.length > 1 ? plural((this.d.dims[0] || 'item').toLowerCase()) : '',
-          this.d.m2.length > 1 ? plural((this.d.dims[1] || 'item').toLowerCase()) : ''].filter(Boolean);
-        const l0 = this.lines[0], d = this.d;
-        const nm = titleCase([d.places.length > 1 ? d.places[l0.a] : '', d.m1.length > 1 ? d.m1[l0.m1][0] : '', d.m2.length > 1 ? d.m2[l0.m2][0] : ''].filter(Boolean).join(' · '));
-        cn.innerHTML = `Showing ${esc(nm || d.name)}, 1 of ${this.focus.n.toLocaleString('en-US')} lines. ` +
-          `Pick more ${esc(what.join(' or '))} in the filters, or <button type="button" class="linkb" data-showall>show all ${this.focus.n.toLocaleString('en-US')}</button>.`;
-        cn.hidden = false;
-      } else { cn.textContent = tbl ? '' : note; cn.hidden = tbl || !note; }
+      cn.textContent = tbl ? '' : note; cn.hidden = tbl || !note;
     }
     const lg = this.$('lines');
     // projections: dashed lines or paler bars on the chart, named in the legend
