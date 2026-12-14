@@ -182,13 +182,18 @@ function el(tag, attrs, parent) {
   return n;
 }
 
-function xTicks(t0, t1, iw) {             // x-axis ticks: years, or months and quarters when zoomed in
-  const room = Math.max(2, Math.floor(iw / 72));
-  const step = [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100].find(s => (t1 - t0) / s <= room) || 100;
-  const out = [];
-  for (let k = Math.ceil(t0 / step - 1e-9); k * step <= t1 + 1e-9; k++) {
-    const t = +(k * step).toFixed(6), y = Math.floor(t + 1e-9), m = Math.round((t - y) * 12);
-    out.push([t, step >= 1 || m === 0 ? String(y) : `${MON[m]} '${String(y).slice(2)}`]);
+// x-axis ticks, each label under the middle of its period (where the points sit): years, or quarters or months when
+// zoomed in. per is the length of the chart's periods, in years
+function xTicks(t0, t1, iw, per) {
+  const room = Math.max(2, Math.floor(iw / 72)), q = per === 0.25;
+  const step = (q ? [0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100] : per >= 1 ? [1, 2, 5, 10, 20, 25, 50, 100] : [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100])
+    .find(s => (t1 - t0) / s <= room) || 100;
+  const out = [], unit = step >= 1 ? 1 : q ? 0.25 : 1 / 12;     // the period a label names: a year, a quarter or a month
+  for (let k = Math.ceil((t0 - unit / 2) / step - 1e-9); k * step + unit / 2 <= t1 + 1e-9; k++) {
+    const s0 = +(k * step).toFixed(6), y = Math.floor(s0 + 1e-9), t = s0 + unit / 2;
+    if (t < t0 - 1e-9) continue;
+    const yy = `'${String(y).slice(2)}`;
+    out.push([t, step >= 1 ? String(y) : q ? `Q${Math.round((s0 - y) * 4) + 1} ${yy}` : `${MON[Math.round((s0 - y) * 12)]} ${yy}`]);
   }
   return out;
 }
@@ -381,7 +386,7 @@ class Chart {
       el('line', {x1: pad.l, x2: W - pad.r, y1: Y(t), y2: Y(t), 'stroke-width': t === 0 ? 1.5 : 1}, g);
       el('text', {x: pad.l - 8, y: Y(t) + 4, 'text-anchor': 'end'}, ax).textContent = short(t);
     }
-    for (const [t, lab] of xTicks(a, b, iw)) {
+    for (const [t, lab] of xTicks(a, b, iw, this.per)) {
       el('line', {x1: X(t), x2: X(t), y1: pad.t + ih, y2: pad.t + ih + 4}, g);
       el('text', {x: X(t), y: H - 6, 'text-anchor': 'middle'}, ax).textContent = lab;
     }
