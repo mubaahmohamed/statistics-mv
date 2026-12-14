@@ -821,7 +821,7 @@ class Viz {
       const k = e.target.dataset.k;
       if (!k || e.target.dataset.multi) return;
       const v = e.target.value;
-      if (k === 'f') { this.f = v; this.setRange(false); }
+      if (k === 'f') { this.f = v; this.setRange(false); this.lvl = null; this.tx = null; }
       else if (k === 'y0') { this.y0 = v; if (this.y1 < v) this.y1 = v; }
       else if (k === 'y1') { this.y1 = v; if (this.y0 > v) this.y0 = v; }
       else if (k === 'mo0') this.mo0 = v;
@@ -840,6 +840,20 @@ class Viz {
         this.root.querySelectorAll('#sxview button').forEach(x => x.setAttribute('aria-pressed', x === b));
         this.update();
       } else if (b.dataset.gx != null) { this.open = !this.open; this.table(); }
+      else if (b.dataset.tx != null || b.dataset.lv || b.dataset.ls || b.dataset.up != null) {   // the table's drill-down
+        if (!this.tx) this.tx = new Map();
+        let sel;
+        if (b.dataset.lv) { this.lvl = +b.dataset.lv; this.tx.clear(); sel = `[data-lv="${b.dataset.lv}"]`; }
+        else if (b.dataset.ls) {                // one level up or down, for every row
+          const n = this.root.querySelectorAll('.tlv [data-lv]').length;
+          this.lvl = Math.max(1, Math.min(n, this.lvl + +b.dataset.ls)); this.tx.clear(); sel = `[data-ls="${b.dataset.ls}"]`;
+        }
+        else if (b.dataset.up != null) { this.tx.set(b.dataset.up, false); sel = `[data-tx="${CSS.escape(b.dataset.up)}"]`; }   // fold a row into its heading
+        else { this.tx.set(b.dataset.tx, b.getAttribute('aria-expanded') !== 'true'); sel = `[data-tx="${CSS.escape(b.dataset.tx)}"]`; }
+        const w = this.root.querySelector('.dtw'); this.keepX = w ? w.scrollLeft : null;
+        this.table();
+        const f = this.root.querySelector(sel); if (f && !f.disabled) f.focus(); else { const g = this.root.querySelector('.tlv [aria-pressed=true]'); if (g) g.focus(); }
+      }
       else if (b.dataset.gs) { const w = this.root.querySelector('.dtw.wide'); if (w) w.scrollBy({left: +b.dataset.gs * 72, behavior: 'smooth'}); }
       else if (b.dataset.fold != null) { this.fold = !this.fold; this.$('ctl').classList.toggle('folded', this.fold); b.setAttribute('aria-expanded', !this.fold); }
     });
@@ -850,7 +864,7 @@ class Viz {
       if (th) w.scrollLeft += th.getBoundingClientRect().left - w.getBoundingClientRect().left - w.querySelector('th.s').offsetWidth;
     });
   }
-  pick(set, v, on) { if (on) set.add(v); else set.delete(v); this.chart.win = null; this.update(); }
+  pick(set, v, on) { if (on) set.add(v); else set.delete(v); this.chart.win = null; this.lvl = null; this.tx = null; this.update(); }
   controls(all) {
     const ctl = this.$('ctl'), d = this.d, K = this.keys();
     const has = (i, x) => K.some(k => k[i] === x);
@@ -881,8 +895,8 @@ class Viz {
       dress(s, {
         checked: set, note: '', empty: `All ${word}`, word,
         toggle: (v, on) => this.pick(set, v, on),
-        all: () => { set.clear(); this.update(); },
-        clear: () => { set.clear(); this.update(); },
+        all: () => { set.clear(); this.lvl = null; this.tx = null; this.update(); },
+        clear: () => { set.clear(); this.lvl = null; this.tx = null; this.update(); },
       });
     }
     // the folded button's summary: what the menus show now
@@ -897,7 +911,7 @@ class Viz {
     this.chart.stack = !!sl;              // a stacked series with no parts in this view: grouped bars
     const name = (l, i) => (lab ? lab(l) : this.label(l, L));
     this.lines = L.length ? L : [{a: this.d.default.a, m1: this.d.default.m1, m2: this.d.default.m2}]; this.active = 0;
-    this.all = all;
+    this.all = all; this.vis = null;
     this.controls(all);
     const P = new Set(all.flatMap(l => this.rows(l).map(r => r[1])));
     const cnt = this.$('vcnt');
@@ -924,15 +938,66 @@ class Viz {
     if (tbl || this.both) this.table();
     if (!tbl) this.chart.set(L.map((l, i) => ({label: name(l, i), color: col[i], rows: this.rows(l), group: l.group, gname: l.gname, other: l.other})), PERIOD[this.f] || 1, this.shown());
   }
+  // The table's rows as a tree, to drill down: an item's sub-items, and the parts of a total of the second breakdown
+  // (Both sexes -> Male, Female) are its children. Every line the filters allow is in it (the chart shows fewer);
+  // rows with no values in the range are left out and their children move up.
+  tree() {
+    const d = this.d, t2 = d.m2.length > 1 ? d.m2.findIndex(isTotal) : -1;
+    const up = (list, i) => {             // an item's parent: the item above with a lower level, or a flat list's total
+      if (!list[i] || list.length < 2) return null;
+      const l = list[i][1];
+      if (l > 0) { for (let j = i - 1; j >= 0; j--) if (list[j][1] < l) return j; return null; }
+      const ft = list.findIndex(m => !m[1] && isTotal(m));     // a top-level total (All ages, Both sexes, Total)
+      return ft >= 0 && ft !== i ? ft : null;
+    };
+    const key = l => `${l.a}|${l.m1}|${l.m2}`, o2 = k => (k === t2 ? -1 : k);
+    const seen = new Set(), lines = [];
+    const add = l => { const k = key(l); if (!seen.has(k)) { seen.add(k); lines.push({a: l.a, m1: l.m1, m2: l.m2}); } };
+    (this.all || []).forEach(add);
+    this.keys().filter(([a, m1, m2]) => (!this.P.size || this.P.has(a)) && (!this.I1.size || this.I1.has(m1)) && (!this.I2.size || this.I2.has(m2)))
+      .forEach(([a, m1, m2]) => add({a, m1, m2}));
+    const R = new Map();
+    for (const l of lines) { const m = new Map(this.rows(l).map(r => [r[1], r])); if (m.size) R.set(key(l), {l, m, key: key(l), kids: []}); }
+    const parentOf = l => {
+      for (let k = up(d.m2, l.m2); k != null; k = up(d.m2, k)) { const p = R.get(`${l.a}|${l.m1}|${k}`); if (p) return p; }
+      for (let j = up(d.m1, l.m1); j != null; j = up(d.m1, j)) {
+        const p = R.get(`${l.a}|${j}|${l.m2}`) || (t2 >= 0 && R.get(`${l.a}|${j}|${t2}`)); if (p) return p; }
+      return null;
+    };
+    const cmp = (x, y) => x.l.a - y.l.a || x.l.m1 - y.l.m1 || o2(x.l.m2) - o2(y.l.m2);
+    const roots = [];
+    for (const n of [...R.values()].sort(cmp)) { const p = parentOf(n.l); n.parent = p; (p ? p.kids : roots).push(n); }
+    let deep = 0;
+    const walk = (ns, dep) => ns.forEach(n => { n.depth = dep; deep = Math.max(deep, dep); walk(n.kids, dep + 1); });
+    walk(roots, 0);
+    for (const n of R.values())           // under a row: its own parts of the second breakdown first, then its sub-items
+      n.kids.sort((x, y) => (x.l.m1 === n.l.m1 ? 0 : 1) - (y.l.m1 === n.l.m1 ? 0 : 1) || cmp(x, y));
+    const flat = [], f = ns => ns.forEach(n => { flat.push(n); f(n.kids); }); f(roots);
+    return {roots, deep, n: R.size, flat};
+  }
+  visible(T, lvl) {                       // the rows shown at a level (1: the top rows), with the rows opened or closed by hand
+    const out = [], tx = this.tx || new Map();
+    const go = ns => ns.forEach(n => { out.push(n); const open = tx.has(n.key) ? tx.get(n.key) : n.depth + 1 < lvl;
+      n.open = n.kids.length > 0 && open; if (n.open) go(n.kids); });
+    go(T.roots);
+    return out;
+  }
   table() {                               // latest 12 periods; Expand for every period in the range
     const box = this.$('vtable');
     if (!box) return;
-    const d = this.d, all = this.all, R = all.map(l => ({l, m: new Map(this.rows(l).map(r => [r[1], r]))})).filter(x => x.m.size);
-    const P = [...new Set(R.flatMap(x => [...x.m.keys()]))].sort((a, b) => ptime(a) - ptime(b));
+    const d = this.d, T = this.tree(), maxL = T.deep + 1;
+    const shape = maxL + ':' + T.n;               // the rows changed (the Query page adds the parts after the total): choose again
+    if (this.lvl == null || this.lvlFor !== shape) {   // the level to open at: the deepest that keeps the table to about 30 rows
+      let L = 1; for (let k = 2; k <= maxL; k++) { if (this.visible(T, k).length <= 30) L = k; else break; }
+      this.lvl = L; this.lvlFor = shape; if (this.tx) this.tx.clear();
+    }
+    const V = this.visible(T, this.lvl), R = V;
+    this.vis = V.map(x => x.l);
+    const P = [...new Set(T.flat.flatMap(x => [...x.m.keys()]))].sort((a, b) => ptime(a) - ptime(b));
     if (!P.length) { box.innerHTML = '<p class="cnt">No values in this range</p>'; return; }
     const what = {M: 'months', Q: 'quarters', D: 'days'}[this.f] || 'years';
     const open = this.open && P.length > 12, cols = open ? P : P.slice(-12);
-    const locs = new Set(R.map(x => x.l.a)), hasIt = new Set(R.map(x => x.l.m1)).size > 1, two = new Set(R.map(x => x.l.m2)).size > 1;
+    const AR = T.flat, locs = new Set(AR.map(x => x.l.a)), hasIt = new Set(AR.map(x => x.l.m1)).size > 1, two = new Set(AR.map(x => x.l.m2)).size > 1;
     const onlyLoc = locs.size > 1 && !hasIt && !two, grp = locs.size > 1 && (hasIt || two);
     const head = onlyLoc || (!hasIt && !two) ? 'Location' : [hasIt ? d.dims[0] || 'Breakdown' : '', two ? d.dims[1] || 'Breakdown' : ''].filter(Boolean).join(' · ');
     const pj = k => R.some(x => (x.m.get(k) || [])[3] === 'p');
@@ -943,29 +1008,43 @@ class Viz {
       return `<th class="n${pj(k) ? ' pj' : ''}"${first ? ` data-y="${y}"` : ''}>${top}${sub}</th>`;
     };
     let cur = null;
+    const tx = this.tx || new Map(), tree = T.deep > 0;
+    const nm = x => { const l = x.l, part2 = x.parent && x.parent.l.m1 === l.m1 && x.parent.l.a === l.a;   // a part of the second breakdown's total
+      return onlyLoc || (!hasIt && !two) ? d.places[l.a] || d.name
+        : part2 ? d.m2[l.m2][0] : [hasIt ? d.m1[l.m1][0] : '', two ? d.m2[l.m2][0] : ''].filter(Boolean).join(' · '); };
     const body = R.map(x => {
-      const l = x.l, lv = hasIt && d.m1[l.m1] ? d.m1[l.m1][1] : 0;
+      const l = x.l;
       let g = '';
-      if (grp && l.a !== cur) { cur = l.a; g = `<tr class="gh"><td class="s" colspan="${cols.length + 1}">${esc(d.places[l.a] || 'No location')}</td></tr>`; }
-      const name = onlyLoc || (!hasIt && !two) ? d.places[l.a] || d.name : [hasIt ? d.m1[l.m1][0] : '', two ? d.m2[l.m2][0] : ''].filter(Boolean).join(' · ');
-      const pad = (grp ? 22 : 12) + lv * 14;
-      return g + `<tr${hasIt && lv === 0 && R.some(y => d.m1[y.l.m1] && d.m1[y.l.m1][1] > 0) ? ' class="lv0"' : ''}><td class="s"${pad !== 12 ? ` style="padding-left:${pad}px"` : ''}>${esc(titleCase(name))}</td>` +
+      if (grp && l.a !== cur) {           // a location's rows, under its name: they fold up with it
+        cur = l.a;
+        const gk = 'g' + l.a, gopen = !tx.has(gk) || tx.get(gk);
+        g = `<tr class="gh"><td class="s" colspan="${cols.length + 1}"><button type="button" class="tx" data-tx="${gk}" aria-expanded="${gopen}">${esc(d.places[l.a] || 'No location')}</button></td></tr>`;
+      }
+      if (grp && tx.get('g' + l.a) === false) return g;
+      const name = nm(x), pad = (grp ? 22 : 12) + x.depth * 16 + (tree ? 22 : 0);
+      const tog = (x.kids.length ? `<button type="button" class="tx" data-tx="${esc(x.key)}" aria-expanded="${x.open}" title="${x.open ? 'Hide' : 'Show'} the ${x.kids.length} line${x.kids.length > 1 ? 's' : ''} under it">${esc(titleCase(name))}</button>` : esc(titleCase(name))) +
+        (x.parent ? `<button type="button" class="tup" data-up="${esc(x.parent.key)}" title="Drill up: fold into ${esc(titleCase(nm(x.parent)))}" aria-label="Drill up to ${esc(titleCase(nm(x.parent)))}"></button>` : '');
+      return g + `<tr${tree && x.depth === 0 && x.kids.length ? ' class="lv0"' : ''}><td class="s"${pad !== 12 ? ` style="padding-left:${pad}px"` : ''}>${tog}</td>` +
         cols.map(k => { const r = x.m.get(k); return `<td class="n${r && r[3] === 'p' ? ' pj' : ''}">${r && r[2] != null ? fmt(r[2]) : ''}</td>`; }).join('') + '</tr>';
     }).join('');
+    const lvBar = tree ? `<span class="tlv" role="group" aria-label="Breakdown level"><button type="button" class="tls" data-ls="-1" title="Drill up: one level fewer"${this.lvl <= 1 && !tx.size ? ' disabled' : ''}>− Up</button>Level ${Array.from({length: maxL}, (z, i) => i + 1).map(k =>
+      `<button type="button" data-lv="${k}" aria-pressed="${!tx.size && this.lvl === k}" title="${k === 1 ? 'Top lines only' : k === maxL ? 'Every line' : `${k} levels`}">${k === maxL && maxL > 2 ? 'All' : k}</button>`).join('')}<button type="button" class="tls" data-ls="1" title="Drill down: one level more"${this.lvl >= maxL && !tx.size ? ' disabled' : ''}>Down +</button></span>` +
+      `<span class="tln u">${R.length.toLocaleString('en-US')} of ${T.n.toLocaleString('en-US')} lines</span>` : '';
     const ys = [...new Set(P.map(k => k.slice(0, 4)))].reverse();
     const bar = open ? `<div class="gbar"><span><b>All ${what}</b> · ${esc(plabel(P[0]))} – ${esc(plabel(P[P.length - 1]))} · ${P.length.toLocaleString('en-US')} ${what}</span>
 <span class="gnav"><button type="button" data-gs="-12" aria-label="Earlier">‹ Earlier</button><button type="button" data-gs="12" aria-label="Later">Later ›</button>
 <label class="gj">Jump to<select class="gjump" aria-label="Jump to year">${ys.map(y => `<option>${y}</option>`).join('')}</select></label></span></div>` : '';
     const anyPj = cols.some(pj);
     box.innerHTML = `<div class="gt"><h4>${open || P.length <= 12 ? 'All ' + what : 'Latest 12 ' + what}</h4><span class="u">${esc(this.shown() || '')}</span>` +
-      (P.length > 12 ? `<button type="button" class="gx" data-gx aria-expanded="${open}">${open ? 'Collapse ▴' : 'Expand ▾'}</button>` : '') + '</div>' +
+      lvBar + (P.length > 12 ? `<button type="button" class="gx" data-gx aria-expanded="${open}">${open ? 'Collapse ▴' : 'Expand ▾'}</button>` : '') + '</div>' +
       bar + `<div class="dtw${open ? ' wide' : ''}"><table class="dt"><thead><tr><th class="s">${esc(head)}</th>${cols.map(th).join('')}</tr></thead><tbody>${body}</tbody></table></div>` +
       (anyPj ? '<p class="pjnote">Shaded figures are projections.</p>' : '');
     const w = box.querySelector('.dtw');
-    if (w) w.scrollLeft = w.scrollWidth;
+    if (w) w.scrollLeft = this.keepX != null ? this.keepX : w.scrollWidth;
+    this.keepX = null;
   }
   shownCols() {                           // the table's periods: the latest 12, or every one in the range once expanded
-    const R = this.all.map(l => ({l, rows: this.rows(l)})).filter(x => x.rows.length);
+    const R = (this.vis || this.all).map(l => ({l, rows: this.rows(l)})).filter(x => x.rows.length);
     const P = [...new Set(R.flatMap(x => x.rows.map(r => r[1])))].sort((a, b) => ptime(a) - ptime(b));
     return {R, P, cols: this.open && P.length > 12 ? P : P.slice(-12)};
   }
