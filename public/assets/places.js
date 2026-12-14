@@ -8,13 +8,20 @@ const PAGE = 40;
 
 // island types, as the database calls them (islands.kind); a type not listed here is shown by its own name
 const KIND = {
-  island: {name: 'Islands', hint: 'Islands of the atolls and cities',
+  residential: {name: 'Residential islands', hint: 'Inhabited islands where people live',
+    icon: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'},
+  tourism: {name: 'Tourism islands', hint: 'Resorts and other tourism islands',
     icon: '<path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/>'},
+  industrial: {name: 'Industrial islands', hint: 'Airports, fish processing and other industry',
+    icon: '<path d="M2 20V9l6 4V9l6 4V4h8v16Z"/><path d="M7 16h2M12 16h2M17 16h2"/>'},
+  institutional: {name: 'Institutional islands', hint: 'Used by government institutions',
+    icon: '<path d="M3 21h18"/><path d="M5 21V10M19 21V10M9 21V10M15 21V10"/><path d="M2 10 12 3l10 7Z"/>'},
+  uninhabited: {name: 'Uninhabited islands', hint: 'Listed as uninhabited in the island register',
+    icon: '<path d="M2 18c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M6 14a6 6 0 0 1 12 0"/>'},
   ward: {name: 'City wards', hint: 'Districts of a city, such as Malé',
-    icon: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>'},
-  resort: {name: 'Resort islands', hint: 'Islands leased for tourist resorts', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'},
-  industrial: {name: 'Industrial islands', hint: 'Islands used for industry', icon: '<path d="M2 20V9l6 4V9l6 4V4h8v16Z"/>'},
+    icon: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>'},
 };
+const ORDER = Object.keys(KIND);
 const ALL_I = '<path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>';
 const PIN_I = '<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>';
 const kindOf = k => KIND[k] || {name: titleCase(k), hint: '', icon: PIN_I};
@@ -31,7 +38,7 @@ function init() {
   Promise.all([fetch(`${S.base()}places/index.json`).then(r => r.json()), fetch(`${S.base()}search.json`).then(r => r.json())]).then(([ix, meta]) => {
     IX = ix; META = new Map(meta.map(m => [m.i, m]));
     ATOLL = new Map(ix.atolls.map(a => [a[0], {id: a[0], name: a[1], code: a[2], kind: a[3], n: a[4]}]));
-    ISL = new Map(ix.islands.map(i => [i[0], {id: i[0], a: i[1], name: i[2], n: i[3], k: i[4] || 'island'}]));
+    ISL = new Map(ix.islands.map(i => [i[0], {id: i[0], a: i[1], name: i[2], n: i[3], k: i[4] || 'island', u: i[5] || ''}]));
     const m = /(?:^|[#&])a=(\d+)/.exec(window.PROTO ? '' : location.hash), mk = /[#&]k=([a-z]+)/.exec(window.PROTO ? '' : location.hash),
       mi = /[#&]i=(\d+)/.exec(window.PROTO ? '' : location.hash);
     if (m && ATOLL.has(+m[1])) st.a = +m[1];
@@ -63,14 +70,14 @@ function init() {
     if (st.k && !kinds.has(st.k)) st.k = '';
     selK.dataset.v = st.k;
     pk(selK, [{value: '', name: 'All types', hint: `${inA.length} islands`, icon: ALL_I}].concat(
-      [...kinds].map(([k, n]) => ({value: k, name: kindOf(k).name, hint: `${n} ${n === 1 ? 'place' : 'places'} · ${kindOf(k).hint}`, icon: kindOf(k).icon}))),
+      [...kinds].sort((p, q) => (ORDER.indexOf(p[0]) + 1 || 99) - (ORDER.indexOf(q[0]) + 1 || 99)).map(([k, n]) => ({value: k, name: kindOf(k).name, hint: `${n} ${n === 1 ? 'place' : 'places'} · ${kindOf(k).hint}`, icon: kindOf(k).icon}))),
     {label: 'Type of island', minWidth: 300});
     const isl = inA.filter(i => !st.k || i.k === st.k)
       .sort((p, q) => (st.a ? 0 : p.a - q.a) || p.name.localeCompare(q.name));
     if (st.i && !isl.some(i => i.id === st.i)) st.i = 0;
     selI.dataset.v = st.i ? String(st.i) : '';
     pk(selI, [{value: '', name: 'All islands', hint: `${isl.length} with figures`, icon: ALL_I}].concat(isl.map(i => ({
-      value: String(i.id), name: i.name, hint: `${i.n} series`, badge: ATOLL.get(i.a).code,
+      value: String(i.id), name: i.name, hint: `${i.n} series` + (i.k !== 'residential' && !st.k ? ` · ${kindOf(i.k).name.replace(/s$/, '')}` : '') + (i.u ? ` (${i.u})` : ''), badge: ATOLL.get(i.a).code,
       group: st.a ? '' : ATOLL.get(i.a).name}))),
     {label: 'Island', minWidth: 300, search: 'Find an island'});
     clear.hidden = !(st.a || st.k || st.i);

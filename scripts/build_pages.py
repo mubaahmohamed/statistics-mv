@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sqlite3
+import sys
 from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
@@ -981,6 +982,25 @@ def theme_index(mine, place_rank):
             "s": {sid: {"p": sorted(pi[p] for p in ps), "m": sorted(ii[m] for m in ms), "y": y} for sid, (ps, ms, y) in per.items()}}
 
 
+def island_types(atolls, islands):
+    """{island id: (category, usage)} from the official island list (public/data/reference/IslandList_20211101.csv),
+    matched as the warehouse does it (scripts/warehouse/places.py): residential, tourism, industrial, institutional or
+    uninhabited, and a usage such as "Airport". An island not in the list keeps its kind in the database."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "warehouse"))
+        from places import load_island_list, match_islands
+        listed = load_island_list()
+    except Exception as x:          # the list or its atoll lookup is missing: the database's own kinds
+        print(f"notice: island types not read from the island list ({x})")
+        return {}
+    by_code = {r["island_code"]: r for r in listed}
+    found, missing = match_islands([(i["id"], atolls.get(i["atoll_id"], {}).get("code"), i["name"]) for i in islands.values()],
+                                   listed)
+    if missing:
+        print(f"notice: {len(missing)} islands not in the island list; they keep the database's kind")
+    return {iid: (by_code[c]["category"] or "island", by_code[c]["usage"]) for iid, c in found.items()}
+
+
 def places_index(db_path, series):
     """/places/index.json for public/assets/places.js: atolls and cities, their islands, and the places each series
     has values for. Series counts include a place's islands."""
@@ -988,6 +1008,7 @@ def places_index(db_path, series):
     db.row_factory = sqlite3.Row
     atolls = {r["id"]: dict(r) for r in db.execute("SELECT * FROM atolls ORDER BY id")}
     islands = {r["id"]: dict(r) for r in db.execute("SELECT * FROM islands ORDER BY name")}
+    kind = island_types(atolls, islands)
     s_places, a_n, i_n = {}, Counter(), Counter()
     for s in series:
         keys = set()
@@ -1004,7 +1025,8 @@ def places_index(db_path, series):
             for i in {k[1] for k in keys if k[1]}:
                 i_n[i] += 1
     return {"atolls": [[a["id"], a["name"], a["code"], a["kind"], a_n[a["id"]]] for a in atolls.values() if a_n[a["id"]]],
-            "islands": [[i["id"], i["atoll_id"], i["name"], i_n[i["id"]], i["kind"]] for i in islands.values() if i_n[i["id"]]],
+            "islands": [[i["id"], i["atoll_id"], i["name"], i_n[i["id"]], *kind.get(i["id"], (i["kind"], None))]
+                        for i in islands.values() if i_n[i["id"]]],
             "s": {sid: [list(k) for k in ks] for sid, ks in s_places.items()}}
 
 
@@ -1017,6 +1039,7 @@ def places_page(built):
 <label>Type of island<select id="pKind"><option value="">All types</option></select></label>
 <label>Island<select id="pIsland"><option value="">All islands</option></select></label>
 <button type="button" class="pclear" id="pClear" hidden>Clear</button></div>
+<p class="psrc">Types of island from the official island register of 1 November 2021.</p>
 <div class="chipsel" id="pThemes"></div>
 <div class="cnt" id="pCount" role="status"></div>
 <div class="plist" id="pList"><div class="pempty">Choose an atoll or city to see its series.</div></div>

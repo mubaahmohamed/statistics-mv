@@ -693,3 +693,4 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .kp-o[hidden],.kp-g[hidden]{display:none!important}
 @media(max-width:800px){.pfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pfil label:first-child{grid-column:1/-1}}
 @media(max-width:480px){.pfil{grid-template-columns:minmax(0,1fr);padding:12px}.pfil label:first-child{grid-column:auto}}
+.psrc{margin:8px 2px 0;font-size:12.5px;color:var(--mute)}

@@ -51,7 +51,7 @@
         items.map((k, i) => {
           const on = k.value === select.value, head = k.group && k.group !== g ? `<div class="kp-g" role="presentation">${esc(k.group)}</div>` : '';
           g = k.group;
-          return head + `<div class="dd-o kp-o${on ? ' on' : ''}${mark(k) ? '' : ' kp-ni'}" role="option" tabindex="-1" data-i="${i}" aria-selected="${on}">${mark(k)}` +
+          return head + `<div class="dd-o kp-o${on ? ' on' : ''}${mark(k) ? '' : ' kp-ni'}" role="option" tabindex="-1" data-i="${i}" data-n="${esc(k.name.toLowerCase())}" aria-selected="${on}">${mark(k)}` +
             `<span class="kp-tx"><b>${esc(k.name)}</b>${k.hint ? `<small>${esc(k.hint)}</small>` : ''}</span><i aria-hidden="true">${on ? '✓' : ''}</i></div>`;
         }).join('') + (o.search ? '<div class="kp-none" hidden>Nothing matches</div>' : '');
       (select.closest('dialog') || document.body).append(pop);       // a modal dialog is the only part that takes clicks
@@ -65,7 +65,7 @@
       let list = all;
       const filter = () => {                       // the filter box: hide choices (and headings) that do not match
         const t = q.value.trim().toLowerCase();
-        all.forEach(x => { x.hidden = !!t && !x.textContent.toLowerCase().includes(t); });
+        all.forEach(x => { x.hidden = !!t && !x.dataset.n.includes(t); });     // by name, not the code or hint
         pop.querySelectorAll('.kp-g').forEach(h => {
           let x = h.nextElementSibling, any = false;
           while (x && !x.classList.contains('kp-g')) { if (x.classList.contains('kp-o') && !x.hidden) any = true; x = x.nextElementSibling; }
