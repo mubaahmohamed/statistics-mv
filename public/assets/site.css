@@ -759,4 +759,17 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .adm .kp-sm{display:inline-block}
 .adlg .kp,.adlg .kp-btn{width:100%;max-width:none}
 .kp-i circle[class^=es-]{border:0}
+/* admin subscriptions: fits the desktop column; long emails wrap; on narrow screens each subscription is a card */
+.asubs td.s{min-width:150px}.asubs td.s small{overflow-wrap:anywhere}
+.asubs td.aact{white-space:nowrap}
+@media(max-width:1100px){
+.asubs thead{display:none}.asubs,.asubs tbody{display:block}
+.asubs tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.asubs td{display:block;border:0!important;padding:0!important;text-align:left!important;min-width:0}
+.asubs td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.asubs td.s{grid-column:1/-1;min-width:0}.asubs td.aact{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.asubs .kp-sm{display:block}.asubs .kp-sm .kp-btn{min-width:0;width:100%}
+.asubs td.aempty{grid-column:1/-1}
+.asubs tbody tr:hover td{background:transparent}.asubs tbody tr:hover{background:var(--accsoft)}}
+@media(max-width:560px){.asubs tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
