@@ -16,18 +16,18 @@ function init() {
   const src = document.getElementById('qsrc'), vb = document.getElementById('qview');
   const st = {view: 'chart', mode: 'lvl', y0: null, y1: null};
   vb.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === st.view));   // the page opens on the chart
-  let META = [], BY = new Map(), DATA = new Map();
+  let META = [], BY = new Map(), DATA = new Map(), SRC = new Set(), limit = 300, undo = null;
 
   fetch(`${S.base()}search.json`).then(r => r.json()).then(m => {
-    META = m; BY = new Map(m.map(x => [x.i, x]));
+    META = m; BY = new Map(m.map(x => [x.i, x])); SRC = new Set(m.map(x => x.s).filter(Boolean));
     const themes = [...new Set(m.map(x => x.t))];
     selT.innerHTML = '<option value="">All themes</option>' + themes.map(t => `<option>${esc(t)}</option>`).join('');
     S.dress(selT, null);
     picker();
     render();
   });
-  selT.addEventListener('change', picker);
-  q.addEventListener('input', picker);
+  selT.addEventListener('change', () => { limit = 300; picker(); });
+  q.addEventListener('input', () => { limit = 300; picker(); });
 
   const items = () => {                   // the saved picks, each with a colour slot that stays with it
     const it = S.query.get().filter(x => x && x.id);
@@ -35,21 +35,26 @@ function init() {
     for (const x of it) if (x.c == null) { x.c = [...Array(MAX).keys()].find(c => !used.has(c)); used.add(x.c); }
     return it;
   };
-  const save = it => { S.query.set(it); picker(); render(); };
+  const save = it => { if (it.length) undo = null; S.query.set(it); picker(); render(); };
 
   function picker() {
     const it = items(), f = it[0] && it[0].f, have = new Set(it.map(x => x.id));
     const t = selT.value, w = q.value.trim().toLowerCase();
     const rows = META.filter(x => (!t || x.t === t) && (!w || `${x.n} ${x.c} ${x.i}`.toLowerCase().includes(w)));
     if (f) rows.sort((p, r) => (p.fc !== f) - (r.fc !== f));     // series that can be added first
-    list.innerHTML = rows.slice(0, 300).map(x => {
+    list.innerHTML = rows.slice(0, limit).map(x => {
       const on = have.has(x.i), other = !on && f && x.fc !== f, full = !on && it.length >= MAX;
       const why = other ? `Your query is ${FREQ[f] || f}; this series is ${x.f}` : full ? `The query holds ${MAX} series` : '';
       return `<label class="${other || full ? 'off' : ''}"${why ? ` title="${esc(why)}"` : ''}><input type="checkbox" data-id="${esc(x.i)}"${on ? ' checked' : ''}${other || full ? ' disabled' : ''}>` +
         `<span>${esc(x.n)}<small>${esc(x.t)} · ${esc(x.c)} · ${esc(x.f)}${other ? ' · other frequency' : ''}</small></span></label>`;
-    }).join('') + (rows.length > 300 ? `<p class="pkmore">${rows.length - 300} more: filter to narrow the list</p>` : '') ||
+    }).join('') + (rows.length > limit ? `<button type="button" class="pkshow" data-more>Show ${rows.length - limit} more</button>` : '') ||
       '<p class="pkmore">No series match.</p>';
   }
+  list.addEventListener('click', e => {
+    if (!e.target.closest('[data-more]')) return;
+    const n = limit; limit = Infinity; picker();
+    const c = list.querySelectorAll('input[data-id]')[n]; if (c) c.focus();     // keep the keyboard on the first new one
+  });
   list.addEventListener('change', async e => {
     const cb = e.target.closest('input[data-id]');
     if (!cb) return;
@@ -98,7 +103,8 @@ function init() {
     const b = e.target.closest('[data-del]');
     if (b) { const it = items(); it.splice(+b.dataset.del, 1); save(it); }
   });
-  document.getElementById('qclear').addEventListener('click', () => save([]));
+  document.getElementById('qclear').addEventListener('click', () => { undo = items(); save([]); });
+  out.addEventListener('click', e => { if (e.target.closest('[data-undo]') && undo) { const u = undo; undo = null; save(u); } });
   document.getElementById('qcopy').addEventListener('click', async e => {
     const b = e.target, text = csv();
     try { await navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; }
@@ -114,13 +120,27 @@ function init() {
     if (d.m2.length > 1) bits.push(d.m2[x.m2][0]);
     return titleCase(d.name) + (bits.length ? ' · ' + titleCase(bits.join(' · ')) : '');
   };
+  // a source line may name several sources, joined by ", ": split it only where every part is a source of its own
+  // ("Ministry of Health, Family & Welfare" stays whole)
+  function sources(t) {
+    if (!t) return [];
+    const bits = t.split(', '), n = bits.length, go = (i) => {
+      if (i === n) return [];
+      for (let j = n; j > i; j--) {
+        const name = bits.slice(i, j).join(', ');
+        if (SRC.has(name) && !(i === 0 && j === n)) { const rest = go(j); if (rest) return [name, ...rest]; }
+      }
+      return null;
+    };
+    return go(0) || [t];
+  }
   const agoCode = c => c.replace(/^\d{4}/, y => String(+y - 1));
   // the lines to show: [{x, d, label, color, unit, rows [[t, code, v, flag]]}] in the year range, level or change
   function lines() {
     return items().filter(x => DATA.has(x.id)).map(x => {
       const d = DATA.get(x.id), all = S.indexRows(d).get(`${x.f}|${x.a}|${x.m1}|${x.m2}`) || [];
       let rows = all.filter(r => r[2] != null);
-      let unit = d.unit || '';
+      let unit = d.unit || '', gap = false;
       if (st.mode === 'chg') {   // as elsewhere on the site: points for a percentage, else percent change (not across zero)
         const by = new Map(rows.map(r => [r[1], r[2]])), pts = S.pctUnit(unit);
         rows = rows.map(r => {
@@ -131,8 +151,11 @@ function init() {
         }).filter(Boolean);
         unit = pts ? 'change on a year earlier, % points' : '% change on a year earlier';
       }
-      rows = rows.filter(r => { const y = +r[1].slice(0, 4); return y >= st.y0 && y <= st.y1; });
-      return {x, d, label: label(x, d), color: COLORS[x.c % COLORS.length], unit, rows};
+      const inRange = r => { const y = +r[1].slice(0, 4); return y >= st.y0 && y <= st.y1; };
+      rows = rows.filter(inRange);
+      // figures in the years shown, but none a year apart (census years): no change to show
+      if (st.mode === 'chg' && !rows.length) gap = all.some(r => r[2] != null && inRange(r));
+      return {x, d, label: label(x, d), color: COLORS[x.c % COLORS.length], unit, rows, gap};
     });
   }
 
@@ -177,7 +200,7 @@ function init() {
         `<button type="button" class="qx" data-del="${n}" aria-label="Remove ${esc(d.name)}">✕</button></div>`;
     }).join('');
     sel.querySelectorAll('select').forEach(s => S.dress(s, null));
-    const srcs = [...new Set(it.map(x => (BY.get(x.id) || {}).s).filter(Boolean))];
+    const srcs = [...new Set(it.flatMap(x => sources((BY.get(x.id) || {}).s)))];
     src.textContent = srcs.length ? `Source${srcs.length > 1 ? 's' : ''}: ${srcs.join('; ')}` : '';
     draw();
   }
@@ -187,10 +210,13 @@ function init() {
     const L = lines();
     document.querySelector('.qbar').hidden = !L.length;
     if (!L.length) {
-      out.innerHTML = '<div class="pempty">Tick series on the left to chart them. You can also add series from a theme page (Expand › Add to query) or from Atolls &amp; Islands.</div>';
+      out.innerHTML = (undo && undo.length ? `<div class="qundo" role="status">Cleared ${undo.length} series. <button type="button" data-undo>Undo</button></div>` : '') +
+        '<div class="pempty">Tick series on the left to chart them. You can also add series from a theme page (Expand › Add to query) or from Atolls &amp; Islands.</div>';
       return;
     }
-    if (st.view === 'table') { out.innerHTML = table(L); return; }
+    const gaps = L.filter(l => l.gap).map(l => l.label);
+    const note = gaps.length ? `<p class="qnote">No figure a year earlier, so no change on the year: ${esc(gaps.join('; '))}</p>` : '';
+    if (st.view === 'table') { out.innerHTML = table(L) + note; return; }
     const units = [...new Set(L.map(l => l.unit))];
     for (const u of units) {               // one chart per unit: never two y-axes
       const ls = L.filter(l => l.unit === u);
@@ -201,6 +227,7 @@ function init() {
       const ch = new S.Chart(fig.querySelector('.viz'), {unit: u});
       ch.set(ls.map(l => ({label: l.label, color: l.color, rows: l.rows, unit: units.length > 1 ? '' : ''})), S.PERIOD[L[0].x.f] || 1, u);
     }
+    if (note) out.insertAdjacentHTML('beforeend', note);
   }
   function periods(L) {
     return [...new Set(L.flatMap(l => l.rows.map(r => r[1])))].sort((a, b) => S.ptime(b) - S.ptime(a));
@@ -214,8 +241,10 @@ function init() {
   function csv() {
     const L = lines(), P = periods(L).reverse(), maps = L.map(l => new Map(l.rows.map(r => [r[1], r])));
     const qq = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
-    const head = ['Period', ...L.map(l => `${l.label} (${l.unit}) [${l.x.id}]`)].map(qq).join(',');
-    return [head, ...P.map(p => [p, ...maps.map(m => { const r = m.get(p); return r ? +r[2].toFixed(6) : ''; })].join(','))].join('\n') + '\n';
+    const pj = L.some(l => l.rows.some(r => r[3] === 'p'));       // a last column names the projected figures
+    const head = ['Period', ...L.map(l => `${l.label} (${l.unit}) [${l.x.id}]`), ...(pj ? ['Projection'] : [])].map(qq).join(',');
+    return [head, ...P.map(p => [p, ...maps.map(m => { const r = m.get(p); return r ? +r[2].toFixed(6) : ''; }),
+      ...(pj ? [qq(L.filter((l, i) => (maps[i].get(p) || [])[3] === 'p').map(l => l.x.id).join(' '))] : [])].join(','))].join('\n') + '\n';
   }
 }
 
