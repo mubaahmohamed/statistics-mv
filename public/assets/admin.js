@@ -19,10 +19,10 @@
     Support: 'View users and subscriptions; suspend accounts',
     Member: 'The public site, by their plan',
   };
-  const AREAS = ['Overview', 'Users & access', 'Subscriptions', 'Advertisements', 'Reported errors', 'Activity log'];
+  const AREAS = ['Overview', 'Users & access', 'Subscriptions', 'Advertisements', 'Data imports', 'Reported errors', 'Activity log'];
   const CAN = {                                    // role -> areas: 2 = manage, 1 = view
-    Admin: [2, 2, 2, 2, 2, 1], Editor: [1, 0, 0, 0, 2, 1], 'Ads manager': [1, 0, 0, 2, 0, 1],
-    Support: [1, 1, 1, 0, 1, 1], Member: [0, 0, 0, 0, 0, 0],
+    Admin: [2, 2, 2, 2, 2, 2, 1], Editor: [1, 0, 0, 0, 2, 2, 1], 'Ads manager': [1, 0, 0, 2, 0, 0, 1],
+    Support: [1, 1, 1, 0, 1, 1, 1], Member: [0, 0, 0, 0, 0, 0, 0],
   };
   const FEATURES = {alerts: 'Email alerts', api: 'API access', bulk: 'Bulk downloads', premium: 'Premium series'};
   const SLOTS = {
@@ -106,6 +106,7 @@
 <div class="akpi"><span>Paying subscriptions</span><b>${num(act.length)}</b><small>${S.subs.filter(s => s.status === 'Past due').length} past due</small></div>
 <div class="akpi"><span>Monthly revenue</span><b>${mvr(mrr)}</b><small>yearly plans spread by month</small></div>
 <div class="akpi"><span>Reports to approve</span><b>${waiting}</b><small>${open} open on the site</small></div>
+${(c => c ? `<div class="akpi"><span>Imports in progress</span><b>${c.busy}</b><small>${c.failed} failed</small></div>` : '')(DATA && DATA.counts())}
 <div class="akpi"><span>Live adverts</span><b>${liveAds}</b><small>${S.ads.filter(a => adState(a) === 'Scheduled').length} scheduled</small></div>
 </div>
 <div class="agrid2">
@@ -322,7 +323,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   // ---------- actions ----------
   const AREA_OF = {invite: 1, role: 1, suspend: 1, unsuspend: 1, resend: 1, reset: 1, remove: 1,
     newplan: 2, editplan: 2, subplan: 2, cancel: 2, resub: 2, remind: 2, revoke: 2, addprem: 2, unprem: 2,
-    newad: 3, editad: 3, pause: 3, resume: 3, delad: 3, estat: 4, eassign: 4, ereply: 4, eapprove: 4, ereject: 4, eview: 4, resetdemo: 0};
+    newad: 3, editad: 3, pause: 3, resume: 3, delad: 3, estat: 5, eassign: 5, ereply: 5, eapprove: 5, ereject: 5, eview: 5, resetdemo: 0};
   const SUPPORT_OK = ['suspend', 'unsuspend', 'resend', 'reset', 'remind'];   // what Support may do in view-only areas
   function allowed(a) {
     const m = signedIn(); if (!m || !(a in AREA_OF)) return true;
@@ -332,6 +333,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     if (!allowed(a)) { flash(`Your role (${me().role}) can only view this section.`); if (el.tagName === 'SELECT') render(); return; }
     const id = el.dataset.id, n = +el.dataset.n, u = S.users.find(x => x.id === id), s = S.subs.find(x => x.id === id), ad = S.ads.find(x => x.id === id);
     if (/^e(stat|assign|reply|approve|reject|view)$/.test(a)) return report(a, el, n);
+    if (a.startsWith('di:')) return DATA && DATA.act(a.slice(3), el);
     switch (a) {
       case 'invite': return inviteDialog();
       case 'role':
@@ -370,7 +372,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
         if (Date.now() - L.sent < 30000) { L.err = `Wait ${Math.ceil((30000 - Date.now() + L.sent) / 1000)} seconds before asking for a new code.`; render(); return; }
         L.sent = Date.now(); L.err = ''; render(); flash('A new code was sent (sample: no email is sent).'); return;
       case 'signout': log('Signed out'); session.set(''); tab = 'Overview'; render(); return;
-      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); eview = ''; save(); session.set(''); break;
+      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); if (DATA) DATA.reset(); eview = ''; save(); session.set(''); break;
       default: return;
     }
     save(); render();
@@ -510,7 +512,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   const seriesName = id => (SERIES.find(x => x.i === id) || {}).n || '';
 
   function render() {
-    const views = {'Overview': overview, 'Users & access': users, 'Subscriptions': subscriptions, 'Advertisements': ads, 'Reported errors': errors, 'Activity log': activity};
+    const views = {'Overview': overview, 'Users & access': users, 'Subscriptions': subscriptions, 'Advertisements': ads, 'Data imports': () => DATA ? DATA.view() : '', 'Reported errors': errors, 'Activity log': activity};
     const m = signedIn();
     root.classList.toggle('alogin', !m);
     if (!m) { root.querySelector('#anav').innerHTML = ''; root.querySelector('#amain').innerHTML = loginView(); return; }
@@ -521,6 +523,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     const keep = document.activeElement && root.contains(document.activeElement) && document.activeElement.id;
     const level = CAN[m.role][AREAS.indexOf(tab)];
     root.querySelector('#amain').innerHTML = (level === 1 && tab !== 'Overview' && tab !== 'Activity log' ? `<p class="aview">View only for your role (${esc(m.role)})${m.role === 'Support' && tab === 'Users & access' ? ', except suspending, reactivating and resetting sign-in' : m.role === 'Support' && tab === 'Subscriptions' ? ', except payment reminders' : ''}.</p>` : '') + views[tab]();
+    if (tab === 'Data imports' && DATA) DATA.after(root.querySelector('#amain'));
     pretty(root.querySelector('#amain'));
     if (keep && root.querySelector('#' + keep)) { const el = root.querySelector('#' + keep); el.focus(); if (el.type === 'search') el.setSelectionRange(el.value.length, el.value.length); }
   }
@@ -538,9 +541,12 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     if (root && root.isConnected) render();
   }
 
+  let DATA = null;                                 // Data imports (admin-data.js)
   function init() {
     root = document.getElementById('admin');
     if (!root) return;
+    if (window.smvDataArea && !DATA) DATA = window.smvDataArea({esc, flash, log, render, signedIn,
+      level: () => { const m = signedIn(); return m ? CAN[m.role][AREAS.indexOf('Data imports')] : 0; }});
     load(); save();
     root.addEventListener('click', e => {
       const t = e.target.closest('[data-tab]');

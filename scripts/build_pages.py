@@ -1271,6 +1271,68 @@ No account is needed.</p>
                 "/errors/", built)
 
 
+def admin_data(out, series, data):
+    """files for the admin portal's Data imports (public/assets/admin-data.js), not linked from the site:
+    admin/lines/<ID>.json   the source lines a website series is built from, which are what the importer changes:
+                            [code, source ID, label, frequency, [[period, value, corrected?], ... the last 12]]
+    admin/meta.json         themes, places, the importer's columns, and every website series' frequency and range
+    admin/template.*        the import templates (public/data/manual/)"""
+    import shutil
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_db import THEME_ID, norm_period, period_row
+    from import_data import COLUMNS, Catalogue
+    from manual_data import canon_period
+    from reference import ATOLLS
+    if not data or not (data / "ids.json").exists():
+        return 0
+    cat = Catalogue(data)
+    src_id = {}
+    if (data / "ids_source.json").exists():
+        src_id = json.loads((data / "ids_source.json").read_text(encoding="utf-8"))["series"]
+    cf = data / "manual" / "corrections.json"
+    corr = {(c["series"], c["period"]): c for c in json.loads(cf.read_text(encoding="utf-8"))["corrections"]} if cf.exists() else {}
+    seen = {}
+
+    def line(code):
+        if code in seen:
+            return seen[code]
+        try:
+            doc = cat.doc(code)
+        except Exception:                                # combined (cur-) or missing: not importable
+            seen[code] = None
+            return None
+        f = cat.frequency(doc) or ""
+        label = doc.get("label") or " › ".join(x for x in (doc.get("group"), doc.get("name")) if x) or doc.get("title") or code
+        pts = []
+        for p in doc.get("data") or []:
+            if p.get("value") in (None, ""):
+                continue
+            per = canon_period(p["period"]) if "period" in p else norm_period(p["date"], f) if f else None
+            if per:
+                v = p["value"]
+                pts.append([per, float(f"{v:.8g}") if isinstance(v, float) else v])
+        pts.sort(key=lambda x: (period_row(x[0]) or [0] * 6)[5] or x[0])
+        last = []
+        for per, v in pts[-12:]:
+            c = corr.get((code, per))
+            last.append([per, c["value"], 1] if c and c["action"] != "delete" else [per, int(v) if isinstance(v, float) and v.is_integer() else v, 0])
+        seen[code] = [code, src_id.get(code, ""), label, f, last]
+        return seen[code]
+
+    n = 0
+    for s in series:
+        rows = [x for x in (line(c) for c in sorted(set(s.lineage))) if x]
+        write(out, f"admin/lines/{s.series_id}.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+        n += 1
+    meta = {"themes": list(THEME_ID), "places": [[c, nm] for c, nm, *_ in ATOLLS], "columns": COLUMNS,
+            "series": {s.series_id: [s.default["f"], s.first_period, s.last_period] for s in series}}
+    write(out, "admin/meta.json", json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
+    for f in ("template.xlsx", "template.csv", "example.csv"):
+        if (data / "manual" / f).exists():
+            shutil.copyfile(data / "manual" / f, Path(out) / "admin" / f)
+    return n
+
+
 def admin_page(built):
     """/admin/: a clickable design prototype of the admin portal (public/assets/admin.js) with sample data kept in the
     browser. Not linked from the site, not in the sitemap, and marked noindex."""
@@ -1279,7 +1341,8 @@ def admin_page(built):
 <h1>Admin portal</h1>
 <div class="abanner"><b>Design prototype – sample data.</b> Users, subscriptions, adverts and payments here are examples kept only in
 this browser, so every button can be tried; nothing is emailed, charged or published. Reported errors are sample reports too, plus any
-you send with the form in this browser; on the live site the queue is read from the admin API.
+you send with the form in this browser; on the live site the queue is read from the admin API. Data imports here are checked in
+the browser and then only pretend to run; on the live site they go to the importer, which updates the database, the warehouse and the site.
 The working portal needs a server: Cloudflare Pages Functions with a D1 database, sign-in through Cloudflare Access with 2-step
 verification, and Stripe for payments.</div>
 <p id="aflash" class="aflash" role="status" hidden></p>
@@ -1288,7 +1351,7 @@ verification, and Stripe for payments.</div>
 <noscript><p>The admin portal needs JavaScript.</p></noscript>
 </div></section>"""
     return page("Admin portal – statistics.mv", body, "statistics.mv admin portal (prototype).", "/admin/", built,
-                '<meta name="robots" content="noindex,nofollow">', ["/assets/admin.js"])
+                '<meta name="robots" content="noindex,nofollow">', ["/assets/admin-data.js", "/assets/admin.js"])
 
 
 def build(db_path, out, data):
@@ -1323,6 +1386,7 @@ def build(db_path, out, data):
     write(out, "query/index.html", query_page(built))
     write(out, "errors/index.html", errors_page(built))
     write(out, "admin/index.html", admin_page(built))
+    admin_data(out, series, data)
     write(out, "index.html", home_page(themes, series, by_id, built, cats, reports))
     write(out, "search.json", json.dumps(search_index(series), ensure_ascii=False, separators=(",", ":")))
     write(out, "search/index.html", page("Search – statistics.mv", """<section class="band"><div class="wrap">

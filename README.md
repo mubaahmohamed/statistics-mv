@@ -43,6 +43,38 @@ Combined website series (built from several sources) can't be corrected directly
 are made from. On your own computer, `python3 scripts/import_data.py my-file.xlsx --check` checks a file without
 saving anything. Every import is logged in `public/data/manual/imports.csv` (before and after values).
 
+### From the admin portal (Data imports)
+
+The admin portal's **Data imports** area does the same without GitHub, for Admins and Editors (Support can look):
+
+- **Upload a file**: CSV, TSV, Excel (.xlsx), JSON, a SQLite database (.db, .sqlite: its table `data`, or the first
+  table with a `period` column) or Parquet, up to 15 MB. CSV and JSON are checked in the browser first, row by row.
+- **Enter figures**: pick any of the site's series, then the source line to change (every series lists the lines it
+  is made from, with their latest figures), then add new periods, correct, delete or revert figures. Rows for several
+  series go into one batch and are imported together (or downloaded as a CSV). A new series can be made here too.
+- **API sources**: the built-in syncs (MMA every hour, the MBS Yearbook and portal every Monday) can be run now or
+  paused. Other APIs that answer JSON or CSV can be connected: the address, where the records are, the period and
+  value fields and the source line they go into. **Test** reads the address once and shows the first records.
+  `scripts/api_sources.py` (workflow **Sync API sources**, daily) turns their new and changed figures into add and
+  correct rows for the importer. The sources are kept in `public/data/manual/sources.json`. An API key is never kept
+  there: add it as a GitHub secret (Settings → Secrets and variables → Actions) under the name given in the source.
+- **History**: every import with its state (waiting, checking, errors to fix, imported, live), the rows it changed,
+  and **Undo** (Admins): it sends the rows that put each figure back as it was, from `imports.csv`. Taking back a
+  *revert* can't be done automatically; those rows are listed so they can be entered again by hand.
+- **Data health**: the series whose newest figure is overdue (monthly series 3 months, quarterly 6, annual 2 years),
+  with a button to enter their figures.
+
+Everything goes through the same importer and checks: an upload is committed to `public/data/manual/inbox/`, the
+**Import data** workflow imports it and rebuilds the database and the warehouse, and the site redeploys. Uploaded
+files are committed to the repository, so they are as public as the repository; who uploaded a file is kept only in
+the `REPORTS_KV` namespace (`import:<file>`), never in a commit.
+
+Setup (Cloudflare Pages → Settings → Variables and secrets):
+- `GITHUB_DATA_TOKEN`: a fine-grained GitHub token for this repository only, with **Contents** and **Actions**
+  read and write. It is what saves files and starts the workflows.
+- The same Cloudflare Access setup and `ADMIN_EMAILS` / `STAFF_EMAILS` as the error reports.
+- Optional, to show the deploy state in History: `CF_API_TOKEN` (Pages read), `CF_ACCOUNT_ID`, `CF_PAGES_PROJECT`.
+
 ## One-time setup
 
 1. **Create a private GitHub repository** and upload this folder.

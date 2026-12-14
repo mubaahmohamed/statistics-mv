@@ -29,7 +29,8 @@ Figures of a new (hand-entered) series are changed in place: add and correct set
 Nothing is saved if any row has an error; every error is listed with its row number.
 
 Usage:
-    python3 scripts/import_data.py FILE.xlsx|FILE.csv [--check]     check, then save
+    python3 scripts/import_data.py FILE [--check]                   check, then save. FILE: .csv, .tsv, .xlsx, .json,
+                                                                    a SQLite database (.db, .sqlite) or .parquet
     python3 scripts/import_data.py --inbox                          every file in public/data/manual/inbox/ (used by
                                                                     .github/workflows/import-data.yml)
     python3 scripts/import_data.py --template                       write the templates
@@ -76,10 +77,60 @@ class Rejected(Exception):
 
 
 # ----------------------------------------------------------------------------- reading files
+IMPORTABLE = (".csv", ".tsv", ".txt", ".xlsx", ".xlsm", ".json", ".db", ".sqlite", ".sqlite3", ".parquet")
+
+
+def named(names, rows, first=2):
+    """column names + rows -> [(row number, {column: value})], with the aliases applied; empty rows dropped"""
+    names = [ALIASES.get(str(c or "").strip().lower(), str(c or "").strip().lower()) for c in names]
+    return [(n, dict(zip(names, row))) for n, row in enumerate(rows, first)
+            if any(c not in (None, "") and str(c).strip() for c in row)]
+
+
 def read_rows(path):
-    """-> [(row number, {column: text or value})] from a CSV or the first sheet with a 'period' column."""
+    """-> [(row number, {column: text or value})] from a CSV, the first sheet with a 'period' column, a JSON list of
+    records, or the first table with a 'period' column of a SQLite database or a Parquet file (a table called "data"
+    is read first). Row numbers count the header as row 1, as a spreadsheet shows them."""
     path = Path(path)
-    if path.suffix.lower() in (".xlsx", ".xlsm"):
+    ext = path.suffix.lower()
+    if ext == ".json":
+        try:
+            doc = json.loads(path.read_bytes().decode("utf-8-sig"))
+        except ValueError as e:
+            raise Rejected(f"{path.name}: not valid JSON ({e})") from None
+        recs = doc.get("data", doc.get("rows")) if isinstance(doc, dict) else doc
+        if not isinstance(recs, list) or not all(isinstance(r, dict) for r in recs):
+            raise Rejected(f"{path.name}: expected a list of records, e.g. [{{\"series\": ..., \"period\": ..., \"value\": ...}}]")
+        cols = list(dict.fromkeys(k for r in recs for k in r))
+        if "period" not in [ALIASES.get(c.lower(), c.lower()) for c in cols]:
+            raise Rejected(f"{path.name}: the records need a 'period' field")
+        return named(cols, [[r.get(c) for c in cols] for r in recs])
+    if ext in (".db", ".sqlite", ".sqlite3", ".parquet"):
+        if ext == ".parquet":
+            try:
+                import duckdb
+            except ImportError:
+                raise Rejected(f"{path.name}: reading Parquet needs duckdb (pip install duckdb)") from None
+            con = duckdb.connect()
+            cur = con.execute("SELECT * FROM read_parquet(?)", [str(path)])
+            cols = [d[0] for d in cur.description]
+            if "period" not in [ALIASES.get(c.lower(), c.lower()) for c in cols]:
+                raise Rejected(f"{path.name}: the file needs a 'period' column")
+            return named(cols, cur.fetchall())
+        import sqlite3
+        try:
+            con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+            tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view') "
+                                                "AND name NOT LIKE 'sqlite_%' ORDER BY name <> 'data', name")]
+        except sqlite3.DatabaseError:
+            raise Rejected(f"{path.name}: not a SQLite database") from None
+        for t in tables:
+            cur = con.execute(f'SELECT * FROM "{t.replace(chr(34), chr(34) * 2)}"')
+            cols = [d[0] for d in cur.description]
+            if "period" in [ALIASES.get(c.lower(), c.lower()) for c in cols]:
+                return named(cols, cur.fetchall())
+        raise Rejected(f"{path.name}: no table has a 'period' column (name the table \"data\")")
+    if ext in (".xlsx", ".xlsm"):
         import openpyxl
         wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
         sheets = [wb["Data"]] if "Data" in wb.sheetnames else wb.worksheets
@@ -101,7 +152,7 @@ def read_rows(path):
         if "period" not in names:
             raise Rejected(f"{path.name}: the first row must name the columns, with one called 'period'")
         return [(n, dict(zip(names, row))) for n, row in enumerate(rows[1:], 2) if any(c.strip() for c in row)]
-    raise Rejected(f"{path.name}: only .csv and .xlsx files can be imported")
+    raise Rejected(f"{path.name}: only .csv, .tsv, .xlsx, .json, SQLite (.db, .sqlite) and .parquet files can be imported")
 
 
 def text(v):
@@ -399,7 +450,7 @@ def write_templates(folder=MANUAL):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    ap.add_argument("files", nargs="*", help=".csv or .xlsx files")
+    ap.add_argument("files", nargs="*", help=".csv, .tsv, .xlsx, .json, .db/.sqlite or .parquet files")
     ap.add_argument("--check", action="store_true", help="check only, save nothing")
     ap.add_argument("--inbox", action="store_true", help="import every file in public/data/manual/inbox/")
     ap.add_argument("--template", action="store_true", help="write public/data/manual/template.csv and .xlsx")
@@ -411,8 +462,7 @@ def main():
     inbox = MANUAL / "inbox"
     files = [Path(f) for f in a.files]
     if a.inbox:
-        files += sorted(f for f in inbox.glob("*") if f.suffix.lower() in (".csv", ".xlsx", ".xlsm", ".tsv", ".txt")
-                        and not f.name.endswith(".errors.txt"))
+        files += sorted(f for f in inbox.glob("*") if f.suffix.lower() in IMPORTABLE and not f.name.endswith(".errors.txt"))
     if not files:
         print("nothing to import")
         return 0

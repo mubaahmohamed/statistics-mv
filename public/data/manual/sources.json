@@ -1,0 +1,4 @@
+{
+ "about": "API sources connected in the admin portal (Data imports > API sources). Read every day by scripts/api_sources.py (.github/workflows/sync-api-sources.yml); see that script for the fields.",
+ "sources": []
+}
