@@ -272,7 +272,16 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
   }
 
   // ---------- actions ----------
+  const AREA_OF = {invite: 1, role: 1, suspend: 1, unsuspend: 1, resend: 1, reset: 1, remove: 1,
+    newplan: 2, editplan: 2, subplan: 2, cancel: 2, resub: 2, remind: 2, revoke: 2, addprem: 2, unprem: 2,
+    newad: 3, editad: 3, pause: 3, resume: 3, delad: 3, estat: 4, eassign: 4, enote: 4, resetdemo: 0};
+  const SUPPORT_OK = ['suspend', 'unsuspend', 'resend', 'reset', 'remind'];   // what Support may do in view-only areas
+  function allowed(a) {
+    const m = signedIn(); if (!m || !(a in AREA_OF)) return true;
+    return CAN[m.role][AREA_OF[a]] === 2 || (m.role === 'Support' && SUPPORT_OK.includes(a)) || (a === 'resetdemo');
+  }
   function act(a, el) {
+    if (!allowed(a)) { flash(`Your role (${me().role}) can only view this section.`); if (el.tagName === 'SELECT') render(); return; }
     const id = el.dataset.id, n = +el.dataset.n, u = S.users.find(x => x.id === id), s = S.subs.find(x => x.id === id), ad = S.ads.find(x => x.id === id);
     const er = S.errors.find(x => x.n === n);
     switch (a) {
@@ -309,24 +318,119 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
       case 'estat': log(`Report #${n}: ${er.s} → ${el.value}`); er.s = el.value; er.d = today(); er.x = ['Fixed', 'Not an error'].includes(el.value) ? today() : ''; break;
       case 'eassign': er.who = el.value; er.d = today(); log(`Report #${n} assigned to ${el.value || 'nobody'}`); break;
       case 'enote': return dialog(`Note on report #${n}`, fld('Note (seen by staff only)', `<textarea name="note" rows="4">${esc(er.note || '')}</textarea>`), f => { er.note = f.note; er.d = today(); log(`Added a note to report #${n}`); save(); });
-      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); save(); break;
+      case 'pick': L.email = el.dataset.email; L.err = ''; render(); { const i = root.querySelector('input[name=email]'); if (i) i.focus(); } return;
+      case 'back': L = {stage: 'email', uid: '', email: L.email, tries: 0, until: 0, err: '', sent: 0}; render(); return;
+      case 'resendcode':
+        if (Date.now() - L.sent < 30000) { L.err = `Wait ${Math.ceil((30000 - Date.now() + L.sent) / 1000)} seconds before asking for a new code.`; render(); return; }
+        L.sent = Date.now(); L.err = ''; render(); flash('A new code was sent (sample: no email is sent).'); return;
+      case 'signout': log('Signed out'); session.set(''); tab = 'Overview'; render(); return;
+      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); save(); session.set(''); break;
       default: return;
     }
     save(); render();
   }
   function flash(t) { const f = document.getElementById('aflash'); if (!f) return; f.textContent = t; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { f.hidden = true; }, 4000); }
 
+  // ---------- sign-in (prototype of the real flow: email -> one-time code -> 2-step) ----------
+  const CODE = '246810', APP = '135790', SKEY = 'adminSession';
+  let L = {stage: 'email', uid: '', email: '', tries: 0, until: 0, err: '', sent: 0};
+  const session = {
+    get() { try { return sessionStorage.getItem(SKEY) || ''; } catch (e) { return ''; } },
+    set(v) { try { if (v) sessionStorage.setItem(SKEY, v); else sessionStorage.removeItem(SKEY); } catch (e) {} },
+  };
+  const signedIn = () => { const id = session.get(), u = S.users.find(x => x.id === id); return u && u.status === 'Active' && u.role !== 'Member' ? u : null; };
+  const mask = e => e.replace(/^(.)[^@]*(@.*)$/, (m, a, b) => a + '•••' + b);
+  function qr(seed) {                              // a look-alike QR code (the real one comes from the server)
+    let h = 7; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const n = 25, cells = [], corners = [[0, 0], [n - 7, 0], [0, n - 7]];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      h = (h * 1103515245 + 12345) >>> 0;
+      const c = corners.find(([a, b]) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7);
+      let on;
+      if (c) { const i = x - c[0], j = y - c[1]; on = i >= 0 && j >= 0 && i <= 6 && j <= 6 && (i === 0 || j === 0 || i === 6 || j === 6 || (i > 1 && i < 5 && j > 1 && j < 5)); }
+      else on = (h >>> 16) & 1;
+      if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+    }
+    return `<svg class="aqr" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="QR code for the authenticator app (sample)"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><g fill="#0c2533">${cells.join('')}</g></svg>`;
+  }
+  function loginView() {
+    const locked = L.until > Date.now(), u = S.users.find(x => x.id === L.uid);
+    const err = L.err ? `<p class="aerr" role="alert">${esc(L.err)}</p>` : '';
+    const codeField = (label, hint) => `<label class="af">${label}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code"${locked ? ' disabled' : ''}></label>` +
+      err + `<button type="submit" class="abtn awide"${locked ? ' disabled' : ''}>Verify</button><p class="ahint"><b>Prototype:</b> ${hint}</p>`;
+    let body;
+    if (L.stage === 'email') {
+      const staff = S.users.filter(x => x.role !== 'Member' && x.status === 'Active');
+      body = `<h2>Sign in</h2><p class="asmall u">For statistics.mv staff. We email you a one-time code; there is no password to remember.</p>
+<form data-f="email"><label class="af">Work email<input type="email" name="email" autocomplete="username" required value="${esc(L.email)}" placeholder="you@example.com"></label>${err}
+<button type="submit" class="abtn awide">Continue</button></form>
+<div class="ahint"><b>Prototype:</b> sign in as one of the sample staff to see what their role can do:
+<div class="apick">${staff.map(x => `<button type="button" data-a="pick" data-email="${esc(x.email)}"><b>${esc(x.name)}</b><small>${esc(x.role)}${x.mfa ? '' : ' · 2-step not set up'}</small></button>`).join('')}</div></div>`;
+    } else if (L.stage === 'code') {
+      body = `<h2>Check your email</h2><p class="asmall u">We sent a 6-digit code to <b>${esc(mask(u.email))}</b>. It works once and expires in 10 minutes.</p>
+<form data-f="code">${codeField('Sign-in code', `the code is <code>${CODE}</code> (no email is sent).`)}</form>
+<p class="alinks"><button type="button" class="alink" data-a="resendcode">Send a new code</button><button type="button" class="alink" data-a="back">Use a different email</button></p>`;
+    } else if (L.stage === 'mfa') {
+      body = `<h2>2-step verification</h2><p class="asmall u">Open your authenticator app and enter the 6-digit code for <b>statistics.mv</b>.</p>
+<form data-f="mfa">${codeField('Authenticator code', `the code is <code>${APP}</code>.`)}</form>
+<p class="alinks"><button type="button" class="alink" data-a="back">Cancel</button></p><p class="asmall u">Lost your phone? Ask an Admin to reset your sign-in.</p>`;
+    } else {
+      body = `<h2>Set up 2-step verification</h2><p class="asmall u">Staff accounts need a second step. Scan this with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…), then enter the code it shows.</p>
+<div class="aqrw">${qr(u.email)}<div><small class="u">Can’t scan? Enter this key:</small><code class="akey">K7QF 2M9X LP4D WZ8R</code></div></div>
+<form data-f="setup">${codeField('Code from the app', `enter <code>${APP}</code>.`)}</form><p class="alinks"><button type="button" class="alink" data-a="back">Cancel</button></p>`;
+    }
+    const steps = ['Email', 'Code', '2-step'], at = {email: 0, code: 1, mfa: 2, setup: 2}[L.stage];
+    return `<div class="alog"><div class="alogc"><ol class="asteps">${steps.map((x, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}">${x}</li>`).join('')}</ol>${body}</div>
+<p class="asmall u alogf">Protected sign-in: codes expire, 5 wrong tries lock the form, and every sign-in is recorded in the activity log.</p></div>`;
+  }
+  function loginSubmit(kind, f) {
+    if (L.until > Date.now()) return;
+    L.err = '';
+    if (kind === 'email') {
+      const email = (f.email.value || '').trim().toLowerCase(), u = S.users.find(x => x.email.toLowerCase() === email);
+      L.email = email;
+      // the real portal answers the same way for unknown emails, so it does not reveal who has an account
+      if (!u || u.role === 'Member') L.err = 'This email has no admin access. Ask an Admin to invite you.';
+      else if (u.status === 'Suspended') L.err = 'This account is suspended. Ask an Admin to reactivate it.';
+      else if (u.status === 'Invited') L.err = 'Accept the invitation in your email first.';
+      else { L.uid = u.id; L.stage = 'code'; L.tries = 0; L.sent = Date.now(); }
+    } else {
+      const want = kind === 'code' ? CODE : APP;
+      if ((f.code.value || '').trim() !== want) {
+        L.tries++;
+        if (L.tries >= 5) { L.until = Date.now() + 30000; L.tries = 0; L.err = 'Too many wrong codes. The form is locked for 30 seconds (15 minutes in the real portal).'; setTimeout(() => { L.err = ''; render(); }, 30500); }
+        else L.err = `That code is not right. ${5 - L.tries} ${5 - L.tries === 1 ? 'try' : 'tries'} left.`;
+      } else {
+        const u = S.users.find(x => x.id === L.uid);
+        L.tries = 0;
+        if (kind === 'code') L.stage = u.mfa ? 'mfa' : 'setup';
+        else {
+          if (kind === 'setup') { u.mfa = true; }
+          u.last = today(); S.me = u.id; session.set(u.id);
+          log(kind === 'setup' ? 'Set up 2-step verification and signed in' : 'Signed in');
+          L = {stage: 'email', uid: '', email: '', tries: 0, until: 0, err: '', sent: 0}; tab = 'Overview';
+        }
+      }
+    }
+    render();
+    const i = root.querySelector('#amain input:not([disabled])'); if (i) i.focus();
+  }
+
   let SERIES = [];
   const seriesName = id => (SERIES.find(x => x.i === id) || {}).n || '';
 
   function render() {
     const views = {'Overview': overview, 'Users & access': users, 'Subscriptions': subscriptions, 'Advertisements': ads, 'Reported errors': errors, 'Activity log': activity};
-    const m = me();
+    const m = signedIn();
+    root.classList.toggle('alogin', !m);
+    if (!m) { root.querySelector('#anav').innerHTML = ''; root.querySelector('#amain').innerHTML = loginView(); return; }
+    S.me = m.id;
     if (!CAN[m.role][AREAS.indexOf(tab)]) tab = 'Overview';
     root.querySelector('#anav').innerHTML = AREAS.map((a, i) => CAN[m.role][i] ? `<button type="button" data-tab="${esc(a)}" aria-current="${a === tab}">${esc(a)}</button>` : '').join('') +
-      `<div class="ame"><small class="u">Signed in as</small><b>${esc(m.name)}</b><small class="u">${esc(m.role)}</small></div>`;
+      `<div class="ame"><small class="u">Signed in as</small><b>${esc(m.name)}</b><small class="u">${esc(m.role)}</small><button type="button" class="alink" data-a="signout">Sign out</button></div>`;
     const keep = document.activeElement && root.contains(document.activeElement) && document.activeElement.id;
-    root.querySelector('#amain').innerHTML = views[tab]();
+    const level = CAN[m.role][AREAS.indexOf(tab)];
+    root.querySelector('#amain').innerHTML = (level === 1 && tab !== 'Overview' && tab !== 'Activity log' ? `<p class="aview">View only for your role (${esc(m.role)})${m.role === 'Support' && tab === 'Users & access' ? ', except suspending, reactivating and resetting sign-in' : m.role === 'Support' && tab === 'Subscriptions' ? ', except payment reminders' : ''}.</p>` : '') + views[tab]();
     if (keep && root.querySelector('#' + keep)) { const el = root.querySelector('#' + keep); el.focus(); if (el.type === 'search') el.setSelectionRange(el.value.length, el.value.length); }
   }
 
@@ -367,6 +471,10 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
       if (e.target.matches('#auRole,#auStat,#auPlan,#asStat,#aeStat')) render();
     });
     root.addEventListener('input', e => { if (e.target.id === 'auQ') render(); });
+    root.addEventListener('submit', e => {
+      const f = e.target.closest('form[data-f]');
+      if (f) { e.preventDefault(); loginSubmit(f.dataset.f, f.elements); }
+    });
     try { const t = sessionStorage.getItem('adminTab'); if (t && AREAS.includes(t)) tab = t; } catch (x) {}
     render();
     const base = window.SMV_BASE != null ? window.SMV_BASE : '/';
