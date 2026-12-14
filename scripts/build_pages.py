@@ -428,8 +428,7 @@ AI_NOTE = ("<b>AI Use Declaration.</b> Some features of this website were develo
 FOOTER = f"""<footer class="sfoot"><div class="wrap">
 <div class="fgrid">
 <div class="fbrand"><a class="logo" href="/">{LOGO.replace("lgA", "lgF")}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
-<p>Maldives in numbers, made simple. Official statistics from public sources in one place, free to explore and download.</p>
-<a class="fcta" {report_attrs()}>Report a data error <span aria-hidden="true">→</span></a></div>
+<p>Maldives in numbers, made simple. Official statistics from public sources in one place, free to explore and download.</p></div>
 <div class="fcol"><h2>Explore</h2><ul><li><a href="/#themes">Themes</a></li><li><a href="/places/">Atolls &amp; Islands</a></li><li><a href="/query/">Query</a></li><li><a href="/search/">Search</a></li></ul></div>
 <div class="fcol"><h2>Data</h2><ul><li><a href="/warehouse/">Data downloads</a></li><li><a href="/errors/">Reported errors</a></li></ul></div>
 <div class="fcol flinks2"><h2>Links</h2><ul>{"".join(f'<li><a href="{u}"{EXT}>{n}</a></li>' for n, u in GOV_LINKS)}</ul></div>
