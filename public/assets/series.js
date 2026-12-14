@@ -581,8 +581,8 @@ class Viz {
     const multi = (n, v) => n > 1 && v != null ? new Set([v]) : new Set();
     // a slice picked elsewhere (a card for one location or item) opens with that location / item ticked
     this.P = init && d.places.length > 1 ? new Set([df.a]) : new Set();
-    this.I1 = init && init.m1 ? multi(d.m1.length, df.m1) : new Set();
-    this.I2 = init && init.m2 ? multi(d.m2.length, df.m2) : new Set();
+    this.I1 = init && init.m1 != null ? multi(d.m1.length, df.m1) : new Set();
+    this.I2 = init && init.m2 != null ? multi(d.m2.length, df.m2) : new Set();
     this.view = 'table'; this.open = false;
     this.uopts = unitOptions(d.unit); this.unit = unitNow(d.unit, this.uopts);
     this.many = d.places.length > 1 || d.m1.length > 1 || d.m2.length > 1;
@@ -916,13 +916,21 @@ const query = {                           // the series picked for the query too
 window.SMV = {Viz, Chart, shell, change, valueHtml, dress, closeDD, titleCase, fmt, plabel, ptime, esc, short, niceTicks, indexRows, loadSeries,
   download, query, pctUnit, FREQ, PERIOD, COLORS, MON, base};
 
+// a link that names a place (from the Atolls & Islands page): #p=R.%20Alifushi&f=A&m1=0&m2=0 opens the series on it
+function fromHash(d) {
+  const h = new URLSearchParams(location.hash.slice(1)), a = d.places.indexOf(h.get('p') || '');
+  if (a < 0) return null;
+  const f = d.periods.some(p => p[1] === h.get('f')) ? h.get('f') : d.default.f;
+  const pick = (k, n) => { const v = h.get(k); return v != null && v !== '' && +v >= 0 && +v < n ? +v : null; };
+  return {f, a, m1: pick('m1', d.m1.length), m2: pick('m2', d.m2.length)};
+}
 document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.snav'), on = nav && nav.querySelector('.on');   // show the current series in the list
   if (on && nav.scrollHeight > nav.clientHeight) nav.scrollTop = on.offsetTop - nav.clientHeight / 3;
   for (const box of document.querySelectorAll('.viz[data-src]')) {
     fetch(box.dataset.src)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(d => new Viz(box, d))
+      .then(d => new Viz(box, d, fromHash(d)))
       .catch(() => { box.innerHTML = '<div class="msg">The chart could not be loaded. The values are in the table below.</div>'; });
   }
 });

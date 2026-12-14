@@ -692,7 +692,8 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .kp-none{padding:14px 12px;color:var(--mute);font-size:14px}
 .kp-o[hidden],.kp-g[hidden]{display:none!important}
 @media(max-width:800px){.pfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pfil label:first-child{grid-column:1/-1}}
-@media(max-width:480px){.pfil{grid-template-columns:minmax(0,1fr);padding:12px}.pfil label:first-child{grid-column:auto}}
+/* phones: atoll and type side by side, the island below with Clear beside it, so the results start on the first screen */
+@media(max-width:480px){.pfil{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px;padding:10px;margin-top:16px}.pfil label{gap:4px;font-size:11px}.pfil label:first-child{grid-column:auto}.pfil label:nth-child(3){grid-column:1/-1}.pfil:has(.pclear:not([hidden])) label:nth-child(3){padding-right:76px}.pfil .pclear{position:absolute;right:10px;bottom:10px;width:68px;padding:8px 0}.pfil .kp-btn{padding-left:10px;padding-right:8px;gap:6px}.pfil .kp-btn svg:first-child{display:none}.psrc{font-size:12px;margin-top:6px}}
 .psrc{margin:8px 2px 0;font-size:12.5px;color:var(--mute)}
 @media(max-width:600px){#pThemes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(5vw,16px));padding-right:max(5vw,16px);-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}#pThemes::-webkit-scrollbar{display:none}#pThemes button{flex:none}}
 @media(max-width:600px){#qctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}#qctl>.qf:last-child{grid-column:1/-1}#qctl>label,#qctl>.qf{min-width:0}#qctl .dd,#qctl .dd-btn{width:100%!important;min-width:0!important;max-width:none}}

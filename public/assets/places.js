@@ -150,6 +150,8 @@ function init() {
       if (!sl || !sl.rows.length) { out.innerHTML = `<small>Figures by island: pick ${st.a ? 'an island' : 'an atoll or island'}</small>`; return; }
       const pub = sl.rows.filter(r => r[3] !== 'p'), last = (pub.length ? pub : sl.rows).slice(-1)[0];
       const item = [sl.m1 ? d.m1[sl.m1][0] : '', sl.m2 ? d.m2[sl.m2][0] : ''].filter(Boolean).join(' · ');
+      if (!window.PROTO) row.querySelector('a').href = `/series/${encodeURIComponent(d.id)}/#` +   // the series opens on this place
+        new URLSearchParams({p: d.places[sl.a], f: sl.f, m1: sl.m1, m2: sl.m2});
       out.innerHTML = `<b>${S.valueHtml(last[2], d.unit)}</b><small>${esc(plabel(last[1]))}${item ? ' · ' + esc(titleCase(item)) : ''}</small>`;
     }).catch(() => {
       const row = list.querySelector(`.rrow[data-id="${CSS.escape(x.id)}"] .rv`);
