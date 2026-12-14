@@ -300,6 +300,33 @@ Look and behaviour: `public/assets/site.css`, `series.js` (charts), `search.js`.
 - `requirements.txt` installs `duckdb`, which builds the data downloads at `/warehouse/` (Parquet, CSV, manifest).
   Without it the downloads are left out and the rest of the site still deploys.
 
+### Error reports (the "Report an error" form)
+
+Visitors report errors with a form on the site (`public/assets/report.js`); they never see GitHub. The form sends the
+report to a Cloudflare Pages Function (`functions/api/report.js`), which files it as a GitHub issue titled
+`Data error: <ID> <name>` in this repository. `/errors/` lists the reports and shows each one on the site, through
+`functions/api/reports/`. The form takes text only (no files) and is protected against spam by Cloudflare Turnstile, a
+hidden trap field, a minimum time on the form, at most 2 web links and 5 reports an hour per visitor. A reporter's email
+is optional and private: it is kept in Cloudflare KV (`contact:<issue number>`, deleted after 2 years), never in the
+issue.
+
+One-time setup in Cloudflare (until it is done, the form says reporting is unavailable and gives the email address):
+
+1. GitHub → Settings → Developer settings → Fine-grained tokens: a token for **this repository only**, with
+   **Issues: Read and write** and nothing else.
+2. Cloudflare → Turnstile: add a widget for `statistics.mv` (mode "Managed"). Note the site key and the secret key.
+3. Cloudflare → Workers & Pages → KV: create a namespace, for example `statistics-mv-reports`.
+4. In the Pages project → Settings:
+   - Variables and secrets: add the **secrets** `GITHUB_TOKEN` (the token from step 1) and `TURNSTILE_SECRET`, and
+     the variable `TURNSTILE_SITEKEY` (the site key; the build writes it into the pages).
+   - Bindings: add a KV namespace binding named `REPORTS_KV` for the namespace from step 3.
+5. Redeploy.
+
+Handling reports stays on GitHub: add the label `confirmed` for Confirmed, close as completed for Fixed, close as not
+planned for Not an error. Comments by the repository owner or collaborators appear on `/errors/` as replies. To see a
+reporter's email: Cloudflare → KV → the namespace → key `contact:<issue number>`.
+Tests: `node --test tests/functions.test.mjs`.
+
 ## Rules from the MMA API terms
 
 - The token is personal: do not share it. Anyone else working on the site registers their own.

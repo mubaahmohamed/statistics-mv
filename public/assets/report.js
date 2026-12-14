@@ -1,0 +1,151 @@
+// The "Report an error" form, on every page. Any link with data-report="<series ID or empty>" (and data-name) opens it;
+// /errors/#report opens it too. Reports go to /api/report (functions/api/report.js), which files them on the server:
+// visitors never leave statistics.mv. Text only, no files. Spam check: Cloudflare Turnstile (site key in the
+// <meta name="ts-sitekey"> the build writes), a hidden trap field and the time spent on the form.
+(() => {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const MAX = {period: 40, problem: 2000, correct: 500, email: 200};
+  const ERR = {
+    series: 'Choose the series the error is in.', problem: 'Please describe what is wrong (at least 20 characters).',
+    email: 'That email address does not look right.', links: 'Please include no more than 2 web links.',
+    too_long: 'Some of the text is too long.', check: 'The spam check did not pass. Please try again.',
+    rate: 'Too many reports from your connection. Please try again in an hour.', spam: 'Please take a moment and try again.',
+    unavailable: 'Reporting is not available right now. Please email hello@statistics.mv.'};
+  const demo = () => !!window.REPORT_DEMO;
+  const sitekey = () => (document.querySelector('meta[name="ts-sitekey"]') || {}).content || '';
+  let dlg, opened = 0, token = '', widget = null, list = null, chosen = null;
+
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    return new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true; s.onload = () => ok(window.turnstile); s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+  async function seriesList() {
+    if (!list) { const r = await fetch(window.SEARCH_URL || '/search.json'); list = (await r.json()).map(x => ({i: x.i, n: x.n})); }
+    return list;
+  }
+
+  function build() {
+    dlg = document.createElement('dialog');
+    dlg.className = 'rdlg';
+    dlg.setAttribute('aria-labelledby', 'rdlgH');
+    dlg.innerHTML = `<form method="dialog" class="rform" novalidate>
+<div class="rhead"><h2 id="rdlgH">Report an error</h2><button type="button" class="rx" data-close aria-label="Close">×</button></div>
+<div class="rbody">
+<p class="rintro">Tell us which figure looks wrong. We check every report against the original source.</p>
+<div class="rf"><span class="rl" id="rSerL">Series</span><div id="rSer"></div></div>
+<label class="rf"><span class="rl">Period affected <small>(optional)</small></span><input name="period" maxlength="${MAX.period}" placeholder="For example 2023, or March 2024" autocomplete="off"></label>
+<label class="rf"><span class="rl">What is wrong</span><textarea name="problem" rows="4" maxlength="${MAX.problem}" required placeholder="The figure shown, and why you think it is wrong"></textarea><small class="rc" data-for="problem"></small></label>
+<label class="rf"><span class="rl">The correct figure, and where it comes from <small>(optional)</small></span><textarea name="correct" rows="2" maxlength="${MAX.correct}"></textarea></label>
+<label class="rf"><span class="rl">Your email <small>(optional)</small></span><input name="email" type="email" maxlength="${MAX.email}" autocomplete="email"><small class="rh">Only used to reply to you. It is never published.</small></label>
+<label class="rtrap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<div class="rts" id="rTs"></div>
+<p class="rnote">Reports appear on <a href="/errors/">Reported errors</a> without your email. Please do not include personal information.</p>
+<p class="rmsg" role="alert" id="rMsg"></p>
+</div>
+<div class="rfoot"><button type="button" class="rbtn2" data-close>Cancel</button><button type="submit" class="rbtn">Send report</button></div>
+</form>
+<div class="rdone" hidden><div class="rhead"><h2>Thank you</h2><button type="button" class="rx" data-close aria-label="Close">×</button></div>
+<div class="rbody"><p id="rDoneT"></p></div><div class="rfoot"><button type="button" class="rbtn" data-close>Close</button></div></div>`;
+    document.body.appendChild(dlg);
+    const form = dlg.querySelector('form');
+    dlg.addEventListener('click', ev => { if (ev.target.closest('[data-close]') || ev.target === dlg) dlg.close(); });
+    const cnt = dlg.querySelector('[data-for="problem"]'), pr = form.problem;
+    pr.addEventListener('input', () => { cnt.textContent = `${pr.value.length} / ${MAX.problem}`; });
+    form.addEventListener('submit', ev => { ev.preventDefault(); send(form); });
+  }
+
+  function seriesField(id, name) {
+    const box = dlg.querySelector('#rSer');
+    chosen = id ? {i: id, n: name || id} : null;
+    if (chosen) {
+      box.innerHTML = `<p class="rfixed"><b>${esc(chosen.n)}</b> <small class="u">${esc(chosen.i)}</small></p>`;
+      return;
+    }
+    box.innerHTML = `<input id="rSerQ" type="search" placeholder="Search by name or ID…" autocomplete="off" aria-labelledby="rSerL" aria-controls="rSerR"><ul class="rsug" id="rSerR" role="listbox"></ul>`;
+    const q = box.querySelector('input'), ul = box.querySelector('ul');
+    q.addEventListener('input', async () => {
+      const t = q.value.trim().toLowerCase(); chosen = null;
+      if (t.length < 2) { ul.innerHTML = ''; return; }
+      const hits = (await seriesList()).filter(x => x.n.toLowerCase().includes(t) || x.i.toLowerCase().startsWith(t)).slice(0, 8);
+      ul.innerHTML = hits.map(x => `<li><button type="button" role="option" data-i="${esc(x.i)}">${esc(x.n)} <small class="u">${esc(x.i)}</small></button></li>`).join('') ||
+        '<li class="rnone">No series found.</li>';
+    });
+    ul.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-i]'); if (!b) return;
+      seriesField(b.dataset.i, list.find(x => x.i === b.dataset.i).n);
+      dlg.querySelector('#rSer').insertAdjacentHTML('beforeend', '<button type="button" class="rlink" id="rSerC">Change series</button>');
+      dlg.querySelector('#rSerC').addEventListener('click', () => { seriesField(null); dlg.querySelector('#rSerQ').focus(); });
+    });
+  }
+
+  async function open(id, name) {
+    if (!dlg || !dlg.isConnected) { widget = null; build(); }   // pages that swap the whole body drop the dialog
+    const form = dlg.querySelector('form'), done = dlg.querySelector('.rdone'), msg = dlg.querySelector('#rMsg');
+    form.reset(); form.hidden = false; done.hidden = true; msg.textContent = '';
+    dlg.querySelector('[data-for="problem"]').textContent = `0 / ${MAX.problem}`;
+    seriesField(id, name);
+    if (!dlg.open) dlg.showModal();
+    opened = Date.now();
+    (id ? form.problem : dlg.querySelector('#rSerQ')).focus();
+    const btn = form.querySelector('.rbtn');
+    btn.disabled = false;
+    if (demo()) { dlg.querySelector('#rTs').innerHTML = '<p class="rh">Demo: no spam check and nothing is sent.</p>'; return; }
+    if (!sitekey()) { msg.textContent = ERR.unavailable; btn.disabled = true; return; }
+    try {
+      const ts = await loadTurnstile();
+      token = '';
+      if (widget != null) ts.reset(widget);
+      else widget = ts.render('#rTs', {sitekey: sitekey(), callback: t => { token = t; },
+        'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; }});
+    } catch (e) { msg.textContent = ERR.unavailable; btn.disabled = true; }
+  }
+
+  async function send(form) {
+    const msg = dlg.querySelector('#rMsg'), btn = form.querySelector('.rbtn');
+    const f = {series: chosen ? chosen.i : '', period: form.period.value.trim(), problem: form.problem.value.trim(),
+      correct: form.correct.value.trim(), email: form.email.value.trim(), hp: form.website.value, ts: token, ms: Date.now() - opened};
+    const bad = !f.series ? 'series' : f.problem.length < 20 ? 'problem' :
+      (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) ? 'email' :
+      ((f.period + ' ' + f.problem + ' ' + f.correct).match(/https?:\/\/|www\./gi) || []).length > 2 ? 'links' : '';
+    if (bad) { msg.textContent = ERR[bad]; return; }
+    if (!demo() && !f.ts) { msg.textContent = 'Please wait for the spam check to finish, then send again.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    let n = null, err = '';
+    if (demo()) n = 0;
+    else {
+      try {
+        const r = await fetch('/api/report', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(f)});
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.n) n = d.n; else err = d.error || 'unavailable';
+      } catch (e) { err = 'unavailable'; }
+    }
+    btn.disabled = false;
+    if (n == null) {
+      msg.textContent = ERR[err] || ERR.unavailable;
+      if (window.turnstile && widget != null) { window.turnstile.reset(widget); token = ''; }
+      return;
+    }
+    form.hidden = true;
+    const done = dlg.querySelector('.rdone'); done.hidden = false;
+    dlg.querySelector('#rDoneT').innerHTML = demo()
+      ? 'Demo: in this prototype nothing was sent. On statistics.mv the report is filed and listed on <a href="/errors/">Reported errors</a>.'
+      : `Your report is number <b>${n}</b>. You can follow it on <a href="/errors/#r${n}">Reported errors</a>.`;
+    done.querySelector('.rbtn').focus();
+  }
+
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('[data-report]');
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || typeof HTMLDialogElement === 'undefined') return;
+    ev.preventDefault();
+    open(a.dataset.report || null, a.dataset.name || '');
+  });
+  const fromHash = () => { if (location.hash === '#report') open(null); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromHash); else fromHash();
+  window.addEventListener('hashchange', fromHash);
+  window.openReport = open;
+})();

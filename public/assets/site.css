@@ -139,14 +139,14 @@ code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--sand);padd
 
 /* ===== Clean theme below the hero (from the uploaded statistics.mv design): white page, ink text,
    one teal accent, hairline rules. Nav and hero keep the lagoon look; Day unless the reader picks Night. ===== */
-.band:not(.hero),footer{--bg:light-dark(#ffffff,#121314);--card:var(--bg);--ink:light-dark(#1a1a1a,#e8e8e8);--mute:light-dark(#767676,#8d9295);
+.band:not(.hero),footer,dialog.rdlg{--bg:light-dark(#ffffff,#121314);--card:var(--bg);--ink:light-dark(#1a1a1a,#e8e8e8);--mute:light-dark(#767676,#8d9295);
  --line:light-dark(#ececec,#26292b);--sand:light-dark(#f6f8f8,#1a1d1f);--acc:light-dark(#0d6b6f,#6cc4c1);--accsoft:light-dark(#eef6f6,#1a2223);
  --s1soft:light-dark(#b9d3d4,#2c4d4e);background:var(--bg);color:var(--ink)}
 .tip{--acc:light-dark(#0d6b6f,#6cc4c1)}
 nav,.hero{color-scheme:dark}
 nav{color:var(--ink);background:var(--bg)}
 .band:not(.hero),footer,.tip{color-scheme:light}
-:root[data-mode=night] .band:not(.hero),:root[data-mode=night] footer,:root[data-mode=night] .tip{color-scheme:dark}
+:root[data-mode=night] .band:not(.hero),:root[data-mode=night] footer,:root[data-mode=night] .tip,:root[data-mode=night] dialog.rdlg{color-scheme:dark}
 body{background:light-dark(#fff,#121314);color-scheme:light}:root[data-mode=night] body{color-scheme:dark}
 .mode{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:8px;border:0!important;box-shadow:none!important;color:var(--ink);background:transparent;margin-left:6px;align-self:center;cursor:pointer}
 .mode svg{display:block}
@@ -553,3 +553,41 @@ html:root footer.sfoot{color-scheme:dark;--bg:#08161e;--ink:#e8f4f5;--mute:#93a9
 .sfoot .flinks2{grid-column:span 2}.sfoot .flinks2 ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
 .sfoot .fcol a{font-size:14px;line-height:1.4}
 @media(max-width:900px){.sfoot .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sfoot .flinks2{grid-column:1/-1}}
+/* the Report an error form (public/assets/report.js) and the report details on /errors/ */
+dialog.rdlg{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+dialog.rdlg::backdrop{background:rgba(4,14,20,.55)}
+.rdlg form,.rdlg .rdone{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.rdlg .rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px 10px}
+.rdlg h2{margin:0;font:700 21px Sora,sans-serif}
+.rdlg .rx{border:0;background:none;color:var(--mute);font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;border-radius:10px}
+.rdlg .rx:hover,.rdlg .rx:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--line) 50%,transparent)}
+.rdlg .rbody{padding:0 22px 6px;overflow:auto}
+.rdlg .rintro{margin:0 0 14px;color:var(--mute);font-size:15px}
+.rdlg .rf{display:block;margin:0 0 14px}
+.rdlg .rl{display:block;font-weight:600;font-size:14px;margin-bottom:5px}.rdlg .rl small{font-weight:400;color:var(--mute)}
+.rdlg input,.rdlg textarea{font:15px Inter,sans-serif;width:100%;box-sizing:border-box;min-height:44px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rdlg textarea{resize:vertical}
+.rdlg input:focus-visible,.rdlg textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.rdlg .rh,.rdlg .rc{display:block;font-size:13px;color:var(--mute);margin-top:4px}.rdlg .rc{text-align:right}
+.rdlg .rfixed{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.rdlg .rsug{list-style:none;margin:6px 0 0;padding:0;border-radius:10px;max-height:220px;overflow:auto}
+.rdlg .rsug:not(:empty){border:1px solid var(--line)}
+.rdlg .rsug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:14px Inter,sans-serif;padding:10px 12px;cursor:pointer;min-height:44px}
+.rdlg .rsug li:last-child button{border-bottom:0}.rdlg .rsug button:hover,.rdlg .rsug button:focus-visible{background:var(--card);color:var(--acc)}
+.rdlg .rnone{padding:10px 12px;color:var(--mute);font-size:14px}
+.rdlg .rlink{border:0;background:none;color:var(--acc);font:600 14px Inter,sans-serif;padding:6px 0;cursor:pointer}
+.rdlg .rtrap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rdlg .rts:not(:empty){margin:4px 0 12px;min-height:65px}
+.rdlg .rnote{font-size:13px;color:var(--mute);margin:0 0 8px}.rdlg .rnote a,.rdlg .rdone a{color:var(--acc)}
+.rdlg .rmsg{margin:0;color:light-dark(#b3261e,#ff8a7a);font-size:14px;font-weight:600}.rdlg .rmsg:empty{display:none}
+.rdlg .rfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px 18px;border-top:1px solid var(--line)}
+.rbtn,.rbtn2{display:inline-flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;cursor:pointer;text-decoration:none}
+.rbtn,.rdlg .rbtn{border:1px solid var(--acc);background:var(--acc);color:var(--bg)}.rbtn:disabled{opacity:.5;cursor:not-allowed}
+.rbtn2,.rdlg .rbtn2{border:1px solid var(--line);background:none;color:var(--ink)}
+.rbtn:hover:not(:disabled),.rbtn:focus-visible{filter:brightness(1.08)}.rbtn2:hover,.rbtn2:focus-visible{border-color:var(--acc)}
+.ereport{margin:4px 0 18px}
+.etable .elink{border:0;background:none;padding:2px 0;color:var(--acc);font:13px Inter,sans-serif;cursor:pointer}
+.etable .elink:hover{text-decoration:underline}
+.etable tr.edet td{background:var(--card);white-space:normal}
+.etable .edl{margin:4px 0}.etable .edl dd{overflow-wrap:anywhere}
+.rdlg small.u{color:var(--mute);font-size:12px;font-weight:500}.etable td.s .u{color:var(--mute)}

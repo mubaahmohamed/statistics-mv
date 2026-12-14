@@ -360,15 +360,17 @@ LOGO = ('<svg class="mark" width="30" height="30" aria-hidden="true" viewBox="0 
 
 REPO = "mubaahmohamed/statistics-mv"            # error reports are GitHub issues on the site's public repository
 ERR_PREFIX = "Data error: "
+# the Cloudflare Turnstile site key for the report form (public; a build variable in Cloudflare Pages). Without it the
+# form says reporting is unavailable and asks for an email instead.
+TS_META = (f'<meta name="ts-sitekey" content="{e(os.environ["TURNSTILE_SITEKEY"])}">\n'
+           if os.environ.get("TURNSTILE_SITEKEY") else "")
 
 
-def report_url(sid, name):
-    """a new GitHub issue, pre-filled for an error in one series (same text as reportUrl() in series.js)"""
-    from urllib.parse import quote
-    title = f"{ERR_PREFIX}{sid} {name}"
-    body = (f"Series: {name} ({sid})\nPage: {SITE_URL}/series/{sid}/\n\nPeriod(s) affected:\n\nWhat looks wrong:\n\n"
-            "The correct figure, and where it comes from (if you know):\n")
-    return f"https://github.com/{REPO}/issues/new?title={quote(title)}&body={quote(body)}"
+def report_attrs(sid="", name=""):
+    """the attributes of a "Report an error" link: public/assets/report.js opens the form on the page (the report is
+    filed on the server by functions/api/report.js, so visitors never leave the site); without JavaScript the link
+    goes to /errors/, which explains how to report by email"""
+    return f'href="/errors/#report" data-report="{e(sid)}" data-name="{e(name)}"'
 
 
 def fetch_reports():
@@ -394,13 +396,13 @@ def fetch_reports():
 
 
 def report_row(i):
-    """one issue -> {n, t (title), u (link), s (status), c (reported), d (updated), x (closed)} (as row() in errors.js)"""
+    """one issue -> {n, t (title), s (status), c (reported), d (updated), x (closed)} (as row() in errors.js)"""
     labels = [l["name"].lower() for l in i.get("labels", [])]
     if i["state"] == "closed":
         status = "Not an error" if i.get("state_reason") == "not_planned" or "not an error" in labels else "Fixed"
     else:
         status = "Confirmed" if "confirmed" in labels else ("Under review" if i.get("comments") or i.get("assignee") else "Open")
-    return {"n": i["number"], "t": i["title"][len(ERR_PREFIX):], "u": i["html_url"], "s": status,
+    return {"n": i["number"], "t": i["title"][len(ERR_PREFIX):], "s": status,
             "c": i["created_at"][:10], "d": i["updated_at"][:10], "x": (i.get("closed_at") or "")[:10]}
 
 
@@ -427,7 +429,7 @@ FOOTER = f"""<footer class="sfoot"><div class="wrap">
 <div class="fgrid">
 <div class="fbrand"><a class="logo" href="/">{LOGO.replace("lgA", "lgF")}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
 <p>Maldives in numbers, made simple. Official statistics from public sources in one place, free to explore and download.</p>
-<a class="fcta" href="https://github.com/{REPO}/issues/new?title=Data%20error%3A%20"{EXT}>Report a data error <span aria-hidden="true">→</span></a></div>
+<a class="fcta" {report_attrs()}>Report a data error <span aria-hidden="true">→</span></a></div>
 <div class="fcol"><h2>Explore</h2><ul><li><a href="/#themes">Themes</a></li><li><a href="/places/">Atolls &amp; Islands</a></li><li><a href="/query/">Query</a></li><li><a href="/search/">Search</a></li></ul></div>
 <div class="fcol"><h2>Data</h2><ul><li><a href="/warehouse/">Data downloads</a></li><li><a href="/errors/">Reported errors</a></li></ul></div>
 <div class="fcol flinks2"><h2>Links</h2><ul>{"".join(f'<li><a href="{u}"{EXT}>{n}</a></li>' for n, u in GOV_LINKS)}</ul></div>
@@ -455,7 +457,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-{extra_head}{js}
+{TS_META}{extra_head}{js}<script src="/assets/report.js" defer></script>
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
@@ -564,7 +566,7 @@ def series_page(s, data, built, side=""):
 {f'<dt>Taken from</dt><dd>{"<br>".join(t[0].upper() + t[1:] for t in taken)}</dd>' if taken else ''}
 <dt>Built from</dt><dd>{'<br>'.join(srcs) or '—'}</dd>
 <dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
-<dt>Errors</dt><dd>Spotted a wrong figure? <a href="{e(report_url(s.series_id, s.name))}" target="_blank" rel="noopener">Report an error</a> (opens a GitHub issue) and follow it on <a href="/errors/">Reported errors</a>.</dd>
+<dt>Errors</dt><dd>Spotted a wrong figure? <a {report_attrs(s.series_id, s.name)}>Report an error</a> and follow it on <a href="/errors/">Reported errors</a>.</dd>
 <dt>Download</dt><dd><a href="/warehouse/csv/series/{e(s.series_id)}.csv">All values (CSV)</a> · <a href="/series/{e(s.series_id)}/data.json">JSON</a> · <a href="/warehouse/">The whole database</a></dd>
 </dl>
 </div></div></section>"""
@@ -578,7 +580,7 @@ def series_shell(s, th, meta, head, trs):
     the table. Without the script the table of the default view shows instead of the chart."""
     return f"""<div class="crumbs"><a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
 <div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">Source: {e(source_name(s))}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p>
-<p class="srep"><a href="{e(report_url(s.series_id, s.name))}" target="_blank" rel="noopener">Report an error</a> · <a href="/errors/">Reported errors</a></p></div>
+<p class="srep"><a {report_attrs(s.series_id, s.name)}>Report an error</a> · <a href="/errors/">Reported errors</a></p></div>
 <div class="sxtools"><button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
@@ -948,8 +950,10 @@ def errors_page(built, reports):
     body = f"""<section class="band"><div class="wrap">
 <div class="crumbs"><a href="/">Home</a> › Reported errors</div>
 <h1>Reported errors</h1>
-<p class="lede2">Every error reported in a series, and what has been done about it. To report one, open the series and choose
-<b>Report an error</b>: it opens a GitHub issue, pre-filled with the series (a free GitHub account is needed).</p>
+<p class="lede2">Every error reported in a series, and what has been done about it. To report one, choose
+<b>Report an error</b> on the series page, or use the button below. No account is needed.</p>
+<p class="ereport"><a class="rbtn" {report_attrs()}>Report an error</a></p>
+<noscript><p class="lede2">The report form needs JavaScript. You can also email <b>hello@statistics.mv</b> with the series and what looks wrong.</p></noscript>
 <div class="estat" id="estat"></div>
 <div class="viz-ctl ftr" id="efilters"><label>Status<select id="eStatus"><option value="">All statuses</option>
 <option>Open</option><option>Under review</option><option>Confirmed</option><option>Fixed</option><option>Not an error</option></select></label>

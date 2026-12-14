@@ -71,9 +71,9 @@
         start: addDays(t, -10), end: addDays(t, 20), paused: true, views: 12034, clicks: 88},
     ];
     const errors = [
-      {n: 101, t: 'GEO.01.001 Average Daily Maximum Temperature', s: 'Open', c: addDays(t, -2), d: addDays(t, -2), x: '', who: '', note: 'Reader says March 2025 for Hanimaadhoo looks too high.'},
+      {n: 101, t: 'GEO.01.001 Average Daily Maximum Temperature', s: 'Open', c: addDays(t, -2), d: addDays(t, -2), x: '', who: '', email: 'reader@example.com', note: 'Reader says March 2025 for Hanimaadhoo looks too high.'},
       {n: 102, t: 'TOU.22.001 Bed-Night Capacity', s: 'Under review', c: addDays(t, -6), d: addDays(t, -1), x: '', who: 'Hassan Ali', note: 'Checking against the Tourism Yearbook.'},
-      {n: 103, t: 'PRI.01.001 Consumer Price Index', s: 'Confirmed', c: addDays(t, -9), d: addDays(t, -3), x: '', who: 'Hassan Ali', note: 'Base year mislabelled; fix in next import.'},
+      {n: 103, t: 'PRI.01.001 Consumer Price Index', s: 'Confirmed', c: addDays(t, -9), d: addDays(t, -3), x: '', who: 'Hassan Ali', email: 'analyst@example.org', note: 'Base year mislabelled; fix in next import.'},
       {n: 104, t: 'POP.35.004 Population by Atoll', s: 'Fixed', c: addDays(t, -20), d: addDays(t, -12), x: addDays(t, -12), who: 'Hassan Ali', note: 'Corrected.'},
       {n: 105, t: 'EDU.36.005 Number of Teachers', s: 'Not an error', c: addDays(t, -25), d: addDays(t, -22), x: addDays(t, -22), who: 'Hassan Ali', note: 'Matches the MBS yearbook table.'},
     ];
@@ -195,13 +195,13 @@ ${S.ads.map(a => { const s = adState(a); return `<tr><td class="s"><span class="
 <div class="viz-ctl ftr"><label>Status<select id="aeStat"><option value="">All</option>${ESTAT.map(x => `<option${x === st ? ' selected' : ''}>${x}</option>`).join('')}</select></label><span class="cnt">${shown.length} reports</span></div>
 <div class="dtw"><table class="dt atable"><thead><tr><th class="n">#</th><th class="s">Series and report</th><th>Status</th><th>Assigned to</th><th>Reported</th><th>Last update</th><th></th></tr></thead><tbody>
 ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], name = sid ? r.t.slice(sid.length).trim() : r.t;
-      return `<tr><td class="n">${r.n}</td><td class="s"><b>${sid ? `<a href="/series/${esc(sid)}/">${esc(name)}</a>` : esc(name)}</b> <small class="u">${esc(sid || '')}</small>${r.note ? `<br><small class="anote">${esc(r.note)}</small>` : ''}</td>
+      return `<tr><td class="n">${r.n}</td><td class="s"><b>${sid ? `<a href="/series/${esc(sid)}/">${esc(name)}</a>` : esc(name)}</b> <small class="u">${esc(sid || '')}</small>${r.note ? `<br><small class="anote">${esc(r.note)}</small>` : ''}${r.email ? `<br><small class="u">Reporter: <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> (private)</small>` : ''}</td>
 <td>${isLive ? chip(r.s) : `<select data-a="estat" data-n="${r.n}" aria-label="Status of report ${r.n}">${ESTAT.map(x => `<option${x === r.s ? ' selected' : ''}>${x}</option>`).join('')}</select>`}</td>
 <td>${isLive ? esc(r.who || '—') : `<select data-a="eassign" data-n="${r.n}" aria-label="Assign report ${r.n}"><option value="">Nobody</option>${staff.map(u => `<option${u.name === r.who ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`}</td>
 <td>${day(r.c)}</td><td>${day(r.d)}</td>
 <td class="aact">${isLive ? `<a href="${esc(r.u)}" target="_blank" rel="noopener">Open issue ›</a>` : `<button type="button" data-a="enote" data-n="${r.n}">Add note</button>`}</td></tr>`; }).join('') || '<tr><td colspan="7" class="s aempty">No reports match.</td></tr>'}
 </tbody></table></div>
-<p class="asmall u">The public list is at <a href="/errors/">Reported errors</a>. On GitHub: add the label <code>confirmed</code> for Confirmed, close as completed for Fixed, close as not planned for Not an error.</p>`;
+<p class="asmall u">The public list is at <a href="/errors/">Reported errors</a>. Reports come from the form on the site; a reporter's email, if given, is private: it is kept in Cloudflare (key <code>contact:&lt;number&gt;</code> in REPORTS_KV), never on GitHub or the public list. On GitHub: add the label <code>confirmed</code> for Confirmed, close as completed for Fixed, close as not planned for Not an error.</p>`;
   }
 
   function logTable(rows) {

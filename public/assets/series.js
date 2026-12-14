@@ -817,15 +817,10 @@ class Viz {
   }
 }
 
-// a new GitHub issue, pre-filled for an error in one series (the same text as report_url() in scripts/build_pages.py)
-function reportUrl(id, name) {
-  const body = `Series: ${name} (${id})\nPage: https://statistics.mv/series/${id}/\n\nPeriod(s) affected:\n\nWhat looks wrong:\n\nThe correct figure, and where it comes from (if you know):\n`;
-  return `https://github.com/mubaahmohamed/statistics-mv/issues/new?title=${encodeURIComponent('Data error: ' + id + ' ' + name)}&body=${encodeURIComponent(body)}`;
-}
 // The markup of the series view (the same as series_shell() in scripts/build_pages.py), for the panel's Expand
 function shell(o) {
   return `<div class="crumbs">${o.crumbs}</div>
-<div class="sxhead"><div><${o.tag || 'h2'} class="sxh">${esc(o.name)}</${o.tag || 'h2'}><p class="srcl">Source: ${esc(o.src || '')}</p><p class="sxmeta" id="sxmeta">${esc(o.meta || '')}</p>${o.id ? `<p class="srep"><a href="${esc(reportUrl(o.id, o.name))}" target="_blank" rel="noopener">Report an error</a> · <a href="${o.errors || '/errors/'}">Reported errors</a></p>` : ''}</div>
+<div class="sxhead"><div><${o.tag || 'h2'} class="sxh">${esc(o.name)}</${o.tag || 'h2'}><p class="srcl">Source: ${esc(o.src || '')}</p><p class="sxmeta" id="sxmeta">${esc(o.meta || '')}</p>${o.id ? `<p class="srep"><a href="/errors/#report" data-report="${esc(o.id)}" data-name="${esc(o.name)}">Report an error</a> · <a href="${o.errors || '/errors/'}">Reported errors</a></p>` : ''}</div>
 <div class="sxtools">${o.extra || ''}<button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
@@ -880,7 +875,7 @@ const query = {                           // the series picked for the query too
   },
 };
 window.SMV = {Viz, Chart, shell, change, valueHtml, dress, closeDD, titleCase, fmt, plabel, ptime, esc, short, niceTicks, indexRows, loadSeries,
-  download, query, FREQ, PERIOD, COLORS, MON, base, reportUrl};
+  download, query, FREQ, PERIOD, COLORS, MON, base};
 
 document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.snav'), on = nav && nav.querySelector('.on');   // show the current series in the list
