@@ -261,6 +261,13 @@ def choose_default(s):
     a, m1, m2 = min(count, key=lambda k: (newest.get(k, "") != top, s.place_label(k[0]) != "Maldives", k[0] != (0, 0),
                                           not total(k[1]), not total(k[2]), -size.get(k, 0), -count[k],
                                           s.order.get(k[1], (999, 0))[0], s.order.get(k[2], (999, 0))[0]))
+    # a part of the country with newer figures (one atoll's 2023) gives way to the whole-country total when that is
+    # at most three years older
+    nat = lambda k: s.place_label(k[0]) == "Maldives" or k[0] == (0, 0)
+    if not nat((a, m1, m2)) and top:
+        whole = [k for k in newest if nat(k) and total(k[1]) and total(k[2]) and int(newest[k]) >= int(top) - 3]
+        if whole:
+            a, m1, m2 = min(whole, key=lambda k: (-int(newest[k]), k[0] != (0, 0), -count[k]))
     s.default = {"f": f, "a": a, "m1": m1, "m2": m2}
 
 
@@ -521,7 +528,8 @@ set(r.dataset.mode==='night'?'night':'day');b.addEventListener('click',()=>set(r
 const show=o=>{{n.classList.toggle('open',o);m.setAttribute('aria-expanded',o);m.setAttribute('aria-label',o?'Close menu':'Menu')}};
 m.addEventListener('click',()=>show(!n.classList.contains('open')));
 document.addEventListener('click',e=>{{if(!n.contains(e.target)||e.target.closest('.nmenu a'))show(false)}});
-const sh=()=>n.classList.toggle('lift',scrollY>4);addEventListener('scroll',sh,{{passive:true}});sh();
+const th=document.getElementById('themes'),tl=n.querySelector('.links a[href="/#themes"]');
+const sh=()=>{{n.classList.toggle('lift',scrollY>4);if(th&&tl){{const b=th.getBoundingClientRect(),o=b.top<140&&b.bottom>140;tl.classList.toggle('on',o);if(o)tl.setAttribute('aria-current','location');else tl.removeAttribute('aria-current')}}}};addEventListener('scroll',sh,{{passive:true}});sh();
 document.addEventListener('keydown',e=>{{if(e.key==='Escape'&&n.classList.contains('open')){{show(false);m.focus()}}
 if(q&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable],dialog')){{e.preventDefault();q.focus()}}}})}})()</script>
 </body>
@@ -711,6 +719,12 @@ def short_period(code):
     return f"Q{m.group(2)} '{m.group(1)[2:]}" if m else (code or "")
 
 
+def one_period(s):
+    """in place of the card chart when the default view has a single figure"""
+    rows = [r for r in s.slice() if not r[2] and r[1] is not None]
+    return f'<p class="bc-one">Only {e(plabel(rows[-1][0]))} has been published, so there is no trend to show.</p>' if len(rows) == 1 else ""
+
+
 def area_chart(s, w=400, h=120):
     """the card chart of the uploaded design: the default view as a teal line over a soft area, a dot on the newest
     value, and the first and last period under it. At most 480 points (longer daily series are thinned)."""
@@ -821,7 +835,7 @@ def browse_card(s, cats):
     return (f'<article class="bcard" data-cat="{s.category_id}" data-id="{e(s.series_id)}"><div class="bc-c">{e(cat)}</div>'
             f'<h3><a href="/series/{e(s.series_id)}/">{e(s.name)}</a>{tags}</h3>'
             f'<div class="bc-v"><b>{val}</b> <small>{e(" · ".join(bits))}</small></div>{chg}'
-            f'<div class="bc-f">{area_chart(s)}</div>'
+            f'<div class="bc-f">{area_chart(s) or one_period(s)}</div>'
             f'<div class="bc-m"><span title="{e(source_name(s))}">Source: {e(source_name(s))}</span>'
             f'<a class="bc-x" href="/series/{e(s.series_id)}/" data-id="{e(s.series_id)}">Expand ›</a></div></article>')
 

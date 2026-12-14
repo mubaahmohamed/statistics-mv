@@ -76,6 +76,8 @@ function init() {
   const rowOf = new Map(rows.map(r => [r.dataset.id, r]));
   const st = {cat: null, catName: '', P: new Set(), I: new Set(), y0: null, y1: null, slice: new Map(), ok: new Map(), token: 0};
   let IDX = null;
+  const narrow = window.matchMedia('(max-width: 900px)');
+  narrow.addEventListener('change', () => show());
 
   // ---- the sector tree: a topic narrows the cards; another sector opens its own page
   const ct = nav.querySelector('.sn-t.cur');
@@ -136,8 +138,9 @@ function init() {
     crumb.innerHTML = st.cat ? `<a href="#" data-all>${esc(base)}</a> › ${esc(st.catName)}` : esc(base);
     const what = [...st.P, ...st.I].map(titleCase), more = what.length > 3 ? ` and ${what.length - 3} more` : '';
     const sel = what.slice(0, 3).join(', ') + more + (yearsCut() ? `${what.length ? ', ' : ''}${st.y0}–${st.y1}` : '');
-    cnt.textContent = (st.cat ? `${n} series in this topic · close it on the left to see all ${flt ? '' : tot}`.trim() :
-      flt ? `${n} of ${tot} series` : `${tot} series · open a topic on the left to narrow down`) + (flt ? ` · ${sel}` : '');
+    const where = narrow.matches ? 'above' : 'on the left';    // on a phone the topics sit above the cards
+    cnt.textContent = (st.cat ? `${n} series in this topic · close it ${where} to see all ${flt ? '' : tot}`.trim() :
+      flt ? `${n} of ${tot} series` : `${tot} series · open a topic ${where} to narrow down`) + (flt ? ` · ${sel}` : '');
   }
 
   // ---- Locations, Breakdown, From and To across the sector
@@ -225,7 +228,9 @@ function init() {
     c.innerHTML = orig.get(id);
     c.querySelector('.bc-v').innerHTML = `<b>${fmt(last[2])}${pct ? '%' : ''}</b> <small>${esc(bits.join(' · '))}</small>`;
     c.querySelector('.bc-d').innerHTML = ch ? `<span class="${cls}">${esc(ch)}</span> vs ${esc(plabel(prev[1]))}` : '&nbsp;';
-    c.querySelector('.bc-f').innerHTML = areaChart(rs, d.kind === 'bar');
+    const pubRows = rs.filter(x => x[3] !== 'p');
+    c.querySelector('.bc-f').innerHTML = areaChart(rs, d.kind === 'bar') ||
+      (pubRows.length === 1 ? `<p class="bc-one">Only ${esc(plabel(pubRows[0][1]))} in the years picked, so there is no trend to show.</p>` : '');
     if (r) {
       r.innerHTML = origRow.get(id);
       const td = r.querySelectorAll('td');
