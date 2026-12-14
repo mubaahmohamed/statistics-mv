@@ -227,13 +227,14 @@ class Chart {
     const ts = lines.flatMap(l => l.rows.filter(r => r[2] != null && isFinite(r[0])).map(r => r[0]));
     this.full = ts.length ? [Math.min(...ts) - this.per / 2, Math.max(...ts) + this.per / 2] : null;
     if (this.bar && !this.win && this.full && !this.compact) {   // bars open on the latest periods; zoom out for the rest
-      const k = this.stack ? Math.max(12, Math.min(60, Math.floor((this.box.clientWidth || 800) / 16)))
+      const k = this.stack ? Math.max(12, Math.min(60, Math.floor((this.box.clientWidth || 800) / 16 / this.groups())))
         : Math.max(12, Math.floor(120 / Math.max(1, lines.length)));
       if ((this.full[1] - this.full[0]) / this.per > k * 1.15) this.win = [this.full[1] - k * this.per, this.full[1]];
     }
     this.clamp();
     this.draw();
   }
+  groups() { return 1 + Math.max(0, ...(this.lines || []).map(l => l.group || 0)); }   // stacked bars side by side per period
   clamp() {
     if (!this.win || !this.full) { this.win = null; return; }
     const [F0, F1] = this.full, minW = Math.min(F1 - F0, this.per * 4);
@@ -373,10 +374,11 @@ class Chart {
     }
     if (!vis.length || !W) { this.drawOverview(); return; }
     const narrow = W < 480;
-    // stacked: the axis spans the totals of each period (parts above zero up, below zero down)
-    const sums = this.stack ? (() => { const up = new Map(), dn = new Map();
-      for (const r of vis) (r[2] >= 0 ? up : dn).set(r[0], ((r[2] >= 0 ? up : dn).get(r[0]) || 0) + r[2]);
-      return [...up.values(), ...dn.values()]; })() : null;
+    // stacked: the axis spans the total of each bar (a group's parts in a period)
+    const sums = this.stack ? (() => { const m = new Map();
+      all.forEach((rows, i) => { const g = this.lines[i].group || 0;
+        for (const r of rows) if (inWin(r) && r[2] > 0) m.set(g + '|' + r[0], (m.get(g + '|' + r[0]) || 0) + r[2]); });
+      return [...m.values()]; })() : null;
     const vals = sums ? [...sums, 0] : vis.map(r => r[2]);
     let lo = Math.min(...vals);
     const hi = Math.max(...vals);
@@ -400,17 +402,17 @@ class Chart {
     el('rect', {x: pad.l - 6, y: 0, width: iw + 12, height: H, fill: 'none'}, el('clipPath', {id: cid}, el('defs', {}, svg)));
     const plot = el('g', {'clip-path': `url(#${cid})`}, svg);
     const per = this.per;
-    if (this.stack) {                    // one bar per period, its parts stacked in legend order, a 2px gap between them
-      const slot = per / (b - a) * iw, bw = Math.max(0.6, slot * (slot > 6 ? 0.78 : 1)), gap = bw > 6 ? 2 : 0;
-      const up = new Map(), dn = new Map();
+    if (this.stack) {                    // a bar per group and period, its parts stacked in legend order, a 2px gap between them
+      const G = this.groups(), slot = per / (b - a) * iw, gw = slot * (slot > 6 ? 0.78 : 1), gg = G > 1 && gw / G > 6 ? 3 : 0;
+      const bw = Math.max(0.6, gw / G - gg), gap = bw > 6 ? 2 : 0, top = new Map();
       all.forEach((rows, i) => {
-        const color = this.lines[i].color;
+        const color = this.lines[i].color, g = this.lines[i].group || 0;
         for (const r of rows) {
-          if (r[0] < a - per || r[0] > b + per || !r[2]) continue;
-          const m = r[2] > 0 ? up : dn, v0 = m.get(r[0]) || 0, v1 = v0 + r[2];
-          m.set(r[0], v1);
-          const ya = Y(v0), yb = Y(v1), h = Math.abs(ya - yb);
-          el('rect', {x: (X(r[0]) - bw / 2).toFixed(1), y: (Math.min(ya, yb) + (h > gap * 2 ? gap / 2 : 0)).toFixed(1), width: bw.toFixed(1),
+          if (r[0] < a - per || r[0] > b + per || !(r[2] > 0)) continue;
+          const key = g + '|' + r[0], v0 = top.get(key) || 0, v1 = v0 + r[2];
+          top.set(key, v1);
+          const ya = Y(v0), yb = Y(v1), h = Math.abs(ya - yb), x = X(r[0]) - gw / 2 + g * (bw + gg) + gg / 2;
+          el('rect', {x: x.toFixed(1), y: (Math.min(ya, yb) + (h > gap * 2 ? gap / 2 : 0)).toFixed(1), width: bw.toFixed(1),
             height: Math.max(0.5, h - (h > gap * 2 ? gap : 0)).toFixed(1), rx: bw > 6 ? 2 : 0, fill: color, class: 'bar' + (r[3] === 'p' ? ' pj' : '')}, plot);
         }
       });
@@ -491,16 +493,25 @@ class Chart {
     } else el('line', {x1: this.X(t), x2: this.X(t), y1: this.pad.t, y2: this.pad.t + this.ih, class: 'xh'}, hl);
     let code = '';
     const many = this.lines.length > 1;
-    const items = this.data.map((rows, j) => {
+    const sw = c => `<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:6px;vertical-align:-1px"></i>`;
+    const items = this.stack ? [...Array(this.groups()).keys()].map(g => {   // per bar: its parts, top first, and their total
+      const js = this.lines.map((L, j) => j).filter(j => (this.lines[j].group || 0) === g).reverse();
+      let sum = 0, n = 0;
+      const rs = js.map(j => { const r = this.data[j].find(x => x[0] === t); if (!r || (!r[2] && this.lines[j].other)) return '';
+        code = r[1]; sum += r[2]; n++; const L = this.lines[j];
+        return `<div>${sw(L.color)}${esc(L.label)}: <b>${fmt(r[2])}</b>${r[3] === 'p' ? ' (projection)' : ''}</div>`; }).join('');
+      if (!n) return '';
+      const gl = this.lines[js[0]].gname;
+      return (gl ? `<div style="margin-top:6px;font-weight:600">${esc(gl)}</div>` : '') + rs +
+        (n > 1 ? `<div style="border-top:1px solid rgba(255,255,255,.25);margin-top:4px;padding-top:4px">Total: <b>${fmt(sum)}</b></div>` : '');
+    }).join('') : this.data.map((rows, j) => {
       const r = rows.find(x => x[0] === t), L = this.lines[j];
       if (!r) return '';
       code = r[1];
       if (!this.bar) el('circle', {cx: this.X(t), cy: this.Y(r[2]), r: 5, fill: L.color, class: 'dot'}, hl);
       const lab = many ? `<i style="display:inline-block;width:10px;height:3px;background:${L.color};margin-right:6px;vertical-align:middle"></i>${esc(L.label)}: ` : '';
       return `<div>${lab}<b>${fmt(r[2])}</b>${L.unit && many ? ' ' + esc(L.unit) : ''}${r[3] === 'p' ? ' (projection)' : ''}</div>`;
-    }).join('') + (this.stack && many ? (() => {     // stacked: the bar's height, the total of the parts
-      const v = this.data.reduce((sum, rows) => { const r = rows.find(x => x[0] === t); return r ? sum + r[2] : sum; }, 0);
-      return `<div style="border-top:1px solid rgba(255,255,255,.25);margin-top:4px;padding-top:4px">Total: <b>${fmt(v)}</b></div>`; })() : '');
+    }).join('');
     if (!this.tip) return;
     this.tip.innerHTML = `<div style="opacity:.8">${esc(plabel(code))}</div>${items}<div style="opacity:.7;font-size:12px">${esc(this.unit)}</div>`;
     this.tip.style.opacity = 1;
@@ -600,6 +611,7 @@ const isTotal = m => !!(m && (m[2] || /^(all|all .*|both sexes|total|total .*)$/
 class Viz {
   constructor(box, d, init, root) {
     this.box = box; this.d = d; this.root = root || document;
+    box.viz = this;                       // for checks run in the browser
     this.compact = !!box.dataset.compact;
     this.index = indexRows(d);
     const df = init || d.default;
@@ -677,15 +689,6 @@ class Viz {
       const top = L.filter(l => lv(l) <= 1);
       if (top.length && top.length < L.length) { L = top; note = `the ${top.length} main lines of ${n0}. Pick ${esc(word)} in the filter to chart them`; }
     }
-    if (d.kind === 'stack') {             // stacked: a line whose parts are also shown is their sum, so it is left out
-      const under = (i, j) => { const l = d.m1[i][1]; if (j <= i || d.m1[j][1] <= l) return false;
-        for (let k = i + 1; k <= j; k++) if (d.m1[k][1] <= l) return false; return true; };
-      const kept = L.filter(l => !L.some(o => o !== l && o.a === l.a && o.m2 === l.m2 && under(l.m1, o.m1)));
-      if (kept.length && kept.length < L.length) {
-        L = kept;
-        note = `the ${L.length} main lines of ${n0}, stacked: each bar's height is their total. Pick ${esc(word)} in the filter to chart others`;
-      }
-    }
     // a total beside its parts is drawn in plain ink; the parts take the colours in order
     const one = new Set(L.map(l => l.a)).size === 1 && new Set(L.map(l => l.m1)).size > 1;
     const ti = one ? L.findIndex(l => lv(l) === 0 && isTotal(d.m1[l.m1])) : -1;
@@ -699,6 +702,77 @@ class Viz {
     const col = L.map(l => (one && lv(l) === 0 && isTotal(d.m1[l.m1]) && L.length > 1 ? 'var(--ink)' : COLORS[ci++ % MAXC]));
     return {L, col, note: note ? `The chart shows ${note}, or switch to Table for every line (${n0}).` : ''};
   }
+  stackLines() {                          // stacked bars: the parts of a total, a bar per group (place or other breakdown)
+    const d = this.d, has = new Set(this.keys().map(k => k.join('|'))), n0 = this.allLines().length;
+    const ok = l => has.has(`${l.a}|${l.m1}|${l.m2}`);
+    const flat = d.m1.every(m => !m[1]), ft = flat ? d.m1.findIndex(isTotal) : -1;   // a flat list with a total item
+    const kids = i => { if (i === ft) return d.m1.map((m, j) => j).filter(j => j !== ft);
+      const out = [], l = d.m1[i][1];
+      for (let j = i + 1; j < d.m1.length && d.m1[j][1] > l; j++) if (d.m1[j][1] === l + 1) out.push(j); return out; };
+    const under = (i, j) => { const l = d.m1[i][1]; if (j <= i || d.m1[j][1] <= l) return false;
+      for (let k = i + 1; k <= j; k++) if (d.m1[k][1] <= l) return false; return true; };
+    const t2 = d.m2.length > 1 ? d.m2.findIndex(isTotal) : -1;
+    const tree = d.m1.some((m, i) => kids(i).length >= 2);
+    const P = this.P.size ? [...this.P].sort((x, y) => x - y) : [d.default.a];
+    const I1 = [...this.I1].sort((x, y) => x - y), I2 = [...this.I2].sort((x, y) => x - y);
+    const w1 = d.dims[0] ? plural(d.dims[0].toLowerCase()) : 'items', w2 = d.dims[1] ? plural(d.dims[1].toLowerCase()) : 'items';
+    let parts, parent = null, held, word, dim, split1, groups = [];
+    for (split1 of (tree || t2 < 0 ? [true, false] : [false, true])) {   // the breakdown with parts in this view
+    if (!split1 && t2 < 0 && !I2.length) continue;
+    parent = null;
+    if (split1) {                         // the parts of an item (the first breakdown), or the items picked
+      word = w1;
+      if (!I1.length) {
+        const r = [d.default.m1, ...d.m1.map((m, i) => i)].find(i => kids(i).length >= 2 && P.some(a => kids(i).some(k => ok({a, m1: k, m2: t2 >= 0 && !I2.length ? t2 : d.default.m2}))));
+        parent = r == null ? null : r;
+      } else if (I1.length === 1 && kids(I1[0]).length >= 2) parent = I1[0];
+      parts = parent != null ? kids(parent) : I1.filter(i => !I1.some(j => under(i, j)));
+      held = I2.length ? I2 : [t2 >= 0 ? t2 : d.default.m2];
+    } else {                              // the parts of a total of the second breakdown (e.g. male and female)
+      word = w2;
+      parts = I2.length ? I2.filter(i => i !== t2) : d.m2.map((m, i) => i).filter(i => i !== t2);
+      parent = I2.length ? null : t2;
+      held = I1.length ? I1 : [d.default.m1];
+    }
+    const mk = (a, h, p) => (split1 ? {a, m1: p, m2: h} : {a, m1: h, m2: p});
+    dim = ((split1 ? d.dims[0] : d.dims[1]) || 'item').toLowerCase();
+    groups = [];
+    for (const a of P) for (const h of held) {
+      const ls = parts.map(p => mk(a, h, p)).filter(ok);
+      if (ls.length) groups.push({a, h, ls, total: parent != null ? mk(a, h, parent) : null});
+    }
+    if (groups.some(g => g.ls.length > 1) || (groups.length && (I1.length || I2.length))) break;
+    groups = [];
+    }
+    if (!groups.length) return null;      // no parts in this view (e.g. only the total is monthly): the usual chart
+    let note = '';
+    if (groups.length > 4) { groups = groups.slice(0, 4); note = `the first 4 bars of each period. Pick fewer in the filters to chart others`; }
+    const sumOf = l => this.rows(l).slice(-12).reduce((s, r) => s + (r[2] > 0 ? r[2] : 0), 0);
+    const L = [], key = l => (split1 ? l.m1 : l.m2), order = [];
+    const many = new Set(groups.map(g => g.a)).size > 1, manyH = new Set(groups.map(g => g.h)).size > 1;
+    groups.forEach((g, gi) => {
+      let keep = g.ls;
+      if (keep.length > MAXC) {           // many parts: the 7 largest, the rest as Other
+        const big = new Set([...keep].sort((x, y) => sumOf(y) - sumOf(x)).slice(0, MAXC - 1));
+        keep = keep.filter(l => big.has(l));
+        note = note || `the total split by ${esc(dim)}: the ${MAXC - 1} largest ${esc(word)}<OTHER>. Pick ${esc(word)} in the filter to chart others`;
+      }
+      const gname = titleCase([many ? d.places[g.a] || 'No location' : '', manyH ? (split1 ? d.m2 : d.m1)[g.h][0] : ''].filter(Boolean).join(' · '));
+      for (const l of keep) { L.push({...l, group: gi, gname}); if (!order.includes(key(l))) order.push(key(l)); }
+      if (g.total && ok(g.total)) {        // what the parts shown leave of the total, when it is more than a sliver
+        const o = {...g.total, other: true, parts: keep, group: gi, gname};
+        const T = this.rows(g.total), R = this.rows(o);
+        if (R.some((r, i) => r[2] > 0.005 * Math.abs(T[i][2] || 0))) L.push(o);
+      }
+    });
+    if (!note && groups.some(g => g.total) && L.length > 1) note = `the total split by ${esc(dim)}`;
+    note = note.replace('<OTHER>', L.some(l => l.other) ? ', and the rest as Other' : '');
+    const col = L.map(l => (l.other ? 'var(--mute)' : COLORS[order.indexOf(key(l)) % MAXC]));
+    const cut = t => { if (t.length <= 44) return t;   // long names (HS chapters): to the first ';' or ',', then 44 letters
+      const c = t.slice(0, Math.max(t.indexOf(';'), 0) || t.length).split(',')[0]; return c.length <= 44 ? c : c.slice(0, 43).trimEnd() + '…'; };
+    const lab = l => (l.other ? 'Other' : cut(titleCase((split1 ? d.m1[l.m1] : d.m2[l.m2])[0])));
+    return {L, col, lab, note: note ? `The chart shows ${note}, or switch to Table for every line (${n0}).` : ''};
+  }
   label(line, set) {                      // the parts that differ between the lines shown
     const d = this.d, S = set || [line], p = [];
     if (new Set(S.map(l => l.a)).size > 1) p.push(d.places[line.a] || 'No location');
@@ -707,6 +781,11 @@ class Viz {
     return titleCase(p.join(' · ') || d.places[line.a] || (d.m1.length > 1 ? d.m1[line.m1][0] : '') || d.name);
   }
   rows(line) {                            // the line's rows in the range, in the unit picked
+    if (line.other) {                     // stacked bars: the total less the parts shown
+      const ps = line.parts.map(p => new Map(this.rows(p).map(r => [r[1], r[2] || 0])));
+      return this.rows({a: line.a, m1: line.m1, m2: line.m2}).map(r => [r[0], r[1],
+        r[2] == null ? null : Math.max(0, r[2] - ps.reduce((s, m) => s + (m.get(r[1]) || 0), 0)), r[3]]);
+    }
     const cv = converter(this.d.unit, this.unit);
     const r = this.series(line).filter(x => this.inRange(x[1]));
     return cv ? r.map(x => [x[0], x[1], x[2] == null ? null : cv(x[2]), x[3]]) : r;
@@ -791,7 +870,9 @@ class Viz {
     ctl.querySelector('.ff-s').textContent = sum;
   }
   update() {
-    const all = this.allLines(), {L, col, note} = this.chartLines(all);
+    const all = this.allLines(), stk = this.d.kind === 'stack', sl = stk && this.stackLines(), {L, col, note, lab} = sl || this.chartLines(all);
+    this.chart.stack = !!sl;              // a stacked series with no parts in this view: grouped bars
+    const name = (l, i) => (lab ? lab(l) : this.label(l, L));
     this.lines = L.length ? L : [{a: this.d.default.a, m1: this.d.default.m1, m2: this.d.default.m2}]; this.active = 0;
     this.all = all;
     this.controls(all);
@@ -813,9 +894,11 @@ class Viz {
     // projections: dashed lines or paler bars on the chart, named in the legend
     const pjk = !tbl && L.some(l => this.rows(l).some(r => r[3] === 'p')) ?
       `<span class="pjk${this.d.kind !== 'line' ? ' bar' : ''}"><i></i>${this.d.kind !== 'line' ? 'Paler bars' : 'Dashed line'}: projection</span>` : '';
-    if (lg) lg.innerHTML = (L.length > 1 || this.many ? L.map((l, i) => `<span><i style="background:${col[i]}"></i>${esc(this.label(l, L))}</span>`).join('') : '') + pjk;
+    const seen = new Set();                // the legend names each part once (stacked bars repeat them per group)
+    if (lg) lg.innerHTML = (L.length > 1 || this.many ? L.map((l, i) => { const t = name(l, i);
+      if (seen.has(t)) return ''; seen.add(t); return `<span><i style="background:${col[i]}"></i>${esc(t)}</span>`; }).join('') : '') + pjk;
     if (tbl) this.table();
-    else this.chart.set(L.map((l, i) => ({label: this.label(l, L), color: col[i], rows: this.rows(l)})), PERIOD[this.f] || 1, this.unit);
+    else this.chart.set(L.map((l, i) => ({label: name(l, i), color: col[i], rows: this.rows(l), group: l.group, gname: l.gname, other: l.other})), PERIOD[this.f] || 1, this.unit);
   }
   table() {                               // latest 12 periods; Expand for every period in the range
     const box = this.$('vtable');

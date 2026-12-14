@@ -596,7 +596,7 @@ def data_json(s, default_only=False, since=None):
         if fl:
             r.append(fl)
         rows.append(r)
-    return {"id": s.series_id, "name": s.name, "unit": s.unit or "", "kind": "stack" if s.series_id in STACKED else "bar" if is_stock(s) else "line",
+    return {"id": s.series_id, "name": s.name, "unit": s.unit or "", "kind": KIND.get(s.series_id) or chart_kind(s, rows, pidx, m1, m2, d["f"]),
             "periods": [[p, f] for p, f in pidx], "places": [s.place_label(k) or "" for k in places],
             "dims": [d1, d2], "m1": m1, "m2": m2, "rows": rows,
             "default": {"f": d["f"], "a": ra.get(d["a"], 0), "m1": r1.get(d["m1"], 0), "m2": r2.get(d["m2"], 0)}}
@@ -803,8 +803,65 @@ STOCK = {
 NOT_STOCK = {"TRD.28.001"}                # marked end-of-period, but disbursements and debt service are flows
 
 
-# series charted as stacked bars: parts that add up to the total (the bar's height), e.g. exports by region
-STACKED = {"TRD.26.001"}
+# the chart of a series: "stack" when it is a total and its parts (each bar's height is the total, its segments the
+# parts), "bar" for stocks and for series of three periods or fewer, else "line". KIND keeps the full data's answer, so
+# the small view.json files agree with data.json.
+KIND = {}
+NOT_STACKED = set()                       # series that read badly stacked, though their parts add up
+NOT_ADDITIVE = re.compile(r"%|percent|\bper\b|\bindex\b|\brates?\b|\bratios?\b|\baverage|\bmean\b|\bdeflator", re.I)
+
+
+def stacks(rows, m1, m2):
+    """whether the rows hold a total with two or more parts that fit inside it (within 0.6%) in 95% of the periods
+    checked, in the first breakdown (an item and its sub-items) or the second (a total member and the others)."""
+    if any(r[4] is not None and r[4] < 0 for r in rows):
+        return False
+    val = defaultdict(dict)
+    for r in rows:
+        if r[4] is not None:
+            val[(r[0], r[1], r[3])][r[2]] = r[4]
+    groups = []                              # (index of the total, indexes of its parts, which breakdown)
+    for t, m in enumerate(m1):
+        kids = []
+        for j in range(t + 1, len(m1)):
+            if m1[j][1] <= m[1]:
+                break
+            if m1[j][1] == m[1] + 1:
+                kids.append(j)
+        if len(kids) >= 2:
+            groups.append((t, kids, 1))
+    tot2 = [i for i, m in enumerate(m2) if m[2]]
+    if len(tot2) == 1 and len(m2) >= 3:
+        groups.append((tot2[0], [i for i in range(len(m2)) if i != tot2[0]], 2))
+    ok = bad = 0
+    for t, kids, which in groups:
+        if which == 1:
+            sets = val.values()
+        else:
+            v2 = defaultdict(dict)
+            for (p, a, x2), v in val.items():
+                for x1, y in v.items():
+                    v2[(p, a, x1)][x2] = y
+            sets = v2.values()
+        for v in sets:
+            if t in v and any(k in v for k in kids):
+                if sum(v.get(k, 0) for k in kids) <= v[t] * 1.006 + 0.02:
+                    ok += 1
+                else:
+                    bad += 1
+    return ok > 0 and ok >= 0.95 * (ok + bad)
+
+
+def chart_kind(s, rows, pidx, m1, m2, f):
+    if s.series_id not in NOT_STACKED and not NOT_ADDITIVE.search(f"{s.unit or ''} {s.name}") and stacks(rows, m1, m2):
+        kind = "stack"
+    elif is_stock(s) or len({p for p, ff in pidx if ff == f}) <= 3:
+        kind = "bar"
+    else:
+        kind = "line"
+    KIND[s.series_id] = kind
+    return kind
+
 
 
 def is_stock(s):
