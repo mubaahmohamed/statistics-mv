@@ -531,3 +531,20 @@ dialog.adlg::backdrop{background:rgba(0,0,0,.45)}
 .tcard .ttop{font-size:13px;color:var(--ink);opacity:.8;line-height:1.45}
 .tcard .n{margin-top:auto}
 .hbrowse{margin-top:22px}
+/* footer: dark like the top navigation in day and night mode; brand, link columns, then the notes */
+html:root footer.sfoot{color-scheme:dark;--bg:#08161e;--ink:#e8f4f5;--mute:#93a9af;--line:#1f3742;--acc:#19c2b4;
+  background:var(--bg);color:var(--ink);border-top:0;padding:56px max(5vw,16px) 28px;margin-top:0}
+.sfoot .fgrid{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));gap:32px 28px}
+.sfoot .logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.sfoot .fbrand p{margin:14px 0 18px;color:var(--mute);font-size:14px;line-height:1.55;max-width:34ch}
+.sfoot .fcta{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+  border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.sfoot .fcta:hover,.sfoot .fcta:focus-visible{border-color:var(--acc);color:var(--acc)}
+.sfoot h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 14px}
+.sfoot ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.sfoot .fcol a{color:var(--ink);text-decoration:none;font-size:15px}
+.sfoot .fcol a:hover,.sfoot .fcol a:focus-visible{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.sfoot .fbottom{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);display:grid;gap:8px}
+.sfoot .fbottom p{margin:0;font-size:13px;line-height:1.55;color:var(--mute);max-width:90ch;opacity:1}
+.sfoot .fbottom b{color:var(--ink);font-weight:600}.sfoot .fbottom a{color:var(--ink)}
+@media(max-width:900px){.sfoot .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sfoot .fbrand{grid-column:1/-1}}
