@@ -319,6 +319,7 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
       case 'eassign': er.who = el.value; er.d = today(); log(`Report #${n} assigned to ${el.value || 'nobody'}`); break;
       case 'enote': return dialog(`Note on report #${n}`, fld('Note (seen by staff only)', `<textarea name="note" rows="4">${esc(er.note || '')}</textarea>`), f => { er.note = f.note; er.d = today(); log(`Added a note to report #${n}`); save(); });
       case 'pick': L.email = el.dataset.email; L.err = ''; render(); { const i = root.querySelector('input[name=email]'); if (i) i.focus(); } return;
+      case 'help': L.stage = 'help'; L.err = ''; render(); return;
       case 'back': L = {stage: 'email', uid: '', email: L.email, tries: 0, until: 0, err: '', sent: 0}; render(); return;
       case 'resendcode':
         if (Date.now() - L.sent < 30000) { L.err = `Wait ${Math.ceil((30000 - Date.now() + L.sent) / 1000)} seconds before asking for a new code.`; render(); return; }
@@ -364,8 +365,20 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
       body = `<h2>Sign in</h2><p class="asmall u">For statistics.mv staff. We email you a one-time code; there is no password to remember.</p>
 <form data-f="email"><label class="af">Work email<input type="email" name="email" autocomplete="username" required value="${esc(L.email)}" placeholder="you@example.com"></label>${err}
 <button type="submit" class="abtn awide">Continue</button></form>
+<p class="alinks"><button type="button" class="alink" data-a="help">Can’t sign in?</button></p>
 <div class="ahint"><b>Prototype:</b> sign in as one of the sample staff to see what their role can do:
 <div class="apick">${staff.map(x => `<button type="button" data-a="pick" data-email="${esc(x.email)}"><b>${esc(x.name)}</b><small>${esc(x.role)}${x.mfa ? '' : ' · 2-step not set up'}</small></button>`).join('')}</div></div>`;
+    } else if (L.stage === 'help') {        // there is no password: what to do when the code or the phone is out of reach
+      body = `<h2>Can’t sign in?</h2><p class="asmall u">There is no password to reset. You sign in with a one-time code sent to your work email, then a code from your authenticator app.</p>
+<ul class="ahelp">
+<li><b>The email code didn’t arrive.</b> Wait a minute and check your spam or junk folder, then use <i>Send a new code</i>. Each new code replaces the last one.</li>
+<li><b>“This email has no admin access.”</b> Check the spelling, and use your work email. Only invited staff can sign in; ask an Admin to invite you.</li>
+<li><b>You lost your phone or authenticator app.</b> Ask an Admin to reset your sign-in (Users &amp; access › Reset). You set up 2-step verification again at your next sign-in.</li>
+<li><b>You can’t reach your work email.</b> An Admin can change the email on your account.</li>
+<li><b>The form says it is locked.</b> After 5 wrong codes it locks for 15 minutes, then you can try again.</li>
+</ul>
+<p class="asmall u">If no Admin can help, the site owner can restore your access.</p>
+<button type="button" class="abtn awide" data-a="back">Back to sign in</button>`;
     } else if (L.stage === 'code') {
       body = `<h2>Check your email</h2><p class="asmall u">We sent a 6-digit code to <b>${esc(mask(u.email))}</b>. It works once and expires in 10 minutes.</p>
 <form data-f="code">${codeField('Sign-in code', `the code is <code>${CODE}</code> (no email is sent).`)}</form>
@@ -379,7 +392,7 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
 <div class="aqrw">${qr(u.email)}<div><small class="u">Can’t scan? Enter this key:</small><code class="akey">K7QF 2M9X LP4D WZ8R</code></div></div>
 <form data-f="setup">${codeField('Code from the app', `enter <code>${APP}</code>.`)}</form><p class="alinks"><button type="button" class="alink" data-a="back">Cancel</button></p>`;
     }
-    const steps = ['Email', 'Code', '2-step'], at = {email: 0, code: 1, mfa: 2, setup: 2}[L.stage];
+    const steps = ['Email', 'Code', '2-step'], at = {email: 0, help: 0, code: 1, mfa: 2, setup: 2}[L.stage];
     return `<div class="alog"><div class="alogc"><ol class="asteps">${steps.map((x, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}">${x}</li>`).join('')}</ol>${body}</div>
 <p class="asmall u alogf">Protected sign-in: codes expire, 5 wrong tries lock the form, and every sign-in is recorded in the activity log.</p></div>`;
   }
