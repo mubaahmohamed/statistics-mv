@@ -116,7 +116,7 @@ def change(cur, prev, unit):
     else:
         if prev == 0 or (prev < 0) != (cur < 0):
             return "", ""
-        d = (cur / prev - 1) * 100
+        d = (cur - prev) / abs(prev) * 100      # the arrow follows the value: −1,260 to −1,036 is up
         txt = f"{fmt(abs(d)) if abs(d) < 1000 else 'over 999'}%"
     arrow = "▲" if d > 0 else "▼" if d < 0 else "■"
     return f"{arrow} {txt}", "up" if d > 0 else "down" if d < 0 else ""
@@ -546,15 +546,17 @@ def write(out, rel, text):
 def series_card(s):
     lt = s.latest
     if lt:
-        ch, cls = change(lt["value"], lt["ago"] if lt["ago"] is not None else lt["prev"], s.unit)
+        yr = lt["ago"] is not None        # against a year earlier where there is one, else the period before
+        ch, cls = change(lt["value"], lt["ago"] if yr else lt["prev"], s.unit)
         val, when = value_html(lt["value"], s.unit), plabel(lt["period"])
+        on = f' · change on {plabel(lt["ago_period"] if yr else lt["prev_period"])}' if ch else ""
     else:
-        ch, cls, val, when = "", "", "–", ""
+        ch, cls, val, when, on = "", "", "–", "", ""
     tags = ("<span class='tag'>discontinued</span>" if s.status == "discontinued" else "") + \
            ("<span class='tag'>projections</span>" if s.has_projection else "")
     return (f'<a class="scard2" href="/series/{e(s.series_id)}/"><h3>{e(s.name)}{tags}</h3>'
             f'<div><div class="v">{val}</div><div class="m">{e(when)} <span class="{cls}">{e(ch)}</span></div></div>'
-            f'{sparkline(s)}<div class="m">{e(FREQ_NAME.get(s.default["f"], ""))}</div></a>')
+            f'{sparkline(s)}<div class="m">{e(FREQ_NAME.get(s.default["f"], "") + on)}</div></a>')
 
 
 # ----------------------------------------------------------------------------- pages
@@ -901,6 +903,32 @@ original source and publish what we find. No account is needed.</p>{counts}</div
 </div></div></section>"""
 
 
+def period_end(code):
+    """when a period ends, in months since year 0: '2026-10' -> October, '2026-Q3' -> September (so they compare)"""
+    y = int(code[:4])
+    if "-Q" in code:
+        return y * 12 + int(code[-1]) * 3
+    return y * 12 + (int(code[5:7]) if len(code) >= 7 else 12)
+
+
+def latest_figures(series, n=8):
+    """the home page's latest monthly and quarterly figures: the newest first, at most one series a topic and two a
+    theme, leaving out those already on the page and any whose figure has not moved in the last eight periods"""
+    shown = {h[0] for h in HEADLINES} | {f[0] for f in FEATURED}
+    pool = sorted((s for s in series if s.status == "active" and s.latest and s.default["f"] in ("M", "Q")
+                   and s.series_id not in shown),
+                  key=lambda s: (-period_end(s.latest["period"]), s.series_id))
+    out, topics, themes = [], set(), Counter()
+    for s in pool:
+        vals = [v for _, v, _ in s.slice() if v is not None][-8:]
+        if s.category_id in topics or themes[s.theme_id] >= 2 or len(set(vals)) < 2:
+            continue
+        out.append(s); topics.add(s.category_id); themes[s.theme_id] += 1
+        if len(out) == n:
+            break
+    return out
+
+
 def home_page(themes, series, by_id, built, cats, reports=None):
     tiles = []
     for sid, label, how in HEADLINES:
@@ -927,8 +955,7 @@ def home_page(themes, series, by_id, built, cats, reports=None):
     feats = "".join(f'<div class="panel"><h3><a href="/series/{sid}/">{e(title)}</a></h3><p class="lede2" style="font-size:14px">{e(text)}</p>'
                     f'<div class="viz small" data-src="/series/{sid}/view.json" data-compact="1" role="img" aria-label="{e(title)}"></div></div>'
                     for sid, title, text, _ in ((a, title_case(b), c, d) for a, b, c, d in FEATURED) if sid in by_id)
-    recent = sorted((s for s in series if s.status == "active" and s.latest and s.default["f"] in ("M", "Q")),
-                    key=lambda s: (s.latest["period"][:7], s.series_id), reverse=True)[:8]
+    recent = latest_figures(series)
     chips = "".join(f'<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" '
                     f'href="/search/?q={q}">{q.title()}</a>' for q in ("fish", "inflation", "tourists", "electricity", "population"))
     body = f"""<header class="band hero" id="top"><div class="wrap">

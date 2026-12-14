@@ -892,7 +892,8 @@ function change(cur, prev, unit) {        // -> [text, css class]: as change() i
   if (pctUnit(unit)) { d = cur - prev; txt = `${fmt(Math.abs(d))} pts`; }
   else {
     if (prev === 0 || (prev < 0) !== (cur < 0)) return ['', ''];
-    d = (cur / prev - 1) * 100; txt = `${Math.abs(d) < 1000 ? fmt(Math.abs(d)) : 'over 999'}%`;
+    d = (cur - prev) / Math.abs(prev) * 100;     // the arrow follows the value: −1,260 to −1,036 is up
+    txt = `${Math.abs(d) < 1000 ? fmt(Math.abs(d)) : 'over 999'}%`;
   }
   return [`${d > 0 ? '▲' : d < 0 ? '▼' : '■'} ${txt}`, d > 0 ? 'up' : d < 0 ? 'down' : ''];
 }

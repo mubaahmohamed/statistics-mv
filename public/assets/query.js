@@ -237,7 +237,7 @@ function init() {
           const p = by.get(agoCode(r[1]));
           if (p == null) return null;
           if (pts) return [r[0], r[1], r[2] - p, r[3]];
-          return p !== 0 && (p < 0) === (r[2] < 0) ? [r[0], r[1], (r[2] / p - 1) * 100, r[3]] : null;
+          return p !== 0 && (p < 0) === (r[2] < 0) ? [r[0], r[1], (r[2] - p) / Math.abs(p) * 100, r[3]] : null;
         }).filter(Boolean);
         unit = pts ? 'year-on-year change, % points' : 'year-on-year change, %';
       }
