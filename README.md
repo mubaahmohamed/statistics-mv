@@ -310,8 +310,10 @@ Look and behaviour: `public/assets/site.css`, `series.js` (charts), `search.js`.
 
 Visitors report errors with a form on the site (`public/assets/report.js`); they never see GitHub. The form sends the
 report to a Cloudflare Pages Function (`functions/api/report.js`), which files it as a GitHub issue titled
-`Data error: <ID> <name>` in this repository. `/errors/` lists the reports and shows each one on the site, through
-`functions/api/reports/`. The form takes text only (no files) and is protected against spam by Cloudflare Turnstile, a
+`Data error: <ID> <name>` in this repository, with the label `pending`. **A new report is hidden from the site until an
+Admin approves it** in the admin portal (Reported errors): an approved report is shown on its series page, under the title,
+with its status and the team's replies (`functions/api/reports/`, drawn by `report.js`); a rejected one is never shown.
+`/errors/` explains how reporting works; it does not list reports. The form takes text only (no files) and is protected against spam by Cloudflare Turnstile, a
 hidden trap field, a minimum time on the form, at most 2 web links and 5 reports an hour per visitor. A reporter's email
 is optional and private: it is kept in Cloudflare KV (`contact:<issue number>`, deleted after 2 years), never in the
 issue.
@@ -328,9 +330,26 @@ One-time setup in Cloudflare (until it is done, the form says reporting is unava
    - Bindings: add a KV namespace binding named `REPORTS_KV` for the namespace from step 3.
 5. Redeploy.
 
-Handling reports stays on GitHub: add the label `confirmed` for Confirmed, close as completed for Fixed, close as not
-planned for Not an error. Comments by the repository owner or collaborators appear on `/errors/` as replies. To see a
-reporter's email: Cloudflare → KV → the namespace → key `contact:<issue number>`.
+#### Approving reports (the admin portal's moderation queue)
+
+`/admin/` → Reported errors has three lists: **Waiting for approval**, **On the site** and **Rejected**. Only an Admin
+can approve or reject; Editors can change the status of approved reports and reply. The portal reads and changes reports
+through `functions/api/admin/reports/`, which checks the Cloudflare Access sign-in itself. Setup:
+
+1. Cloudflare Zero Trust → Access → Applications: add a self-hosted application for `statistics.mv/admin*` and
+   `statistics.mv/api/admin*`, with a policy that allows only the site's staff (and 2-step verification). Note its
+   **Application Audience (AUD) tag** and the team domain (`<team>.cloudflareaccess.com`).
+2. In the Pages project → Settings → Variables: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ADMIN_EMAILS` (comma-separated:
+   who may approve and reject) and, optionally, `STAFF_EMAILS` (who may only update approved reports).
+3. Redeploy. Until this is set up, the portal shows its sample reports.
+
+The same can be done on GitHub: approving is the label `approved` (and removing `pending`), rejecting is the label
+`rejected` and closing the issue. On an approved report: the label `confirmed` for Confirmed, `under review` for Under
+review, close as completed for Fixed, close as not planned for Not an error. Comments by the repository owner or
+collaborators appear on the series page as replies. The site shows changes within 5 minutes (its cache).
+**The repository is public**, so a report waiting for approval can be read on GitHub, though never on the site; the
+reporter's email is never in the issue. To see a reporter's email: the admin portal, or Cloudflare → KV → the
+namespace → key `contact:<issue number>`.
 Tests: `node --test tests/functions.test.mjs`.
 
 ## Rules from the MMA API terms

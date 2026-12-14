@@ -4,6 +4,13 @@
 //   GITHUB_TOKEN      secret: fine-grained token, this repository only, Issues read and write
 //   TURNSTILE_SECRET  secret: the Cloudflare Turnstile widget's secret key
 //   REPORTS_KV        KV namespace binding: rate limits, and reporters' emails (private, never put in the issue)
+// Moderation: a new report gets the label "pending" and is NOT shown on the site. An Admin approves it in the admin
+// portal (label "approved": it then shows on its series page) or rejects it (label "rejected", issue closed).
+// The admin API (functions/api/admin/) sits behind Cloudflare Access; it needs:
+//   ACCESS_TEAM_DOMAIN  e.g. statisticsmv.cloudflareaccess.com (Zero Trust > Settings > Custom pages: team domain)
+//   ACCESS_AUD          the Application Audience (AUD) tag of the Access application that protects /admin* and /api/admin*
+//   ADMIN_EMAILS        comma-separated: who may approve and reject (the Admin role)
+//   STAFF_EMAILS        comma-separated, optional: who may only view the queue and change the status of approved reports
 export const REPO = 'mubaahmohamed/statistics-mv';
 export const PREFIX = 'Data error: ';
 export const LIMITS = {period: 40, problem: 2000, correct: 500, email: 200, minProblem: 20, links: 2,
@@ -22,14 +29,79 @@ export function gh(env, path, init = {}) {
     'User-Agent': 'statistics-mv-site', 'X-GitHub-Api-Version': '2022-11-28', ...(init.headers || {})}});
 }
 
+const labelsOf = i => (i.labels || []).map(l => (l.name || l || '').toLowerCase());
+// 'approved' (shown on the site), 'rejected' (never shown) or 'pending' (waiting for an Admin; also reports made
+// before moderation, which have neither label)
+export function moderation(i) {
+  const labels = labelsOf(i);
+  return labels.includes('rejected') ? 'rejected' : labels.includes('approved') ? 'approved' : 'pending';
+}
+export const isApproved = i => moderation(i) === 'approved';
+export const seriesOf = t => (String(t).match(/^([A-Z]{3}\.\d{1,3}\.\d{3})\b/) || [])[1] || '';
+
 // one issue -> the public row (the same as report_row() in scripts/build_pages.py); no GitHub links
 export function row(i) {
-  const labels = (i.labels || []).map(l => (l.name || '').toLowerCase());
+  const labels = labelsOf(i);
   let s;
   if (i.state === 'closed') s = i.state_reason === 'not_planned' || labels.includes('not an error') ? 'Not an error' : 'Fixed';
-  else s = labels.includes('confirmed') ? 'Confirmed' : (i.comments || i.assignee ? 'Under review' : 'Open');
-  return {n: i.number, t: i.title.slice(PREFIX.length), s, c: i.created_at.slice(0, 10),
+  else s = labels.includes('confirmed') ? 'Confirmed' : (labels.includes('under review') || i.comments || i.assignee ? 'Under review' : 'Open');
+  const t = i.title.slice(PREFIX.length);
+  return {n: i.number, t, id: seriesOf(t), s, c: i.created_at.slice(0, 10),
     d: i.updated_at.slice(0, 10), x: (i.closed_at || '').slice(0, 10)};
+}
+// the public text of a report: its type, period and what looks wrong (never the reporter's email)
+export const publicBody = b => { const p = parseBody(b); return {kind: p.kind || '', period: p.period || '', problem: p.problem || ''}; };
+
+// every report issue (open and closed), newest first
+export async function allReports(env) {
+  let all = [];
+  for (let p = 1; p <= 10; p++) {
+    const r = await gh(env, `/issues?state=all&per_page=100&page=${p}`);
+    if (!r.ok) throw new Error('github ' + r.status);
+    const got = await r.json();
+    all = all.concat(got.filter(isReport));
+    if (got.length < 100) break;
+  }
+  return all;
+}
+
+// ---- the admin API: Cloudflare Access ----
+const list = v => String(v || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0));
+let certs = null, certsAt = 0;
+// the signed-in person, from the JWT Cloudflare Access adds to every request it lets through. The signature, audience,
+// issuer and expiry are all checked here, so the API is safe even if Access were switched off by mistake.
+// Returns {email, admin} or null.
+export async function staff(request, env) {
+  if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return null;
+  const jwt = request.headers.get('Cf-Access-Jwt-Assertion') || '';
+  const [h, p, sig] = jwt.split('.');
+  if (!h || !p || !sig) return null;
+  let head, claims;
+  try { head = JSON.parse(new TextDecoder().decode(b64u(h))); claims = JSON.parse(new TextDecoder().decode(b64u(p))); } catch (e) { return null; }
+  if (head.alg !== 'RS256') return null;
+  const team = 'https://' + env.ACCESS_TEAM_DOMAIN.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (!certs || Date.now() - certsAt > 3600e3) {
+    const r = await fetch(team + '/cdn-cgi/access/certs');
+    if (!r.ok) return null;
+    certs = (await r.json()).keys || []; certsAt = Date.now();
+  }
+  const jwk = certs.find(k => k.kid === head.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', jwk, {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
+  const aud = [].concat(claims.aud || []);
+  if (!ok || !aud.includes(env.ACCESS_AUD) || claims.iss !== team || !(claims.exp * 1000 > Date.now())) return null;
+  const email = String(claims.email || '').toLowerCase();
+  const admin = list(env.ADMIN_EMAILS).includes(email);
+  if (!admin && !list(env.STAFF_EMAILS).includes(email)) return null;
+  return {email, admin};
+}
+// the public API's cached answers, dropped when an Admin changes a report (in this data centre; others expire in 5 minutes)
+export async function forget(request, n) {
+  if (typeof caches === 'undefined') return;
+  const u = p => new Request(new URL(p, request.url).toString());
+  await Promise.all([caches.default.delete(u('/api/reports')), caches.default.delete(u(`/api/reports/${n}`))]);
 }
 
 // plain text only: no control characters, no markup, no @-mentions that would notify anyone on GitHub.

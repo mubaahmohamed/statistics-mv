@@ -2,6 +2,10 @@
 // /errors/#report opens it too. Reports go to /api/report (functions/api/report.js), which files them on the server:
 // visitors never leave statistics.mv. Text only, no files. Spam check: Cloudflare Turnstile (site key in the
 // <meta name="ts-sitekey"> the build writes), a hidden trap field and the time spent on the form.
+// A new report is hidden until an Admin approves it in the admin portal; approved reports are shown on their series
+// page (#sreports, drawn here from the build's snapshot and refreshed from /api/reports?series=<ID>).
+// In the prototype (window.REPORT_DEMO) nothing is sent: reports are kept in this browser (smvReports.demo), so the
+// whole flow can be tried: send a report, approve it under Reported errors in the admin portal, see it on the series page.
 (() => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   // the types of error: names as KINDS in functions/_lib/reports.js (the server accepts only these), a hint and an icon
@@ -36,6 +40,89 @@
   const sitekey = () => (document.querySelector('meta[name="ts-sitekey"]') || {}).content || '';
   let dlg, opened = 0, token = '', widget = null, list = null, chosen = null;
 
+  // ---------- the prototype's reports, in localStorage (shared with admin.js) ----------
+  const DKEY = 'reportsDemo';
+  const ago = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+  function samples() {
+    const r = (n, t, m, st, c, d, kind, period, problem, more) => ({n, t, id: t.split(' ')[0], m, s: st, c: ago(c), d: ago(d),
+      x: ['Fixed', 'Not an error'].includes(st) ? ago(d) : '', kind, period, problem, correct: '', email: '', who: '', note: '', replies: [], ...more});
+    return [
+      r(101, 'GEO.01.001 Average Daily Maximum Temperature', 'pending', 'Open', 1, 1, 'Wrong value', 'March 2025',
+        'Hanimaadhoo shows 36.8 °C for March 2025, far above every other month and station. It looks like a typing error.',
+        {correct: '33.1 °C, in the Maldives Meteorological Service monthly bulletin', email: 'reader@example.com'}),
+      r(106, 'TOU.24.003 Tourist Arrivals', 'pending', 'Open', 2, 2, 'Duplicate series or values', 'January 2024',
+        'The arrivals for January 2024 seem to be counted twice: the 2024 total is about 190,000 higher than the sum of the months.',
+        {email: 'analyst@example.org'}),
+      r(107, 'NAC.25.002 GDP at Current Prices', 'rejected', 'Not an error', 4, 3, 'Other', '',
+        'Great site! Please add more charts and a dark mode for the GDP page.'),
+      r(103, 'PRI.18.001 Consumer Price Index', 'approved', 'Confirmed', 9, 3, 'Wrong unit or data type', 'June 2024',
+        'The index for June 2024 is labelled with the 2019 base, but the figures match the old 2012 base.',
+        {who: 'Hassan Ali', note: 'Base year mislabelled; fix in next import.',
+         replies: [{d: ago(3), text: 'Thank you. We checked this against the source: the label is wrong and will be corrected in the next update.'}]}),
+      r(102, 'TOU.22.001 Bed-Night Capacity', 'approved', 'Under review', 6, 1, 'Missing value', '2023',
+        'The capacity for 2023 is missing for resorts, while guesthouses and hotels have values.', {who: 'Hassan Ali'}),
+      r(104, 'POP.35.004 Projected Mid-Year Population, 2014 Census Base', 'approved', 'Fixed', 20, 12, 'Wrong value', '2030',
+        'Male and Female do not add up to the total for 2030.',
+        {who: 'Hassan Ali', replies: [{d: ago(12), text: 'Corrected: the female figure had been taken from the wrong row.'}]}),
+      r(105, 'EDU.36.005 Teachers', 'approved', 'Not an error', 25, 22, 'Wrong value', '2022',
+        'The number of teachers in 2022 seems too low compared with 2021.',
+        {who: 'Hassan Ali', replies: [{d: ago(22), text: 'This matches the Statistical Yearbook table: the fall is in the source.'}]}),
+    ];
+  }
+  const store = {
+    all() { let a = null; try { a = JSON.parse(localStorage.getItem(DKEY)); } catch (e) {} if (!Array.isArray(a)) { a = samples(); store.save(a); } return a; },
+    save(a) { try { localStorage.setItem(DKEY, JSON.stringify(a)); } catch (e) {} },
+    reset() { store.save(samples()); },
+    add(r) { const a = store.all(); r.n = Math.max(100, ...a.map(x => x.n)) + 1; a.unshift(r); store.save(a); return r.n; },
+  };
+  window.smvReports = {demo: store, draw: notice};
+
+  // ---------- the notice on a series page: its approved reports ----------
+  const DONE = ['Fixed', 'Not an error'];
+  const day = d => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}) : '';
+  const chipOf = st => `<span class="es es-${st.replace(/ /g, '-').toLowerCase()}">${esc(st)}</span>`;
+  function notice() {
+    const box = document.getElementById('sreports');
+    if (!box || box.dataset.on) return;
+    box.dataset.on = '1';
+    const sid = box.dataset.sid;
+    let rows = [];
+    try { rows = JSON.parse(box.dataset.snap || '[]'); } catch (e) {}
+    const draw = () => {
+      rows.sort((a, b) => (DONE.includes(a.s) - DONE.includes(b.s)) || (b.c > a.c ? 1 : b.c < a.c ? -1 : b.n - a.n));
+      if (!rows.length) { box.hidden = true; box.innerHTML = ''; return; }
+      const act = rows.filter(r => !DONE.includes(r.s)).length, done = rows.length - act, one = n => n === 1;
+      const head = act ? `<b>${act} reported error${one(act) ? '' : 's'}</b> in this series ${one(act) ? 'is' : 'are'} being checked${done ? ` · ${done} resolved` : ''}`
+        : `<b>${done} reported error${one(done) ? '' : 's'}</b> in this series, ${one(done) ? 'resolved' : 'all resolved'}`;
+      const open = box.querySelector('.srhead[aria-expanded="true"]') != null;
+      box.className = 'sreports' + (act ? ' sr-act' : '');
+      box.innerHTML = `<button type="button" class="srhead" aria-expanded="${open}" aria-controls="srlist"><span class="sricon" aria-hidden="true">!</span><span>${head}</span><span class="srmore">${open ? 'Hide' : 'Details'}</span></button>
+<ol class="srlist" id="srlist"${open ? '' : ' hidden'}>${rows.map(r => `<li id="sr${r.n}"><div class="srtop">${chipOf(r.s)} <b>${esc(r.kind || 'Reported error')}</b>${r.period ? ` · ${esc(r.period)}` : ''}</div>
+<p class="srp">${esc(r.problem || '')}</p>
+<p class="srwhen">Reported ${day(r.c)}${r.d && r.d !== r.c ? ` · updated ${day(r.d)}` : ''}</p>
+<div class="srrep">${(r.replies || []).map(x => `<p><b>Reply from statistics.mv</b> <small>${day(x.d)}</small><br>${esc(x.text)}</p>`).join('')}</div></li>`).join('')}</ol>`;
+      box.hidden = false;
+    };
+    box.addEventListener('click', ev => {
+      const b = ev.target.closest('.srhead'); if (!b) return;
+      const on = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', on); box.querySelector('.srlist').hidden = !on; b.querySelector('.srmore').textContent = on ? 'Hide' : 'Details';
+      if (on && !demo() && !box.dataset.rep) {               // the team's replies, from each report's own page
+        box.dataset.rep = '1';
+        rows.filter(r => r.s !== 'Open').forEach(r => fetch(`/api/reports/${r.n}`).then(x => x.ok ? x.json() : null).then(d => {
+          if (!d || !(d.replies || []).length) return;
+          r.replies = d.replies;
+          const el = box.querySelector(`#sr${r.n} .srrep`);
+          if (el) el.innerHTML = d.replies.map(x => `<p><b>Reply from statistics.mv</b> <small>${day(x.d)}</small><br>${esc(x.text)}</p>`).join('');
+        }).catch(() => {}));
+      }
+    });
+    if (demo()) rows = store.all().filter(r => r.m === 'approved' && r.id === sid);
+    draw();
+    if (!demo()) fetch(`/api/reports?series=${encodeURIComponent(sid)}`).then(r => r.ok ? r.json() : null)
+      .then(d => { if (Array.isArray(d)) { rows = d; draw(); } }).catch(() => {});
+  }
+
   function loadTurnstile() {
     if (window.turnstile) return Promise.resolve(window.turnstile);
     return new Promise((ok, no) => {
@@ -66,7 +153,7 @@
 <label class="rf"><span class="rl">Your email <small>(optional)</small></span><input name="email" type="email" maxlength="${MAX.email}" autocomplete="email"><small class="rh">Only used to reply to you. It is never published.</small></label>
 <label class="rtrap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
 <div class="rts" id="rTs"></div>
-<p class="rnote">Reports appear on <a href="/errors/">Reported errors</a> without your email. Please do not include personal information.</p>
+<p class="rnote">Once an admin has checked your report, it is shown on the series page, without your email. Please do not include personal information.</p>
 <p class="rmsg" role="alert" id="rMsg"></p>
 </div>
 <div class="rfoot"><button type="button" class="rbtn2" data-close>Cancel</button><button type="submit" class="rbtn">Send report</button></div>
@@ -149,7 +236,9 @@
     if (!demo() && !f.ts) { msg.textContent = 'Please wait for the spam check to finish, then send again.'; return; }
     btn.disabled = true; msg.textContent = '';
     let n = null, err = '';
-    if (demo()) n = 0;
+    if (demo()) n = store.add({t: `${f.series} ${chosen.n}`, id: f.series, m: 'pending', s: 'Open', c: new Date().toISOString().slice(0, 10),
+      d: new Date().toISOString().slice(0, 10), x: '', kind: f.kind, period: f.period, problem: f.problem, correct: f.correct,
+      email: f.email, who: '', note: '', replies: []});
     else {
       try {
         const r = await fetch('/api/report', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(f)});
@@ -165,9 +254,8 @@
     }
     form.hidden = true;
     const done = dlg.querySelector('.rdone'); done.hidden = false;
-    dlg.querySelector('#rDoneT').innerHTML = demo()
-      ? 'Demo: in this prototype nothing was sent. On statistics.mv the report is filed and listed on <a href="/errors/">Reported errors</a>.'
-      : `Your report is number <b>${n}</b>. You can follow it on <a href="/errors/#r${n}">Reported errors</a>.`;
+    dlg.querySelector('#rDoneT').innerHTML = `Your report is number <b>${n}</b>. An admin will check it; once approved, it is shown on the
+series page with its status.` + (demo() ? ' <br><br><small class="u">Prototype: nothing was sent. The report is kept in this browser and waits under <b>Reported errors</b> in the admin portal, where an Admin can approve it.</small>' : '');
     done.querySelector('.rbtn').focus();
   }
 
@@ -178,7 +266,9 @@
     open(a.dataset.report || null, a.dataset.name || '');
   });
   const fromHash = () => { if (location.hash === '#report') open(null); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromHash); else fromHash();
+  const start = () => { fromHash(); notice(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.initReports = notice;
   window.addEventListener('hashchange', fromHash);
   window.openReport = open;
 })();

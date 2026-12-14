@@ -1,6 +1,6 @@
-// /admin/: a clickable design prototype of the admin portal. Everything except Reported errors is SAMPLE data, kept in
-// this browser's localStorage ('adminDemo') so the actions can be tried; "Reset sample data" puts it back. Reported
-// errors are read live from GitHub (the issues titled "Data error: ..."); with none yet, sample reports are shown.
+// /admin/: a clickable design prototype of the admin portal. Everything is SAMPLE data, kept in this browser's
+// localStorage ('adminDemo', and 'reportsDemo' from report.js) so the actions can be tried; "Reset sample data" puts it
+// back. Reported errors is a moderation queue: on the live site it reads /api/admin/reports (functions/api/admin/).
 // A real portal needs a server (accounts, payments, ad serving); see the banner on the page.
 (() => {
   const KEY = 'adminDemo', REPO = 'mubaahmohamed/statistics-mv', PREFIX = 'Data error: ';
@@ -70,16 +70,9 @@
       {id: 'a4', sponsor: 'Sample Insurance', title: 'Cover for your boat', slot: 'series', link: 'https://example.com/insure', color: '#1f7a3f',
         start: addDays(t, -10), end: addDays(t, 20), paused: true, views: 12034, clicks: 88},
     ];
-    const errors = [
-      {n: 101, t: 'GEO.01.001 Average Daily Maximum Temperature', s: 'Open', c: addDays(t, -2), d: addDays(t, -2), x: '', who: '', email: 'reader@example.com', note: 'Reader says March 2025 for Hanimaadhoo looks too high.'},
-      {n: 102, t: 'TOU.22.001 Bed-Night Capacity', s: 'Under review', c: addDays(t, -6), d: addDays(t, -1), x: '', who: 'Hassan Ali', note: 'Checking against the Tourism Yearbook.'},
-      {n: 103, t: 'PRI.01.001 Consumer Price Index', s: 'Confirmed', c: addDays(t, -9), d: addDays(t, -3), x: '', who: 'Hassan Ali', email: 'analyst@example.org', note: 'Base year mislabelled; fix in next import.'},
-      {n: 104, t: 'POP.35.004 Population by Atoll', s: 'Fixed', c: addDays(t, -20), d: addDays(t, -12), x: addDays(t, -12), who: 'Hassan Ali', note: 'Corrected.'},
-      {n: 105, t: 'EDU.36.005 Number of Teachers', s: 'Not an error', c: addDays(t, -25), d: addDays(t, -22), x: addDays(t, -22), who: 'Hassan Ali', note: 'Matches the MBS yearbook table.'},
-    ];
     const months = Array.from({length: 12}, (_, i) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 11 + i); return d.toISOString().slice(0, 7); });
     const revenue = months.map((m, i) => ({m, v: Math.round(2400 + i * 310 + (i % 3) * 180)}));
-    return {v: 1, me: 'u1', users, plans, subs, keys, ads, errors, premium: [], revenue,
+    return {v: 1, me: 'u1', users, plans, subs, keys, ads, premium: [], revenue,
       log: [{t: new Date().toISOString(), who: 'Aisha Ibrahim', what: 'Sample data created'}]};
   }
 
@@ -93,13 +86,14 @@
   const adState = a => a.paused ? 'Paused' : a.end < today() ? 'Ended' : a.start > today() ? 'Scheduled' : 'Live';
   const monthly = s => { const p = plan(s.plan); return s.status === 'Cancelled' || s.status === 'Trialing' ? 0 : s.cycle === 'Yearly' ? p.price * 10 / 12 : p.price; };
 
-  let root, tab = 'Overview', live = null, liveMsg = 'Loading reports from GitHub…';
+  let root, tab = 'Overview', live = null, liveMsg = '';
   const chip = (txt, cls) => `<span class="es es-${(cls || txt).replace(/ /g, '-').toLowerCase()}">${esc(txt)}</span>`;
 
   // ---------- views ----------
   function overview() {
     const members = S.users.filter(u => u.role === 'Member'), act = S.subs.filter(s => ['Active', 'Past due'].includes(s.status));
-    const mrr = S.subs.reduce((a, s) => a + monthly(s), 0), errs = errorRows(), open = errs.filter(r => !['Fixed', 'Not an error'].includes(r.s)).length;
+    const mrr = S.subs.reduce((a, s) => a + monthly(s), 0), errs = errorRows(), waiting = errs.filter(r => r.m === 'pending').length,
+      open = errs.filter(r => r.m === 'approved' && !['Fixed', 'Not an error'].includes(r.s)).length;
     const liveAds = S.ads.filter(a => adState(a) === 'Live').length;
     const byPlan = S.plans.filter(p => p.id !== 'free').map(p => ({p, n: S.subs.filter(s => s.plan === p.id && s.status !== 'Cancelled').length}));
     const max = Math.max(1, ...byPlan.map(x => x.n));
@@ -111,7 +105,7 @@
 <div class="akpi"><span>Members</span><b>${num(members.length)}</b><small>${S.users.filter(u => u.status === 'Invited').length} invited</small></div>
 <div class="akpi"><span>Paying subscriptions</span><b>${num(act.length)}</b><small>${S.subs.filter(s => s.status === 'Past due').length} past due</small></div>
 <div class="akpi"><span>Monthly revenue</span><b>${mvr(mrr)}</b><small>yearly plans spread by month</small></div>
-<div class="akpi"><span>Open error reports</span><b>${open}</b><small>${live && live.length ? 'live from GitHub' : 'sample reports'}</small></div>
+<div class="akpi"><span>Reports to approve</span><b>${waiting}</b><small>${open} open on the site</small></div>
 <div class="akpi"><span>Live adverts</span><b>${liveAds}</b><small>${S.ads.filter(a => adState(a) === 'Scheduled').length} scheduled</small></div>
 </div>
 <div class="agrid2">
@@ -182,26 +176,56 @@ ${S.ads.map(a => { const s = adState(a); return `<tr><td class="s"><span class="
 </tbody></table></div>`;
   }
 
-  function errorRows() { return live && live.length ? live : S.errors; }
+  // Reported errors: the moderation queue. A new report waits here (hidden from the site) until an Admin approves it
+  // (it is then shown on its series page) or rejects it (never shown). On the live site the reports come from
+  // /api/admin/reports (behind Cloudflare Access); here they are the prototype's, kept in this browser by report.js.
+  const RS = () => window.smvReports ? window.smvReports.demo : {all: () => [], save() {}, reset() {}};
+  function errorRows() { return live ? live : RS().all(); }
+  const canApprove = () => live ? !!(liveMe && liveMe.admin) : (signedIn() || {}).role === 'Admin';
+  let eview = '';
+  const MODS = [['pending', 'Waiting for approval'], ['approved', 'On the site'], ['rejected', 'Rejected']];
   function errors() {
-    const isLive = live && live.length, rows = errorRows(), st = (root.querySelector('#aeStat') || {}).value || '';
+    const rows = errorRows(), m = signedIn(), admin = canApprove();
+    const cnt = Object.fromEntries(MODS.map(([k]) => [k, rows.filter(r => r.m === k).length]));
+    if (!eview) eview = cnt.pending ? 'pending' : 'approved';
+    const mine = rows.filter(r => r.m === eview).sort((a, b) => (b.c > a.c ? 1 : b.c < a.c ? -1 : b.n - a.n));
+    const name = r => { const sid = r.id || (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1] || ''; return {sid, nm: sid ? r.t.slice(sid.length).trim() : r.t}; };
+    const link = r => { const {sid, nm} = name(r); return `${sid ? `<a href="/series/${esc(sid)}/">${esc(nm)}</a>` : esc(nm)} <small class="u">${esc(sid)}</small>`; };
+    const field = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+    const who = r => r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a> <small class="u">(private, never shown)</small>` : '<span class="u">No email given</span>';
     const staff = S.users.filter(u => ['Admin', 'Editor'].includes(u.role) && u.status === 'Active');
-    const shown = rows.filter(r => !st || r.s === st);
-    const n = {}; rows.forEach(r => n[r.s] = (n[r.s] || 0) + 1);
-    return `<div class="ahead"><h2>Reported errors</h2><a class="abtn" href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">Open on GitHub ›</a></div>
-<p class="lede2 asmall">${isLive ? 'Live from GitHub. Status, assignment and notes are kept on each GitHub issue (labels, assignee, comments); the links open the issue there.' :
-      esc(liveMsg) + ' Until there are real reports, these <b>sample reports</b> show how handling works: change a status, assign an editor and add a note.'}</p>
-<div class="estat">${ESTAT.map(s => `<span><b>${n[s] || 0}</b> ${s.toLowerCase()}</span>`).join('')}</div>
+    const tabs = `<div class="seg eseg" role="group" aria-label="Reports">${MODS.map(([k, t]) => `<button type="button" data-a="eview" data-v="${k}" aria-pressed="${k === eview}">${t} <b>${cnt[k]}</b></button>`).join('')}</div>`;
+    const lede = `<p class="lede2 asmall">${live ? 'Live: reports from the form on statistics.mv.' : 'Prototype: sample reports, plus any you send with the form in this browser.'}
+New reports are <b>hidden from the site</b> until an Admin approves them; an approved report is shown on its series page with its status and replies.${admin ? '' : ` <b>Only an Admin can approve or reject reports</b>; your role (${esc(m.role)}) can update the status of approved ones.`}</p>`;
+    let body;
+    if (eview === 'pending') {
+      body = mine.length ? `<div class="equeue">${mine.map(r => `<article class="ecard" id="er${r.n}"><header><h3>${link(r)}</h3><small class="u">#${r.n} · reported ${day(r.c)}</small></header>
+<dl class="edl">${field('Type of error', r.kind)}${field('Period', r.period)}${field('What looks wrong', r.problem)}${field('Correct figure and source', r.correct)}<dt>Reporter</dt><dd>${who(r)}</dd></dl>
+<div class="eact">${admin ? `<button type="button" class="abtn" data-a="eapprove" data-n="${r.n}">Approve and show on site</button><button type="button" class="adanger" data-a="ereject" data-n="${r.n}">Reject</button>` :
+        '<span class="u asmall">Waiting for an Admin.</span>'}${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener">Open issue ›</a>` : ''}</div></article>`).join('')}</div>`
+        : '<p class="aempty">No reports are waiting. New reports from the form appear here first.</p>';
+    } else if (eview === 'approved') {
+      const st = (root.querySelector('#aeStat') || {}).value || '', shown = mine.filter(r => !st || r.s === st);
+      const n = {}; mine.forEach(r => n[r.s] = (n[r.s] || 0) + 1);
+      body = `<div class="estat">${ESTAT.map(s => `<span><b>${n[s] || 0}</b> ${s.toLowerCase()}</span>`).join('')}</div>
 <div class="viz-ctl ftr"><label>Status<select id="aeStat"><option value="">All</option>${ESTAT.map(x => `<option${x === st ? ' selected' : ''}>${x}</option>`).join('')}</select></label><span class="cnt">${shown.length} reports</span></div>
-<div class="dtw"><table class="dt atable"><thead><tr><th class="n">#</th><th class="s">Series and report</th><th>Status</th><th>Assigned to</th><th>Reported</th><th>Last update</th><th></th></tr></thead><tbody>
-${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], name = sid ? r.t.slice(sid.length).trim() : r.t;
-      return `<tr><td class="n">${r.n}</td><td class="s"><b>${sid ? `<a href="/series/${esc(sid)}/">${esc(name)}</a>` : esc(name)}</b> <small class="u">${esc(sid || '')}</small>${r.note ? `<br><small class="anote">${esc(r.note)}</small>` : ''}${r.email ? `<br><small class="u">Reporter: <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> (private)</small>` : ''}</td>
-<td>${isLive ? chip(r.s) : `<select data-a="estat" data-n="${r.n}" aria-label="Status of report ${r.n}">${ESTAT.map(x => `<option${x === r.s ? ' selected' : ''}>${x}</option>`).join('')}</select>`}</td>
-<td>${isLive ? esc(r.who || '—') : `<select data-a="eassign" data-n="${r.n}" aria-label="Assign report ${r.n}"><option value="">Nobody</option>${staff.map(u => `<option${u.name === r.who ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`}</td>
-<td>${day(r.c)}</td><td>${day(r.d)}</td>
-<td class="aact">${isLive ? `<a href="${esc(r.u)}" target="_blank" rel="noopener">Open issue ›</a>` : `<button type="button" data-a="enote" data-n="${r.n}">Add note</button>`}</td></tr>`; }).join('') || '<tr><td colspan="7" class="s aempty">No reports match.</td></tr>'}
-</tbody></table></div>
-<p class="asmall u">The public list is at <a href="/errors/">Reported errors</a>. Reports come from the form on the site; a reporter's email, if given, is private: it is kept in Cloudflare (key <code>contact:&lt;number&gt;</code> in REPORTS_KV), never on GitHub or the public list. On GitHub: add the label <code>confirmed</code> for Confirmed, close as completed for Fixed, close as not planned for Not an error.</p>`;
+<div class="dtw"><table class="dt atable etab"><thead><tr><th class="n">#</th><th class="s">Series and report</th><th>Status</th><th>Assigned to</th><th>Last update</th><th></th></tr></thead><tbody>
+${shown.map(r => `<tr><td class="n">${r.n}</td><td class="s"><b>${link(r)}</b><br><small>${esc([r.kind, r.period].filter(Boolean).join(' · '))}</small>${r.note ? `<br><small class="anote">${esc(r.note)}</small>` : ''}</td>
+<td><select data-a="estat" data-n="${r.n}" aria-label="Status of report ${r.n}">${ESTAT.map(x => `<option${x === r.s ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
+<td>${live ? esc(r.who || '—') : `<select data-a="eassign" data-n="${r.n}" aria-label="Assign report ${r.n}"><option value="">Nobody</option>${staff.map(u => `<option${u.name === r.who ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`}</td>
+<td>${day(r.d)}</td>
+<td class="aact"><button type="button" data-a="ereply" data-n="${r.n}">Reply</button>${admin ? `<button type="button" class="adanger" data-a="ereject" data-n="${r.n}">Hide</button>` : ''}${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener">Issue ›</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="s aempty">No reports match.</td></tr>'}
+</tbody></table></div>`;
+    } else {
+      body = `<div class="dtw"><table class="dt atable etab"><thead><tr><th class="n">#</th><th class="s">Series and report</th><th>Reported</th><th></th></tr></thead><tbody>
+${mine.map(r => `<tr><td class="n">${r.n}</td><td class="s"><b>${link(r)}</b><br><small>${esc([r.kind, r.period].filter(Boolean).join(' · '))}</small><br><small class="u">${esc((r.problem || '').slice(0, 160))}</small></td><td>${day(r.c)}</td>
+<td class="aact">${admin ? `<button type="button" data-a="eapprove" data-n="${r.n}">Approve</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="s aempty">No rejected reports.</td></tr>'}
+</tbody></table></div>`;
+    }
+    return `<div class="ahead"><h2>Reported errors</h2><a class="abtn" href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">Open on GitHub ›</a></div>
+${lede}${tabs}${body}
+<p class="asmall u">${liveMsg ? esc(liveMsg) + ' ' : ''}Each report is a GitHub issue; approving adds the label <code>approved</code>, rejecting adds <code>rejected</code> and closes it.
+A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on GitHub or the site.</p>`;
   }
 
   function logTable(rows) {
@@ -298,16 +322,16 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
   // ---------- actions ----------
   const AREA_OF = {invite: 1, role: 1, suspend: 1, unsuspend: 1, resend: 1, reset: 1, remove: 1,
     newplan: 2, editplan: 2, subplan: 2, cancel: 2, resub: 2, remind: 2, revoke: 2, addprem: 2, unprem: 2,
-    newad: 3, editad: 3, pause: 3, resume: 3, delad: 3, estat: 4, eassign: 4, enote: 4, resetdemo: 0};
+    newad: 3, editad: 3, pause: 3, resume: 3, delad: 3, estat: 4, eassign: 4, ereply: 4, eapprove: 4, ereject: 4, eview: 4, resetdemo: 0};
   const SUPPORT_OK = ['suspend', 'unsuspend', 'resend', 'reset', 'remind'];   // what Support may do in view-only areas
   function allowed(a) {
     const m = signedIn(); if (!m || !(a in AREA_OF)) return true;
-    return CAN[m.role][AREA_OF[a]] === 2 || (m.role === 'Support' && SUPPORT_OK.includes(a)) || (a === 'resetdemo');
+    return CAN[m.role][AREA_OF[a]] === 2 || (m.role === 'Support' && SUPPORT_OK.includes(a)) || a === 'resetdemo' || a === 'eview';
   }
   function act(a, el) {
     if (!allowed(a)) { flash(`Your role (${me().role}) can only view this section.`); if (el.tagName === 'SELECT') render(); return; }
     const id = el.dataset.id, n = +el.dataset.n, u = S.users.find(x => x.id === id), s = S.subs.find(x => x.id === id), ad = S.ads.find(x => x.id === id);
-    const er = S.errors.find(x => x.n === n);
+    if (/^e(stat|assign|reply|approve|reject|view)$/.test(a)) return report(a, el, n);
     switch (a) {
       case 'invite': return inviteDialog();
       case 'role':
@@ -339,9 +363,6 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
       case 'pause': ad.paused = true; log(`Paused advert "${ad.title}"`); break;
       case 'resume': ad.paused = false; log(`Resumed advert "${ad.title}"`); break;
       case 'delad': if (!confirm(`Delete the campaign "${ad.title}"?`)) return; S.ads = S.ads.filter(x => x !== ad); log(`Deleted advert "${ad.title}"`); break;
-      case 'estat': log(`Report #${n}: ${er.s} → ${el.value}`); er.s = el.value; er.d = today(); er.x = ['Fixed', 'Not an error'].includes(el.value) ? today() : ''; break;
-      case 'eassign': er.who = el.value; er.d = today(); log(`Report #${n} assigned to ${el.value || 'nobody'}`); break;
-      case 'enote': return dialog(`Note on report #${n}`, fld('Note (seen by staff only)', `<textarea name="note" rows="4">${esc(er.note || '')}</textarea>`), f => { er.note = f.note; er.d = today(); log(`Added a note to report #${n}`); save(); });
       case 'pick': L.email = el.dataset.email; L.err = ''; render(); { const i = root.querySelector('input[name=email]'); if (i) i.focus(); } return;
       case 'help': L.stage = 'help'; L.err = ''; render(); return;
       case 'back': L = {stage: 'email', uid: '', email: L.email, tries: 0, until: 0, err: '', sent: 0}; render(); return;
@@ -349,10 +370,42 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
         if (Date.now() - L.sent < 30000) { L.err = `Wait ${Math.ceil((30000 - Date.now() + L.sent) / 1000)} seconds before asking for a new code.`; render(); return; }
         L.sent = Date.now(); L.err = ''; render(); flash('A new code was sent (sample: no email is sent).'); return;
       case 'signout': log('Signed out'); session.set(''); tab = 'Overview'; render(); return;
-      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); save(); session.set(''); break;
+      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); eview = ''; save(); session.set(''); break;
       default: return;
     }
     save(); render();
+  }
+  // one report: approve, reject (or hide), status, assign, reply. Live: POST /api/admin/reports/<n>, then reload
+  async function report(a, el, n) {
+    if (a === 'eview') { eview = el.dataset.v; render(); return; }
+    const rows = errorRows(), r = rows.find(x => x.n === n);
+    if (!r) return;
+    const label = `#${n} (${r.t})`;
+    if ((a === 'eapprove' || a === 'ereject') && !canApprove()) { flash('Only an Admin can approve or reject reports.'); return; }
+    if (a === 'ereject' && !confirm(r.m === 'approved' ? `Hide report ${label} from the site? It moves to Rejected.` :
+      `Reject report ${label}? It is never shown on the site. Use this for spam and reports that are not about the data.`)) return;
+    if (a === 'ereply') return dialog(`Reply to report #${n}`, fld('Reply (shown under the report on the series page)',
+      '<textarea name="text" rows="4" required maxlength="2000"></textarea>'), f => {
+      if (!f.text.trim()) { alert('Write a reply first.'); return false; }
+      send({action: 'reply', text: f.text.trim()}, () => { (r.replies = r.replies || []).push({d: today(), text: f.text.trim()}); r.d = today(); if (r.s === 'Open') r.s = 'Under review'; },
+        `Replied to report ${label}`);
+    }, 'Post reply');
+    const body = a === 'eapprove' ? {action: 'approve'} : a === 'ereject' ? {action: 'reject'} : a === 'estat' ? {action: 'status', status: el.value} : null;
+    if (a === 'eassign') { r.who = el.value; r.d = today(); RS().save(rows); log(`Report #${n} assigned to ${el.value || 'nobody'}`); render(); return; }
+    const local = () => {
+      if (a === 'eapprove') { if (r.m === 'rejected') { r.s = 'Open'; r.x = ''; } r.m = 'approved'; }
+      if (a === 'ereject') { r.m = 'rejected'; r.s = 'Not an error'; r.x = today(); }
+      if (a === 'estat') { r.s = el.value; r.x = ['Fixed', 'Not an error'].includes(el.value) ? today() : ''; }
+      r.d = today();
+    };
+    const what = a === 'eapprove' ? `Approved report ${label}: shown on the series page` : a === 'ereject' ? `${r.m === 'approved' ? 'Hid' : 'Rejected'} report ${label}` : `Report #${n}: ${r.s} → ${el.value}`;
+    send(body, local, what);
+    function send(b, change, text) {
+      if (!live) { change(); RS().save(rows); log(text); flash(text + '.'); render(); return; }
+      fetch(`${API}/${n}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b), credentials: 'same-origin'})
+        .then(x => { if (!x.ok) throw new Error(x.status); change(); log(text); flash(text + '. The site shows it within 5 minutes.'); render(); loadLive(); })
+        .catch(e => { flash(String(e.message) === '403' ? 'Not allowed: only an Admin can do this.' : 'That did not work. Try again.'); render(); });
+    }
   }
   function flash(t) { const f = document.getElementById('aflash'); if (!f) return; f.textContent = t; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { f.hidden = true; }, 4000); }
 
@@ -472,24 +525,16 @@ ${shown.map(r => { const sid = (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1], na
     if (keep && root.querySelector('#' + keep)) { const el = root.querySelector('#' + keep); el.focus(); if (el.type === 'search') el.setSelectionRange(el.value.length, el.value.length); }
   }
 
+  // the live queue: /api/admin/reports answers only on the live site, for staff signed in with Cloudflare Access.
+  // Anywhere else (the prototype, a preview) the portal uses the reports kept in this browser.
+  const API = (window.SMV_BASE != null ? window.SMV_BASE : '/') + 'api/admin/reports';
+  let liveMe = null;
   async function loadLive() {
     try {
-      let all = [];
-      for (let p = 1; p <= 10; p++) {
-        const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=100&page=${p}`, {headers: {Accept: 'application/vnd.github+json'}});
-        if (!r.ok) throw new Error(r.status);
-        const got = await r.json();
-        all = all.concat(got.filter(i => !i.pull_request && i.title.startsWith(PREFIX)).map(i => {
-          const labels = (i.labels || []).map(l => (l.name || '').toLowerCase());
-          const s = i.state === 'closed' ? (i.state_reason === 'not_planned' || labels.includes('not an error') ? 'Not an error' : 'Fixed')
-            : labels.includes('confirmed') ? 'Confirmed' : (i.comments || i.assignee ? 'Under review' : 'Open');
-          return {n: i.number, t: i.title.slice(PREFIX.length), u: i.html_url, s, c: i.created_at.slice(0, 10), d: i.updated_at.slice(0, 10),
-            x: (i.closed_at || '').slice(0, 10), who: i.assignee ? i.assignee.login : ''};
-        }));
-        if (got.length < 100) break;
-      }
-      live = all; liveMsg = all.length ? '' : 'No real reports on GitHub yet.';
-    } catch (e) { live = []; liveMsg = 'GitHub could not be reached just now.'; }
+      const r = await fetch(API, {credentials: 'same-origin', headers: {Accept: 'application/json'}});
+      const d = r.ok && (r.headers.get('Content-Type') || '').includes('json') ? await r.json() : null;
+      if (d && Array.isArray(d.reports)) { live = d.reports; liveMe = d.me; liveMsg = ''; }
+    } catch (e) {}
     if (root && root.isConnected) render();
   }
 

@@ -1,6 +1,6 @@
 // A drop-down with an icon and a one-line hint per choice, styled like the site's other drop-downs (.dd in site.css,
 // .kp-* for the icons and hints). It sits over a native <select>, which keeps the value and gets a 'change' event.
-// Used by report.js (Type of error), errors.js (the Status filter on /errors/) and places.js (Atolls & Islands). Loaded
+// Used by report.js (Type of error), admin.js (every select in the admin portal) and places.js (Atolls & Islands). Loaded
 // on every page by page() in scripts/build_pages.py.
 //   smvPicker(select, items, {placeholder, minWidth, label, search}) -> {draw, close, focus}
 //   items: [{value, name, hint, icon, badge, group}]: icon is the inside of a 24x24 line SVG; badge a short code shown

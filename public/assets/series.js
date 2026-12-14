@@ -985,7 +985,7 @@ class Viz {
 // The markup of the series view (the same as series_shell() in scripts/build_pages.py), for the panel's Expand
 function shell(o) {
   return `<div class="crumbs">${o.crumbs}</div>
-<div class="sxhead"><div><${o.tag || 'h2'} class="sxh">${esc(o.name)}</${o.tag || 'h2'}><p class="srcl">Source: ${esc(o.src || '')}</p><p class="sxmeta" id="sxmeta">${esc(o.meta || '')}</p>${o.id ? `<p class="srep"><a href="/errors/#report" data-report="${esc(o.id)}" data-name="${esc(o.name)}">Report an error</a> · <a href="${o.errors || '/errors/'}">Reported errors</a></p>` : ''}</div>
+<div class="sxhead"><div><${o.tag || 'h2'} class="sxh">${esc(o.name)}</${o.tag || 'h2'}><p class="srcl">Source: ${esc(o.src || '')}</p><p class="sxmeta" id="sxmeta">${esc(o.meta || '')}</p>${o.id ? `<p class="srep"><a href="/errors/#report" data-report="${esc(o.id)}" data-name="${esc(o.name)}">Report an error</a></p>` : ''}</div>
 <div class="sxtools">${o.extra || ''}<button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>

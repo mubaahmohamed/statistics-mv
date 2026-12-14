@@ -9,7 +9,7 @@ Build the website's pages from the website database (scripts/build_db.py), as pl
     /search/, /search.json  search over every series (in the browser)
     /about/, /privacy/      text from site/about.html and site/privacy.html
     /admin/                 a design prototype of the admin portal (sample data; noindex, not linked)
-    /errors/                the register of reported errors (GitHub issues titled "Data error: ...") and their status
+    /errors/                how to report an error and what happens next (approved reports show on their series page)
     /404.html, /sitemap.xml, /robots.txt
 
 Every page works without JavaScript (latest value and values table are in the HTML); public/assets/series.js adds
@@ -422,8 +422,9 @@ def report_attrs(sid="", name=""):
 
 
 def fetch_reports():
-    """error reports (GitHub issues whose title starts with ERR_PREFIX), for the snapshot on /errors/; the page refreshes
-    them live. Returns None if GitHub cannot be reached, so the build never depends on it."""
+    """error reports (GitHub issues whose title starts with ERR_PREFIX), every one with its moderation state "m": only
+    the approved ones are shown (on their series page; public/assets/report.js refreshes them live). Returns None if
+    GitHub cannot be reached, so the build never depends on it."""
     import urllib.request
     out = []
     try:
@@ -444,15 +445,41 @@ def fetch_reports():
     return out
 
 
+def report_body(b):
+    """the public text of a report (as publicBody() in functions/_lib/reports.js): type, period, what looks wrong"""
+    b = (b or "").replace("\r\n", "\n")
+    part = lambda h: (re.search("### " + h + "[^\n]*\n```text\n([\\s\\S]*?)\n```", b) or [None, None])[1]
+    problem = part("What looks wrong")
+    if problem is None:
+        return {"kind": "", "period": "", "problem": re.sub(r"[<>]", "", b).strip()}
+    return {"kind": part("Type of error") or "", "period": part("Period") or "", "problem": problem}
+
+
 def report_row(i):
-    """one issue -> {n, t (title), s (status), c (reported), d (updated), x (closed)} (as row() in errors.js)"""
+    """one issue -> {n, t (title), id (series), s (status), m (moderation), c (reported), d (updated), x (closed),
+    kind, period, problem} (as row(), moderation() and publicBody() in functions/_lib/reports.js)"""
     labels = [l["name"].lower() for l in i.get("labels", [])]
     if i["state"] == "closed":
         status = "Not an error" if i.get("state_reason") == "not_planned" or "not an error" in labels else "Fixed"
     else:
-        status = "Confirmed" if "confirmed" in labels else ("Under review" if i.get("comments") or i.get("assignee") else "Open")
-    return {"n": i["number"], "t": i["title"][len(ERR_PREFIX):], "s": status,
-            "c": i["created_at"][:10], "d": i["updated_at"][:10], "x": (i.get("closed_at") or "")[:10]}
+        status = "Confirmed" if "confirmed" in labels else (
+            "Under review" if "under review" in labels or i.get("comments") or i.get("assignee") else "Open")
+    t = i["title"][len(ERR_PREFIX):]
+    m = re.match(r"([A-Z]{3}\.\d{1,3}\.\d{3})\b", t)
+    mod = "rejected" if "rejected" in labels else "approved" if "approved" in labels else "pending"
+    return {"n": i["number"], "t": t, "id": m.group(1) if m else "", "s": status, "m": mod,
+            "c": i["created_at"][:10], "d": i["updated_at"][:10], "x": (i.get("closed_at") or "")[:10], **report_body(i.get("body"))}
+
+
+APPROVED = {}          # series ID -> its approved error reports, for the notice on the series page (set by build())
+
+
+def report_notice(sid):
+    """where public/assets/report.js shows the series' approved error reports (refreshed live from /api/reports), with
+    the build's snapshot"""
+    rows = [{k: r[k] for k in ("n", "s", "c", "d", "x", "kind", "period", "problem")} for r in APPROVED.get(sid, [])]
+    snap = json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")
+    return f'<div class="sreports" id="sreports" data-sid="{e(sid)}" data-snap="{e(snap)}" hidden></div>'
 
 
 SEARCH_I = ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
@@ -491,7 +518,7 @@ FOOTER = f"""<footer class="sfoot"><div class="wrap">
 <div class="fbrand"><a class="logo" href="/">{LOGO.replace("lgA", "lgF")}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
 <p>Maldives in numbers, made simple. Official statistics from public sources in one place, free to explore and download.</p></div>
 <div class="fcol"><h2>Explore</h2><ul><li><a href="/#themes">Themes</a></li><li><a href="/places/">Atolls &amp; Islands</a></li><li><a href="/query/">Query</a></li><li><a href="/search/">Search</a></li></ul></div>
-<div class="fcol"><h2>Data</h2><ul><li><a href="/warehouse/">Data downloads</a></li><li><a href="/errors/">Reported errors</a></li></ul></div>
+<div class="fcol"><h2>Data</h2><ul><li><a href="/warehouse/">Data downloads</a></li><li><a href="/errors/">Report an error</a></li></ul></div>
 <div class="fcol flinks2"><h2>Links</h2><ul>{"".join(f'<li><a href="{u}"{EXT}>{n}</a></li>' for n, u in GOV_LINKS)}</ul></div>
 <div class="fcol"><h2>About</h2><ul><li><a href="/about/">About this site</a></li><li><a href="/privacy/">Privacy policy</a></li></ul></div>
 </div>
@@ -648,7 +675,7 @@ def series_page(s, data, built, side=""):
 {f'<dt>Taken from</dt><dd>{"<br>".join(t[0].upper() + t[1:] for t in taken)}</dd>' if taken else ''}
 <dt>Built from</dt><dd>{'<br>'.join(srcs) or '—'}</dd>
 <dt>Unit</dt><dd>{e(s.unit or '—')}</dd>
-<dt>Errors</dt><dd>Spotted a wrong figure? <a {report_attrs(s.series_id, s.name)}>Report an error</a> and follow it on <a href="/errors/">Reported errors</a>.</dd>
+<dt>Errors</dt><dd>Spotted a wrong figure? <a {report_attrs(s.series_id, s.name)}>Report an error</a>. Once an admin has checked it, it is shown on this page with its status.</dd>
 <dt>Download</dt><dd><a href="/warehouse/csv/series/{e(s.series_id)}.csv">All values (CSV)</a> · <a href="/series/{e(s.series_id)}/data.json">JSON</a> · <a href="/warehouse/">The whole database</a></dd>
 </dl>
 </div></div></section>"""
@@ -662,7 +689,7 @@ def series_shell(s, th, meta, head, trs, credit=""):
     the table. Without the script the table of the default view shows instead of the chart."""
     return f"""<div class="crumbs"><a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
 <div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">Source: {e(source_name(s))}{credit}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p>
-<p class="srep"><a {report_attrs(s.series_id, s.name)}>Report an error</a> · <a href="/errors/">Reported errors</a></p></div>
+<p class="srep"><a {report_attrs(s.series_id, s.name)}>Report an error</a></p>{report_notice(s.series_id)}</div>
 <div class="sxtools"><button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
 <div class="viz-ctl ftr sxf" id="ctl"></div>
@@ -968,7 +995,9 @@ ERR_ICON = ('<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke=
 
 
 def data_quality(reports):
-    """the home page's link to /errors/: how to report an error and, when the build could read them, the counts"""
+    """the home page's link to /errors/: how to report an error and, when the build could read them, the counts of
+    the approved reports"""
+    reports = [r for r in reports or [] if r["m"] == "approved"]
     if reports:
         n = Counter(r["s"] for r in reports)
         done = n["Fixed"] + n["Not an error"]
@@ -979,8 +1008,8 @@ def data_quality(reports):
     return f"""<section class="band"><div class="wrap"><div class="dq">
 <span class="ticon lg">{ERR_ICON}</span>
 <div class="dqt"><h2>Data quality</h2><p>Spotted a figure that looks wrong? Tell us: we check every report against the
-original source and publish what we find. No account is needed.</p>{counts}</div>
-<div class="dqa"><a class="rbtn" {report_attrs()}>Report an error</a><a class="rbtn2" href="/errors/">See reported errors <span aria-hidden="true">→</span></a></div>
+original source, and once checked it is shown on the series page with what we found. No account is needed.</p>{counts}</div>
+<div class="dqa"><a class="rbtn" {report_attrs()}>Report an error</a><a class="rbtn2" href="/errors/">How reporting works <span aria-hidden="true">→</span></a></div>
 </div></div></section>"""
 
 
@@ -1213,25 +1242,22 @@ def query_page(built):
                 "/query/", built, scripts=["/assets/series.js", "/assets/query.js"])
 
 
-def errors_page(built, reports):
-    """/errors/: the register of reported errors and their status. The table is drawn from the snapshot taken at build
-    time and refreshed live from GitHub by errors.js."""
-    snap = json.dumps(reports if reports is not None else [], ensure_ascii=False).replace("</", "<\\/")
-    when = built if reports is not None else ""
+def errors_page(built):
+    """/errors/: how to report an error and what happens to a report. Reports are not listed here: once an Admin has
+    approved one in the admin portal, it is shown on its series page (report_notice())."""
     body = f"""<section class="band"><div class="wrap">
-<div class="crumbs"><a href="/">Home</a> › Reported errors</div>
-<h1>Reported errors</h1>
-<p class="lede2">Every error reported in a series, and what has been done about it. To report one, choose
-<b>Report an error</b> on the series page, or use the button below. No account is needed.</p>
+<div class="crumbs"><a href="/">Home</a> › Report an error</div>
+<h1>Report an error</h1>
+<p class="lede2">Spotted a figure that looks wrong? Choose <b>Report an error</b> on the series page, or use the button below.
+No account is needed.</p>
 <p class="ereport"><a class="rbtn" {report_attrs()}>Report an error</a></p>
 <noscript><p class="lede2">The report form needs JavaScript. You can also email <b>hello@statistics.mv</b> with the series and what looks wrong.</p></noscript>
-<div class="estat" id="estat"></div>
-<div class="viz-ctl ftr" id="efilters"><label>Status<select id="eStatus"><option value="">All statuses</option>
-<option>Open</option><option>Under review</option><option>Confirmed</option><option>Fixed</option><option>Not an error</option></select></label>
-<label>Series<input type="search" id="eQ" placeholder="Filter by series…" autocomplete="off"></label></div>
-<div class="dtw"><table class="dt etable"><thead><tr><th class="n">#</th><th class="s">Series and report</th><th>Status</th><th>Reported</th><th>Last update</th><th>Closed</th></tr></thead>
-<tbody id="eBody"></tbody></table></div>
-<p class="cnt" id="eNote" role="status"></p>
+<h2 style="margin-top:34px;font-size:22px">What happens to a report</h2>
+<ol class="esteps">
+<li><b>You send it.</b> It names the series, the period and what looks wrong. Your email, if you give one, is only used to reply to you and is never published.</li>
+<li><b>An admin checks it.</b> Every report waits for one of the site's admins, who approves it or, for spam and reports that are not about the data, rejects it.</li>
+<li><b>It is shown on the series page.</b> An approved report appears under the series title with its status, and is updated as the figure is checked against the original source.</li>
+</ol>
 <h2 style="margin-top:34px;font-size:22px">What the statuses mean</h2>
 <dl class="meta">
 <dt>Open</dt><dd>Reported, not yet looked at.</dd>
@@ -1240,10 +1266,9 @@ def errors_page(built, reports):
 <dt>Fixed</dt><dd>Corrected on the site.</dd>
 <dt>Not an error</dt><dd>The figure matches the original source; the reason is given in the report.</dd>
 </dl>
-</div></section>
-<script type="application/json" id="esnap" data-when="{e(when)}">{snap}</script>"""
-    return page("Reported errors – statistics.mv", body, "Errors reported in statistics.mv series, and their status.", "/errors/", built,
-                scripts=["/assets/errors.js"])
+</div></section>"""
+    return page("Report an error – statistics.mv", body, "How to report an error in a statistics.mv series, and what happens next.",
+                "/errors/", built)
 
 
 def admin_page(built):
@@ -1253,7 +1278,8 @@ def admin_page(built):
 <div class="crumbs"><a href="/">Home</a> › Admin</div>
 <h1>Admin portal</h1>
 <div class="abanner"><b>Design prototype – sample data.</b> Users, subscriptions, adverts and payments here are examples kept only in
-this browser, so every button can be tried; nothing is emailed, charged or published. Reported errors are read live from GitHub.
+this browser, so every button can be tried; nothing is emailed, charged or published. Reported errors are sample reports too, plus any
+you send with the form in this browser; on the live site the queue is read from the admin API.
 The working portal needs a server: Cloudflare Pages Functions with a D1 database, sign-in through Cloudflare Access with 2-step
 verification, and Stripe for payments.</div>
 <p id="aflash" class="aflash" role="status" hidden></p>
@@ -1270,6 +1296,11 @@ def build(db_path, out, data):
     built = date.today().isoformat()
     series = [s for s in series_map.values() if s.obs]
     by_id = {s.series_id: s for s in series}
+    reports = fetch_reports()
+    APPROVED.clear()
+    for r in reports or []:
+        if r["m"] == "approved":
+            APPROVED.setdefault(r["id"], []).append(r)
     for s in series:
         write(out, f"series/{s.series_id}/index.html", series_page(s, data, built, series_nav(s, themes, series, cats)))
         write(out, f"series/{s.series_id}/data.json", json.dumps(data_json(s), ensure_ascii=False, separators=(",", ":")))
@@ -1290,8 +1321,7 @@ def build(db_path, out, data):
     write(out, "places/index.json", json.dumps(places_index(db_path, series), ensure_ascii=False, separators=(",", ":")))
     write(out, "places/index.html", places_page(built))
     write(out, "query/index.html", query_page(built))
-    reports = fetch_reports()
-    write(out, "errors/index.html", errors_page(built, reports))
+    write(out, "errors/index.html", errors_page(built))
     write(out, "admin/index.html", admin_page(built))
     write(out, "index.html", home_page(themes, series, by_id, built, cats, reports))
     write(out, "search.json", json.dumps(search_index(series), ensure_ascii=False, separators=(",", ":")))

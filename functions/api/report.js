@@ -47,7 +47,7 @@ export async function onRequestPost(ctx) {
   const name = await seriesName(ctx, f.series);
   if (!name) return json({error: 'series'}, 400);
   const r = await gh(env, '/issues', {method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({title: `${PREFIX}${f.series} ${name}`, body: issueBody(f, name)})});
+    body: JSON.stringify({title: `${PREFIX}${f.series} ${name}`, body: issueBody(f, name), labels: ['pending']})});   // hidden until an Admin approves it
   if (!r.ok) return json({error: 'unavailable'}, 502);
   const n = (await r.json()).number;
   if (email) await env.REPORTS_KV.put(`contact:${n}`, email, {expirationTtl: 2 * 365 * 24 * 3600});   // private

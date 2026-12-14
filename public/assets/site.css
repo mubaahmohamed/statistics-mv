@@ -410,8 +410,6 @@ html[data-mode="night"] .dt td.pj{background:rgba(245,158,11,.14)}html[data-mode
 /* report an error, reported errors register, AI declaration */
 .srep{margin:6px 0 0;font-size:14px}.srep a{color:var(--acc)}
 .estat{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 16px;font-size:14px;color:var(--mute)}.estat b{color:var(--ink);font-size:18px;margin-right:4px}
-#efilters input{font:15px Inter,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:14em}
-.etable td,.etable th{vertical-align:top;white-space:normal}.etable td.s{min-width:16em}.etable td:not(.s){white-space:nowrap}
 .eempty{color:var(--mute);padding:18px 12px!important}
 .es{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line)}
 .es-open{color:light-dark(#b3261e,#ff8a7a);border-color:currentColor}.es-under-review,.es-confirmed{color:var(--acc);border-color:currentColor}
@@ -567,11 +565,7 @@ dialog.rdlg::backdrop{background:rgba(4,14,20,.55)}
 .rbtn2,.rdlg .rbtn2{border:1px solid var(--line);background:none;color:var(--ink)}
 .rbtn:hover:not(:disabled),.rbtn:focus-visible{filter:brightness(1.08)}.rbtn2:hover,.rbtn2:focus-visible{border-color:var(--acc)}
 .ereport{margin:4px 0 18px}
-.etable .elink{border:0;background:none;padding:2px 0;color:var(--acc);font:13px Inter,sans-serif;cursor:pointer}
-.etable .elink:hover{text-decoration:underline}
-.etable tr.edet td{background:var(--card);white-space:normal}
-.etable .edl{margin:4px 0}.etable .edl dd{overflow-wrap:anywhere}
-.rdlg small.u{color:var(--mute);font-size:12px;font-weight:500}.etable td.s .u{color:var(--mute)}
+.rdlg small.u{color:var(--mute);font-size:12px;font-weight:500}
 /* the Type of error picker in the report form (kindPicker() in report.js), on top of the .dd drop-down look */
 .rdlg .kp,.rdlg .kp-btn{max-width:none;width:100%}
 .kp-btn .kp-v{display:flex;align-items:center;gap:10px;min-width:0}
@@ -695,11 +689,6 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .results .snone{margin:10px 2px;color:var(--mute);font-size:14.5px}.results .pmore{align-self:flex-start}
 .results .snone a{display:inline;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline}
 /* /errors/: the two filters the same height; on phones the dates go under the series name, so the status shows */
-#efilters input{min-height:44px;box-sizing:border-box}
-.etable .ewhen{display:none}
-@media(max-width:700px){.etable{width:100%}.etable th:nth-child(n+4),.etable td:nth-child(n+4){display:none}.etable td.s{min-width:0}
-.etable .ewhen{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.etable td.s .u{white-space:nowrap}}
-.etable .elink{display:block;margin-top:4px}
 /* ---- Query: one series, compared within itself (query.js) */
 .qx .qstep{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--bg)}
 .qlab,.qx h2.qlab{display:block;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
@@ -772,4 +761,34 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
 .asubs td.aempty{grid-column:1/-1}
 .asubs tbody tr:hover td{background:transparent}.asubs tbody tr:hover{background:var(--accsoft)}}
 @media(max-width:560px){.asubs tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
+/* approved error reports on a series page (report.js) */
+.sreports{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);max-width:46em}
+.sreports.sr-act{border-color:light-dark(#e3b35c,#8a6a2a);background:light-dark(#fff8eb,#2a2216)}
+.srhead{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;cursor:pointer;font-size:14.5px;color:var(--ink);min-height:44px}
+.srhead:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
+.sricon{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mute);color:var(--bg);font:700 13px Inter,sans-serif}
+.sr-act .sricon{background:light-dark(#b45309,#f0b45a)}
+.srmore{margin-left:auto;color:var(--acc);font-weight:600;font-size:13.5px;white-space:nowrap}
+.srmore::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.srhead[aria-expanded="true"] .srmore::after{transform:translateY(1px) rotate(-135deg)}
+.srlist{list-style:none;margin:0;padding:0 14px 6px}
+.srlist li{padding:12px 0;border-top:1px solid var(--line)}
+.srtop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14.5px}
+.srp{margin:6px 0 4px;font-size:14.5px;overflow-wrap:anywhere}
+.srwhen{margin:0;font-size:12.5px;color:var(--mute)}
+.srrep p{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-size:14px;overflow-wrap:anywhere}
+.srrep small{color:var(--mute)}
+/* /errors/: what happens to a report */
+.esteps{margin:8px 0 0;padding-left:1.4em;max-width:46em}.esteps li{margin:0 0 10px;line-height:1.55}
+/* admin: the moderation queue */
+.eseg{margin:4px 0 16px;flex-wrap:wrap}.eseg button b{margin-left:4px;font-weight:700}
+.equeue{display:grid;gap:14px}
+.ecard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.ecard header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.ecard h3{margin:0;font-size:16px}.ecard h3 a{color:var(--ink)}
+.ecard .edl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0;font-size:14px}
+.ecard .edl dt{color:var(--mute)}.ecard .edl dd{margin:0;overflow-wrap:anywhere}
+.eact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.eact .adanger{min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid currentColor;background:none;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.eact a{font-size:14px;color:var(--acc)}
+@media(max-width:560px){.ecard .edl{grid-template-columns:1fr;gap:2px}.ecard .edl dd{margin-bottom:6px}.eact .abtn,.eact .adanger{flex:1 1 100%;justify-content:center}}
