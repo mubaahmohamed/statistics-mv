@@ -1052,7 +1052,7 @@ def places_page(built):
 def query_page(built):
     body = """<section class="band"><div class="wrap">
 <div class="crumbs"><a href="/">Home</a> › Query</div>
-<h1>Time-Series Query</h1>
+<h1>Query</h1>
 <p class="lede2">Pick up to 8 series of the same frequency, from any theme. The chart and table update as you go; copy or download the result as CSV.</p>
 <div class="q">
 <aside class="picker" aria-label="Select series"><label class="sr" for="pkTheme">Theme</label><select id="pkTheme"></select>
