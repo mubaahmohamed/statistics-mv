@@ -813,7 +813,29 @@ def theme_page(th, themes, series, cats, built):
                 scripts=["/assets/series.js", "/assets/browse.js"])
 
 
-def home_page(themes, series, by_id, built, cats):
+ERR_ICON = ('<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/>'
+            '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3Z"/></svg>')
+
+
+def data_quality(reports):
+    """the home page's link to /errors/: how to report an error and, when the build could read them, the counts"""
+    if reports:
+        n = Counter(r["s"] for r in reports)
+        done = n["Fixed"] + n["Not an error"]
+        counts = (f'<p class="dqn"><b>{len(reports)}</b> reported · <b>{len(reports) - done}</b> being handled · '
+                  f'<b>{n["Fixed"]}</b> fixed</p>')
+    else:
+        counts = ""
+    return f"""<section class="band"><div class="wrap"><div class="dq">
+<span class="ticon lg">{ERR_ICON}</span>
+<div class="dqt"><h2>Data quality</h2><p>Spotted a figure that looks wrong? Tell us: we check every report against the
+original source and publish what we find. No account is needed.</p>{counts}</div>
+<div class="dqa"><a class="rbtn" {report_attrs()}>Report an error</a><a class="rbtn2" href="/errors/">See reported errors <span aria-hidden="true">→</span></a></div>
+</div></div></section>"""
+
+
+def home_page(themes, series, by_id, built, cats, reports=None):
     tiles = []
     for sid, label, how in HEADLINES:
         s = by_id.get(sid)
@@ -860,7 +882,8 @@ def home_page(themes, series, by_id, built, cats):
 <section class="band"><div class="wrap">
 <h2>Latest Monthly and Quarterly Figures</h2>
 <div class="slist">{''.join(series_card(s) for s in recent)}</div>
-</div></section>"""
+</div></section>
+{data_quality(reports)}"""
     return page("statistics.mv – Maldives in numbers", body,
                 "Maldives statistics from public sources in one place: charts, tables and downloads.", "/", built,
                 scripts=["/assets/series.js", "/assets/browse.js"])
@@ -1046,9 +1069,10 @@ def build(db_path, out, data):
     write(out, "places/index.json", json.dumps(places_index(db_path, series), ensure_ascii=False, separators=(",", ":")))
     write(out, "places/index.html", places_page(built))
     write(out, "query/index.html", query_page(built))
-    write(out, "errors/index.html", errors_page(built, fetch_reports()))
+    reports = fetch_reports()
+    write(out, "errors/index.html", errors_page(built, reports))
     write(out, "admin/index.html", admin_page(built))
-    write(out, "index.html", home_page(themes, series, by_id, built, cats))
+    write(out, "index.html", home_page(themes, series, by_id, built, cats, reports))
     write(out, "search.json", json.dumps(search_index(series), ensure_ascii=False, separators=(",", ":")))
     write(out, "search/index.html", page("Search – statistics.mv", """<section class="band"><div class="wrap">
 <h1>Search</h1>

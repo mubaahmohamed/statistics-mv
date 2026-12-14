@@ -618,3 +618,12 @@ dialog.rdlg::backdrop{background:rgba(4,14,20,.55)}
 .snav .sn-t>summary{grid-template-columns:18px 18px minmax(0,1fr) auto}
 .snav .sn-i{display:inline-grid;place-items:center;color:var(--acc);padding-top:1px}.snav .sn-i svg{width:17px;height:17px}
 @media(prefers-reduced-motion:reduce){.ticon{transition:none}}
+/* the home page's Data quality strip (data_quality() in build_pages.py) */
+.dq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:22px 24px;background:var(--accsoft)}
+.dq h2{margin:0 0 4px;font-size:22px}.dq p{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
+.dq .dqn{margin-top:8px;font-size:14px}.dq .dqn b{color:var(--ink)}
+.dq .ticon{background:var(--bg)}
+.dqa{display:flex;gap:10px;flex-wrap:wrap}
+.dqa .rbtn2{gap:6px}
+@media(max-width:760px){.dq{grid-template-columns:auto minmax(0,1fr)}.dqa{grid-column:1/-1}}
+@media(max-width:520px){.dq{grid-template-columns:1fr;gap:14px;padding:20px}.dq .ticon.lg{width:40px;height:40px}.dqa>a{flex:1 1 100%}}
