@@ -602,6 +602,11 @@ def data_json(s, default_only=False, since=None):
             "default": {"f": d["f"], "a": ra.get(d["a"], 0), "m1": r1.get(d["m1"], 0), "m2": r2.get(d["m2"], 0)}}
 
 
+# the Sources and Downloads section under each series (About, Source, Taken from, Built from, Unit, Errors, Download).
+# Hidden for now: the MMA credit and its terms link then sit on the Source line at the top of the page.
+SHOW_SOURCES = False
+
+
 def series_page(s, data, built, side=""):
     lt = s.latest
     srcs, uses_mma, uses_mbs = describe_sources(s.lineage, data)
@@ -629,9 +634,14 @@ def series_page(s, data, built, side=""):
     meta = " · ".join(x for x in (s.unit or "", f"{years[0]}–{years[-1]}" if years else "") if x)
     body = f"""<section class="band"><div class="wrap sgrid">
 {side}<div class="smain sxpage">
-{series_shell(s, th, meta, head, trs)}
+{series_shell(s, th, meta, head, trs, "" if SHOW_SOURCES or not uses_mma else
+               (" Statistics Database" if source_name(s) == "Maldives Monetary Authority" else
+                " · via the Maldives Monetary Authority Statistics Database") + f' (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')}
 """
-    body += f"""<h2 style="margin-top:34px;font-size:24px">Sources and Downloads</h2>
+    if not SHOW_SOURCES:                              # the Sources and Downloads section, hidden for now
+        body += "</div></div></section>"
+    else:
+        body += f"""<h2 style="margin-top:34px;font-size:24px">Sources and Downloads</h2>
 <dl class="meta">
 {f'<dt>About</dt><dd>{e(s.description)}</dd>' if s.description else ''}
 <dt>Source</dt><dd>{e(source_name(s))}</dd>
@@ -646,12 +656,12 @@ def series_page(s, data, built, side=""):
                 f'<script type="application/ld+json">{ld_json}</script>', ["/assets/series.js"])
 
 
-def series_shell(s, th, meta, head, trs):
+def series_shell(s, th, meta, head, trs, credit=""):
     """the series view of the uploaded design (the same markup as shell() in public/assets/series.js): crumb, title,
     source, unit and years, Add to query / Download CSV / Chart-Table, the filter row the script fills, the chart and
     the table. Without the script the table of the default view shows instead of the chart."""
     return f"""<div class="crumbs"><a href="/theme/{e(th['code'])}/">{e(th['name'])}</a> › {e(s.category)}</div>
-<div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">Source: {e(source_name(s))}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p>
+<div class="sxhead"><div><h1 class="sxh">{e(s.name)}</h1><p class="srcl">Source: {e(source_name(s))}{credit}</p><p class="sxmeta" id="sxmeta">{e(meta)}</p>
 <p class="srep"><a {report_attrs(s.series_id, s.name)}>Report an error</a> · <a href="/errors/">Reported errors</a></p></div>
 <div class="sxtools"><button type="button" data-addq>Add to query</button><button type="button" data-act="csv">Download CSV</button>
 <div class="seg" id="sxview"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div></div>
