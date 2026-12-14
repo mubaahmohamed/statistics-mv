@@ -33,7 +33,7 @@ function ctx(body, {env = {}, origin = SITE, headers = {}} = {}) {
     env: {GITHUB_TOKEN: 't', TURNSTILE_SECRET: 's', REPORTS_KV: store, ASSETS: {fetch: async () => Response.json(SERIES)}, ...env},
     waitUntil() {}, params: {}};
 }
-const good = {series: 'TOU.22.001', period: '2023', problem: 'The 2023 figure is ten times the yearbook value.',
+const good = {series: 'TOU.22.001', kind: 'Wrong value', period: '2023', problem: 'The 2023 figure is ten times the yearbook value.',
   correct: '11,234 (Tourism Yearbook 2024, table 3)', email: 'me@example.com', ts: 'tok', hp: '', ms: 9000};
 
 test('a valid report becomes an issue; the email is kept private', async () => {
@@ -45,6 +45,7 @@ test('a valid report becomes an issue; the email is kept private', async () => {
   const sent = JSON.parse(post.init.body);
   assert.equal(sent.title, 'Data error: TOU.22.001 Bed-Night Capacity');
   assert.ok(sent.body.includes('ten times the yearbook value'));
+  assert.ok(sent.body.includes('### Type of error\n```text\nWrong value\n```'));
   assert.ok(!sent.body.includes('me@example.com'), 'email must not be in the issue');
   assert.equal(c.env.REPORTS_KV.m.get('contact:42'), 'me@example.com');
 });
@@ -55,6 +56,8 @@ test('spam and bad input are refused before anything is filed', async () => {
     [{...good, ms: 500}, 400, 'spam'],
     [{...good, series: 'XXX.1.001'}, 400, 'series'],
     [{...good, series: 'not an id'}, 400, 'series'],
+    [{...good, kind: ''}, 400, 'kind'],
+    [{...good, kind: 'Something made up'}, 400, 'kind'],
     [{...good, problem: 'short'}, 400, 'problem'],
     [{...good, problem: 'x'.repeat(2001)}, 400, 'too_long'],
     [{...good, email: 'nope'}, 400, 'email'],
@@ -88,9 +91,9 @@ test('a 6th report in an hour from one visitor is refused', async () => {
 test('mentions and markup are neutralised', () => {
   const s = clean('ping @octocat <script>x</script> `code`', 100);
   assert.ok(!s.includes('@octocat') && !s.includes('<') && !s.includes('`'));
-  const body = issueBody({series: 'TOU.22.001', period: '2023', problem: s, correct: ''}, 'Bed-Night Capacity');
+  const body = issueBody({series: 'TOU.22.001', kind: 'Chart or visualisation problem', period: '2023', problem: s, correct: ''}, 'Bed-Night Capacity');
   const back = parseBody(body);
-  assert.equal(back.problem, s); assert.equal(back.period, '2023'); assert.equal(back.correct, '(not given)');
+  assert.equal(back.kind, 'Chart or visualisation problem'); assert.equal(back.problem, s); assert.equal(back.period, '2023'); assert.equal(back.correct, '(not given)');
 });
 
 const issue = {number: 7, title: 'Data error: TOU.22.001 Bed-Night Capacity', html_url: 'https://github.com/x/y/issues/7',

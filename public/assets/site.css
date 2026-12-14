@@ -565,9 +565,9 @@ dialog.rdlg::backdrop{background:rgba(4,14,20,.55)}
 .rdlg .rintro{margin:0 0 14px;color:var(--mute);font-size:15px}
 .rdlg .rf{display:block;margin:0 0 14px}
 .rdlg .rl{display:block;font-weight:600;font-size:14px;margin-bottom:5px}.rdlg .rl small{font-weight:400;color:var(--mute)}
-.rdlg input,.rdlg textarea{font:15px Inter,sans-serif;width:100%;box-sizing:border-box;min-height:44px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rdlg input,.rdlg textarea,.rdlg select{font:15px Inter,sans-serif;width:100%;box-sizing:border-box;min-height:44px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .rdlg textarea{resize:vertical}
-.rdlg input:focus-visible,.rdlg textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.rdlg input:focus-visible,.rdlg textarea:focus-visible,.rdlg select:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
 .rdlg .rh,.rdlg .rc{display:block;font-size:13px;color:var(--mute);margin-top:4px}.rdlg .rc{text-align:right}
 .rdlg .rfixed{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .rdlg .rsug{list-style:none;margin:6px 0 0;padding:0;border-radius:10px;max-height:220px;overflow:auto}

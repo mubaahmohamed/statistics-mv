@@ -48,7 +48,7 @@
         } catch (e) { cell.innerHTML = '<p class="u">The report could not be loaded just now. Please try again later.</p>'; return; }
       }
       const d = cache[n];
-      cell.innerHTML = `<dl class="meta edl">${d.period ? `<dt>Period</dt><dd>${para(d.period)}</dd>` : ''}` +
+      cell.innerHTML = `<dl class="meta edl">${d.kind ? `<dt>Type of error</dt><dd>${para(d.kind)}</dd>` : ''}${d.period ? `<dt>Period</dt><dd>${para(d.period)}</dd>` : ''}` +
         `<dt>What looks wrong</dt><dd>${para(d.problem || '—')}</dd>` +
         `${d.correct && d.correct !== '(not given)' ? `<dt>Correct figure</dt><dd>${para(d.correct)}</dd>` : ''}` +
         (d.replies || []).map(x => `<dt>Reply, ${day(x.d)}</dt><dd>${para(x.text)}</dd>`).join('') + '</dl>';

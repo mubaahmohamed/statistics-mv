@@ -1,7 +1,7 @@
 // POST /api/report: an error report from the form on statistics.mv -> a GitHub issue, made here on the server.
 // Text only (no files). Spam checks: Cloudflare Turnstile, a hidden trap field, a minimum time on the form, a size
 // limit, at most 2 web links, same-site requests only and 5 reports an hour per visitor.
-import {LIMITS, PREFIX, json, gh, clean, links, issueBody, sha, seriesName} from '../_lib/reports.js';
+import {KINDS, LIMITS, PREFIX, json, gh, clean, links, issueBody, sha, seriesName} from '../_lib/reports.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ID = /^[A-Z]{3}\.\d{1,3}\.\d{3}$/;
@@ -22,10 +22,11 @@ export async function onRequestPost(ctx) {
   // bots: the trap field must be empty and a person takes more than a few seconds
   if (b.hp || !(Number(b.ms) >= LIMITS.minMs)) return json({error: 'spam'}, 400);
 
-  const f = {series: String(b.series || ''), period: clean(b.period, LIMITS.period),
+  const f = {series: String(b.series || ''), kind: String(b.kind || ''), period: clean(b.period, LIMITS.period),
     problem: clean(b.problem, LIMITS.problem), correct: clean(b.correct, LIMITS.correct)};
   const email = String(b.email || '').trim();
   if (!ID.test(f.series)) return json({error: 'series'}, 400);
+  if (!KINDS.includes(f.kind)) return json({error: 'kind'}, 400);
   if (f.period == null || f.problem == null || f.correct == null || email.length > LIMITS.email) return json({error: 'too_long'}, 400);
   if (f.problem.length < LIMITS.minProblem) return json({error: 'problem'}, 400);
   if (email && !EMAIL.test(email)) return json({error: 'email'}, 400);

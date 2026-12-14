@@ -8,6 +8,9 @@ export const REPO = 'mubaahmohamed/statistics-mv';
 export const PREFIX = 'Data error: ';
 export const LIMITS = {period: 40, problem: 2000, correct: 500, email: 200, minProblem: 20, links: 2,
   perHour: 5, body: 8192, minMs: 3000};
+// the types of error the form offers (the same list as KINDS in public/assets/report.js)
+export const KINDS = ['Wrong value', 'Missing value', 'Wrong time period or date', 'Chart or visualisation problem',
+  'Wrong unit or data type', 'Wrong series name, label or category', 'Wrong or missing source', 'Duplicate series or values', 'Other'];
 const STAFF = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 
 export const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {status,
@@ -42,7 +45,7 @@ export const links = s => (s.match(/https?:\/\/|www\./gi) || []).length;
 export function issueBody(f, name) {
   const block = t => '```text\n' + (t || '(not given)') + '\n```';
   return `Series: ${name} (${f.series})\nPage: https://statistics.mv/series/${f.series}/\n\n` +
-    `### Period(s) affected\n${block(f.period)}\n\n### What looks wrong\n${block(f.problem)}\n\n` +
+    `### Type of error\n${block(f.kind)}\n\n### Period(s) affected\n${block(f.period)}\n\n### What looks wrong\n${block(f.problem)}\n\n` +
     `### The correct figure, and where it comes from\n${block(f.correct)}\n\n_Sent with the form on statistics.mv._`;
 }
 // back from the body to its parts (reports made before the form have free text, shown as it is)
@@ -50,7 +53,7 @@ export function parseBody(b) {
   const text = String(b || '').replace(/\r\n?/g, '\n');
   const part = h => { const m = text.match(new RegExp('### ' + h + '[^\\n]*\\n```text\\n([\\s\\S]*?)\\n```')); return m ? m[1] : null; };
   const problem = part('What looks wrong');
-  if (problem != null) return {period: part('Period'), problem, correct: part('The correct figure')};
+  if (problem != null) return {kind: part('Type of error'), period: part('Period'), problem, correct: part('The correct figure')};
   return {problem: text.replace(/[<>]/g, '').trim()};
 }
 

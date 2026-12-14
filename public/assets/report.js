@@ -4,9 +4,12 @@
 // <meta name="ts-sitekey"> the build writes), a hidden trap field and the time spent on the form.
 (() => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  // the types of error (the same list as KINDS in functions/_lib/reports.js)
+  const KINDS = ['Wrong value', 'Missing value', 'Wrong time period or date', 'Chart or visualisation problem',
+    'Wrong unit or data type', 'Wrong series name, label or category', 'Wrong or missing source', 'Duplicate series or values', 'Other'];
   const MAX = {period: 40, problem: 2000, correct: 500, email: 200};
   const ERR = {
-    series: 'Choose the series the error is in.', problem: 'Please describe what is wrong (at least 20 characters).',
+    series: 'Choose the series the error is in.', kind: 'Choose the type of error.', problem: 'Please describe what is wrong (at least 20 characters).',
     email: 'That email address does not look right.', links: 'Please include no more than 2 web links.',
     too_long: 'Some of the text is too long.', check: 'The spam check did not pass. Please try again.',
     rate: 'Too many reports from your connection. Please try again in an hour.', spam: 'Please take a moment and try again.',
@@ -38,6 +41,7 @@
 <div class="rbody">
 <p class="rintro">Tell us which figure looks wrong. We check every report against the original source.</p>
 <div class="rf"><span class="rl" id="rSerL">Series</span><div id="rSer"></div></div>
+<label class="rf"><span class="rl">Type of error</span><select name="kind" required><option value="">Choose…</option>${KINDS.map(k => `<option>${esc(k)}</option>`).join('')}</select></label>
 <label class="rf"><span class="rl">Period affected <small>(optional)</small></span><input name="period" maxlength="${MAX.period}" placeholder="For example 2023, or March 2024" autocomplete="off"></label>
 <label class="rf"><span class="rl">What is wrong</span><textarea name="problem" rows="4" maxlength="${MAX.problem}" required placeholder="The figure shown, and why you think it is wrong"></textarea><small class="rc" data-for="problem"></small></label>
 <label class="rf"><span class="rl">The correct figure, and where it comes from <small>(optional)</small></span><textarea name="correct" rows="2" maxlength="${MAX.correct}"></textarea></label>
@@ -107,9 +111,9 @@
 
   async function send(form) {
     const msg = dlg.querySelector('#rMsg'), btn = form.querySelector('.rbtn');
-    const f = {series: chosen ? chosen.i : '', period: form.period.value.trim(), problem: form.problem.value.trim(),
+    const f = {series: chosen ? chosen.i : '', kind: form.kind.value, period: form.period.value.trim(), problem: form.problem.value.trim(),
       correct: form.correct.value.trim(), email: form.email.value.trim(), hp: form.website.value, ts: token, ms: Date.now() - opened};
-    const bad = !f.series ? 'series' : f.problem.length < 20 ? 'problem' :
+    const bad = !f.series ? 'series' : !f.kind ? 'kind' : f.problem.length < 20 ? 'problem' :
       (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) ? 'email' :
       ((f.period + ' ' + f.problem + ' ' + f.correct).match(/https?:\/\/|www\./gi) || []).length > 2 ? 'links' : '';
     if (bad) { msg.textContent = ERR[bad]; return; }
