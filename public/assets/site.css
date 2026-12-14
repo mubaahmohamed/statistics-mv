@@ -740,3 +740,9 @@ nav.open .menu .m1{transform:translateY(5px) rotate(45deg)}nav.open .menu .m2{op
  .sxf.folded>label{display:none}}
 .results .snone{margin:10px 2px;color:var(--mute);font-size:14.5px}.results .pmore{align-self:flex-start}
 .results .snone a{display:inline;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline}
+/* /errors/: the two filters the same height; on phones the dates go under the series name, so the status shows */
+#efilters input{min-height:44px;box-sizing:border-box}
+.etable .ewhen{display:none}
+@media(max-width:700px){.etable{width:100%}.etable th:nth-child(n+4),.etable td:nth-child(n+4){display:none}.etable td.s{min-width:0}
+.etable .ewhen{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.etable td.s .u{white-space:nowrap}}
+.etable .elink{display:block;margin-top:4px}

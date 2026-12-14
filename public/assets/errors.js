@@ -19,7 +19,7 @@
       const id = t => (t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1];
       body.innerHTML = shown.length ? shown.map(r => {
         const sid = id(r.t), name = sid ? r.t.slice(sid.length).trim() : r.t;
-        return `<tr id="r${r.n}"><td class="n">${r.n}</td><td class="s">${sid ? `<a href="/series/${esc(sid)}/">${esc(name)}</a> <small class="u">${esc(sid)}</small>` : esc(name)}<br><button type="button" class="elink" data-n="${r.n}" aria-expanded="false" aria-controls="rd${r.n}">Read the report ›</button></td>` +
+        return `<tr id="r${r.n}"><td class="n">${r.n}</td><td class="s">${sid ? `<a href="/series/${esc(sid)}/">${esc(name)}</a> <small class="u">${esc(sid)}</small>` : esc(name)}<small class="ewhen">Reported ${day(r.c)}${r.x ? ` · closed ${day(r.x)}` : ''}</small><button type="button" class="elink" data-n="${r.n}" aria-expanded="false" aria-controls="rd${r.n}">Read the report ›</button></td>` +
           `<td><span class="es es-${r.s.replace(/ /g, '-').toLowerCase()}">${esc(r.s)}</span></td><td>${day(r.c)}</td><td>${day(r.d)}</td><td>${r.x ? day(r.x) : '—'}</td></tr>` +
           `<tr class="edet" id="rd${r.n}" hidden><td></td><td colspan="5"></td></tr>`;
       }).join('') : `<tr><td colspan="6" class="s eempty">${rows.length ? 'No reports match these filters.' : 'No errors have been reported yet.'}</td></tr>`;

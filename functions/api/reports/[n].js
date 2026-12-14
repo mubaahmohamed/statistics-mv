@@ -1,6 +1,6 @@
 // GET /api/reports/<n>: one error report for the detail view on /errors/: what was reported, its status, and the
 // replies from the site's team. Plain text, no GitHub links; cached for 5 minutes.
-import {PREFIX, json, gh, row, parseBody, isStaff} from '../../_lib/reports.js';
+import {json, gh, row, parseBody, isStaff, isReport} from '../../_lib/reports.js';
 
 export async function onRequestGet(ctx) {
   const {request, env, params} = ctx;
@@ -13,7 +13,7 @@ export async function onRequestGet(ctx) {
   const r = await gh(env, `/issues/${n}`);
   if (!r.ok) return json({error: 'not_found'}, 404);
   const i = await r.json();
-  if (i.pull_request || !i.title.startsWith(PREFIX)) return json({error: 'not_found'}, 404);
+  if (!isReport(i)) return json({error: 'not_found'}, 404);
   let replies = [];
   if (i.comments) {
     const c = await gh(env, `/issues/${n}/comments?per_page=100`);

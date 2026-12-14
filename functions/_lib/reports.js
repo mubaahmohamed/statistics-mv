@@ -70,3 +70,6 @@ export async function seriesName(ctx, id) {
   return hit ? hit.n : null;
 }
 export const isStaff = c => STAFF.has(c.author_association);
+// an error report: an issue with the report title, opened by the form (which posts as the site's own account) or
+// by the site's team. The repository is public, so anyone on GitHub can open an issue: those are not listed
+export const isReport = i => !i.pull_request && String(i.title || '').startsWith(PREFIX) && isStaff(i);

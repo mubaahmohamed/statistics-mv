@@ -1,5 +1,5 @@
 // GET /api/reports: the public list of error reports for /errors/ (no GitHub links), cached for 5 minutes.
-import {PREFIX, json, gh, row} from '../../_lib/reports.js';
+import {json, gh, row, isReport} from '../../_lib/reports.js';
 
 export async function onRequestGet(ctx) {
   const {request, env} = ctx;
@@ -12,7 +12,7 @@ export async function onRequestGet(ctx) {
     const r = await gh(env, `/issues?state=all&per_page=100&page=${p}`);
     if (!r.ok) return json({error: 'unavailable'}, 502);
     const got = await r.json();
-    all = all.concat(got.filter(i => !i.pull_request && i.title.startsWith(PREFIX)).map(row));
+    all = all.concat(got.filter(isReport).map(row));
     if (got.length < 100) break;
   }
   const res = json(all, 200, {'Cache-Control': 'public, max-age=300'});

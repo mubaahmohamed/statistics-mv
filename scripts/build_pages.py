@@ -425,7 +425,8 @@ def fetch_reports():
                 req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
             with urllib.request.urlopen(req, timeout=15) as r:
                 got = json.load(r)
-            out += [report_row(i) for i in got if not i.get("pull_request") and i["title"].startswith(ERR_PREFIX)]
+            out += [report_row(i) for i in got if not i.get("pull_request") and i["title"].startswith(ERR_PREFIX)
+                    and i.get("author_association") in ("OWNER", "MEMBER", "COLLABORATOR")]   # as isReport() in functions/
             if len(got) < 100:
                 break
     except Exception as ex:                       # offline build: keep going with no snapshot
