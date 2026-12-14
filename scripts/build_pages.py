@@ -62,6 +62,15 @@ FEATURED = [("TOU.24.003", "Tourist arrivals by month", "Seasonal peaks in the n
              "closure and the recovery since.", None),
             ("PRI.18.002", "Inflation, change over 12 months", "Consumer prices in the Maldives, all items, since 2010.",
              "2010")]
+# topics are listed in the order of the sector tree (their codes), except these, listed first in their theme
+TOPICS_FIRST = {"NAC.25"}          # Gross Domestic Product before GDP in US Dollars and per Person
+
+
+def topic_key(cats, cid):
+    code = cats.get(cid, {}).get("code") or ""
+    return (code not in TOPICS_FIRST, code)
+
+
 FREQ_NAME = {"A": "Annual", "Q": "Quarterly", "M": "Monthly", "D": "Daily", "F": "Fiscal year"}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 e = html.escape
@@ -696,7 +705,7 @@ def series_nav(cur, themes, series, cats, theme_id=None):
         for s in mine:
             by_cat[s.category_id].append(s)
         groups = []
-        for cid in sorted(by_cat, key=lambda c: cats.get(c, {}).get("code") or ""):
+        for cid in sorted(by_cat, key=lambda c: topic_key(cats, c)):
             items = "".join(
                 f'<a class="sn-s{ON if s is cur else ""}" href="/series/{e(s.series_id)}/"{CUR if s is cur else ""}>'
                 f'<span>{e(s.name)}</span>{f"<small class=sn-u>{e(s.unit)}</small>" if s.unit else ""}</a>'
@@ -857,7 +866,7 @@ def browse_row(s, cats):
 def browse_panel(th, mine, cats, tree, tag="h2", about=""):
     """the uploaded design's 'Browse by category': the sector tree on the left; on the right the sector's series as
     cards (or a table), narrowed to one topic when a topic is opened in the tree."""
-    mine = sorted(mine, key=lambda s: (cats.get(s.category_id, {}).get("code") or "", s.series_id))
+    mine = sorted(mine, key=lambda s: (topic_key(cats, s.category_id), s.series_id))
     return f"""<div class="sgrid" id="browse" data-theme="{e(th['code'])}">{tree}<div class="smain">
 <div class="bhead"><div><div class="crumbs" id="bcrumb">{e(th['name'])}</div><div class="bth"><span class="ticon lg">{theme_icon(th)}</span><{tag} id="btitle">{e(th['name'])}</{tag}></div>
 {f'<p class="lede2">{e(about)}</p>' if about else ''}<p class="lede2" id="bcount">{len(mine)} series · open a topic on the left to narrow down</p></div>
@@ -948,7 +957,7 @@ def home_page(themes, series, by_id, built, cats, reports=None):
                      f'{f"<div class=tw>{trend}</div>" if trend else ""}<small>{note}</small></a>')
     def topics(t):          # the theme's categories, in the order of the sector tree
         ids = {s.category_id for s in series if s.theme_id == t["id"]}
-        return [cats.get(c, {}).get("name", "Other") for c in sorted(ids, key=lambda c: cats.get(c, {}).get("code") or "")]
+        return [cats.get(c, {}).get("name", "Other") for c in sorted(ids, key=lambda c: topic_key(cats, c))]
     cards = "".join(f'<a class="tcard" href="/theme/{e(t["code"])}/"><span class="ticon">{theme_icon(t)}</span><h3>{e(t["name"])}</h3><p>{e(THEME_ABOUT.get(t["code"], ""))}</p>'
                     f'<p class="ttop">{" · ".join(e(c) for c in topics(t))}</p>'
                     f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>'
