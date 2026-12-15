@@ -563,8 +563,9 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE_URL}{path}">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 {TS_META}{extra_head}<script src="/assets/picker.js" defer></script><script src="/assets/promo.js" defer></script>{js}<script src="/assets/report.js" defer></script><script src="/assets/suggest.js" defer></script>
@@ -1398,11 +1399,11 @@ verification, and Stripe for payments.</div>
 def strict_csp(doc):
     """A page that stands alone (the coming soon page): add a Content-Security-Policy that lets only its own inline
     scripts (by their SHA-256, computed here so it always matches) and the site's own files run. Styles may be inline
-    (the chart's bars), fonts come from Google Fonts; promo.js asks /api/promo, on the same site."""
+    (the chart's bars), fonts are the site's own (/assets/fonts/); promo.js asks /api/promo, on the same site."""
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(m.encode("utf-8")).digest()).decode() + "'"
                       for m in re.findall(r"<script>(.*?)</script>", doc, re.S))
-    policy = ("default-src 'self'; script-src 'self' " + hashes + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-              "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
+    policy = ("default-src 'self'; script-src 'self' " + hashes + "; style-src 'self' 'unsafe-inline'; "
+              "font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
               "object-src 'none'; form-action 'self'")
     return doc.replace("<head>", f'<head>\n<meta http-equiv="Content-Security-Policy" content="{policy}">', 1)
 
