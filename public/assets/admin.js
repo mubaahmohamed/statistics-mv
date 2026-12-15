@@ -93,12 +93,13 @@
 <div class="akpi"><span>Reports to approve</span><b>${waiting}</b><small>${open} open on the site</small></div>
 ${(c => c ? `<div class="akpi"><span>Imports in progress</span><b>${c.busy}</b><small>${c.failed} failed</small></div>` : '')(DATA && DATA.counts())}
 ${(c => c ? `<div class="akpi"><span>Adverts on the home page</span><b>${c.live}</b><small>${c.waiting ? c.waiting + ' waiting · ' : ''}${c.scheduled} scheduled</small></div>` : '')(PROMO && PROMO.counts())}
-${(c => c ? `<div class="akpi"><span>New feature ideas</span><b>${c.new}</b><small>${c.all} in all</small></div>` : '')(IDEAS && IDEAS.counts())}
+${(c => c ? `<button type="button" class="akpi akpi-go" data-tab="Feature ideas"><span>New feature ideas</span><b>${c.new}</b><small>${c.by.Planned} planned · ${c.all} in all</small></button>` : '')(ideasOk() && IDEAS.counts())}
 </div>
 <div class="agrid2">
 <div class="acard"><h3>Revenue, last 12 months</h3><svg class="arev" viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue by month, sample data">${bars}</svg></div>
 <div class="acard"><h3>Subscriptions by plan</h3>${byPlan.map(x => `<div class="ahb"><span>${esc(x.p.name)}</span><i><em style="width:${x.n / max * 100}%"></em></i><b>${x.n}</b></div>`).join('')}</div>
 </div>
+${ideasOk() ? IDEAS.card() : ''}
 <div class="acard"><h3>Recent activity</h3>${logTable(S.log.slice(0, 6))}</div>`;
   }
 
@@ -472,7 +473,8 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     if (!m) { root.querySelector('#anav').innerHTML = ''; root.querySelector('#amain').innerHTML = loginView(); return; }
     S.me = m.id;
     if (!CAN[m.role][AREAS.indexOf(tab)]) tab = 'Overview';
-    root.querySelector('#anav').innerHTML = AREAS.map((a, i) => CAN[m.role][i] ? `<button type="button" data-tab="${esc(a)}" aria-current="${a === tab}">${esc(a)}</button>` : '').join('') +
+    const badge = a => { const c = a === 'Feature ideas' && IDEAS && IDEAS.counts(); return c && c.new ? ` <span class="abadge">${c.new}<span class="sr"> new</span></span>` : ''; };
+    root.querySelector('#anav').innerHTML = AREAS.map((a, i) => CAN[m.role][i] ? `<button type="button" data-tab="${esc(a)}" aria-current="${a === tab}">${esc(a)}${badge(a)}</button>` : '').join('') +
       `<div class="ame"><small class="u">Signed in as</small><b>${esc(m.name)}</b><small class="u">${esc(m.role)}</small><button type="button" class="alink" data-a="signout">Sign out</button></div>` +
       `<div class="areset"><button type="button" data-a="resetdemo">Reset sample data</button></div>`;
     const keep = document.activeElement && root.contains(document.activeElement) && document.activeElement.id;
@@ -500,6 +502,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   let DATA = null;                                 // Data imports (admin-data.js)
   let PROMO = null;                                // Advertisements: home ads & social links (admin-promo.js)
   let IDEAS = null;                                // Feature ideas from the Suggest a feature form (admin-ideas.js)
+  const ideasOk = () => { const m = signedIn(); return !!(IDEAS && m && CAN[m.role][AREAS.indexOf('Feature ideas')]); };
   function init() {
     root = document.getElementById('admin');
     if (!root) return;
