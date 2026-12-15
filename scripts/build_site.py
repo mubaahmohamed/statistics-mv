@@ -13,6 +13,7 @@ output directory: dist).
 
 Only a few dozen files are deployed, well under the 20,000-file limit of the free plan.
 """
+import os
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,22 @@ gz = dist / "db" / "statistics.db.gz"
 if gz.exists() and gz.stat().st_size > 24 * 1024 * 1024:     # the site reads the 10 MB chunks; the download is optional
     gz.unlink()
     print("note: statistics.db.gz left out (over 24 MiB); the website does not need it")
+# "Coming soon" mode: while the Pages variable COMING_SOON is set (to anything), the deployed site is only the coming
+# soon page (site/coming-soon.html) at / and at every other address, plus the privacy policy and the admin portal.
+# Remove the variable and redeploy to publish the full site. Set it for Production only, so preview deployments
+# (*.pages.dev) still show the full site.
+if os.environ.get("COMING_SOON", "").strip():
+    soon = (dist / "coming-soon" / "index.html").read_text(encoding="utf-8").replace('<meta name="robots" content="noindex">\n', "", 1)
+    keep = {"assets", "admin", "privacy", "search.json", "_headers", "_routes.json", "_redirects"}   # search.json: the admin portal's series names
+    for p in dist.iterdir():
+        if p.name not in keep:
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
+    (dist / "index.html").write_text(soon, encoding="utf-8")
+    (dist / "404.html").write_text(soon, encoding="utf-8")
+    (dist / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /admin/\n", encoding="utf-8")
+    files = [p for p in dist.rglob("*") if p.is_file()]
+    print(f"COMING_SOON is set: dist/ is the coming soon page only ({len(files)} files)")
+    sys.exit(0)
 # the data warehouse downloads (dist/warehouse): need duckdb (requirements.txt). Without it the site still deploys.
 try:
     import duckdb  # noqa: F401

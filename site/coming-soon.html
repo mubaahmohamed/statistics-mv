@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>statistics.mv · Coming soon</title>
+<meta name="description" content="statistics.mv is coming soon: official statistics about the Maldives in one place, free to explore and download.">
+<meta property="og:title" content="statistics.mv · Coming soon"><meta property="og:description" content="Maldives in numbers, made simple. Coming soon.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/assets/promo.js" defer></script>
+<!-- The "coming soon" page (scripts/build_pages.py writes it to /coming-soon/; scripts/build_site.py puts it at / while
+     the Pages variable COMING_SOON is set). {{series}}, {{themes}} and {{figures}} are filled in from the database. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:#e8f4f5;background:#08161e;-webkit-font-smoothing:antialiased}
+.cs{position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;
+ background:radial-gradient(70% 60% at 85% 10%,rgba(25,194,180,.22),transparent 60%),radial-gradient(60% 60% at 0% 100%,rgba(13,107,111,.35),transparent 60%),linear-gradient(165deg,#08161e,#0b2530 60%,#08161e)}
+.cs::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+ background-image:linear-gradient(rgba(232,244,245,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(232,244,245,.045) 1px,transparent 1px);background-size:44px 44px;
+ -webkit-mask-image:radial-gradient(90% 80% at 50% 40%,#000 30%,transparent 85%);mask-image:radial-gradient(90% 80% at 50% 40%,#000 30%,transparent 85%)}
+.bell{position:absolute;left:0;right:0;bottom:0;width:100%;height:46vh;pointer-events:none;opacity:.5}
+.wrap{position:relative;width:min(1160px,calc(100% - 40px));margin:0 auto}
+header{padding:28px 0}
+.logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 22px Sora,Inter,sans-serif}
+.logo span span{color:#19c2b4}
+main{flex:1;display:flex;align-items:center;padding:12px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px 64px;align-items:center}
+.kick{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:6px 14px;border:1px solid rgba(25,194,180,.4);border-radius:999px;
+ font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#19c2b4;background:rgba(25,194,180,.08)}
+.kick i{width:8px;height:8px;border-radius:50%;background:#19c2b4;box-shadow:0 0 0 0 rgba(25,194,180,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(25,194,180,0)}100%{box-shadow:0 0 0 0 rgba(25,194,180,0)}}
+h1{margin:0;font:700 clamp(40px,6.4vw,76px)/1.02 Sora,Inter,sans-serif;letter-spacing:-.03em;color:#fff}
+h1 em{font-style:normal;background:linear-gradient(90deg,#19c2b4,#8ee6dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:20px 0 0;max-width:50ch;font-size:18px;line-height:1.6;color:#b7cbd0}
+.prog{margin:30px 0 0;max-width:480px}
+.prog .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#9fb6bc}
+.prog b{font:700 22px Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.prog b small{font-size:14px;font-weight:500;color:#9fb6bc}
+.bar{position:relative;height:12px;margin-top:10px;border-radius:999px;background:rgba(232,244,245,.1)}
+.bar span{position:absolute;left:0;top:0;bottom:0;width:97%;border-radius:999px;background:linear-gradient(90deg,#0d6b6f,#19c2b4);animation:grow 2.2s cubic-bezier(.2,.7,.2,1) both}
+.bar .ci{position:absolute;top:-6px;bottom:-6px;left:94%;width:6%;border-left:2px solid #e8f4f5;border-right:2px solid #e8f4f5;opacity:.8}
+.bar .ci::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #e8f4f5}
+@keyframes grow{from{width:0}}
+.prog .note{display:block;margin-top:10px;font-size:13px;color:#7f979e}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:34px 0 0;max-width:600px}
+.nums div{padding:14px;border-radius:14px;border:1px solid rgba(232,244,245,.1);background:rgba(255,255,255,.04)}
+.nums b{display:block;font:700 22px Inter,sans-serif;color:#fff;letter-spacing:-.01em}
+.nums div:first-child b{color:#19c2b4}
+.nums span{display:block;margin-top:4px;font-size:12.5px;line-height:1.35;color:#9fb6bc}
+.chart{padding:26px 24px 18px;border-radius:24px;border:1px solid rgba(232,244,245,.1);background:rgba(8,22,30,.55);backdrop-filter:blur(6px)}
+.chart h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9fb6bc}
+.chart svg{display:block;width:100%;height:auto;margin-top:12px}
+.chart .b{fill:#19c2b4;transform-box:fill-box;transform-origin:bottom;animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.chart .gap{fill:rgba(25,194,180,.08);stroke:#19c2b4;stroke-width:2.5;stroke-dasharray:7 6;animation:blink 2.4s ease-in-out infinite}
+.chart .q{font:700 34px Sora,Inter,sans-serif;fill:#e8f4f5}
+.chart .lab{font:500 12px Inter,sans-serif;fill:#7f979e}
+.chart .lab.on{fill:#19c2b4;font-weight:700}
+.chart .ax{stroke:#93a9af;stroke-width:1.5;opacity:.5}
+.chart .trend{fill:none;stroke:#e8f4f5;stroke-width:2;stroke-dasharray:4 5;opacity:.55}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes blink{50%{opacity:.45}}
+.quote{position:relative;margin:18px 0 0;padding:22px 24px 18px;border-radius:20px;background:#eef6f6;color:#0c2533;min-height:190px;display:flex;flex-direction:column}
+.quote .mark{position:absolute;top:-14px;left:20px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#19c2b4;color:#08161e;font:700 30px/1 Sora,serif}
+.quote .lbl{margin:4px 0 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#0d6b6f}
+.quote blockquote{margin:0;font:600 clamp(17px,1.9vw,20px)/1.45 Sora,Inter,sans-serif;letter-spacing:-.01em;transition:opacity .4s}
+.quote figcaption{margin-top:auto;padding-top:12px;font-size:14px;color:#4f6470;transition:opacity .4s}
+.quote figcaption b{color:#0c2533}
+.quote.fade blockquote,.quote.fade figcaption{opacity:0}
+.dots{display:flex;gap:6px;margin-top:12px}
+.dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#b9d3d4;cursor:pointer}
+.dots button[aria-current=true]{background:#0d6b6f;width:22px;border-radius:999px}
+.dots button:focus-visible{outline:2px solid #0d6b6f;outline-offset:2px}
+footer{position:relative;padding:22px 0 28px;border-top:1px solid rgba(232,244,245,.08);background:rgba(8,22,30,.82);backdrop-filter:blur(4px);font-size:14px;color:#9fb6bc}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+footer a{color:#e8f4f5}
+.mail{display:inline-flex;align-items:center;gap:8px;margin-left:6px;padding:9px 16px;border-radius:12px;background:#19c2b4;color:#08161e!important;font-weight:600;text-decoration:none}
+.mail:hover{background:#5fd9cd}
+.fsocial{display:flex;align-items:center;gap:8px}
+.fsocial .fsl{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
+.fsocial a{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid rgba(232,244,245,.18);color:#e8f4f5}
+.fsocial a:hover{background:#19c2b4;color:#08161e;border-color:#19c2b4}
+.fine{width:100%;margin:6px 0 0;font-size:12.5px;color:#6f878e}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}main{align-items:flex-start}}
+@media(max-width:520px){.mail{margin:8px 0 0}header{padding:20px 0}.lead{font-size:16px}.quote{min-height:220px}.chart{padding:20px 16px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="cs">
+<svg class="bell" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19c2b4" stop-opacity=".28"/><stop offset="1" stop-color="#19c2b4" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 398 C250 396 380 380 470 300 S560 40 600 40 S690 220 730 300 S950 396 1200 398 Z" fill="url(#bg1)"/>
+<path d="M0 398 C250 396 380 380 470 300 S560 40 600 40 S690 220 730 300 S950 396 1200 398" fill="none" stroke="#19c2b4" stroke-opacity=".45" stroke-width="2"/></svg>
+<header><div class="wrap"><a class="logo" href="/" aria-label="statistics.mv">{{logo}}<span>statistics<span>.mv</span></span></a></div></header>
+<main><div class="wrap grid">
+<div>
+<p class="kick"><i aria-hidden="true"></i>Coming soon</p>
+<h1>The numbers are <em>almost in.</em></h1>
+<p class="lead">Official statistics about the Maldives, all in one place: easy to find, clear charts and tables, and free to download. We are checking the last few figures.</p>
+<div class="prog" role="img" aria-label="Launch progress: 97 percent, plus or minus 3 percent">
+<div class="row"><span>Launch progress</span><b>97% <small>± 3%</small></b></div>
+<div class="bar"><span></span><i class="ci"></i></div>
+<span class="note">95% confidence interval. Margin of error: about one cup of coffee.</span>
+</div>
+<div class="nums">
+<div><b>{{series}}</b><span>series of figures</span></div>
+<div><b>{{figures}}</b><span>numbers</span></div>
+<div><b>{{themes}}</b><span>themes</span></div>
+<div><b>0</b><span>tracking cookies (we counted)</span></div>
+</div>
+</div>
+<div>
+<div class="chart">
+<h2>Websites launched, by month</h2>
+<svg viewBox="0 0 320 200" role="img" aria-label="A bar chart that rises month by month; the last bar, Launch, is still a question mark">
+<line class="ax" x1="10" y1="170" x2="310" y2="170"/>
+<rect class="b" x="22" y="128" width="30" height="42" rx="6" style="animation-delay:.1s"/>
+<rect class="b" x="70" y="110" width="30" height="60" rx="6" style="animation-delay:.25s"/>
+<rect class="b" x="118" y="118" width="30" height="52" rx="6" style="animation-delay:.4s"/>
+<rect class="b" x="166" y="84" width="30" height="86" rx="6" style="animation-delay:.55s"/>
+<rect class="b" x="214" y="62" width="30" height="108" rx="6" style="animation-delay:.7s"/>
+<rect class="gap" x="262" y="22" width="30" height="148" rx="6"/>
+<text class="q" x="277" y="110" text-anchor="middle">?</text>
+<polyline class="trend" points="37,120 85,103 133,108 181,76 229,54 277,28"/>
+<text class="lab" x="37" y="188" text-anchor="middle">Data</text><text class="lab" x="85" y="188" text-anchor="middle">Charts</text>
+<text class="lab" x="133" y="188" text-anchor="middle">Tables</text><text class="lab" x="181" y="188" text-anchor="middle">Search</text>
+<text class="lab" x="229" y="188" text-anchor="middle">Checks</text><text class="lab on" x="277" y="188" text-anchor="middle">Launch</text>
+</svg>
+</div>
+<figure class="quote" id="q" aria-live="polite">
+<span class="mark" aria-hidden="true">“</span>
+<p class="lbl">Meanwhile, on statistics</p>
+<blockquote id="qt">There are three kinds of lies: lies, damned lies, and statistics.</blockquote>
+<figcaption id="qb"><b>Mark Twain</b>, who said Benjamin Disraeli said it</figcaption>
+<div class="dots" id="qd" role="group" aria-label="Quotes"></div>
+</figure>
+</div>
+</div></main>
+<footer><div class="wrap">
+<span>Questions, or data you want to see? <a class="mail" href="mailto:hello@statistics.mv">hello@statistics.mv</a></span>
+<div class="fsocial" id="fsocial" hidden></div>
+<p class="fine">statistics.mv is an independent website. It is not affiliated with, or endorsed by, any government agency or data publisher. <a href="/privacy/">Privacy policy</a></p>
+</div></footer>
+</div>
+<script>
+(() => {
+  // satirical quotes about statistics: a random one first, then the next every 8 seconds (not with reduced motion)
+  const Q = [
+    ['There are three kinds of lies: lies, damned lies, and statistics.', 'Mark Twain', 'who said Benjamin Disraeli said it'],
+    ['If you torture the data long enough, it will confess to anything.', 'Ronald Coase', 'economist'],
+    ['He uses statistics as a drunken man uses lamp-posts: for support rather than for illumination.', 'Andrew Lang', 'writer'],
+    ['Statistics are like bikinis. What they reveal is suggestive, but what they conceal is vital.', 'Aaron Levenstein', 'business professor'],
+    ['Smoking is one of the leading causes of statistics.', 'Fletcher Knebel', 'writer'],
+    ['Facts are stubborn things, but statistics are pliable.', 'Attributed to Mark Twain', '']];
+  const box = document.getElementById('q'), t = document.getElementById('qt'), by = document.getElementById('qb'), dots = document.getElementById('qd');
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  let i = Math.floor(Math.random() * Q.length), timer = null;
+  dots.innerHTML = Q.map((q, k) => `<button type="button" aria-label="Quote ${k + 1} of ${Q.length}"></button>`).join('');
+  const show = (k, fade) => {
+    i = (k + Q.length) % Q.length;
+    const put = () => {
+      t.textContent = Q[i][0];
+      by.innerHTML = `<b>${esc(Q[i][1])}</b>${Q[i][2] ? ', ' + esc(Q[i][2]) : ''}`;
+      dots.querySelectorAll('button').forEach((d, j) => d.setAttribute('aria-current', j === i));
+      box.classList.remove('fade');
+    };
+    if (fade) { box.classList.add('fade'); setTimeout(put, 400); } else put();
+  };
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const run = () => { clearInterval(timer); if (!calm) timer = setInterval(() => show(i + 1, true), 8000); };
+  dots.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show([...dots.children].indexOf(b), true); run(); });
+  box.addEventListener('pointerenter', () => clearInterval(timer)); box.addEventListener('pointerleave', run);
+  show(i, false); run();
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ Build the website's pages from the website database (scripts/build_db.py), as pl
                             downloads; /series/<ID>/data.json holds its values for the chart
     /search/, /search.json  search over every series (in the browser)
     /about/, /privacy/      text from site/about.html and site/privacy.html
+    /coming-soon/           site/coming-soon.html (scripts/build_site.py puts it at / while COMING_SOON is set)
     /admin/                 a design prototype of the admin portal (sample data; noindex, not linked)
     /errors/                how to report an error and what happens next (approved reports show on their series page)
     /404.html, /sitemap.xml, /robots.txt
@@ -1435,6 +1436,13 @@ def build(db_path, out, data):
 <div class="results" id="results"></div>
 <noscript><p>Search needs JavaScript. Browse the <a href="/#themes">themes</a> instead.</p></noscript>
 </div></section>""", "Search Maldives statistics by name, topic or series ID.", "/search/", built, scripts=["/assets/search.js"]))
+    n = sqlite3.connect(db_path).execute("SELECT COUNT(*) FROM observations").fetchone()[0]
+    figures = f"{n // 100_000 / 10:g} million+" if n >= 1_000_000 else f"{n // 1000 * 1000:,}+"
+    counts = lambda t: t.replace("{{series}}", f"{len(series):,}").replace("{{themes}}", str(len(themes))).replace("{{figures}}", figures)
+    # the "coming soon" page: a page of its own (no site layout). scripts/build_site.py puts it at / while the Pages
+    # variable COMING_SOON is set; otherwise it stays at /coming-soon/, hidden from search engines
+    soon = counts((ROOT / "site" / "coming-soon.html").read_text(encoding="utf-8")).replace("{{logo}}", LOGO)
+    write(out, "coming-soon/index.html", soon.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1))
     for name, title, desc in (
             ("about", "About", "Where the Maldives statistics on statistics.mv come from, how often they are updated, "
                                "the site's independence and AI use, and how to reuse the figures."),
@@ -1442,9 +1450,7 @@ def build(db_path, out, data):
                                           "kept. No sign-in needed, no tracking cookies, nothing sold.")):
         text = (ROOT / "site" / f"{name}.html").read_text(encoding="utf-8")
         if name == "about":  # its own sections; {{series}}, {{themes}} and {{figures}} are the live counts
-            n = sqlite3.connect(db_path).execute("SELECT COUNT(*) FROM observations").fetchone()[0]
-            figures = f"{n // 100_000 / 10:g} million+" if n >= 1_000_000 else f"{n // 1000 * 1000:,}+"
-            body = text.replace("{{series}}", f"{len(series):,}").replace("{{themes}}", str(len(themes))).replace("{{figures}}", figures)
+            body = counts(text)
         else:
             body = f'<section class="band"><div class="wrap doc">{text}</div></section>'
         write(out, f"{name}/index.html", page(f"{title} – statistics.mv", body, desc, f"/{name}/", built))

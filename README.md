@@ -339,6 +339,15 @@ Look and behaviour: `public/assets/site.css`, `series.js` (charts), `search.js`.
 - `requirements.txt` installs `duckdb`, which builds the data downloads at `/warehouse/` (Parquet, CSV, manifest).
   Without it the downloads are left out and the rest of the site still deploys.
 
+### "Coming soon" mode
+
+Before launch, the site can show only a "coming soon" page (`site/coming-soon.html`). In the Pages project →
+Settings → Variables and secrets, add the variable `COMING_SOON` (any value, for example `on`) **for Production
+only**, then redeploy. The deployed site is then only that page, at `/` and at every other address, plus the
+privacy policy (`/privacy/`) and the admin portal; the APIs keep working. Preview deployments (`*.pages.dev`) don't
+have the variable, so they still show the whole site for checking. To launch, delete the variable and redeploy.
+The page is always built at `/coming-soon/` too (hidden from search engines), so it can be checked at any time.
+
 ### Home page adverts and social media links
 
 The admin portal's **Advertisements** area manages two things:
