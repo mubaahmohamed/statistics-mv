@@ -73,6 +73,11 @@ let certs = null, certsAt = 0;
 // issuer and expiry are all checked here, so the API is safe even if Access were switched off by mistake.
 // Returns {email, admin} or null.
 export async function staff(request, env) {
+  // running on your own computer (scripts/local.py): Access can't sign anyone in on localhost, so the gitignored
+  // .dev.vars names a local Admin. Both are required: the variable, and a localhost address, which no request to the
+  // live site can have (Cloudflare routes by hostname), so the live site always goes through the Access check below.
+  if (env.LOCAL_ADMIN && ['localhost', '127.0.0.1'].includes(new URL(request.url).hostname))
+    return {email: String(env.LOCAL_ADMIN).toLowerCase(), admin: true};
   if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return null;
   const jwt = request.headers.get('Cf-Access-Jwt-Assertion') || '';
   const [h, p, sig] = jwt.split('.');
