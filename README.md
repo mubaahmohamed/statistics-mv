@@ -451,7 +451,7 @@ collaborators appear on the series page as replies. The site shows changes withi
 **The repository is public**, so a report waiting for approval can be read on GitHub, though never on the site; the
 reporter's email is never in the issue. To see a reporter's email: the admin portal, or Cloudflare → KV → the
 namespace → key `contact:<issue number>`.
-Tests: `node --test tests/functions.test.mjs`.
+Tests: `node --test tests/*.test.mjs` and `python3 -m unittest discover -s tests -p 'test_*.py'`.
 
 ## Rules from the MMA API terms
 

@@ -138,5 +138,23 @@ export function cleanSource(s) {
   return o;
 }
 
+// a response's text, reading at most max bytes (stops and cancels the download past that); null when it is larger
+export async function readCapped(r, max) {
+  if (!r.body) return '';
+  const reader = r.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > max) { await reader.cancel().catch(() => {}); return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n);
+  let at = 0;
+  for (const p of parts) { all.set(p, at); at += p.length; }
+  return new TextDecoder().decode(all);
+}
+
 export const runOf = r => ({id: r.id, status: r.status, conclusion: r.conclusion, at: r.created_at, done: r.updated_at,
   url: r.html_url, event: r.event, sha: r.head_sha, title: r.display_title});

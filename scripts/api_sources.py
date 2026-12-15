@@ -30,6 +30,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -62,6 +63,31 @@ def secret(name):
         return ""
 
 
+def _origin(url):
+    p = urllib.parse.urlsplit(url)
+    return p.scheme.lower(), (p.hostname or "").lower(), p.port or (443 if p.scheme.lower() == "https" else 80)
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    """Python passes every header of a request, a key included, on to wherever a redirect points: another site, or
+    plain http. So: redirects go to https only, and a request with a key may only be redirected on its own site."""
+    max_redirections = 5
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith("https://"):
+            raise Rejected("the address redirected to a page that is not https://")
+        # urllib stores header names as str.capitalize()
+        if req.get_header("X-statistics-mv-keyed") and _origin(newurl) != _origin(req.full_url):
+            raise Rejected("the address redirected to another site; the key is not sent there")
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and req.get_header("X-statistics-mv-keyed"):
+            new.add_unredirected_header("X-Statistics-Mv-Keyed", "1")    # still keyed at the next redirect
+        return new
+
+
+_OPENER = urllib.request.build_opener(_SafeRedirect)
+
+
 def fetch(src):
     if not str(src.get("url", "")).startswith("https://"):
         raise Rejected("the address must start with https://")
@@ -73,7 +99,8 @@ def fetch(src):
             raise Rejected(f"the secret {src.get('secret')!r} is not set, or its name does not start with {SECRET_PREFIX}"
                            " (GitHub: Settings → Secrets → Actions)")
         req.add_header(src["header"], key)
-    with urllib.request.urlopen(req, timeout=60) as r:
+        req.add_unredirected_header("X-Statistics-Mv-Keyed", "1")     # a marker for _SafeRedirect, never forwarded
+    with _OPENER.open(req, timeout=60) as r:
         body = r.read(MAX_BYTES + 1)
     if len(body) > MAX_BYTES:
         raise Rejected("the answer is larger than 20 MB")
