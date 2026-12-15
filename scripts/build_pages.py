@@ -517,7 +517,7 @@ AI_NOTE = ("<b>AI Use Declaration.</b> Some features of this website were develo
 FOOTER = f"""<footer class="sfoot"><div class="wrap">
 <div class="fgrid">
 <div class="fbrand"><a class="logo" href="/">{LOGO.replace("lgA", "lgF")}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
-<p>Maldives in numbers, made simple. Statistics from public sources in one place, free to explore and download.</p>
+<p>Maldives in numbers, made simple. Statistics about the Maldives in one place, on an independent website, free to explore and download.</p>
 <div class="fsocial" id="fsocial" hidden></div></div>
 <div class="fcol"><h2>Explore</h2><ul><li><a href="/#themes">Themes</a></li><li><a href="/places/">Atolls &amp; Islands</a></li><li><a href="/query/">Query</a></li><li><a href="/search/">Search</a></li></ul></div>
 <div class="fcol"><h2>Data</h2><ul><li><a href="/warehouse/">Data downloads</a></li><li><a href="/errors/">Report an error</a></li><li><a href="/about/#suggest" data-suggest>Suggest a feature</a></li></ul></div>
