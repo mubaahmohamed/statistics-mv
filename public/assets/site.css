@@ -1013,3 +1013,11 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 @media(max-width:900px){.abhw{grid-template-columns:minmax(0,1fr)}.abgrid,.abprom{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.abhero{padding:40px 0 44px}.absec{padding:44px 0}.abgrid,.abprom,.absteps,.absrc,.abcta{grid-template-columns:minmax(0,1fr)}
  .absteps li:not(:last-child)::after{top:auto;bottom:-15px;right:auto;left:38px;width:0;height:12px;border-top:0;border-left:2px dashed var(--acc)}.abnums b{font-size:24px}.abnums div{padding:16px}}
+/* "Suggest a feature" (suggest.js) and the admin portal's Feature ideas (admin-ideas.js) */
+.es-new{color:light-dark(#b3261e,#ff8a7a);border-color:currentColor}.es-planned{color:var(--acc);border-color:currentColor}
+.es-done{background:var(--acc);color:var(--bg);border-color:var(--acc)}.es-not-now{color:var(--mute)}
+.icard .ikind{margin:4px 0 0;font-size:13px}.icard .ikind a{color:var(--acc)}
+.icard .idet{margin:10px 0 0;font-size:15px;line-height:1.55;white-space:pre-line;max-width:75ch}
+.istat{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.eact button:not(.abtn):not(.adanger){min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.abcta .abor{margin-top:12px;font-size:14px}

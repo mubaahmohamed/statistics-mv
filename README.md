@@ -368,6 +368,22 @@ Only Admins (`ADMIN_EMAILS`) can change them; staff can look. Nothing new needs 
 
 After a change, the live site can take up to 10 minutes to show it in browsers that already loaded it.
 
+### Feature ideas (the "Suggest a feature" form)
+
+Visitors suggest new data or features with a form (`public/assets/suggest.js`), opened from **Suggest a feature** in
+the footer of every page and on the About page. Ideas are **never published**: they wait in the admin portal's
+**Feature ideas** area (`public/assets/admin-ideas.js`), where staff can read them and Admins set a status (New,
+Planned, Done or Not now), add a team note or delete them.
+
+| Path | Who | What |
+|---|---|---|
+| `/api/suggest` | public | sends an idea. Same spam checks as error reports: Turnstile, a hidden trap field, time on the form, at most 2 links, same-site only, 5 an hour per visitor. |
+| `/api/admin/ideas` | Access | read the ideas (with the visitor's email, to reply); Admins change the status or note, or delete |
+
+Nothing new needs setting up: it uses `TURNSTILE_SECRET`, `TURNSTILE_SITEKEY` and the `REPORTS_KV` namespace
+(`idea:<id>`, and `ideamail:<id>` for an email, kept privately for two years). At most 500 ideas are kept; delete old
+ones in the admin portal.
+
 ### Error reports (the "Report an error" form)
 
 Visitors report errors with a form on the site (`public/assets/report.js`); they never see GitHub. The form sends the

@@ -520,7 +520,7 @@ FOOTER = f"""<footer class="sfoot"><div class="wrap">
 <p>Maldives in numbers, made simple. Official statistics from public sources in one place, free to explore and download.</p>
 <div class="fsocial" id="fsocial" hidden></div></div>
 <div class="fcol"><h2>Explore</h2><ul><li><a href="/#themes">Themes</a></li><li><a href="/places/">Atolls &amp; Islands</a></li><li><a href="/query/">Query</a></li><li><a href="/search/">Search</a></li></ul></div>
-<div class="fcol"><h2>Data</h2><ul><li><a href="/warehouse/">Data downloads</a></li><li><a href="/errors/">Report an error</a></li></ul></div>
+<div class="fcol"><h2>Data</h2><ul><li><a href="/warehouse/">Data downloads</a></li><li><a href="/errors/">Report an error</a></li><li><a href="/about/#suggest" data-suggest>Suggest a feature</a></li></ul></div>
 <div class="fcol flinks2"><h2>Links</h2><ul>{"".join(f'<li><a href="{u}"{EXT}>{n}</a></li>' for n, u in GOV_LINKS)}</ul></div>
 <div class="fcol"><h2>About</h2><ul><li><a href="/about/">About this site</a></li><li><a href="/privacy/">Privacy policy</a></li></ul></div>
 </div>
@@ -565,7 +565,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-{TS_META}{extra_head}<script src="/assets/picker.js" defer></script><script src="/assets/promo.js" defer></script>{js}<script src="/assets/report.js" defer></script>
+{TS_META}{extra_head}<script src="/assets/picker.js" defer></script><script src="/assets/promo.js" defer></script>{js}<script src="/assets/report.js" defer></script><script src="/assets/suggest.js" defer></script>
 </head>
 <body>
 <nav id="nav"><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
@@ -1379,7 +1379,8 @@ def admin_page(built):
 <div class="abanner"><b>Design prototype – sample data.</b> Users, subscriptions, adverts and payments here are examples kept only in
 this browser, so every button can be tried; nothing is emailed, charged or published. On the live site, adverts and the social media
 links are saved through the admin API and shown on the home page and in the footer. Reported errors are sample reports too, plus any
-you send with the form in this browser; on the live site the queue is read from the admin API. Data imports here are checked in
+you send with the form in this browser; on the live site the queue is read from the admin API. Feature ideas work the same way.
+Data imports here are checked in
 the browser and then only pretend to run; on the live site they go to the importer, which updates the database, the warehouse and the site.
 The working portal needs a server: Cloudflare Pages Functions with a D1 database, sign-in through Cloudflare Access with 2-step
 verification, and Stripe for payments.</div>
@@ -1389,7 +1390,7 @@ verification, and Stripe for payments.</div>
 <noscript><p>The admin portal needs JavaScript.</p></noscript>
 </div></section>"""
     doc = page("Admin portal – statistics.mv", body, "statistics.mv admin portal (prototype).", "/admin/", built,
-               '<meta name="robots" content="noindex,nofollow">', ["/assets/admin-data.js", "/assets/admin-promo.js", "/assets/admin.js"])
+               '<meta name="robots" content="noindex,nofollow">', ["/assets/admin-data.js", "/assets/admin-promo.js", "/assets/admin-ideas.js", "/assets/admin.js"])
     # it is served at its own address (ADMIN_URL, functions/_middleware.js): its links to the site go to the site
     doc = re.sub(r'(href|action)="/(?!assets/)', rf'\1="{SITE_URL}/', doc)
     return doc.replace(f'{SITE_URL}/admin/"', f'{ADMIN_URL}/"').replace('id="admin">', f'id="admin" data-site="{SITE_URL}">', 1)
