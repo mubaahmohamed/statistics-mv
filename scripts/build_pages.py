@@ -1062,9 +1062,23 @@ def home_page(themes, series, by_id, built, cats, reports=None):
                     f'<p class="ttop">{" · ".join(e(c) for c in topics(t))}</p>'
                     f'<span class="n">{sum(1 for s in series if s.theme_id == t["id"])} series</span></a>'
                     for t in themes if any(s.theme_id == t["id"] for s in series))
-    feats = "".join(f'<div class="panel"><h3><a href="/series/{sid}/">{e(title)}</a></h3><p class="lede2" style="font-size:14px">{e(text)}</p>'
-                    f'<div class="viz small" data-src="/series/{sid}/view.json" data-compact="1" role="img" aria-label="{e(title)}"></div></div>'
-                    for sid, title, text, _ in ((a, title_case(b), c, d) for a, b, c, d in FEATURED) if sid in by_id)
+    def feat(sid, title, text, since):     # a featured chart: what it is, its latest figure, the chart, where it comes from
+        s = by_id[sid]; lt = s.latest
+        stat = ""
+        if lt:
+            yr = lt.get("ago") is not None                 # a year ago: monthly figures are seasonal
+            ch, cls = change(lt["value"], lt["ago"] if yr else lt["prev"], s.unit)
+            on = plabel(lt["ago_period"] if yr else lt["prev_period"])
+            unit = "" if pct_unit(s.unit) else f' <span class="fu">{e(s.unit or "")}</span>'
+            stat = (f'<p class="fstat"><b>{value_html(lt["value"], s.unit) if pct_unit(s.unit) else fmt(lt["value"])}</b>{unit}'
+                    f'<span class="fper">{e(plabel(lt["period"]))}</span>'
+                    + (f'<span class="chg {cls}" title="Change on {e(on)}">{e(ch)} <span class="fon">on {e(on)}</span></span>' if ch else "") + '</p>')
+        first = since or plabel(s.first_period)
+        return (f'<article class="fcard"><p class="fkick">{e(s.theme["name"])} · {e(FREQ_NAME.get(s.default["f"], ""))}</p>'
+                f'<h3><a href="/series/{sid}/">{e(title)}</a></h3>{stat}<p class="fnote">{e(text)}</p>'
+                f'<div class="viz small" data-src="/series/{sid}/view.json" data-compact="1" role="img" aria-label="{e(title)}, {e(first)} to {e(plabel(s.last_period))}"></div>'
+                f'<p class="ffoot"><span>Source: {e(source_name(s))}</span><a href="/series/{sid}/">Table and download <span aria-hidden="true">→</span></a></p></article>')
+    feats = "".join(feat(a, title_case(b), c, d) for a, b, c, d in FEATURED if a in by_id)
     recent = latest_figures(series)
     chips = "".join(f'<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" '
                     f'href="/search/?q={q}">{q.title()}</a>' for q in ("fish", "inflation", "tourists", "electricity", "population"))
@@ -1082,8 +1096,9 @@ def home_page(themes, series, by_id, built, cats, reports=None):
 <div class="sgrid hbrowse">{series_nav(None, themes, series, cats)}<div class="smain"><div class="themes">{cards}</div></div></div>
 </div></section>
 <section class="band alt"><div class="wrap">
-<h2>In Charts</h2>
-<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{feats}</div>
+<h2>Trends at a Glance</h2>
+<p class="lede2">Two of the most-watched series, over the long run. Point at a chart to read any month.</p>
+<div class="fgrid">{feats}</div>
 </div></section>
 <section class="band"><div class="wrap">
 <h2>Latest Monthly and Quarterly Figures</h2>
