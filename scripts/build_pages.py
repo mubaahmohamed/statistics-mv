@@ -530,6 +530,25 @@ FOOTER = f"""<footer class="sfoot"><div class="wrap">
 </div></footer>"""
 
 
+# the "page not found" page: a chart with a missing bar. public/assets/notfound.js fills in the address asked for and
+# suggests series from its words (or its series ID)
+NF_BARS = [(34, 0), (52, 0), (44, 0), (0, 1), (70, 0), (60, 0)]
+NOT_FOUND = """<section class="band nf"><div class="wrap nfw">
+<figure class="nfart" aria-hidden="true"><svg viewBox="0 0 300 220">""" + "".join(
+    f'<rect x="{18 + i * 46}" y="{196 - 2 * h if h else 56}" width="30" height="{2 * h if h else 140}" rx="7" class="{"nfgap" if gap else "nfbar"}"/>'
+    for i, (h, gap) in enumerate(NF_BARS)) + """<text x="171" y="138" text-anchor="middle" class="nfq">?</text>
+<line x1="6" y1="200" x2="294" y2="200" class="nfaxis"/></svg><figcaption>Error 404 · NA, not available</figcaption></figure>
+<div class="nftext"><p class="nfk">Page not found</p>
+<h1>This page is a missing value</h1>
+<p class="lead">There is nothing at <code id="nfpath">this address</code>. The link may be old, or the address may have a typo.
+Series IDs never change, so a series is always at <code>/series/</code> and its ID.</p>
+<form class="nfsearch" action="/search/" role="search"><label class="sr" for="nfq">Search series</label>
+<input id="nfq" name="q" type="search" placeholder="Search: tourists, inflation, GDP…" autocomplete="off"><button type="submit">Search</button></form>
+<div id="nfsug" class="nfsug" hidden><h2>Were you looking for</h2><ul></ul></div>
+<p class="nflinks"><a href="/">Home</a><a href="/#themes">Browse themes</a><a href="/places/">Atolls &amp; islands</a><a href="/query/">Query</a><a href="/warehouse/">Data downloads</a></p>
+</div></div></section>"""
+
+
 def page(title, body, desc, path, built, extra_head="", scripts=()):
     js = "".join(f'<script src="{s}" defer></script>' for s in scripts)
     return f"""<!DOCTYPE html>
@@ -1428,10 +1447,8 @@ def build(db_path, out, data):
         write(out, f"{name}/index.html", page(f"{title} – statistics.mv",
                                               f'<section class="band"><div class="wrap doc">{text}</div></section>',
                                               desc, f"/{name}/", built))
-    write(out, "404.html", page("Page not found – statistics.mv", """<section class="band"><div class="wrap doc">
-<h1>Page not found</h1><p class="lead">This page doesn't exist. Series IDs never change, so try
-<a href="/search/">search</a> or the <a href="/#themes">themes</a>.</p></div></section>""", "Page not found",
-                                "/404.html", built))
+    write(out, "404.html", page("Page not found – statistics.mv", NOT_FOUND, "Page not found", "/404.html", built,
+                                '<meta name="robots" content="noindex">', ["/assets/notfound.js"]))
     urls = ["/", "/search/", "/places/", "/query/", "/errors/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
            [f"/series/{s.series_id}/" for s in sorted(series, key=lambda s: s.series_id)]
     write(out, "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
