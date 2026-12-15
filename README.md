@@ -353,7 +353,7 @@ Only Admins (`ADMIN_EMAILS`) can change them; staff can look. Nothing new needs 
 |---|---|---|
 | `/api/promo` | public | the live adverts and the links. Cached for 5 minutes at the edge, and for 10 minutes in each browser. |
 | `/api/promo/img/<id>` | public | an advert's picture. The admin portal cuts it to a square of at most 1080 px, under 1 MB. PNG, JPEG or WebP only (checked on the server). |
-| `/api/promo/go/<id>` | public | a click: counts it, with no cookies, then redirects to the sponsor's https address |
+| `/api/promo/go/<id>` | public | a click: counts it (only from a page of the site, once per visitor and hour, no cookies), then redirects to the sponsor's https address |
 | `/api/admin/promo` | Access | read, add, edit, order, pause and delete adverts; save the social links |
 
 After a change, the live site can take up to 10 minutes to show it in browsers that already loaded it.

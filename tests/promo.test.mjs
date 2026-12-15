@@ -101,10 +101,23 @@ test('an Admin adds, orders, pauses and deletes adverts; the public API, picture
   assert.equal((await img(ctx('/x', {id: '../promo:ads'}))).status, 404);
 
   const waits = [];
-  const g = await go({...ctx('/api/promo/go/' + id1, {id: id1}), waitUntil: p => waits.push(p)});
+  const click = from => go({request: new Request('https://statistics.mv/api/promo/go/' + id1, {headers: from ? {Referer: from} : {}}),
+    env: {REPORTS_KV: store}, params: {id: id1}, waitUntil: p => waits.push(p)});
+  const g = await click('https://statistics.mv/');
   await Promise.all(waits);
   assert.equal(g.status, 302); assert.equal(g.headers.get('Location'), 'https://example.com/bank');
   assert.equal(store.m.get('promo:clicks:' + id1), '1');
+  const bot = await click(''), other = await click('https://evil.example/');
+  await Promise.all(waits);
+  assert.equal(bot.headers.get('Location'), 'https://example.com/bank', 'always sent on');
+  assert.equal(other.status, 302);
+  assert.equal(store.m.get('promo:clicks:' + id1), '1', 'only clicks from the site count');
+  const seen = new Map();                 // the edge cache: the same visitor counts once an hour
+  globalThis.caches = {default: {match: async r => seen.get(r.url), put: async (r, v) => { seen.set(r.url, v); }}};
+  for (let i = 0; i < 3; i++) await click('https://statistics.mv/');
+  await Promise.all(waits);
+  delete globalThis.caches;
+  assert.equal(store.m.get('promo:clicks:' + id1), '2', 'counted once for this visitor this hour');
   const paused = await go(ctx('/api/promo/go/' + id2, {id: id2}));
   assert.equal(paused.headers.get('Location'), 'https://statistics.mv/', 'a paused advert does not redirect to the sponsor');
 
