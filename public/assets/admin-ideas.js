@@ -36,7 +36,20 @@
       finally { busy = false; render(); }
     }
 
-    function counts() { if (!D) return null; reload(); return {new: D.ideas.filter(i => i.status === 'New').length, all: D.ideas.length}; }
+    // for the Overview and the menu: how many in each status, and the newest ideas
+    function counts() {
+      if (!D) return null; reload();
+      const by = Object.fromEntries(STATUSES.map(s => [s, D.ideas.filter(i => i.status === s).length]));
+      return {new: by.New, all: D.ideas.length, by, latest: D.ideas.slice(0, 3)};
+    }
+    // the Overview's "Feature ideas" card
+    function card() {
+      const c = counts(); if (!c) return '';
+      const max = Math.max(1, ...Object.values(c.by));
+      return `<div class="acard ideacard"><div class="ahead"><h3>Feature ideas</h3><button type="button" class="alink" data-tab="Feature ideas">Open all ${c.all} →</button></div>
+${STATUSES.map(s => `<div class="ahb"><span>${s}</span><i><em class="ib-${s.toLowerCase().replace(/ /g, '-')}" style="width:${c.by[s] / max * 100}%"></em></i><b>${c.by[s]}</b></div>`).join('')}
+${c.latest.length ? `<h4 class="asub2">Newest</h4><ul class="ilatest">${c.latest.map(i => `<li><span class="es es-${i.status.toLowerCase().replace(/ /g, '-')}">${esc(i.status)}</span> <b>${esc(i.title)}</b> <small class="u">${when(i.at)}</small></li>`).join('')}</ul>` : '<p class="aempty">No ideas yet. They come from the Suggest a feature form.</p>'}</div>`;
+    }
 
     function viewHtml() {
       if (!D) { load(); return '<p class="cnt">Loading…</p>'; }
@@ -81,6 +94,6 @@ ${shown.length ? `<div class="equeue">${shown.map(card).join('')}</div>` : `<p c
       }
     }
 
-    return {load, view: viewHtml, act, counts, reset() { if (store()) store().reset(); if (D && !D.live) D.ideas = store().all(); }};
+    return {load, view: viewHtml, act, counts, card, reset() { if (store()) store().reset(); if (D && !D.live) D.ideas = store().all(); }};
   };
 })();
