@@ -9,7 +9,10 @@
     const P = new Proxy({}, {get: (o, k) => (window.smvPromo || {})[k]});    // promo.js: the sample and its storage key
     const base = window.SMV_BASE != null ? window.SMV_BASE : '/';
     const API = base + 'api/admin/promo', MAXB = 1024 * 1024, SIDE = 1080;
-    const NAMES = {facebook: ['Facebook', 'https://www.facebook.com/…'], x: ['X', 'https://x.com/…'], instagram: ['Instagram', 'https://www.instagram.com/…']};
+    const NAMES = {facebook: ['Facebook', 'https://www.facebook.com/…'], x: ['X', 'https://x.com/…'], instagram: ['Instagram', 'https://www.instagram.com/…'], linkedin: ['LinkedIn', 'https://www.linkedin.com/company/…']};
+    // each box takes an address on its own site only (the same lists as SOCIAL in functions/_lib/promo.js)
+    const HOSTS = {facebook: /^(www\.|m\.)?(facebook\.com|fb\.com)$/, x: /^(www\.)?(x\.com|twitter\.com)$/, instagram: /^(www\.)?instagram\.com$/, linkedin: /^(www\.)?linkedin\.com$/};
+    const okSocial = (k, v) => { try { const u = new URL(v); return u.protocol === 'https:' && HOSTS[k].test(u.hostname.toLowerCase()) && u.pathname.length > 1; } catch (e) { return false; } };
     let D = null, busy = false, pending = null;
     const day = () => P.day ? P.day() : new Date().toISOString().slice(0, 10);
     const when = d => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}).replace(/ /g, ' ') : 'no end';
@@ -45,7 +48,8 @@
     }
     const FIELD = {sponsor: 'the sponsor (up to 60 characters)', title: 'the advert text (up to 90 characters)', link: 'the link: a full https:// address',
       start: 'the start date', end: 'the end date: on or after the start', image: 'the picture: a PNG, JPEG or WebP file',
-      facebook: 'the Facebook address (https://www.facebook.com/…)', x: 'the X address (https://x.com/…)', instagram: 'the Instagram address (https://www.instagram.com/…)'};
+      facebook: 'the Facebook address (https://www.facebook.com/…)', x: 'the X address (https://x.com/…)', instagram: 'the Instagram address (https://www.instagram.com/…)',
+      linkedin: 'the LinkedIn address (https://www.linkedin.com/company/…)'};
     const why = (d, s) => d.error === 'field' ? `Check ${FIELD[d.field] || d.field}.` : d.error === 'admin_only' ? 'Only Admins can change adverts and links.'
       : d.error === 'too_big' ? 'The picture is over 1 MB.' : d.error === 'full' ? 'There are 30 adverts already: delete an old one first.' : `The server said no (${s}). Nothing was changed.`;
 
@@ -164,7 +168,7 @@ ${D.ads.length ? `<div class="dtw"><table class="dt atable"><thead><tr><th class
         e.preventDefault();
         if (!can()) return;
         const s = Object.fromEntries(Object.keys(NAMES).map(k => [k, f.elements[k].value.trim()]));
-        const bad = Object.keys(NAMES).find(k => s[k] && !/^https:\/\/(www\.|m\.)?(facebook\.com|fb\.com|x\.com|twitter\.com|instagram\.com)\/.+/i.test(s[k]));
+        const bad = Object.keys(NAMES).find(k => s[k] && !okSocial(k, s[k]));
         if (bad) { flash(`Check ${FIELD[bad]}.`); f.elements[bad].focus(); return; }
         post({op: 'social', social: s}, () => { D.social = s; }).then(ok => { if (ok) { log('Changed the social media links'); flash('Links saved.'); } });
       });
