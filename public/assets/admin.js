@@ -1,7 +1,8 @@
 // /admin/: a clickable design prototype of the admin portal. Everything is SAMPLE data, kept in this browser's
 // localStorage ('adminDemo', and 'reportsDemo' from report.js) so the actions can be tried; "Reset sample data" puts it
 // back. Reported errors is a moderation queue: on the live site it reads /api/admin/reports (functions/api/admin/).
-// Advertisements (home ads and social links) is admin-promo.js: live through /api/admin/promo. Accounts and payments
+// Advertisements (home ads and social links) is admin-promo.js: live through /api/admin/promo. Feature ideas (from the
+// Suggest a feature form) is admin-ideas.js: live through /api/admin/ideas. Accounts and payments
 // still need a server; see the banner on the page.
 (() => {
   const KEY = 'adminDemo', REPO = 'mubaahmohamed/statistics-mv', PREFIX = 'Data error: ';
@@ -20,10 +21,10 @@
     Support: 'View users and subscriptions; suspend accounts',
     Member: 'The public site, by their plan',
   };
-  const AREAS = ['Overview', 'Users & access', 'Subscriptions', 'Advertisements', 'Data imports', 'Reported errors', 'Activity log'];
+  const AREAS = ['Overview', 'Users & access', 'Subscriptions', 'Advertisements', 'Data imports', 'Reported errors', 'Feature ideas', 'Activity log'];
   const CAN = {                                    // role -> areas: 2 = manage, 1 = view
-    Admin: [2, 2, 2, 2, 2, 2, 1], Editor: [1, 0, 0, 0, 2, 2, 1], 'Ads manager': [1, 0, 0, 2, 0, 0, 1],
-    Support: [1, 1, 1, 0, 1, 1, 1], Member: [0, 0, 0, 0, 0, 0, 0],
+    Admin: [2, 2, 2, 2, 2, 2, 2, 1], Editor: [1, 0, 0, 0, 2, 2, 1, 1], 'Ads manager': [1, 0, 0, 2, 0, 0, 0, 1],
+    Support: [1, 1, 1, 0, 1, 1, 1, 1], Member: [0, 0, 0, 0, 0, 0, 0, 0],
   };
   const FEATURES = {alerts: 'Email alerts', api: 'API access', bulk: 'Bulk downloads', premium: 'Premium series'};
   const ESTAT = ['Open', 'Under review', 'Confirmed', 'Fixed', 'Not an error'];
@@ -92,6 +93,7 @@
 <div class="akpi"><span>Reports to approve</span><b>${waiting}</b><small>${open} open on the site</small></div>
 ${(c => c ? `<div class="akpi"><span>Imports in progress</span><b>${c.busy}</b><small>${c.failed} failed</small></div>` : '')(DATA && DATA.counts())}
 ${(c => c ? `<div class="akpi"><span>Adverts on the home page</span><b>${c.live}</b><small>${c.waiting ? c.waiting + ' waiting · ' : ''}${c.scheduled} scheduled</small></div>` : '')(PROMO && PROMO.counts())}
+${(c => c ? `<div class="akpi"><span>New feature ideas</span><b>${c.new}</b><small>${c.all} in all</small></div>` : '')(IDEAS && IDEAS.counts())}
 </div>
 <div class="agrid2">
 <div class="acard"><h3>Revenue, last 12 months</h3><svg class="arev" viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue by month, sample data">${bars}</svg></div>
@@ -290,6 +292,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     if (/^e(stat|assign|reply|approve|reject|view)$/.test(a)) return report(a, el, n);
     if (a.startsWith('di:')) return DATA && DATA.act(a.slice(3), el);
     if (a.startsWith('pr:')) return PROMO && PROMO.act(a.slice(3), el);
+    if (a.startsWith('id:')) return IDEAS && IDEAS.act(a.slice(3), el);
     switch (a) {
       case 'invite': return inviteDialog();
       case 'role':
@@ -323,7 +326,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
         if (Date.now() - L.sent < 30000) { L.err = `Wait ${Math.ceil((30000 - Date.now() + L.sent) / 1000)} seconds before asking for a new code.`; render(); return; }
         L.sent = Date.now(); L.err = ''; render(); flash('A new code was sent (sample: no email is sent).'); return;
       case 'signout': log('Signed out'); session.set(''); tab = 'Overview'; render(); return;
-      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); if (DATA) DATA.reset(); if (PROMO) PROMO.reset(); eview = ''; save(); session.set(''); break;
+      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); if (DATA) DATA.reset(); if (PROMO) PROMO.reset(); if (IDEAS) IDEAS.reset(); eview = ''; save(); session.set(''); break;
       default: return;
     }
     save(); render();
@@ -463,7 +466,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   const seriesName = id => (SERIES.find(x => x.i === id) || {}).n || '';
 
   function render() {
-    const views = {'Overview': overview, 'Users & access': users, 'Subscriptions': subscriptions, 'Advertisements': () => PROMO ? PROMO.view() : '', 'Data imports': () => DATA ? DATA.view() : '', 'Reported errors': errors, 'Activity log': activity};
+    const views = {'Overview': overview, 'Users & access': users, 'Subscriptions': subscriptions, 'Advertisements': () => PROMO ? PROMO.view() : '', 'Data imports': () => DATA ? DATA.view() : '', 'Reported errors': errors, 'Feature ideas': () => IDEAS ? IDEAS.view() : '', 'Activity log': activity};
     const m = signedIn();
     root.classList.toggle('alogin', !m);
     if (!m) { root.querySelector('#anav').innerHTML = ''; root.querySelector('#amain').innerHTML = loginView(); return; }
@@ -496,6 +499,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
 
   let DATA = null;                                 // Data imports (admin-data.js)
   let PROMO = null;                                // Advertisements: home ads & social links (admin-promo.js)
+  let IDEAS = null;                                // Feature ideas from the Suggest a feature form (admin-ideas.js)
   function init() {
     root = document.getElementById('admin');
     if (!root) return;
@@ -503,6 +507,8 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
       level: () => { const m = signedIn(); return m ? CAN[m.role][AREAS.indexOf('Data imports')] : 0; }});
     if (window.smvPromoArea && !PROMO) { PROMO = window.smvPromoArea({esc, flash, log, render, dialog, fld,
       level: () => { const m = signedIn(); return m ? CAN[m.role][AREAS.indexOf('Advertisements')] : 0; }}); PROMO.load(); }
+    if (window.smvIdeasArea && !IDEAS) { IDEAS = window.smvIdeasArea({esc, flash, log, render, dialog, fld,
+      level: () => { const m = signedIn(); return m ? CAN[m.role][AREAS.indexOf('Feature ideas')] : 0; }}); IDEAS.load(); }
     load(); save();
     root.addEventListener('click', e => {
       const t = e.target.closest('[data-tab]');
