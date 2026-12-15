@@ -36,6 +36,30 @@ main{flex:1;display:flex;align-items:center;padding:12px 0 40px}
 h1{margin:0;font:700 clamp(40px,6.4vw,76px)/1.02 Sora,Inter,sans-serif;letter-spacing:-.03em;color:#fff}
 h1 em{font-style:normal;background:linear-gradient(90deg,#19c2b4,#8ee6dc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{margin:20px 0 0;max-width:50ch;font-size:18px;line-height:1.6;color:#b7cbd0}
+.peek{display:inline-flex;align-items:center;gap:10px;margin:26px 0 0;padding:12px 20px;border:0;border-radius:999px;cursor:pointer;
+ font:600 15px Inter,sans-serif;color:#08161e;background:linear-gradient(90deg,#19c2b4,#8ee6dc);box-shadow:0 8px 24px rgba(25,194,180,.25)}
+.peek:hover{filter:brightness(1.07)}
+.peek:focus-visible,.pk button:focus-visible{outline:2px solid #e8f4f5;outline-offset:3px}
+.pk{width:min(1100px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:1px solid rgba(232,244,245,.14);border-radius:20px;
+ color:#e8f4f5;background:#0b1e27;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:auto}
+.pk::backdrop{background:rgba(4,12,16,.78);backdrop-filter:blur(4px)}
+.pk header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+.pk h2{margin:0;font:700 18px Sora,Inter,sans-serif}
+.pk h2 small{margin-left:8px;font:500 13px Inter,sans-serif;color:#9fb6bc}
+.pk .x{width:38px;height:38px;border:1px solid rgba(232,244,245,.16);border-radius:50%;background:transparent;color:#e8f4f5;font-size:22px;line-height:1;cursor:pointer}
+.pk figure{position:relative;margin:0 20px}
+.pk .shot{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:12px;background:#132a34;border:1px solid rgba(232,244,245,.1)}
+.pk .nav{position:absolute;top:calc(50% - 40px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(8,22,30,.82);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pk .prev{left:12px}.pk .next{right:12px}
+.pk figcaption{padding:14px 2px 0;font-size:15px;line-height:1.5;color:#b7cbd0}
+.pk figcaption b{color:#fff}
+.pk .th{display:flex;gap:10px;padding:14px 20px 20px;overflow-x:auto}
+.pk .th button{flex:none;width:112px;padding:0;border:2px solid transparent;border-radius:9px;background:none;cursor:pointer;opacity:.6}
+.pk .th button[aria-current=true]{border-color:#19c2b4;opacity:1}
+.pk .th img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:7px}
+.pk .th span{display:block;padding:4px 0 2px;font-size:11.5px;color:#9fb6bc}
+.pk .shot{max-height:calc(100vh - 250px)}
+@media (max-width:600px){.pk .nav{width:34px;height:34px;font-size:18px}.pk .prev{left:6px}.pk .next{right:6px}.pk figcaption{font-size:14px}.pk .th button{width:92px}}
 .prog{margin:30px 0 0;max-width:480px}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#9fb6bc}
 .prog b{font:700 22px Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
@@ -100,6 +124,7 @@ footer a{color:#e8f4f5}
 <p class="kick"><i aria-hidden="true"></i>Coming soon</p>
 <h1>The numbers are <em>almost in.</em></h1>
 <p class="lead">Official statistics about the Maldives, all in one place: easy to find, clear charts and tables, and free to download. We are checking the last few figures.</p>
+<button class="peek" type="button" id="peekBtn" aria-haspopup="dialog">Take a sneak peek <span aria-hidden="true">→</span></button>
 <div class="prog" role="img" aria-label="Launch progress: 97 percent, plus or minus 3 percent">
 <div class="row"><span>Launch progress</span><b>97% <small>± 3%</small></b></div>
 <div class="bar"><span></span><i class="ci"></i></div>
@@ -145,6 +170,13 @@ footer a{color:#e8f4f5}
 <p class="fine">statistics.mv is an independent website. It is not affiliated with, or endorsed by, any government agency or data publisher. <a href="/privacy/">Privacy policy</a></p>
 </div></footer>
 </div>
+<dialog class="pk" id="pk" aria-labelledby="pkT">
+<header><h2 id="pkT">A sneak peek <small id="pkN"></small></h2><button type="button" class="x" id="pkX" aria-label="Close">×</button></header>
+<figure><img class="shot" id="pkI" alt="" width="1600" height="1000">
+<button type="button" class="nav prev" id="pkP" aria-label="Previous picture">‹</button><button type="button" class="nav next" id="pkF" aria-label="Next picture">›</button>
+<figcaption id="pkC" aria-live="polite"></figcaption></figure>
+<div class="th" id="pkTh" role="group" aria-label="Pictures"></div>
+</dialog>
 <script>
 (() => {
   // satirical quotes about statistics: a random one first, then the next every 8 seconds (not with reduced motion)
@@ -173,6 +205,37 @@ footer a{color:#e8f4f5}
   dots.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show([...dots.children].indexOf(b), true); run(); });
   box.addEventListener('pointerenter', () => clearInterval(timer)); box.addEventListener('pointerleave', run);
   show(i, false); run();
+
+  // the sneak peek: screenshots of the real site (public/assets/peek/), loaded only when the pop-up is opened
+  const P = [
+    ['home', 'Home page', 'Headline figures and their trends at a glance, and a search for every series.'],
+    ['theme', 'Themes', 'Every theme of the Statistical Yearbook, each series as a card with its latest figure and trend.'],
+    ['chart', 'Charts', 'Interactive charts: zoom, drag and pick any period, with every figure sourced.'],
+    ['table', 'Tables with drill-down', 'Open a breakdown level by level, from regions down to single countries.'],
+    ['query', 'Query', 'Compare places, breakdowns and years in one chart, then download exactly what you see.'],
+    ['places', 'Atolls & Islands', 'Pick an atoll, a city or an island to see every series with figures for it.']];
+  const dlg = document.getElementById('pk'), img = document.getElementById('pkI'), cap = document.getElementById('pkC'),
+    num = document.getElementById('pkN'), th = document.getElementById('pkTh'), src = k => `/assets/peek/${P[k][0]}.webp`;
+  let pi = 0;
+  th.innerHTML = P.map((p, k) => `<button type="button" aria-label="${esc(p[1])}"><img alt="" data-src="${src(k)}"><span>${esc(p[1])}</span></button>`).join('');
+  const go = k => {
+    pi = (k + P.length) % P.length;
+    img.src = src(pi); img.alt = 'Screenshot: ' + P[pi][1];
+    cap.innerHTML = `<b>${esc(P[pi][1])}.</b> ${esc(P[pi][2])}`;
+    num.textContent = `${pi + 1} of ${P.length}`;
+    th.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', j === pi));
+  };
+  document.getElementById('peekBtn').addEventListener('click', () => {
+    th.querySelectorAll('img[data-src]').forEach(m => { m.src = m.dataset.src; m.removeAttribute('data-src'); });
+    go(0); dlg.showModal(); clearInterval(timer);
+  });
+  dlg.addEventListener('close', run);
+  document.getElementById('pkX').addEventListener('click', () => dlg.close());
+  document.getElementById('pkP').addEventListener('click', () => go(pi - 1));
+  document.getElementById('pkF').addEventListener('click', () => go(pi + 1));
+  th.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go([...th.children].indexOf(b)); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });           // a click outside the box
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(pi - 1); if (e.key === 'ArrowRight') go(pi + 1); });
 })();
 </script>
 </body>
