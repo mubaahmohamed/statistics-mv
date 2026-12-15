@@ -1,7 +1,8 @@
 // /admin/: a clickable design prototype of the admin portal. Everything is SAMPLE data, kept in this browser's
 // localStorage ('adminDemo', and 'reportsDemo' from report.js) so the actions can be tried; "Reset sample data" puts it
 // back. Reported errors is a moderation queue: on the live site it reads /api/admin/reports (functions/api/admin/).
-// A real portal needs a server (accounts, payments, ad serving); see the banner on the page.
+// Advertisements (home ads and social links) is admin-promo.js: live through /api/admin/promo. Accounts and payments
+// still need a server; see the banner on the page.
 (() => {
   const KEY = 'adminDemo', REPO = 'mubaahmohamed/statistics-mv', PREFIX = 'Data error: ';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -25,11 +26,6 @@
     Support: [1, 1, 1, 0, 1, 1, 1], Member: [0, 0, 0, 0, 0, 0, 0],
   };
   const FEATURES = {alerts: 'Email alerts', api: 'API access', bulk: 'Bulk downloads', premium: 'Premium series'};
-  const SLOTS = {
-    home: {name: 'Home – below the hero', size: '970 × 120'},
-    theme: {name: 'Theme pages – sidebar', size: '300 × 250'},
-    series: {name: 'Series pages – below the table', size: '728 × 90'},
-  };
   const ESTAT = ['Open', 'Under review', 'Confirmed', 'Fixed', 'Not an error'];
 
   function sample() {
@@ -60,19 +56,9 @@
       id: 'k' + (i + 1), user: u.id, prefix: 'smv_live_' + Math.random().toString(36).slice(2, 6) + '…', created: addDays(t, -20 - i * 30),
       used: addDays(t, -i), calls: [1820, 410, 9620, 75, 2300][i % 5], status: 'Active',
     }));
-    const ads = [
-      {id: 'a1', sponsor: 'Sample Bank', title: 'Savings accounts for everyone', slot: 'home', link: 'https://example.com/bank', color: '#0d6b6f',
-        start: addDays(t, -20), end: addDays(t, 40), paused: false, views: 48210, clicks: 392},
-      {id: 'a2', sponsor: 'Sample Resort Group', title: 'Island holidays', slot: 'theme', link: 'https://example.com/resort', color: '#b45309',
-        start: addDays(t, -60), end: addDays(t, -2), paused: false, views: 91022, clicks: 611},
-      {id: 'a3', sponsor: 'Sample Telecom', title: 'Fast home internet', slot: 'series', link: 'https://example.com/telecom', color: '#5b4bd6',
-        start: addDays(t, 7), end: addDays(t, 67), paused: false, views: 0, clicks: 0},
-      {id: 'a4', sponsor: 'Sample Insurance', title: 'Cover for your boat', slot: 'series', link: 'https://example.com/insure', color: '#1f7a3f',
-        start: addDays(t, -10), end: addDays(t, 20), paused: true, views: 12034, clicks: 88},
-    ];
     const months = Array.from({length: 12}, (_, i) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 11 + i); return d.toISOString().slice(0, 7); });
     const revenue = months.map((m, i) => ({m, v: Math.round(2400 + i * 310 + (i % 3) * 180)}));
-    return {v: 1, me: 'u1', users, plans, subs, keys, ads, premium: [], revenue,
+    return {v: 1, me: 'u1', users, plans, subs, keys, premium: [], revenue,
       log: [{t: new Date().toISOString(), who: 'Aisha Ibrahim', what: 'Sample data created'}]};
   }
 
@@ -83,7 +69,6 @@
   const user = id => S.users.find(u => u.id === id) || {name: '(removed user)', email: ''};
   const plan = id => S.plans.find(p => p.id === id) || {name: id, price: 0, features: []};
   const log = what => { S.log.unshift({t: new Date().toISOString(), who: me().name, what}); S.log = S.log.slice(0, 200); save(); };
-  const adState = a => a.paused ? 'Paused' : a.end < today() ? 'Ended' : a.start > today() ? 'Scheduled' : 'Live';
   const monthly = s => { const p = plan(s.plan); return s.status === 'Cancelled' || s.status === 'Trialing' ? 0 : s.cycle === 'Yearly' ? p.price * 10 / 12 : p.price; };
 
   let root, tab = 'Overview', live = null, liveMsg = '';
@@ -94,7 +79,6 @@
     const members = S.users.filter(u => u.role === 'Member'), act = S.subs.filter(s => ['Active', 'Past due'].includes(s.status));
     const mrr = S.subs.reduce((a, s) => a + monthly(s), 0), errs = errorRows(), waiting = errs.filter(r => r.m === 'pending').length,
       open = errs.filter(r => r.m === 'approved' && !['Fixed', 'Not an error'].includes(r.s)).length;
-    const liveAds = S.ads.filter(a => adState(a) === 'Live').length;
     const byPlan = S.plans.filter(p => p.id !== 'free').map(p => ({p, n: S.subs.filter(s => s.plan === p.id && s.status !== 'Cancelled').length}));
     const max = Math.max(1, ...byPlan.map(x => x.n));
     const rv = S.revenue, rmax = Math.max(...rv.map(x => x.v)), W = 560, H = 150, bw = W / rv.length;
@@ -107,7 +91,7 @@
 <div class="akpi"><span>Monthly revenue</span><b>${mvr(mrr)}</b><small>yearly plans spread by month</small></div>
 <div class="akpi"><span>Reports to approve</span><b>${waiting}</b><small>${open} open on the site</small></div>
 ${(c => c ? `<div class="akpi"><span>Imports in progress</span><b>${c.busy}</b><small>${c.failed} failed</small></div>` : '')(DATA && DATA.counts())}
-<div class="akpi"><span>Live adverts</span><b>${liveAds}</b><small>${S.ads.filter(a => adState(a) === 'Scheduled').length} scheduled</small></div>
+${(c => c ? `<div class="akpi"><span>Adverts on the home page</span><b>${c.live}</b><small>${c.waiting ? c.waiting + ' waiting · ' : ''}${c.scheduled} scheduled</small></div>` : '')(PROMO && PROMO.counts())}
 </div>
 <div class="agrid2">
 <div class="acard"><h3>Revenue, last 12 months</h3><svg class="arev" viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue by month, sample data">${bars}</svg></div>
@@ -162,19 +146,6 @@ ${S.keys.map(k => `<tr><td class="s">${esc(user(k.user).name)}</td><td><code>${e
 <div class="aprem">${S.premium.map(id => `<span class="atag">${esc(id)} ${esc(seriesName(id))}<button type="button" data-a="unprem" data-id="${esc(id)}" aria-label="Remove ${esc(id)}">×</button></span>`).join('')}</div>
 <div class="viz-ctl"><label>Add a series<input list="aSeriesList" id="aPremAdd" placeholder="Type a name or ID…" autocomplete="off"></label><button type="button" class="abtn" data-a="addprem">Add</button></div>
 <datalist id="aSeriesList">${SERIES.map(x => `<option value="${esc(x.i)}">${esc(x.n)}</option>`).join('')}</datalist>`;
-  }
-
-  function ads() {
-    return `<div class="ahead"><h2>Advertisements</h2><button type="button" class="abtn" data-a="newad">New campaign</button></div>
-<p class="lede2 asmall">Direct sponsors only. Adverts are plain images and links served from statistics.mv, with no tracking cookies; views and clicks are counted on our side.</p>
-<h3 class="asub">Ad slots</h3><div class="aslots">${Object.entries(SLOTS).map(([k, s]) => { const now = S.ads.find(a => a.slot === k && adState(a) === 'Live');
-      return `<div class="aslot"><b>${esc(s.name)}</b><small class="u">${s.size} px</small><div class="aprev" style="${now ? `background:${esc(now.color)}` : ''}">${now ? `<span>${esc(now.sponsor)}</span>${esc(now.title)}` : '<i>Empty: nothing shows</i>'}</div></div>`; }).join('')}</div>
-<h3 class="asub">Campaigns</h3>
-<div class="dtw"><table class="dt atable"><thead><tr><th class="s">Sponsor and advert</th><th>Slot</th><th>Runs</th><th>Status</th><th class="n">Views</th><th class="n">Clicks</th><th class="n">Click rate</th><th></th></tr></thead><tbody>
-${S.ads.map(a => { const s = adState(a); return `<tr><td class="s"><span class="aswatch" style="background:${esc(a.color)}"></span><b>${esc(a.sponsor)}</b><br><small class="u">${esc(a.title)} · ${esc(a.link)}</small></td>
-<td>${esc(SLOTS[a.slot].name)}</td><td>${day(a.start)} – ${day(a.end)}</td><td>${chip(s)}</td><td class="n">${num(a.views)}</td><td class="n">${num(a.clicks)}</td><td class="n">${a.views ? (a.clicks / a.views * 100).toFixed(2) + '%' : '—'}</td>
-<td class="aact">${s === 'Ended' ? '' : `<button type="button" data-a="${a.paused ? 'resume' : 'pause'}" data-id="${a.id}">${a.paused ? 'Resume' : 'Pause'}</button>`}<button type="button" data-a="editad" data-id="${a.id}">Edit</button><button type="button" data-a="delad" data-id="${a.id}" class="adanger">Delete</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="s aempty">No campaigns yet.</td></tr>'}
-</tbody></table></div>`;
   }
 
   // Reported errors: the moderation queue. A new report waits here (hidden from the site) until an Admin approves it
@@ -245,7 +216,6 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     if (!v) return '';
     if (/^(role|auRole)$/.test(k)) return ROLES[v] || '';
     if (/^(subplan|plan|auPlan)$/.test(k)) { const p = S.plans.find(x => x.id === v); return p ? (p.price ? `${mvr(p.price)} a month` : 'No charge') : ''; }
-    if (k === 'slot') return SLOTS[v] ? SLOTS[v].size + ' px' : '';
     if (k === 'eassign') { const u = S.users.find(x => x.name === v); return u ? u.role : ''; }
     return '';
   }
@@ -277,21 +247,6 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   }
   const fld = (label, html) => `<label class="af">${label}${html}</label>`;
 
-  function adDialog(a) {
-    const n = a || {sponsor: '', title: '', slot: 'series', link: 'https://', color: '#0d6b6f', start: today(), end: addDays(today(), 30)};
-    dialog(a ? 'Edit campaign' : 'New campaign',
-      fld('Sponsor', `<input name="sponsor" required value="${esc(n.sponsor)}">`) + fld('Advert text', `<input name="title" required value="${esc(n.title)}">`) +
-      fld('Link', `<input name="link" type="url" required value="${esc(n.link)}">`) +
-      fld('Slot', `<select name="slot">${Object.entries(SLOTS).map(([k, s]) => `<option value="${k}"${k === n.slot ? ' selected' : ''}>${esc(s.name)} (${s.size})</option>`).join('')}</select>`) +
-      `<div class="af2">${fld('Starts', `<input name="start" type="date" required value="${n.start}">`)}${fld('Ends', `<input name="end" type="date" required value="${n.end}">`)}</div>` +
-      fld('Banner colour (image upload comes with the real portal)', `<input name="color" type="color" value="${esc(n.color)}">`),
-      f => {
-        if (f.end < f.start) { alert('The end date is before the start date.'); return false; }
-        if (a) { Object.assign(a, {sponsor: f.sponsor, title: f.title, link: f.link, slot: f.slot, start: f.start, end: f.end, color: f.color}); log(`Edited advert "${f.title}" (${f.sponsor})`); }
-        else { S.ads.unshift({id: uid('a'), sponsor: f.sponsor, title: f.title, link: f.link, slot: f.slot, start: f.start, end: f.end, color: f.color, paused: false, views: 0, clicks: 0}); log(`Created advert "${f.title}" for ${f.sponsor}`); }
-        save();
-      });
-  }
   function planDialog(p) {
     const n = p || {name: '', price: 100, features: [], apiDay: 0, alertsMax: 20, active: true};
     dialog(p ? `Edit plan: ${p.name}` : 'New plan',
@@ -331,9 +286,10 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   }
   function act(a, el) {
     if (!allowed(a)) { flash(`Your role (${me().role}) can only view this section.`); if (el.tagName === 'SELECT') render(); return; }
-    const id = el.dataset.id, n = +el.dataset.n, u = S.users.find(x => x.id === id), s = S.subs.find(x => x.id === id), ad = S.ads.find(x => x.id === id);
+    const id = el.dataset.id, n = +el.dataset.n, u = S.users.find(x => x.id === id), s = S.subs.find(x => x.id === id);
     if (/^e(stat|assign|reply|approve|reject|view)$/.test(a)) return report(a, el, n);
     if (a.startsWith('di:')) return DATA && DATA.act(a.slice(3), el);
+    if (a.startsWith('pr:')) return PROMO && PROMO.act(a.slice(3), el);
     switch (a) {
       case 'invite': return inviteDialog();
       case 'role':
@@ -360,11 +316,6 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
         if (!x) return alert('Pick a series from the list.'); if (!S.premium.includes(x.i)) { S.premium.push(x.i); log(`Made ${x.i} ${x.n} a premium series`); } break;
       }
       case 'unprem': S.premium = S.premium.filter(x => x !== id); log(`Made ${id} free to view again`); break;
-      case 'newad': return adDialog();
-      case 'editad': return adDialog(ad);
-      case 'pause': ad.paused = true; log(`Paused advert "${ad.title}"`); break;
-      case 'resume': ad.paused = false; log(`Resumed advert "${ad.title}"`); break;
-      case 'delad': if (!confirm(`Delete the campaign "${ad.title}"?`)) return; S.ads = S.ads.filter(x => x !== ad); log(`Deleted advert "${ad.title}"`); break;
       case 'pick': L.email = el.dataset.email; L.err = ''; render(); { const i = root.querySelector('input[name=email]'); if (i) i.focus(); } return;
       case 'help': L.stage = 'help'; L.err = ''; render(); return;
       case 'back': L = {stage: 'email', uid: '', email: L.email, tries: 0, until: 0, err: '', sent: 0}; render(); return;
@@ -372,7 +323,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
         if (Date.now() - L.sent < 30000) { L.err = `Wait ${Math.ceil((30000 - Date.now() + L.sent) / 1000)} seconds before asking for a new code.`; render(); return; }
         L.sent = Date.now(); L.err = ''; render(); flash('A new code was sent (sample: no email is sent).'); return;
       case 'signout': log('Signed out'); session.set(''); tab = 'Overview'; render(); return;
-      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); if (DATA) DATA.reset(); eview = ''; save(); session.set(''); break;
+      case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); if (DATA) DATA.reset(); if (PROMO) PROMO.reset(); eview = ''; save(); session.set(''); break;
       default: return;
     }
     save(); render();
@@ -512,7 +463,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   const seriesName = id => (SERIES.find(x => x.i === id) || {}).n || '';
 
   function render() {
-    const views = {'Overview': overview, 'Users & access': users, 'Subscriptions': subscriptions, 'Advertisements': ads, 'Data imports': () => DATA ? DATA.view() : '', 'Reported errors': errors, 'Activity log': activity};
+    const views = {'Overview': overview, 'Users & access': users, 'Subscriptions': subscriptions, 'Advertisements': () => PROMO ? PROMO.view() : '', 'Data imports': () => DATA ? DATA.view() : '', 'Reported errors': errors, 'Activity log': activity};
     const m = signedIn();
     root.classList.toggle('alogin', !m);
     if (!m) { root.querySelector('#anav').innerHTML = ''; root.querySelector('#amain').innerHTML = loginView(); return; }
@@ -525,6 +476,7 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     const level = CAN[m.role][AREAS.indexOf(tab)];
     root.querySelector('#amain').innerHTML = (level === 1 && tab !== 'Overview' && tab !== 'Activity log' ? `<p class="aview">View only for your role (${esc(m.role)})${m.role === 'Support' && tab === 'Users & access' ? ', except suspending, reactivating and resetting sign-in' : m.role === 'Support' && tab === 'Subscriptions' ? ', except payment reminders' : ''}.</p>` : '') + views[tab]();
     if (tab === 'Data imports' && DATA) DATA.after(root.querySelector('#amain'));
+    if (tab === 'Advertisements' && PROMO) PROMO.after(root.querySelector('#amain'));
     pretty(root.querySelector('#amain'));
     if (keep && root.querySelector('#' + keep)) { const el = root.querySelector('#' + keep); el.focus(); if (el.type === 'search') el.setSelectionRange(el.value.length, el.value.length); }
   }
@@ -543,11 +495,14 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
   }
 
   let DATA = null;                                 // Data imports (admin-data.js)
+  let PROMO = null;                                // Advertisements: home ads & social links (admin-promo.js)
   function init() {
     root = document.getElementById('admin');
     if (!root) return;
     if (window.smvDataArea && !DATA) DATA = window.smvDataArea({esc, flash, log, render, signedIn,
       level: () => { const m = signedIn(); return m ? CAN[m.role][AREAS.indexOf('Data imports')] : 0; }});
+    if (window.smvPromoArea && !PROMO) { PROMO = window.smvPromoArea({esc, flash, log, render, dialog, fld,
+      level: () => { const m = signedIn(); return m ? CAN[m.role][AREAS.indexOf('Advertisements')] : 0; }}); PROMO.load(); }
     load(); save();
     root.addEventListener('click', e => {
       const t = e.target.closest('[data-tab]');

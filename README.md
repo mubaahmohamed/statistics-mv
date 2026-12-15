@@ -349,6 +349,25 @@ preview addresses are left as they are (the admin API still refuses any request 
 another address, set the variable `ADMIN_HOST` (and `PUBLIC_HOST` for the public site) and change `ADMIN_URL` in
 `scripts/build_pages.py`.
 
+### Home page adverts and social media links
+
+The admin portal's **Advertisements** area manages two things:
+- **Square adverts**, shown as a carousel on the home page: at most three live at a time, in the order set there.
+  - An advert is live while it isn't paused and today (Maldives time) is between its dates.
+  - It hides when none is live.
+- **The Facebook, X and Instagram addresses**, shown as icons in the footer of every page. An empty one is hidden.
+
+Only Admins (`ADMIN_EMAILS`) can change them; staff can look. Nothing new needs setting up: everything is kept in the `REPORTS_KV` namespace (`promo:*` keys) and served by Pages Functions:
+
+| Path | Who | What |
+|---|---|---|
+| `/api/promo` | public | the live adverts and the links. Cached for 5 minutes at the edge, and for 10 minutes in each browser. |
+| `/api/promo/img/<id>` | public | an advert's picture. The admin portal cuts it to a square of at most 1080 px, under 1 MB. PNG, JPEG or WebP only (checked on the server). |
+| `/api/promo/go/<id>` | public | a click: counts it, with no cookies, then redirects to the sponsor's https address |
+| `/api/admin/promo` | Access | read, add, edit, order, pause and delete adverts; save the social links |
+
+After a change, the live site can take up to 10 minutes to show it in browsers that already loaded it.
+
 ### Error reports (the "Report an error" form)
 
 Visitors report errors with a form on the site (`public/assets/report.js`); they never see GitHub. The form sends the

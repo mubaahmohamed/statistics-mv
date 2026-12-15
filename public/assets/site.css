@@ -861,7 +861,7 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 @media (hover:none){.dt .tup{opacity:.7;width:32px;height:28px}}
 @media (max-width:700px){.tlv{margin-left:0}}
 /* home: Trends at a Glance */
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:22px}
+.trgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:22px}
 .fcard{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px 22px 16px;transition:border-color .15s}
 .fcard:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .fkick{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
@@ -877,3 +877,49 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .ffoot{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .ffoot a{font-weight:600;color:var(--acc);text-decoration:none}.ffoot a:hover{text-decoration:underline}
 @media(max-width:600px){.fcard{padding:18px 16px 14px}.fstat b{font-size:26px}}
+/* footer: the social media links (promo.js fills #fsocial from the admin portal's settings) */
+.sfoot .fsocial{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:-2px}
+.sfoot .fsl{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:6px}
+.sfoot .fsocial a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);color:var(--ink);transition:background .15s,color .15s,border-color .15s}
+.sfoot .fsocial a:hover,.sfoot .fsocial a:focus-visible{background:var(--acc);border-color:var(--acc);color:#08161e}
+.sfoot .fsocial a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fsocial[hidden],.promo[hidden]{display:none!important}
+/* home: the sponsored cards, a carousel of up to three squares (promo.js) */
+.promo .pcar{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px 48px;align-items:center;padding:28px;border-radius:24px;background:var(--sand)}
+.promo .pview{position:relative;overflow:hidden;aspect-ratio:1;border-radius:18px;background:var(--sand);border:1px solid var(--line)}
+.promo .ptrack{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,.7,.2,1)}
+.promo .pslide{flex:0 0 100%;display:block;height:100%}
+.promo .pslide img{display:block;width:100%;height:100%;object-fit:cover}
+.promo .pslide:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:18px}
+.promo .plab{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.promo .pcopy{min-height:150px}
+.promo .psp{margin:0;font-size:clamp(22px,2.4vw,28px);line-height:1.2}
+.promo .pti{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--mute);max-width:40ch}
+.promo .pgo{display:inline-flex;align-items:center;gap:6px;min-height:42px;margin-top:20px;padding:8px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;text-decoration:none}
+.promo .pgo:hover{background:var(--acc)}
+.promo .pnav{display:flex;align-items:center;gap:6px;margin-top:26px}
+.promo .parr,.promo .pplay{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.promo .parr:hover,.promo .pplay:hover{border-color:var(--ink)}
+.promo .pdots{display:inline-flex;align-items:center}
+.promo .pdots button{display:grid;place-items:center;width:28px;height:40px;padding:0;border:0;background:none;cursor:pointer}
+.promo .pdots button::before{content:"";width:8px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--mute) 45%,transparent);transition:width .3s,background .3s}
+.promo .pdots button[aria-current=true]::before{width:22px;background:var(--acc)}
+.promo .pplay{margin-left:6px}
+.promo .pplay::before{content:"";width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor;box-sizing:border-box}
+.promo .pplay[aria-pressed=true]::before{width:0;height:0;border:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.promo button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:720px){.promo .pcar{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;border-radius:20px}.promo .pview{max-width:420px}.promo .pcopy{min-height:0}.promo .pnav{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){.promo .ptrack{transition:none}}
+/* admin: Home ads & social links (admin-promo.js) */
+.pthumb{display:inline-grid;place-items:center;flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--sand);border:1px solid var(--line);vertical-align:middle;margin-right:12px}
+.pthumb img{width:100%;height:100%;object-fit:cover}.pthumb span{font-size:11px;color:var(--mute);text-align:center}
+.pthumb.big{width:120px;height:120px;border-radius:14px;margin:0}
+.prow{display:flex;align-items:center}
+.pnow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px}
+.pnow figure{margin:0;display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.pnow img{width:120px;height:120px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.pnow .pview2{font-size:14px;font-weight:600;color:var(--acc);margin-bottom:26px}
+.ppic{display:flex;gap:16px;align-items:center;margin-bottom:12px}.ppic .af{flex:1;margin:0}
+.psoc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px;align-items:end;max-width:900px}
+.psoc input{font:14px Inter,system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.es-waiting,.es-no-picture{color:light-dark(#9a5b00,#f5b74e);border-color:currentColor}
