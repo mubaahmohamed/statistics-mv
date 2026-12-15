@@ -1444,8 +1444,10 @@ def build(db_path, out, data):
             ("privacy", "Privacy policy", "What statistics.mv collects (as little as possible), why, and how long it is "
                                           "kept. No sign-in needed, no tracking cookies, nothing sold.")):
         text = (ROOT / "site" / f"{name}.html").read_text(encoding="utf-8")
-        if name == "about":  # its own sections; {{series}} and {{themes}} are the live counts
-            body = text.replace("{{series}}", f"{len(series):,}").replace("{{themes}}", str(len(themes)))
+        if name == "about":  # its own sections; {{series}}, {{themes}} and {{figures}} are the live counts
+            n = sqlite3.connect(db_path).execute("SELECT COUNT(*) FROM observations").fetchone()[0]
+            figures = f"{n // 100_000 / 10:g} million+" if n >= 1_000_000 else f"{n // 1000 * 1000:,}+"
+            body = text.replace("{{series}}", f"{len(series):,}").replace("{{themes}}", str(len(themes))).replace("{{figures}}", figures)
         else:
             body = f'<section class="band"><div class="wrap doc">{text}</div></section>'
         write(out, f"{name}/index.html", page(f"{title} – statistics.mv", body, desc, f"/{name}/", built))
