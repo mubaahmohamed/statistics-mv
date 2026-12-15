@@ -200,3 +200,14 @@ test('only an Admin approves or rejects; approving shows the report', async () =
   assert.equal((await post('boss@example.com', {action: 'reject'})).status, 200);
   assert.ok(issues[0].labels.some(l => l.name === 'rejected') && !issues[0].labels.some(l => l.name === 'approved'));
 });
+
+// running on your own computer: LOCAL_ADMIN signs you in, but only on a localhost address
+test('staff(): LOCAL_ADMIN works on localhost only', async () => {
+  const {staff} = await import('../functions/_lib/reports.js');
+  const req = u => new Request(u, {headers: {Origin: new URL(u).origin}});
+  assert.deepEqual(await staff(req('http://localhost:8788/api/admin/ideas'), {LOCAL_ADMIN: 'Me@Localhost'}), {email: 'me@localhost', admin: true});
+  assert.deepEqual(await staff(req('http://127.0.0.1:8788/api/admin/ideas'), {LOCAL_ADMIN: 'me@localhost'}), {email: 'me@localhost', admin: true});
+  assert.equal(await staff(req('https://statistics.mv/api/admin/ideas'), {LOCAL_ADMIN: 'me@localhost'}), null);
+  assert.equal(await staff(req('https://admin.statistics.mv/api/admin/ideas'), {LOCAL_ADMIN: 'me@localhost'}), null);
+  assert.equal(await staff(req('http://localhost:8788/api/admin/ideas'), {}), null);
+});

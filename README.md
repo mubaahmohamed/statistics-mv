@@ -329,8 +329,32 @@ keywords in its name and description from `public/assets/icons/library/` (the ke
 chart if nothing matches), and the build log says which. To choose one, add `icons/themes/<CODE>.svg`. The icons are
 from [Lucide](https://lucide.dev) (ISC licence, kept next to them).
 
-Look and behaviour: `public/assets/site.css`, `series.js` (charts), `search.js`. To try it locally:
-`python3 scripts/build_site.py`, then `python3 -m http.server -d dist` and open http://localhost:8000.
+Look and behaviour: `public/assets/site.css`, `series.js` (charts), `search.js`.
+
+### Run it on your computer (localhost)
+
+`scripts/local.py` runs the whole site on your own computer, with the forms, home adverts, click counting and the
+admin portal working, using Cloudflare's own tool Wrangler. Nothing is sent to the live site.
+
+On Windows (once):
+1. Install **Python 3.12** from https://www.python.org/downloads/ (tick **Add python.exe to PATH**), **Node.js LTS**
+   from https://nodejs.org and **Git** from https://git-scm.com. Open a new PowerShell window afterwards.
+2. `git clone https://github.com/mubaahmohamed/statistics-mv.git`, then `cd statistics-mv`
+3. `py -m pip install -r requirements.txt`
+
+Then, each time:
+- `py scripts\local.py` builds the site (a few minutes) and starts it. Open http://localhost:8788; the admin
+  portal is at http://localhost:8788/admin/. **Ctrl+C** stops it.
+- `py scripts\local.py --quick` starts it again without rebuilding (fine after changing only `functions/`).
+- `git pull` first to get the latest changes. (Mac or Linux: `python3 scripts/local.py`.)
+
+How it differs from the live site:
+- The first run writes `.dev.vars` (kept out of git): Cloudflare's public Turnstile **test** keys, which always
+  pass, and `LOCAL_ADMIN`, which signs you in to the admin API as an Admin **on localhost only**
+  (`staff()` in `functions/_lib/reports.js`; the live site always goes through Cloudflare Access).
+- Adverts, ideas and click counts are kept in a local store in `.wrangler/` (delete the folder to start empty).
+- Error reports are GitHub issues, so the form says reporting is unavailable locally. Data imports and deploy
+  buttons stay in sample mode. Never put real tokens in `.dev.vars`.
 
 ### Cloudflare Pages settings
 
