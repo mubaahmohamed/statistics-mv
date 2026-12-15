@@ -940,3 +940,28 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .pswat{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:-2px 0 14px;line-height:1.5}
 .pswat span{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.pswat i{width:14px;height:14px;border-radius:4px;border:1px solid var(--line)}
 .pswat code{font-size:12px;padding:0 4px}
+/* the "page not found" page (404.html, notfound.js): a chart with a missing bar */
+.nf .nfw{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px 64px;align-items:start;padding:28px 0 20px}
+.nfart{margin:0;padding:26px 24px 18px;border-radius:24px;background:radial-gradient(120% 90% at 100% 0,rgba(25,194,180,.2),transparent 60%),linear-gradient(160deg,#08161e,#0d2a33)}
+.nfart svg{display:block;width:100%;height:auto}
+.nfart .nfbar{fill:#19c2b4;opacity:.85}.nfart .nfgap{fill:none;stroke:#19c2b4;stroke-width:2.5;stroke-dasharray:7 6}
+.nfart .nfq{font:700 44px Inter,system-ui,sans-serif;fill:#e8f4f5}.nfart .nfaxis{stroke:#93a9af;stroke-width:2;opacity:.5}
+.nfart figcaption{margin-top:12px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#93a9af;text-align:center}
+.nfk{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.nf h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.1}
+.nf .lead{margin:14px 0 0;max-width:56ch;color:var(--mute)}
+.nf .lead code{color:var(--ink);white-space:nowrap}.nf .lead #nfpath{white-space:normal;word-break:break-all}
+.nfsearch{display:flex;gap:8px;margin-top:24px;max-width:520px}
+.nfsearch input{flex:1;min-width:0;height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,system-ui,sans-serif}
+.nfsearch input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.nfsearch button{height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.nfsug{margin-top:26px;max-width:560px}
+.nf .nfsug h2{margin:0 0 8px;font-size:13px;line-height:1.4;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.nfsug ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nfsug li{display:flex;flex-direction:column;gap:2px;padding:11px 16px;border-top:1px solid var(--line)}.nfsug li:first-child{border-top:0}
+.nfsug a{font-weight:600;color:var(--ink);text-decoration:none}.nfsug a:hover{color:var(--acc);text-decoration:underline}
+.nfsug small{font-size:13px;color:var(--mute)}
+.nflinks{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+.nflinks a{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink);text-decoration:none}
+.nflinks a:hover{border-color:var(--acc);color:var(--acc)}
+@media(max-width:800px){.nf .nfw{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:8px}.nfart{max-width:300px;padding:18px 18px 12px}}
