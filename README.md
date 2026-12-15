@@ -363,6 +363,16 @@ How it differs from the live site:
 - `requirements.txt` installs `duckdb`, which builds the data downloads at `/warehouse/` (Parquet, CSV, manifest).
   Without it the downloads are left out and the rest of the site still deploys.
 
+### The admin portal's address
+
+The admin portal is served at **https://admin.statistics.mv** by the same Pages project
+(`functions/_middleware.js`, which runs only for the paths in `public/_routes.json`). There, `/` is the portal and the
+admin API is under `/api/admin/`. On `statistics.mv`, `/admin…` redirects to the admin address and `/api/admin/…`
+answers 404, so the portal and its API are only reachable on the address Cloudflare Access protects. The `*.pages.dev`
+preview addresses are left as they are (the admin API still refuses any request without an Access sign-in). To use
+another address, set the variable `ADMIN_HOST` (and `PUBLIC_HOST` for the public site) and change `ADMIN_URL` in
+`scripts/build_pages.py`.
+
 ### "Coming soon" mode
 
 Before launch, the site can show only a "coming soon" page (`site/coming-soon.html`). In the Pages project →
@@ -433,12 +443,13 @@ One-time setup in Cloudflare (until it is done, the form says reporting is unava
 
 #### Approving reports (the admin portal's moderation queue)
 
-`/admin/` → Reported errors has three lists: **Waiting for approval**, **On the site** and **Rejected**. Only an Admin
+The admin portal (`https://admin.statistics.mv`) → Reported errors has three lists: **Waiting for approval**, **On the site** and **Rejected**. Only an Admin
 can approve or reject; Editors can change the status of approved reports and reply. The portal reads and changes reports
 through `functions/api/admin/reports/`, which checks the Cloudflare Access sign-in itself. Setup:
 
-1. Cloudflare Zero Trust → Access → Applications: add a self-hosted application for `statistics.mv/admin*` and
-   `statistics.mv/api/admin*`, with a policy that allows only the site's staff (and 2-step verification). Note its
+1. Cloudflare Pages → the project → Custom domains: add `admin.statistics.mv` (the admin portal's own address).
+   Then Cloudflare Zero Trust → Access → Applications: add a self-hosted application for the whole hostname
+   `admin.statistics.mv` (no path), with a policy that allows only the site's staff (and 2-step verification). Note its
    **Application Audience (AUD) tag** and the team domain (`<team>.cloudflareaccess.com`).
 2. In the Pages project → Settings → Variables: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ADMIN_EMAILS` (comma-separated:
    who may approve and reject) and, optionally, `STAFF_EMAILS` (who may only update approved reports).

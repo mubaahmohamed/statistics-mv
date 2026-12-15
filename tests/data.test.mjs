@@ -175,6 +175,29 @@ test('the overview is for staff only', async () => {
   assert.equal((await overview(c2)).status, 403);
 });
 
+// functions/_middleware.js: the admin portal's own address
+import {onRequest as mw} from '../functions/_middleware.js';
+test('the admin portal is served at admin.statistics.mv only', async () => {
+  const run = (u, env = {}) => mw({request: new Request(u), env: {ASSETS: {fetch: async r => new Response('ADMIN PAGE ' + new URL(r.url).pathname)}, ...env},
+    next: async () => new Response('NEXT')});
+  let r = await run('https://admin.statistics.mv/');
+  assert.equal(await r.text(), 'ADMIN PAGE /admin/');
+  assert.equal(r.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  r = await run('https://admin.statistics.mv/admin/');
+  assert.equal(r.status, 301); assert.equal(r.headers.get('Location'), 'https://admin.statistics.mv/');
+  assert.equal(await (await run('https://admin.statistics.mv/api/admin/data')).text(), 'NEXT');
+  r = await run('https://statistics.mv/admin/');
+  assert.equal(r.status, 301); assert.equal(r.headers.get('Location'), 'https://admin.statistics.mv/');
+  r = await run('https://www.statistics.mv/admin/meta.json?x=1');
+  assert.equal(r.headers.get('Location'), 'https://admin.statistics.mv/admin/meta.json?x=1');
+  assert.equal((await run('https://statistics.mv/api/admin/reports')).status, 404, 'no admin API on the public address');
+  assert.equal(await (await run('https://statistics.mv/')).text(), 'NEXT');
+  assert.equal(await (await run('https://statistics.mv/api/report')).text(), 'NEXT');
+  assert.equal(await (await run('https://abc.statistics-mv.pages.dev/admin/')).text(), 'NEXT', 'previews unchanged');
+  r = await run('https://staff.example.org/', {ADMIN_HOST: 'staff.example.org'});
+  assert.equal(await r.text(), 'ADMIN PAGE /admin/');
+});
+
 test('readCapped stops reading past its limit', async () => {
   let pulled = 0;
   const big = new ReadableStream({pull(c) { pulled++; c.enqueue(new Uint8Array(1024).fill(65)); if (pulled > 100) c.close(); }});

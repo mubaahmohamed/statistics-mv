@@ -429,7 +429,7 @@ ${D.live ? '' : 'Sample imports move through the steps by themselves here.'}</p>
 <div class="viz-ctl ftr"><label>Show<select id="dxh-status">${[['due', 'Overdue'], ['stopped', 'Not updated for years'], ['ok', 'Up to date'], ['all', 'All']].map(([k, t]) => `<option value="${k}"${health.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
 <label>Theme<select id="dxh-theme"><option value="">All themes</option>${themes.map(t => `<option${t === health.theme ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label><span class="cnt">${shown.length} series</span></div>
 <div class="dtw"><table class="dt atable"><thead><tr><th class="s">Series</th><th>Frequency</th><th>Latest</th><th>Late by</th><th></th></tr></thead><tbody>
-${shown.slice(0, 200).map(r => `<tr><td class="s"><b><a href="/series/${esc(r.id)}/">${esc(r.n)}</a></b> <small class="u">${esc(r.id)}</small><br><small class="u">${esc(r.s)}</small></td><td>${FNAME[r.f] || esc(r.f)}</td><td>${esc(r.last)}</td><td>${r.st === 'ok' ? '<span class="u">—</span>' : lateTxt(r)}</td>
+${shown.slice(0, 200).map(r => `<tr><td class="s"><b><a href="${esc((!window.PROTO && (document.getElementById('admin') || {dataset: {}}).dataset.site || ''))}/series/${esc(r.id)}/">${esc(r.n)}</a></b> <small class="u">${esc(r.id)}</small><br><small class="u">${esc(r.s)}</small></td><td>${FNAME[r.f] || esc(r.f)}</td><td>${esc(r.last)}</td><td>${r.st === 'ok' ? '<span class="u">—</span>' : lateTxt(r)}</td>
 <td class="aact">${can() ? `<button type="button" data-a="di:fix" data-v="${esc(r.id)}">Enter figures</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="s aempty">None.</td></tr>'}
 </tbody></table></div>`;
     }

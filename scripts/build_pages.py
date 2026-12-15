@@ -9,7 +9,7 @@ Build the website's pages from the website database (scripts/build_db.py), as pl
     /search/, /search.json  search over every series (in the browser)
     /about/, /privacy/      text from site/about.html and site/privacy.html
     /coming-soon/           site/coming-soon.html (scripts/build_site.py puts it at / while COMING_SOON is set)
-    /admin/                 a design prototype of the admin portal (sample data; noindex, not linked)
+    /admin/                 the admin portal, served at admin.statistics.mv (functions/_middleware.js; noindex, not linked)
     /errors/                how to report an error and what happens next (approved reports show on their series page)
     /404.html, /sitemap.xml, /robots.txt
 
@@ -33,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://statistics.mv"
+ADMIN_URL = "https://admin.statistics.mv"           # the admin portal's own address (functions/_middleware.js)
 MMA_TERMS = "https://database.mma.gov.mv/api/terms"
 THEME_ABOUT = {
     "GEO": "Sunshine, rainfall, temperature, wind; land area and population density by island.",
@@ -1392,8 +1393,11 @@ verification, and Stripe for payments.</div>
 </div>
 <noscript><p>The admin portal needs JavaScript.</p></noscript>
 </div></section>"""
-    return page("Admin portal – statistics.mv", body, "statistics.mv admin portal (prototype).", "/admin/", built,
-                '<meta name="robots" content="noindex,nofollow">', ["/assets/admin-data.js", "/assets/admin-promo.js", "/assets/admin-ideas.js", "/assets/admin.js"])
+    doc = page("Admin portal – statistics.mv", body, "statistics.mv admin portal (prototype).", "/admin/", built,
+               '<meta name="robots" content="noindex,nofollow">', ["/assets/admin-data.js", "/assets/admin-promo.js", "/assets/admin-ideas.js", "/assets/admin.js"])
+    # it is served at its own address (ADMIN_URL, functions/_middleware.js): its links to the site go to the site
+    doc = re.sub(r'(href|action)="/(?!assets/)', rf'\1="{SITE_URL}/', doc)
+    return doc.replace(f'{SITE_URL}/admin/"', f'{ADMIN_URL}/"').replace('id="admin">', f'id="admin" data-site="{SITE_URL}">', 1)
 
 
 def strict_csp(doc):

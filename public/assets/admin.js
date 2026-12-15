@@ -165,7 +165,7 @@ ${S.keys.map(k => `<tr><td class="s">${esc(user(k.user).name)}</td><td><code>${e
     if (!eview) eview = cnt.pending ? 'pending' : 'approved';
     const mine = rows.filter(r => r.m === eview).sort((a, b) => (b.c > a.c ? 1 : b.c < a.c ? -1 : b.n - a.n));
     const name = r => { const sid = r.id || (r.t.match(/^([A-Z]{3}\.\d+\.\d+)/) || [])[1] || ''; return {sid, nm: sid ? r.t.slice(sid.length).trim() : r.t}; };
-    const link = r => { const {sid, nm} = name(r); return `${sid ? `<a href="/series/${esc(sid)}/">${esc(nm)}</a>` : esc(nm)} <small class="u">${esc(sid)}</small>`; };
+    const link = r => { const {sid, nm} = name(r); return `${sid ? `<a href="${esc((!window.PROTO && (document.getElementById('admin') || {dataset: {}}).dataset.site || ''))}/series/${esc(sid)}/">${esc(nm)}</a>` : esc(nm)} <small class="u">${esc(sid)}</small>`; };
     const field = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
     const who = r => r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a> <small class="u">(private, never shown)</small>` : '<span class="u">No email given</span>';
     const staff = S.users.filter(u => ['Admin', 'Editor'].includes(u.role) && u.status === 'Active');
