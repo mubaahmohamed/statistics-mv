@@ -36,10 +36,16 @@ main{flex:1;display:flex;align-items:center;padding:4px 0 28px}
 h1{margin:0;font:700 clamp(36px,5.2vw,62px)/1.04 Sora,Inter,sans-serif;letter-spacing:-.03em;color:#fff}
 h1 em{font-style:normal;background:linear-gradient(90deg,#19c2b4,#8ee6dc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{margin:16px 0 0;max-width:52ch;font-size:16.5px;line-height:1.6;color:#b7cbd0}
-.peek{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;margin:14px 0 0;padding:10px 18px;border:0;border-radius:999px;cursor:pointer;
- font:600 15px Inter,sans-serif;color:#08161e;background:linear-gradient(90deg,#19c2b4,#8ee6dc);box-shadow:0 8px 24px rgba(25,194,180,.25)}
-.peek:hover{filter:brightness(1.07)}
-.peek:focus-visible,.pk button:focus-visible{outline:2px solid #e8f4f5;outline-offset:3px}
+.peekcard{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:18px;align-items:center;width:100%;max-width:600px;margin:22px 0 0;
+ padding:14px;border:1px solid rgba(25,194,180,.35);border-radius:20px;background:rgba(8,22,30,.55);backdrop-filter:blur(6px);color:#e8f4f5;
+ font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s}
+.peekcard:hover{border-color:#19c2b4;transform:translateY(-2px)}
+.peekcard img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:12px;border:1px solid rgba(232,244,245,.12)}
+.peekcard .pl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#19c2b4}
+.peekcard b{display:block;margin-top:6px;font:700 18px/1.25 Sora,Inter,sans-serif;color:#fff}
+.peekcard small{display:block;margin-top:6px;font-size:13.5px;line-height:1.45;color:#9fb6bc}
+.peekcard .go{display:inline-flex;gap:8px;margin-top:12px;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px;color:#08161e;background:linear-gradient(90deg,#19c2b4,#8ee6dc)}
+.peekcard:focus-visible,.pk button:focus-visible{outline:2px solid #e8f4f5;outline-offset:3px}
 .pk{width:min(1100px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:1px solid rgba(232,244,245,.14);border-radius:20px;
  color:#e8f4f5;background:#0b1e27;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:auto}
 .pk::backdrop{background:rgba(4,12,16,.78);backdrop-filter:blur(4px)}
@@ -60,7 +66,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#19c2b4,#8ee6dc);-webki
 .pk .th span{display:block;padding:5px 2px 2px;font-size:11.5px;line-height:1.3;color:#9fb6bc}
 .pk .shot{max-height:calc(100vh - 300px)}
 @media (max-width:600px){.pk .nav{width:34px;height:34px;font-size:18px}.pk .prev{left:6px}.pk .next{right:6px}.pk figcaption{font-size:14px}.pk .th button{width:120px}}
-.prog{margin:22px 0 0;max-width:460px}
+.prog{margin:16px 4px 0}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#9fb6bc}
 .prog b{font:700 22px Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .prog b small{font-size:14px;font-weight:500;color:#9fb6bc}
@@ -109,8 +115,9 @@ footer a{color:#e8f4f5}
 .fsocial a:hover{background:#19c2b4;color:#08161e;border-color:#19c2b4}
 .fine{width:100%;margin:6px 0 0;font-size:12.5px;color:#6f878e}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}main{align-items:flex-start}}
-@media(min-width:900px) and (max-height:720px){header{padding:14px 0}h1{font-size:clamp(34px,4.4vw,52px)}.lead{margin-top:12px;font-size:16px;line-height:1.55}.prog{margin-top:16px}.nums{margin-top:16px}.chart svg{max-height:165px}.quote{min-height:140px;padding-top:16px}.kick{margin-bottom:10px}footer{padding:12px 0 14px}}
-@media(max-width:520px){.mail{margin:8px 0 0}header{padding:20px 0}.lead{font-size:16px}.quote{min-height:220px}.chart{padding:20px 16px 14px}}
+@media(min-width:900px) and (max-height:820px){header{padding:14px 0}h1{font-size:clamp(34px,4.4vw,52px)}.lead{margin-top:12px;font-size:16px;line-height:1.55}.prog{margin-top:12px}.peekcard{margin-top:16px;padding:10px;grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}.peekcard small{display:none}.nums div{padding:9px 12px}.nums{margin-top:16px}.chart svg{max-height:165px}.quote{min-height:140px;padding-top:16px}.kick{margin-bottom:10px}footer{padding:12px 0 14px}}
+@media(min-width:900px) and (max-height:690px){h1{font-size:clamp(32px,3.8vw,46px)}.lead{font-size:15px}.chart{padding:14px 18px 10px}.chart svg{max-height:135px}.quote{min-height:118px;margin-top:12px}.quote blockquote{font-size:16px}.prog .note{margin-top:6px}.kick{margin-bottom:8px}.peekcard{grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}.peekcard b{font-size:16px}}
+@media(max-width:520px){.peekcard{grid-template-columns:minmax(0,1fr);gap:12px}.mail{margin:8px 0 0}header{padding:20px 0}.lead{font-size:16px}.quote{min-height:220px}.chart{padding:20px 16px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -125,11 +132,10 @@ footer a{color:#e8f4f5}
 <p class="kick"><i aria-hidden="true"></i>Coming soon</p>
 <h1>The numbers are <em>almost in.</em></h1>
 <p class="lead">Statistics about the Maldives from government sources, all in one place. An independent website with easy search, clear charts and tables, and free downloads. We are checking the last few figures.</p>
-<div class="prog" role="img" aria-label="Launch progress: 97 percent, plus or minus 3 percent">
-<div class="row"><span>Launch progress</span><b>97% <small>± 3%</small></b></div>
-<div class="bar"><span></span><i class="ci"></i></div>
-<span class="note">95% confidence interval. Margin of error: about one cup of coffee.</span>
-</div>
+<button class="peekcard" type="button" id="peekBtn" aria-haspopup="dialog">
+<img src="/assets/peek/home.webp" alt="" width="1600" height="1000" decoding="async">
+<span><span class="pl">Sneak peek</span><b>See the new home page</b><small>And five more screens: themes, charts, tables, query, and atolls and islands.</small><span class="go">Take a look <span aria-hidden="true">→</span></span></span>
+</button>
 <div class="nums">
 <div><b>{{series}}</b><span>series of figures</span></div>
 <div><b>{{figures}}</b><span>numbers</span></div>
@@ -139,8 +145,8 @@ footer a{color:#e8f4f5}
 </div>
 <div>
 <div class="chart">
-<h2>Websites launched, by month</h2>
-<svg viewBox="0 0 320 200" role="img" aria-label="A bar chart that rises month by month; the last bar, Launch, is still a question mark">
+<h2>Website launch, by schedule</h2>
+<svg viewBox="0 0 320 200" role="img" aria-label="The launch schedule as a bar chart: Data, Charts, Tables, Search and Checks are done; the last bar, Launch, is still a question mark">
 <line class="ax" x1="10" y1="170" x2="310" y2="170"/>
 <rect class="b" x="22" y="128" width="30" height="42" rx="6" style="animation-delay:.1s"/>
 <rect class="b" x="70" y="110" width="30" height="60" rx="6" style="animation-delay:.25s"/>
@@ -155,7 +161,11 @@ footer a{color:#e8f4f5}
 <text class="lab" x="229" y="188" text-anchor="middle">Checks</text><text class="lab on" x="277" y="188" text-anchor="middle">Launch</text>
 </svg>
 </div>
-<button class="peek" type="button" id="peekBtn" aria-haspopup="dialog">Take a sneak peek at the new site <span aria-hidden="true">→</span></button>
+<div class="prog" role="img" aria-label="Launch progress: 97 percent, plus or minus 3 percent">
+<div class="row"><span>Launch progress</span><b>97% <small>± 3%</small></b></div>
+<div class="bar"><span></span><i class="ci"></i></div>
+<span class="note">95% confidence interval. Margin of error: about one cup of coffee.</span>
+</div>
 <figure class="quote" id="q" aria-live="polite">
 <span class="mark" aria-hidden="true">“</span>
 <p class="lbl">Meanwhile, on statistics</p>
