@@ -70,10 +70,10 @@
       };
       const soc = Object.entries(NAMES).map(([k, [n, ph]]) => fld(n, `<input name="${k}" type="url" inputmode="url" placeholder="${ph}" value="${esc(D.social[k] || '')}"${ed ? '' : ' disabled'}>`)).join('');
       return `<div class="ahead"><h2>Home ads &amp; social links</h2>${ed ? '<button type="button" class="abtn" data-a="pr:new">New advert</button>' : ''}</div>
-<p class="lede2 asmall">Square adverts from direct sponsors, shown on the home page in a carousel: up to ${max()} at a time, in the order below. Pictures are served from statistics.mv, with no tracking cookies; clicks are counted on our side. ${D.live ? '' : '<b>Sample data in this browser.</b>'}${can() ? '' : ' Only Admins can change these.'}</p>
+<p class="lede2 asmall">Square adverts from direct sponsors, shown on the home page in a carousel: up to ${max()} at a time, in the order below. While fewer than ${max()} are live, the free place shows a quote about statistics (a different one each day). Pictures are served from statistics.mv, with no tracking cookies; clicks are counted on our side. ${D.live ? '' : '<b>Sample data in this browser.</b>'}${can() ? '' : ' Only Admins can change these.'}</p>
 <h3 class="asub">On the home page now</h3>
-<div class="pnow">${on.length ? on.map((a, i) => `<figure><img src="${esc(a.src)}" alt="${esc(a.sponsor)}" width="120" height="120"><figcaption>${i + 1}. ${esc(a.sponsor)}</figcaption></figure>`).join('') : '<p class="cnt">No advert is live, so the home page shows no sponsored section.</p>'}
-${on.length ? `<a class="pview2" href="${esc((!window.PROTO && (document.getElementById('admin') || {dataset: {}}).dataset.site) || '')}/#promo" target="_blank" rel="noopener">See it on the home page →</a>` : ''}</div>
+<div class="pnow">${on.map((a, i) => `<figure><img src="${esc(a.src)}" alt="${esc(a.sponsor)}" width="120" height="120"><figcaption>${i + 1}. ${esc(a.sponsor)}</figcaption></figure>`).join('')}${on.length < max() ? `<figure><span class="pqmini" aria-hidden="true">“</span><figcaption>${on.length + 1}. A quote about statistics</figcaption></figure>` : ''}
+<a class="pview2" href="${esc((!window.PROTO && (document.getElementById('admin') || {dataset: {}}).dataset.site) || '')}/#promo" target="_blank" rel="noopener">See it on the home page →</a></div>
 ${live.length > max() ? `<p class="asmall u">${live.length - max()} more live advert${live.length - max() > 1 ? 's wait' : ' waits'}: only the first ${max()} are shown. Move one up, or pause another.</p>` : ''}
 <h3 class="asub">Adverts</h3>
 ${D.ads.length ? `<div class="dtw"><table class="dt atable"><thead><tr><th class="s">Sponsor and advert</th><th>Runs</th><th>Status</th><th class="n">Clicks</th><th></th></tr></thead><tbody>${D.ads.map(row).join('')}</tbody></table></div>` : '<p class="cnt">No adverts yet.</p>'}
@@ -114,6 +114,7 @@ ${D.ads.length ? `<div class="dtw"><table class="dt atable"><thead><tr><th class
       dialog(a ? 'Edit advert' : 'New advert',
         `<div class="ppic"><span class="pthumb big" id="ppv">${n.src ? `<img src="${esc(n.src)}" alt="" width="120" height="120">` : '<span>No picture</span>'}</span>` +
         `<label class="af">Picture, square (PNG, JPEG or WebP)<input type="file" id="ppf" accept="image/png,image/jpeg,image/webp"${a ? '' : ' required'}><small class="u" id="ppn">At least 300 × 300 pixels. A picture that is not square is cut to its middle.</small></label></div>` +
+        `<p class="pswat">To match the site, ask for these colours: ${[['#08161e', 'Night blue'], ['#0d6b6f', 'Teal'], ['#19c2b4', 'Lagoon'], ['#eef6f6', 'Mist']].map(([c, n]) => `<span><i style="background:${c}"></i>${n} <code>${c}</code></span>`).join('')}, with white or very dark text and little else on the picture.</p>` +
         fld('Sponsor', `<input name="sponsor" required maxlength="60" value="${esc(n.sponsor)}">`) +
         fld('Advert text', `<input name="title" maxlength="90" value="${esc(n.title)}">`) +
         fld('Link (https only)', `<input name="link" type="url" required pattern="https://.+" value="${esc(n.link)}">`) +

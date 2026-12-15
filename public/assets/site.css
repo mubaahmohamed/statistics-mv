@@ -923,3 +923,20 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .psoc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px;align-items:end;max-width:900px}
 .psoc input{font:14px Inter,system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .es-waiting,.es-no-picture{color:light-dark(#9a5b00,#f5b74e);border-color:currentColor}
+/* the quote card that fills a free slot in the home page's carousel (promo.js): night blue and lagoon teal */
+.promo .pq{position:relative;outline:0}
+.promo .pq:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.pqcard{position:relative;margin:0;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:9% 9% 0;overflow:hidden;container-type:size;
+  background:radial-gradient(120% 90% at 100% 0,rgba(25,194,180,.22),transparent 60%),linear-gradient(160deg,#08161e 0%,#0d2a33 100%);color:#e8f4f5}
+.pqmark{flex:none;width:11cqw;height:auto;color:#19c2b4}
+.pqcard blockquote{margin:5cqw 0 0;font:600 8.2cqw/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.pqcard.mid blockquote{font-size:7.1cqw;line-height:1.28}
+.pqcard.long blockquote{font-size:5.9cqw;line-height:1.34;margin-top:4cqw}
+.pqcard figcaption{margin-top:4cqw;font-size:max(13px,4.2cqw);font-weight:600;color:#19c2b4}
+.pqcard figcaption::before{content:"— "}
+.pqchart{display:block;flex:none;width:58%;height:auto;margin-top:auto;align-self:flex-end;color:#19c2b4}
+.pqcard.mid .pqchart{width:46%}.pqcard.long .pqchart{width:38%}
+.pqmini{display:grid;place-items:center;width:120px;height:120px;border-radius:14px;background:linear-gradient(160deg,#08161e,#0d2a33);color:#19c2b4;font:700 64px/1 Georgia,serif}
+.pswat{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:-2px 0 14px;line-height:1.5}
+.pswat span{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.pswat i{width:14px;height:14px;border-radius:4px;border:1px solid var(--line)}
+.pswat code{font-size:12px;padding:0 4px}
