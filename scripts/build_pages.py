@@ -19,6 +19,8 @@ the interactive chart, public/assets/search.js the search. Called by scripts/bui
 Usage:  python3 scripts/build_pages.py --db dist/db/statistics.db --out dist [--data public/data]
 """
 import argparse
+import base64
+import hashlib
 import html
 import json
 import os
@@ -1393,6 +1395,18 @@ verification, and Stripe for payments.</div>
                 '<meta name="robots" content="noindex,nofollow">', ["/assets/admin-data.js", "/assets/admin-promo.js", "/assets/admin-ideas.js", "/assets/admin.js"])
 
 
+def strict_csp(doc):
+    """A page that stands alone (the coming soon page): add a Content-Security-Policy that lets only its own inline
+    scripts (by their SHA-256, computed here so it always matches) and the site's own files run. Styles may be inline
+    (the chart's bars), fonts come from Google Fonts; promo.js asks /api/promo, on the same site."""
+    hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(m.encode("utf-8")).digest()).decode() + "'"
+                      for m in re.findall(r"<script>(.*?)</script>", doc, re.S))
+    policy = ("default-src 'self'; script-src 'self' " + hashes + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+              "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
+              "object-src 'none'; form-action 'self'")
+    return doc.replace("<head>", f'<head>\n<meta http-equiv="Content-Security-Policy" content="{policy}">', 1)
+
+
 def build(db_path, out, data):
     themes, cats, series_map = load(db_path)
     built = date.today().isoformat()
@@ -1441,7 +1455,7 @@ def build(db_path, out, data):
     counts = lambda t: t.replace("{{series}}", f"{len(series):,}").replace("{{themes}}", str(len(themes))).replace("{{figures}}", figures)
     # the "coming soon" page: a page of its own (no site layout). scripts/build_site.py puts it at / while the Pages
     # variable COMING_SOON is set; otherwise it stays at /coming-soon/, hidden from search engines
-    soon = counts((ROOT / "site" / "coming-soon.html").read_text(encoding="utf-8")).replace("{{logo}}", LOGO)
+    soon = strict_csp(counts((ROOT / "site" / "coming-soon.html").read_text(encoding="utf-8")).replace("{{logo}}", LOGO))
     write(out, "coming-soon/index.html", soon.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1))
     for name, title, desc in (
             ("about", "About", "Where the Maldives statistics on statistics.mv come from, how often they are updated, "
