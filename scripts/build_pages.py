@@ -1440,9 +1440,11 @@ def build(db_path, out, data):
             ("privacy", "Privacy policy", "What statistics.mv collects (as little as possible), why, and how long it is "
                                           "kept. No sign-in needed, no tracking cookies, nothing sold.")):
         text = (ROOT / "site" / f"{name}.html").read_text(encoding="utf-8")
-        write(out, f"{name}/index.html", page(f"{title} – statistics.mv",
-                                              f'<section class="band"><div class="wrap doc">{text}</div></section>',
-                                              desc, f"/{name}/", built))
+        if name == "about":  # its own sections; {{series}} and {{themes}} are the live counts
+            body = text.replace("{{series}}", f"{len(series):,}").replace("{{themes}}", str(len(themes)))
+        else:
+            body = f'<section class="band"><div class="wrap doc">{text}</div></section>'
+        write(out, f"{name}/index.html", page(f"{title} – statistics.mv", body, desc, f"/{name}/", built))
     write(out, "404.html", page("Page not found – statistics.mv", NOT_FOUND, "Page not found", "/404.html", built,
                                 '<meta name="robots" content="noindex">', ["/assets/notfound.js"]))
     urls = ["/", "/search/", "/places/", "/query/", "/errors/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
