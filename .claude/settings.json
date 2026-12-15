@@ -9,5 +9,21 @@
   },
   "enabledPlugins": {
     "ecc@ecc": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.dev.vars)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.dev.vars)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Bash(rm -rf:*)",
+      "Bash(sudo:*)",
+      "Bash(chmod 777:*)",
+      "Bash(ssh:*)",
+      "Bash(dd:*)",
+      "Bash(> /dev/*)"
+    ]
   }
 }
