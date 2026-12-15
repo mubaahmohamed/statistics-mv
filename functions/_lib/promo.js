@@ -1,5 +1,5 @@
 // The home page's sponsored cards and the site's social media links, kept in the REPORTS_KV namespace (no new binding):
-//   promo:social      {facebook, x, instagram}: https addresses on those sites only ('' hides a link)
+//   promo:social      {facebook, x, instagram, linkedin}: https addresses on those sites only ('' hides a link)
 //   promo:ads         [{id, sponsor, title, link, start, end, paused, img}] in the order they are shown; img is the
 //                     picture's version ('' = none), so its address changes when the picture does
 //   promo:img:<id>    the picture (PNG, JPEG or WebP, at most MAX_IMG bytes), its content type in the metadata
@@ -12,6 +12,7 @@ export const SOCIAL = {
   facebook: ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com'],
   x: ['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'],
   instagram: ['instagram.com', 'www.instagram.com'],
+  linkedin: ['linkedin.com', 'www.linkedin.com'],
 };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -71,9 +72,9 @@ export const today = (now = new Date()) => new Date(now.getTime() + 5 * 3600e3).
 
 export async function readAll(env) {
   const kv = env.REPORTS_KV;
-  if (!kv) return {social: {facebook: '', x: '', instagram: ''}, ads: []};
+  if (!kv) return {social: {facebook: '', x: '', instagram: '', linkedin: ''}, ads: []};
   const [s, a] = await Promise.all([kv.get('promo:social', 'json'), kv.get('promo:ads', 'json')]);
-  return {social: {facebook: '', x: '', instagram: '', ...(s || {})}, ads: Array.isArray(a) ? a : []};
+  return {social: {facebook: '', x: '', instagram: '', linkedin: '', ...(s || {})}, ads: Array.isArray(a) ? a : []};
 }
 
 // what the public site gets: the social links that are set, and up to MAX_ADS live adverts

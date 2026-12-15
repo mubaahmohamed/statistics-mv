@@ -388,7 +388,7 @@ The admin portal's **Advertisements** area manages two things:
 - **Square adverts**, shown as a carousel on the home page: at most three live at a time, in the order set there.
   - An advert is live while it isn't paused and today (Maldives time) is between its dates.
   - It hides when none is live.
-- **The Facebook, X and Instagram addresses**, shown as icons in the footer of every page. An empty one is hidden.
+- **The Facebook, X, Instagram and LinkedIn addresses**, shown as icons in the footer of every page. An empty one is hidden.
 
 Only Admins (`ADMIN_EMAILS`) can change them; staff can look. Nothing new needs setting up: everything is kept in the `REPORTS_KV` namespace (`promo:*` keys) and served by Pages Functions:
 

@@ -35,7 +35,10 @@ const AD = {sponsor: 'Sample Bank', title: 'Savings', link: 'https://example.com
 
 test('the checks on social links, adverts and pictures', () => {
   assert.deepEqual(cleanSocial({facebook: 'https://www.facebook.com/statsmv', x: '', instagram: 'https://instagram.com/statsmv'}).social,
-    {facebook: 'https://www.facebook.com/statsmv', x: '', instagram: 'https://instagram.com/statsmv'});
+    {facebook: 'https://www.facebook.com/statsmv', x: '', instagram: 'https://instagram.com/statsmv', linkedin: ''});
+  assert.equal(cleanSocial({linkedin: 'https://www.linkedin.com/company/statisticsmv'}).social.linkedin, 'https://www.linkedin.com/company/statisticsmv');
+  assert.equal(cleanSocial({linkedin: 'https://www.facebook.com/statsmv'}).error, 'linkedin', 'each box: its own site only');
+  assert.equal(cleanSocial({linkedin: 'https://linkedin.com.evil.example/company/x'}).error, 'linkedin');
   assert.equal(cleanSocial({facebook: 'https://evil.example/facebook.com'}).error, 'facebook', 'other sites refused');
   assert.equal(cleanSocial({x: 'http://x.com/a'}).error, 'x', 'https only');
   assert.equal(cleanSocial({instagram: 'https://instagram.com/'}).error, 'instagram', 'an account, not the home page');

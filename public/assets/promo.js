@@ -5,11 +5,12 @@
 (() => {
   const KEY = 'promoDemo', CACHE = 'promoCache', TTL = 10 * 60e3, MAX = 3, EVERY = 6000;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const NAMES = {facebook: 'Facebook', x: 'X', instagram: 'Instagram'};
+  const NAMES = {facebook: 'Facebook', x: 'X', instagram: 'Instagram', linkedin: 'LinkedIn'};
   const ICONS = {
     facebook: '<path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.3-.1c-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/>',
     x: '<path fill="currentColor" d="M17.8 3.5h2.9l-6.4 7.3L21.8 20.5h-5.9l-4.6-6-5.3 6H3.1l6.8-7.8L2.7 3.5h6l4.2 5.5zm-1 15.3h1.6L7.3 5.1H5.6z"/>',
     instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>',
+    linkedin: '<path fill="currentColor" d="M4.2 8.6h3.4V20H4.2zM5.9 3.2a2 2 0 1 1 0 4 2 2 0 0 1 0-4M9.6 8.6h3.3v1.6h.05c.46-.87 1.58-1.8 3.26-1.8 3.5 0 4.14 2.3 4.14 5.3V20h-3.4v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V20H9.6z"/>',
   };
   const icon = k => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
   const day = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
@@ -45,7 +46,7 @@
   }
   function sample() {
     const t = day(), add = n => { const d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-    return {v: 1, social: {facebook: 'https://www.facebook.com/example', x: 'https://x.com/example', instagram: 'https://www.instagram.com/example'},
+    return {v: 1, social: {facebook: 'https://www.facebook.com/example', x: 'https://x.com/example', instagram: 'https://www.instagram.com/example', linkedin: 'https://www.linkedin.com/company/example'},
       ads: [
         {id: 'smpbank01', sponsor: 'Sample Bank', title: 'Savings accounts for everyone', link: 'https://example.com/bank', start: add(-20), end: add(40), paused: false, src: art('ink', 'Sample Bank', ['Save a little,', 'every month']), clicks: 392},
         {id: 'smpresort', sponsor: 'Sample Resort Group', title: 'Island holidays for residents', link: 'https://example.com/resort', start: add(-5), end: add(25), paused: false, src: art('teal', 'Sample Resorts', ['Island stays,', 'resident rates']), clicks: 141},
