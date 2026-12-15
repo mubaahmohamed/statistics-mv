@@ -34,14 +34,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      # its own step: the packages' install scripts never run with the secrets of the next step
+      - name: Install
+        run: pip install openpyxl==3.1.5 duckdb==2.0.1 defusedxml==0.7.1
+
+      # SOURCE_SECRETS holds every repository secret (a workflow can't pick them by name); api_sources.py reads only
+      # those named API_SOURCE_*, and sends a key only to its source's own https site (never on a redirect elsewhere)
       - name: Read the API sources
         id: fetch
         env:
           SOURCE_SECRETS: ${{ toJSON(secrets) }}
           ONLY: ${{ github.event.inputs.source }}
-        run: |
-          pip install openpyxl==3.1.5 duckdb==2.0.1 defusedxml==0.7.1
-          python3 scripts/api_sources.py ${ONLY:+--only "$ONLY"}
+        run: python3 scripts/api_sources.py ${ONLY:+--only="$ONLY"}
 
       - name: Import what changed
         if: steps.fetch.outputs.changed == 'true'

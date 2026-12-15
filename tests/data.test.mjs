@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {onRequestGet as overview} from '../functions/api/admin/data/index.js';
 import {onRequestPost as act} from '../functions/api/admin/data/[action].js';
-import {inboxName, undoRows, importLog, records, field, cleanSource, parseCsv, toCsv} from '../functions/_lib/data.js';
+import {inboxName, undoRows, importLog, records, field, cleanSource, parseCsv, toCsv, readCapped} from '../functions/_lib/data.js';
 
 const SITE = 'https://statistics.mv';
 function kv() { const m = new Map(); return {m, get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }}; }
@@ -137,6 +137,7 @@ test('undo, run, sources and test', async () => {
   assert.equal(r.status, 201); assert.equal(j.rows, 4);
   assert.ok(files[`public/data/manual/inbox/${j.name}`].startsWith('action,series,period,value,note\ndelete,man-1,2025'));
   assert.equal((await act(await ctx('undo', 'boss@example.com', {file: 'none.csv'}))).status, 404);
+  assert.equal((await act(await ctx('undo', 'boss@example.com', {file: '../x\n\nInjected'}))).status, 400);
 
   r = await act(await ctx('run', 'editor@example.com', {workflow: 'api', source: 'arr'}));
   assert.equal(r.status, 200);
@@ -195,4 +196,12 @@ test('the admin portal is served at admin.statistics.mv only', async () => {
   assert.equal(await (await run('https://abc.statistics-mv.pages.dev/admin/')).text(), 'NEXT', 'previews unchanged');
   r = await run('https://staff.example.org/', {ADMIN_HOST: 'staff.example.org'});
   assert.equal(await r.text(), 'ADMIN PAGE /admin/');
+});
+
+test('readCapped stops reading past its limit', async () => {
+  let pulled = 0;
+  const big = new ReadableStream({pull(c) { pulled++; c.enqueue(new Uint8Array(1024).fill(65)); if (pulled > 100) c.close(); }});
+  assert.equal(await readCapped(new Response(big), 4096), null);
+  assert.ok(pulled < 10, 'it stopped early instead of downloading everything');
+  assert.equal(await readCapped(new Response('[{"a":1}]'), 4096), '[{"a":1}]');
 });

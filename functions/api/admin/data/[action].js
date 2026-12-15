@@ -7,9 +7,10 @@
 //   sources   {sources: [...]}        Admins: save the API sources (public/data/manual/sources.json)
 //   test      {source}                read an API source once and show the first records as they would be imported
 import {json, staff} from '../../../_lib/reports.js';
-import {DIR, MAX_BYTES, WORKFLOWS, ghd, raw, put, inboxName, undoRows, toCsv, records, field, cleanSource} from '../../../_lib/data.js';
+import {DIR, MAX_BYTES, WORKFLOWS, ghd, raw, put, inboxName, undoRows, toCsv, records, field, cleanSource, readCapped} from '../../../_lib/data.js';
 
 const enc = s => new TextEncoder().encode(s);
+const TEST_BYTES = 2 * 1024 * 1024;
 
 export async function onRequestPost(ctx) {
   const {request, env, params} = ctx;
@@ -37,6 +38,7 @@ export async function onRequestPost(ctx) {
       }
       case 'undo': {
         const file = String(b.file || '');
+        if (!/^[\w.-]{1,120}$/.test(file)) return json({error: 'bad_request'}, 400);
         const log = await raw(env, `${DIR}/imports.csv`);
         const {rows, skipped} = undoRows(log, file);
         if (rows.length < 2) return json({error: 'nothing', skipped}, 404);
@@ -78,8 +80,8 @@ export async function onRequestPost(ctx) {
           .catch(e => ({ok: false, status: 0}));
         clearTimeout(t);
         if (!r.ok) return json({error: 'source', message: `The address answered ${r.status || 'nothing (timed out or refused)'}`}, 400);
-        const body = await r.text();
-        if (body.length > 2 * 1024 * 1024) return json({error: 'source', message: 'The answer is larger than 2 MB: test it by running it.'}, 400);
+        const body = await readCapped(r, TEST_BYTES);
+        if (body == null) return json({error: 'source', message: 'The answer is larger than 2 MB: test it by running it.'}, 400);
         let recs;
         try { recs = records(src, body); } catch (e) { return json({error: 'source', message: e.message}, 400); }
         return json({records: recs.length, fields: Object.keys(recs[0] || {}).slice(0, 30),
