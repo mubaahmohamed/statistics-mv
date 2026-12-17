@@ -1,5 +1,12 @@
 [
  {
+  "id": 5221,
+  "name": "Quarterly Nominal GDP at market price (USD)",
+  "category": "Quarterly National Accounts",
+  "change": "50 values revised",
+  "at": "2026-12-17 15:14:43"
+ },
+ {
   "id": 280,
   "name": "Total index",
   "category": "Prices",
@@ -1388,13 +1395,6 @@
  {
   "id": 489,
   "name": "Pets and products for pets (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 490,
-  "name": "Purchase of pets (nd)",
   "category": "Prices",
   "change": "1 new period (latest 2026-10-31)",
   "at": "2026-12-01 15:10:59"

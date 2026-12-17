@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T18:09:26+00:00",
+ "generated_at": "2026-12-17T14:00:18+00:00",
  "terms": "https://database.mma.gov.mv/api/terms",
  "series": [
   {
@@ -86897,7 +86897,7 @@
    "unit": "US dollar",
    "frequency": "Quarterly",
    "discontinued": false,
-   "updated_at": "2026-09-06 11:15:16",
+   "updated_at": "2026-12-17 15:14:43",
    "first": "2014-03-31",
    "last": "2026-06-30"
   },
