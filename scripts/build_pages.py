@@ -1473,8 +1473,9 @@ def build(db_path, out, data):
         else:
             body = f'<section class="band"><div class="wrap doc">{text}</div></section>'
         write(out, f"{name}/index.html", page(f"{title} – statistics.mv", body, desc, f"/{name}/", built))
-    write(out, "404.html", page("Page not found – statistics.mv", NOT_FOUND, "Page not found", "/404.html", built,
-                                '<meta name="robots" content="noindex">', ["/assets/notfound.js"]))
+    for path in ("404.html", "not-found/index.html"):  # /not-found/: a page to link to for things not ready yet
+        write(out, path, page("Page not found – statistics.mv", NOT_FOUND, "Page not found", "/404.html", built,
+                              '<meta name="robots" content="noindex">', ["/assets/notfound.js"]))
     urls = ["/", "/search/", "/places/", "/query/", "/errors/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
            [f"/series/{s.series_id}/" for s in sorted(series, key=lambda s: s.series_id)]
     write(out, "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
