@@ -1,0 +1,294 @@
+{
+ "id": "b581cfe980",
+ "theme": "Law & Order",
+ "table": "Maldives in Figures: Offences reported to police",
+ "title": "Maldives in Figures: Offences reported to police",
+ "label": "Theft",
+ "unit": "Number",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Police Service; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 519
+  },
+  {
+   "period": "2021-02",
+   "value": 367
+  },
+  {
+   "period": "2021-03",
+   "value": 439
+  },
+  {
+   "period": "2021-04",
+   "value": 383
+  },
+  {
+   "period": "2021-05",
+   "value": 354
+  },
+  {
+   "period": "2021-06",
+   "value": 340
+  },
+  {
+   "period": "2021-07",
+   "value": 396
+  },
+  {
+   "period": "2021-08",
+   "value": 403
+  },
+  {
+   "period": "2021-09",
+   "value": 369
+  },
+  {
+   "period": "2021-10",
+   "value": 394
+  },
+  {
+   "period": "2021-11",
+   "value": 379
+  },
+  {
+   "period": "2021-12",
+   "value": 442
+  },
+  {
+   "period": "2022-01",
+   "value": 386
+  },
+  {
+   "period": "2022-02",
+   "value": 296
+  },
+  {
+   "period": "2022-03",
+   "value": 293
+  },
+  {
+   "period": "2022-04",
+   "value": 277
+  },
+  {
+   "period": "2022-05",
+   "value": 355
+  },
+  {
+   "period": "2022-06",
+   "value": 335
+  },
+  {
+   "period": "2022-07",
+   "value": 369
+  },
+  {
+   "period": "2022-08",
+   "value": 476
+  },
+  {
+   "period": "2022-09",
+   "value": 323
+  },
+  {
+   "period": "2022-10",
+   "value": 302
+  },
+  {
+   "period": "2022-11",
+   "value": 314
+  },
+  {
+   "period": "2022-12",
+   "value": 27
+  },
+  {
+   "period": "2023-01",
+   "value": 308
+  },
+  {
+   "period": "2023-02",
+   "value": 294
+  },
+  {
+   "period": "2023-03",
+   "value": 275
+  },
+  {
+   "period": "2023-04",
+   "value": 234
+  },
+  {
+   "period": "2023-05",
+   "value": 222
+  },
+  {
+   "period": "2023-06",
+   "value": 211
+  },
+  {
+   "period": "2023-07",
+   "value": 289
+  },
+  {
+   "period": "2023-08",
+   "value": 355
+  },
+  {
+   "period": "2023-09",
+   "value": 363
+  },
+  {
+   "period": "2023-10",
+   "value": 464
+  },
+  {
+   "period": "2023-11",
+   "value": 448
+  },
+  {
+   "period": "2023-12",
+   "value": 342
+  },
+  {
+   "period": "2024-01",
+   "value": 333
+  },
+  {
+   "period": "2024-02",
+   "value": 270
+  },
+  {
+   "period": "2024-03",
+   "value": 329
+  },
+  {
+   "period": "2024-04",
+   "value": 284
+  },
+  {
+   "period": "2024-05",
+   "value": 335
+  },
+  {
+   "period": "2024-06",
+   "value": 318
+  },
+  {
+   "period": "2024-07",
+   "value": 316
+  },
+  {
+   "period": "2024-08",
+   "value": 326
+  },
+  {
+   "period": "2024-09",
+   "value": 297
+  },
+  {
+   "period": "2024-10",
+   "value": 303
+  },
+  {
+   "period": "2024-11",
+   "value": 314
+  },
+  {
+   "period": "2024-12",
+   "value": 325
+  },
+  {
+   "period": "2025-01",
+   "value": 274
+  },
+  {
+   "period": "2025-02",
+   "value": 197
+  },
+  {
+   "period": "2025-03",
+   "value": 229
+  },
+  {
+   "period": "2025-04",
+   "value": 257
+  },
+  {
+   "period": "2025-05",
+   "value": 335
+  },
+  {
+   "period": "2025-06",
+   "value": 293
+  },
+  {
+   "period": "2025-07",
+   "value": 300
+  },
+  {
+   "period": "2025-08",
+   "value": 307
+  },
+  {
+   "period": "2025-09",
+   "value": 356
+  },
+  {
+   "period": "2025-10",
+   "value": 340
+  },
+  {
+   "period": "2025-11",
+   "value": 272
+  },
+  {
+   "period": "2025-12",
+   "value": 319
+  },
+  {
+   "period": "2026-01",
+   "value": 310
+  },
+  {
+   "period": "2026-02",
+   "value": 248
+  },
+  {
+   "period": "2026-03",
+   "value": 283
+  },
+  {
+   "period": "2026-04",
+   "value": 268
+  },
+  {
+   "period": "2026-05",
+   "value": 338
+  },
+  {
+   "period": "2026-06",
+   "value": 334
+  },
+  {
+   "period": "2026-07",
+   "value": 291
+  },
+  {
+   "period": "2026-08",
+   "value": 261
+  },
+  {
+   "period": "2026-09",
+   "value": 283
+  },
+  {
+   "period": "2026-10",
+   "value": 266
+  }
+ ]
+}

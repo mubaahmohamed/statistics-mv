@@ -1,0 +1,62 @@
+{
+ "id": "024721d411",
+ "theme": "Electricity & Water",
+ "table": "Maldives in Figures: Water and electricity: Electricity Production",
+ "title": "Maldives in Figures: Water and electricity: Electricity Production",
+ "label": "Atolls",
+ "unit": "'000 kWh",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Bureau of Statistics; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2022-01",
+   "value": 30579.965889034207
+  },
+  {
+   "period": "2022-02",
+   "value": 30283.09014
+  },
+  {
+   "period": "2022-03",
+   "value": 36117.85523659999
+  },
+  {
+   "period": "2022-04",
+   "value": 39505.07560000001
+  },
+  {
+   "period": "2022-05",
+   "value": 35048.25444
+  },
+  {
+   "period": "2022-06",
+   "value": 33644.001529999994
+  },
+  {
+   "period": "2022-07",
+   "value": 30691.588170000003
+  },
+  {
+   "period": "2022-08",
+   "value": 30882.290780000007
+  },
+  {
+   "period": "2022-09",
+   "value": 31686.235120999998
+  },
+  {
+   "period": "2022-10",
+   "value": 31348.718109999994
+  },
+  {
+   "period": "2022-11",
+   "value": 32066.834033000003
+  },
+  {
+   "period": "2022-12",
+   "value": 31973
+  }
+ ]
+}

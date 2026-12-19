@@ -1,0 +1,294 @@
+{
+ "id": "31e2fdbe8d",
+ "theme": "Law & Order",
+ "table": "Maldives in Figures: Offences reported to police",
+ "title": "Maldives in Figures: Offences reported to police",
+ "label": "Domestic violence",
+ "unit": "Number",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Police Service; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 27
+  },
+  {
+   "period": "2021-02",
+   "value": 14
+  },
+  {
+   "period": "2021-03",
+   "value": 24
+  },
+  {
+   "period": "2021-04",
+   "value": 23
+  },
+  {
+   "period": "2021-05",
+   "value": 26
+  },
+  {
+   "period": "2021-06",
+   "value": 23
+  },
+  {
+   "period": "2021-07",
+   "value": 13
+  },
+  {
+   "period": "2021-08",
+   "value": 26
+  },
+  {
+   "period": "2021-09",
+   "value": 23
+  },
+  {
+   "period": "2021-10",
+   "value": 24
+  },
+  {
+   "period": "2021-11",
+   "value": 24
+  },
+  {
+   "period": "2021-12",
+   "value": 23
+  },
+  {
+   "period": "2022-01",
+   "value": 25
+  },
+  {
+   "period": "2022-02",
+   "value": 24
+  },
+  {
+   "period": "2022-03",
+   "value": 22
+  },
+  {
+   "period": "2022-04",
+   "value": 22
+  },
+  {
+   "period": "2022-05",
+   "value": 25
+  },
+  {
+   "period": "2022-06",
+   "value": 24
+  },
+  {
+   "period": "2022-07",
+   "value": 10
+  },
+  {
+   "period": "2022-08",
+   "value": 17
+  },
+  {
+   "period": "2022-09",
+   "value": 13
+  },
+  {
+   "period": "2022-10",
+   "value": 11
+  },
+  {
+   "period": "2022-11",
+   "value": 18
+  },
+  {
+   "period": "2022-12",
+   "value": 18
+  },
+  {
+   "period": "2023-01",
+   "value": 15
+  },
+  {
+   "period": "2023-02",
+   "value": 20
+  },
+  {
+   "period": "2023-03",
+   "value": 19
+  },
+  {
+   "period": "2023-04",
+   "value": 20
+  },
+  {
+   "period": "2023-05",
+   "value": 19
+  },
+  {
+   "period": "2023-06",
+   "value": 16
+  },
+  {
+   "period": "2023-07",
+   "value": 17
+  },
+  {
+   "period": "2023-08",
+   "value": 13
+  },
+  {
+   "period": "2023-09",
+   "value": 16
+  },
+  {
+   "period": "2023-10",
+   "value": 22
+  },
+  {
+   "period": "2023-11",
+   "value": 19
+  },
+  {
+   "period": "2023-12",
+   "value": 22
+  },
+  {
+   "period": "2024-01",
+   "value": 28
+  },
+  {
+   "period": "2024-02",
+   "value": 19
+  },
+  {
+   "period": "2024-03",
+   "value": 21
+  },
+  {
+   "period": "2024-04",
+   "value": 16
+  },
+  {
+   "period": "2024-05",
+   "value": 21
+  },
+  {
+   "period": "2024-06",
+   "value": 25
+  },
+  {
+   "period": "2024-07",
+   "value": 19
+  },
+  {
+   "period": "2024-08",
+   "value": 31
+  },
+  {
+   "period": "2024-09",
+   "value": 14
+  },
+  {
+   "period": "2024-10",
+   "value": 14
+  },
+  {
+   "period": "2024-11",
+   "value": 17
+  },
+  {
+   "period": "2024-12",
+   "value": 18
+  },
+  {
+   "period": "2025-01",
+   "value": 14
+  },
+  {
+   "period": "2025-02",
+   "value": 18
+  },
+  {
+   "period": "2025-03",
+   "value": 23
+  },
+  {
+   "period": "2025-04",
+   "value": 28
+  },
+  {
+   "period": "2025-05",
+   "value": 28
+  },
+  {
+   "period": "2025-06",
+   "value": 24
+  },
+  {
+   "period": "2025-07",
+   "value": 32
+  },
+  {
+   "period": "2025-08",
+   "value": 24
+  },
+  {
+   "period": "2025-09",
+   "value": 24
+  },
+  {
+   "period": "2025-10",
+   "value": 21
+  },
+  {
+   "period": "2025-11",
+   "value": 20
+  },
+  {
+   "period": "2025-12",
+   "value": 28
+  },
+  {
+   "period": "2026-01",
+   "value": 39
+  },
+  {
+   "period": "2026-02",
+   "value": 30
+  },
+  {
+   "period": "2026-03",
+   "value": 28
+  },
+  {
+   "period": "2026-04",
+   "value": 27
+  },
+  {
+   "period": "2026-05",
+   "value": 27
+  },
+  {
+   "period": "2026-06",
+   "value": 22
+  },
+  {
+   "period": "2026-07",
+   "value": 24
+  },
+  {
+   "period": "2026-08",
+   "value": 24
+  },
+  {
+   "period": "2026-09",
+   "value": 24
+  },
+  {
+   "period": "2026-10",
+   "value": 23
+  }
+ ]
+}

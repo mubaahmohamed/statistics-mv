@@ -1,0 +1,294 @@
+{
+ "id": "d45e0e1850",
+ "theme": "Prices",
+ "table": "Maldives in Figures: Fuel prices",
+ "title": "Maldives in Figures: Fuel prices",
+ "label": "Diesel",
+ "unit": "MVR per litre",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Bureau of Statistics; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 8.71
+  },
+  {
+   "period": "2021-02",
+   "value": 8.71
+  },
+  {
+   "period": "2021-03",
+   "value": 8.71
+  },
+  {
+   "period": "2021-04",
+   "value": 8.71
+  },
+  {
+   "period": "2021-05",
+   "value": 8.71
+  },
+  {
+   "period": "2021-06",
+   "value": 9.19
+  },
+  {
+   "period": "2021-07",
+   "value": 10.95
+  },
+  {
+   "period": "2021-08",
+   "value": 10.95
+  },
+  {
+   "period": "2021-09",
+   "value": 10.95
+  },
+  {
+   "period": "2021-10",
+   "value": 11.84
+  },
+  {
+   "period": "2021-11",
+   "value": 11.84
+  },
+  {
+   "period": "2021-12",
+   "value": 11.84
+  },
+  {
+   "period": "2022-01",
+   "value": 11.84
+  },
+  {
+   "period": "2022-02",
+   "value": 11.84
+  },
+  {
+   "period": "2022-03",
+   "value": 11.84
+  },
+  {
+   "period": "2022-04",
+   "value": 11.84
+  },
+  {
+   "period": "2022-05",
+   "value": 14.8
+  },
+  {
+   "period": "2022-06",
+   "value": 14.8
+  },
+  {
+   "period": "2022-07",
+   "value": 16.76
+  },
+  {
+   "period": "2022-08",
+   "value": 16.76
+  },
+  {
+   "period": "2022-09",
+   "value": 16.32
+  },
+  {
+   "period": "2022-10",
+   "value": 16.32
+  },
+  {
+   "period": "2022-11",
+   "value": 16.32
+  },
+  {
+   "period": "2022-12",
+   "value": 16.32
+  },
+  {
+   "period": "2023-01",
+   "value": 16.32
+  },
+  {
+   "period": "2023-02",
+   "value": 16.32
+  },
+  {
+   "period": "2023-03",
+   "value": 16.32
+  },
+  {
+   "period": "2023-04",
+   "value": 16.32
+  },
+  {
+   "period": "2023-05",
+   "value": 16.32
+  },
+  {
+   "period": "2023-06",
+   "value": 16.32
+  },
+  {
+   "period": "2023-07",
+   "value": 16.32
+  },
+  {
+   "period": "2023-08",
+   "value": 16.32
+  },
+  {
+   "period": "2023-09",
+   "value": 16.32
+  },
+  {
+   "period": "2023-10",
+   "value": 16.32
+  },
+  {
+   "period": "2023-11",
+   "value": 16.32
+  },
+  {
+   "period": "2023-12",
+   "value": 16.32
+  },
+  {
+   "period": "2024-01",
+   "value": 15.07
+  },
+  {
+   "period": "2024-02",
+   "value": 15.07
+  },
+  {
+   "period": "2024-03",
+   "value": 15.07
+  },
+  {
+   "period": "2024-04",
+   "value": 15.07
+  },
+  {
+   "period": "2024-05",
+   "value": 13.92
+  },
+  {
+   "period": "2024-06",
+   "value": 13.92
+  },
+  {
+   "period": "2024-07",
+   "value": 13.92
+  },
+  {
+   "period": "2024-08",
+   "value": 13.92
+  },
+  {
+   "period": "2024-09",
+   "value": 13.92
+  },
+  {
+   "period": "2024-10",
+   "value": 13.92
+  },
+  {
+   "period": "2024-11",
+   "value": 13.92
+  },
+  {
+   "period": "2024-12",
+   "value": 13.92
+  },
+  {
+   "period": "2025-01",
+   "value": 13.92
+  },
+  {
+   "period": "2025-02",
+   "value": 13.92
+  },
+  {
+   "period": "2025-03",
+   "value": 13.92
+  },
+  {
+   "period": "2025-04",
+   "value": 13.92
+  },
+  {
+   "period": "2025-05",
+   "value": 13.92
+  },
+  {
+   "period": "2025-06",
+   "value": 13.92
+  },
+  {
+   "period": "2025-07",
+   "value": 13.92
+  },
+  {
+   "period": "2025-08",
+   "value": 13.92
+  },
+  {
+   "period": "2025-09",
+   "value": 13.92
+  },
+  {
+   "period": "2025-10",
+   "value": 13.92
+  },
+  {
+   "period": "2025-11",
+   "value": 13.92
+  },
+  {
+   "period": "2025-12",
+   "value": 13.92
+  },
+  {
+   "period": "2026-01",
+   "value": 13.92
+  },
+  {
+   "period": "2026-02",
+   "value": 13.92
+  },
+  {
+   "period": "2026-03",
+   "value": 17.54
+  },
+  {
+   "period": "2026-04",
+   "value": 17.54
+  },
+  {
+   "period": "2026-05",
+   "value": 17.54
+  },
+  {
+   "period": "2026-06",
+   "value": 17.54
+  },
+  {
+   "period": "2026-07",
+   "value": 17.54
+  },
+  {
+   "period": "2026-08",
+   "value": 17.54
+  },
+  {
+   "period": "2026-09",
+   "value": 17.54
+  },
+  {
+   "period": "2026-10",
+   "value": 17.54
+  }
+ ]
+}

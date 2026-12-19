@@ -1,0 +1,294 @@
+{
+ "id": "6c5dd75256",
+ "theme": "Law & Order",
+ "table": "Maldives in Figures: Offences reported to police",
+ "title": "Maldives in Figures: Offences reported to police",
+ "label": "Traffic Accidents",
+ "unit": "Number",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Police Service; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 114
+  },
+  {
+   "period": "2021-02",
+   "value": 113
+  },
+  {
+   "period": "2021-03",
+   "value": 134
+  },
+  {
+   "period": "2021-04",
+   "value": 159
+  },
+  {
+   "period": "2021-05",
+   "value": 107
+  },
+  {
+   "period": "2021-06",
+   "value": 97
+  },
+  {
+   "period": "2021-07",
+   "value": 88
+  },
+  {
+   "period": "2021-08",
+   "value": 136
+  },
+  {
+   "period": "2021-09",
+   "value": 181
+  },
+  {
+   "period": "2021-10",
+   "value": 163
+  },
+  {
+   "period": "2021-11",
+   "value": 120
+  },
+  {
+   "period": "2021-12",
+   "value": 144
+  },
+  {
+   "period": "2022-01",
+   "value": 114
+  },
+  {
+   "period": "2022-02",
+   "value": 129
+  },
+  {
+   "period": "2022-03",
+   "value": 149
+  },
+  {
+   "period": "2022-04",
+   "value": 128
+  },
+  {
+   "period": "2022-05",
+   "value": 150
+  },
+  {
+   "period": "2022-06",
+   "value": 147
+  },
+  {
+   "period": "2022-07",
+   "value": 100
+  },
+  {
+   "period": "2022-08",
+   "value": 130
+  },
+  {
+   "period": "2022-09",
+   "value": 129
+  },
+  {
+   "period": "2022-10",
+   "value": 119
+  },
+  {
+   "period": "2022-11",
+   "value": 173
+  },
+  {
+   "period": "2022-12",
+   "value": 153
+  },
+  {
+   "period": "2023-01",
+   "value": 19
+  },
+  {
+   "period": "2023-02",
+   "value": 196
+  },
+  {
+   "period": "2023-03",
+   "value": 189
+  },
+  {
+   "period": "2023-04",
+   "value": 173
+  },
+  {
+   "period": "2023-05",
+   "value": 179
+  },
+  {
+   "period": "2023-06",
+   "value": 168
+  },
+  {
+   "period": "2023-07",
+   "value": 202
+  },
+  {
+   "period": "2023-08",
+   "value": 218
+  },
+  {
+   "period": "2023-09",
+   "value": 188
+  },
+  {
+   "period": "2023-10",
+   "value": 192
+  },
+  {
+   "period": "2023-11",
+   "value": 206
+  },
+  {
+   "period": "2023-12",
+   "value": 239
+  },
+  {
+   "period": "2024-01",
+   "value": 263
+  },
+  {
+   "period": "2024-02",
+   "value": 268
+  },
+  {
+   "period": "2024-03",
+   "value": 301
+  },
+  {
+   "period": "2024-04",
+   "value": 218
+  },
+  {
+   "period": "2024-05",
+   "value": 226
+  },
+  {
+   "period": "2024-06",
+   "value": 215
+  },
+  {
+   "period": "2024-07",
+   "value": 210
+  },
+  {
+   "period": "2024-08",
+   "value": 204
+  },
+  {
+   "period": "2024-09",
+   "value": 186
+  },
+  {
+   "period": "2024-10",
+   "value": 283
+  },
+  {
+   "period": "2024-11",
+   "value": 238
+  },
+  {
+   "period": "2024-12",
+   "value": 271
+  },
+  {
+   "period": "2025-01",
+   "value": 234
+  },
+  {
+   "period": "2025-02",
+   "value": 295
+  },
+  {
+   "period": "2025-03",
+   "value": 258
+  },
+  {
+   "period": "2025-04",
+   "value": 213
+  },
+  {
+   "period": "2025-05",
+   "value": 273
+  },
+  {
+   "period": "2025-06",
+   "value": 256
+  },
+  {
+   "period": "2025-07",
+   "value": 196
+  },
+  {
+   "period": "2025-08",
+   "value": 240
+  },
+  {
+   "period": "2025-09",
+   "value": 280
+  },
+  {
+   "period": "2025-10",
+   "value": 252
+  },
+  {
+   "period": "2025-11",
+   "value": 301
+  },
+  {
+   "period": "2025-12",
+   "value": 273
+  },
+  {
+   "period": "2026-01",
+   "value": 304
+  },
+  {
+   "period": "2026-02",
+   "value": 251
+  },
+  {
+   "period": "2026-03",
+   "value": 270
+  },
+  {
+   "period": "2026-04",
+   "value": 283
+  },
+  {
+   "period": "2026-05",
+   "value": 249
+  },
+  {
+   "period": "2026-06",
+   "value": 210
+  },
+  {
+   "period": "2026-07",
+   "value": 243
+  },
+  {
+   "period": "2026-08",
+   "value": 218
+  },
+  {
+   "period": "2026-09",
+   "value": 238
+  },
+  {
+   "period": "2026-10",
+   "value": 223
+  }
+ ]
+}

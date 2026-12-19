@@ -1,0 +1,290 @@
+{
+ "id": "27bf0f5a87",
+ "theme": "Transport & Communication",
+ "table": "Maldives in Figures: Transport: Male' area ferry passenger movement",
+ "title": "Maldives in Figures: Transport: Male' area ferry passenger movement",
+ "label": "Male' (HM Ferry )",
+ "unit": "Number",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Bureau of Statistics; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 23257
+  },
+  {
+   "period": "2021-02",
+   "value": 22519
+  },
+  {
+   "period": "2021-03",
+   "value": 24599
+  },
+  {
+   "period": "2021-04",
+   "value": 20335
+  },
+  {
+   "period": "2021-05",
+   "value": 12305
+  },
+  {
+   "period": "2021-06",
+   "value": 8266
+  },
+  {
+   "period": "2021-07",
+   "value": 14631
+  },
+  {
+   "period": "2021-08",
+   "value": 16901
+  },
+  {
+   "period": "2021-09",
+   "value": 17086
+  },
+  {
+   "period": "2021-10",
+   "value": 16510
+  },
+  {
+   "period": "2021-11",
+   "value": 15247
+  },
+  {
+   "period": "2021-12",
+   "value": 17089
+  },
+  {
+   "period": "2022-01",
+   "value": 14130
+  },
+  {
+   "period": "2022-02",
+   "value": 12294
+  },
+  {
+   "period": "2022-03",
+   "value": 16407
+  },
+  {
+   "period": "2022-04",
+   "value": 12999
+  },
+  {
+   "period": "2022-05",
+   "value": 15621
+  },
+  {
+   "period": "2022-06",
+   "value": 13987
+  },
+  {
+   "period": "2022-07",
+   "value": 12940
+  },
+  {
+   "period": "2022-08",
+   "value": 12491
+  },
+  {
+   "period": "2022-09",
+   "value": 11853
+  },
+  {
+   "period": "2022-10",
+   "value": 11799
+  },
+  {
+   "period": "2022-11",
+   "value": 11996
+  },
+  {
+   "period": "2022-12",
+   "value": 12818
+  },
+  {
+   "period": "2023-01",
+   "value": 12476
+  },
+  {
+   "period": "2023-02",
+   "value": 11218
+  },
+  {
+   "period": "2023-03",
+   "value": 12187
+  },
+  {
+   "period": "2023-04",
+   "value": 11046
+  },
+  {
+   "period": "2023-05",
+   "value": 12248
+  },
+  {
+   "period": "2023-06",
+   "value": 13163
+  },
+  {
+   "period": "2023-07",
+   "value": 12437
+  },
+  {
+   "period": "2023-08",
+   "value": 13366
+  },
+  {
+   "period": "2023-09",
+   "value": 11234
+  },
+  {
+   "period": "2023-10",
+   "value": 12216
+  },
+  {
+   "period": "2023-11",
+   "value": 10876
+  },
+  {
+   "period": "2023-12",
+   "value": 12975
+  },
+  {
+   "period": "2024-01",
+   "value": 10736
+  },
+  {
+   "period": "2024-02",
+   "value": 6188
+  },
+  {
+   "period": "2024-03",
+   "value": 5271
+  },
+  {
+   "period": "2024-04",
+   "value": 5709
+  },
+  {
+   "period": "2024-05",
+   "value": 4884
+  },
+  {
+   "period": "2024-06",
+   "value": 4717
+  },
+  {
+   "period": "2024-07",
+   "value": 4009
+  },
+  {
+   "period": "2024-08",
+   "value": 4506
+  },
+  {
+   "period": "2024-09",
+   "value": 4075
+  },
+  {
+   "period": "2024-10",
+   "value": 3621
+  },
+  {
+   "period": "2024-11",
+   "value": 3695
+  },
+  {
+   "period": "2024-12",
+   "value": 3813
+  },
+  {
+   "period": "2025-01",
+   "value": 2427
+  },
+  {
+   "period": "2025-02",
+   "value": 2664
+  },
+  {
+   "period": "2025-03",
+   "value": 1920
+  },
+  {
+   "period": "2025-04",
+   "value": 652
+  },
+  {
+   "period": "2025-05",
+   "value": 1272
+  },
+  {
+   "period": "2025-06",
+   "value": 1865
+  },
+  {
+   "period": "2025-07",
+   "value": 461
+  },
+  {
+   "period": "2025-08",
+   "value": 515
+  },
+  {
+   "period": "2025-09",
+   "value": 227
+  },
+  {
+   "period": "2025-10",
+   "value": 431
+  },
+  {
+   "period": "2025-11",
+   "value": 337
+  },
+  {
+   "period": "2025-12",
+   "value": 395
+  },
+  {
+   "period": "2026-01",
+   "value": 947
+  },
+  {
+   "period": "2026-02",
+   "value": 107
+  },
+  {
+   "period": "2026-03",
+   "value": 1494
+  },
+  {
+   "period": "2026-05",
+   "value": 561
+  },
+  {
+   "period": "2026-06",
+   "value": 0
+  },
+  {
+   "period": "2026-07",
+   "value": 0
+  },
+  {
+   "period": "2026-08",
+   "value": 0
+  },
+  {
+   "period": "2026-09",
+   "value": 0
+  },
+  {
+   "period": "2026-10",
+   "value": 0
+  }
+ ]
+}

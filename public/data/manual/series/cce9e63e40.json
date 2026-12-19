@@ -1,0 +1,294 @@
+{
+ "id": "cce9e63e40",
+ "theme": "Pension & Social Protection",
+ "table": "Maldives in Figures: Pension",
+ "title": "Maldives in Figures: Pension",
+ "label": "Maldives Retirement PensionScheme Contributions: Private",
+ "unit": "MVR thousand",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Pension Administration; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 52286
+  },
+  {
+   "period": "2021-02",
+   "value": 59242
+  },
+  {
+   "period": "2021-03",
+   "value": 63642
+  },
+  {
+   "period": "2021-04",
+   "value": 58917
+  },
+  {
+   "period": "2021-05",
+   "value": 57521
+  },
+  {
+   "period": "2021-06",
+   "value": 59386
+  },
+  {
+   "period": "2021-07",
+   "value": 43469
+  },
+  {
+   "period": "2021-08",
+   "value": 78319
+  },
+  {
+   "period": "2021-09",
+   "value": 66192
+  },
+  {
+   "period": "2021-10",
+   "value": 63824
+  },
+  {
+   "period": "2021-11",
+   "value": 64694
+  },
+  {
+   "period": "2021-12",
+   "value": 71177
+  },
+  {
+   "period": "2022-01",
+   "value": 68615.40590000001
+  },
+  {
+   "period": "2022-02",
+   "value": 67540.71134000001
+  },
+  {
+   "period": "2022-03",
+   "value": 78454.06352
+  },
+  {
+   "period": "2022-04",
+   "value": 73278.00662
+  },
+  {
+   "period": "2022-05",
+   "value": 77371.60420999999
+  },
+  {
+   "period": "2022-06",
+   "value": 76608.89204
+  },
+  {
+   "period": "2022-07",
+   "value": 75372.79185
+  },
+  {
+   "period": "2022-08",
+   "value": 80778.67345
+  },
+  {
+   "period": "2022-09",
+   "value": 77650.10673999999
+  },
+  {
+   "period": "2022-10",
+   "value": 80718.86077
+  },
+  {
+   "period": "2022-11",
+   "value": 81655.81216
+  },
+  {
+   "period": "2022-12",
+   "value": 85947.9252
+  },
+  {
+   "period": "2023-01",
+   "value": 80229.43701000001
+  },
+  {
+   "period": "2023-02",
+   "value": 82282.78783
+  },
+  {
+   "period": "2023-03",
+   "value": 88329.87823
+  },
+  {
+   "period": "2023-04",
+   "value": 84601.96595
+  },
+  {
+   "period": "2023-05",
+   "value": 85959
+  },
+  {
+   "period": "2023-06",
+   "value": 81456
+  },
+  {
+   "period": "2023-07",
+   "value": 81849
+  },
+  {
+   "period": "2023-08",
+   "value": 89480
+  },
+  {
+   "period": "2023-09",
+   "value": 82051
+  },
+  {
+   "period": "2023-10",
+   "value": 88301
+  },
+  {
+   "period": "2023-11",
+   "value": 96385
+  },
+  {
+   "period": "2023-12",
+   "value": 92075
+  },
+  {
+   "period": "2024-01",
+   "value": 56163.6628
+  },
+  {
+   "period": "2024-02",
+   "value": 56122.87992
+  },
+  {
+   "period": "2024-03",
+   "value": 55680.471600000004
+  },
+  {
+   "period": "2024-04",
+   "value": 55748
+  },
+  {
+   "period": "2024-05",
+   "value": 64820
+  },
+  {
+   "period": "2024-06",
+   "value": 55047.57224
+  },
+  {
+   "period": "2024-07",
+   "value": 57034
+  },
+  {
+   "period": "2024-08",
+   "value": 55963
+  },
+  {
+   "period": "2024-09",
+   "value": 54601
+  },
+  {
+   "period": "2024-10",
+   "value": 57973
+  },
+  {
+   "period": "2024-11",
+   "value": 54292
+  },
+  {
+   "period": "2024-12",
+   "value": 59716
+  },
+  {
+   "period": "2025-01",
+   "value": 62320
+  },
+  {
+   "period": "2025-02",
+   "value": 56056
+  },
+  {
+   "period": "2025-03",
+   "value": 55556
+  },
+  {
+   "period": "2025-04",
+   "value": 57021
+  },
+  {
+   "period": "2025-05",
+   "value": 55246
+  },
+  {
+   "period": "2025-06",
+   "value": 58420
+  },
+  {
+   "period": "2025-07",
+   "value": 68406
+  },
+  {
+   "period": "2025-08",
+   "value": 53180
+  },
+  {
+   "period": "2025-09",
+   "value": 61074
+  },
+  {
+   "period": "2025-10",
+   "value": 55472
+  },
+  {
+   "period": "2025-11",
+   "value": 55535
+  },
+  {
+   "period": "2025-12",
+   "value": 60241
+  },
+  {
+   "period": "2026-01",
+   "value": 58506
+  },
+  {
+   "period": "2026-02",
+   "value": 58317
+  },
+  {
+   "period": "2026-03",
+   "value": 61363
+  },
+  {
+   "period": "2026-04",
+   "value": 62095
+  },
+  {
+   "period": "2026-05",
+   "value": 53931
+  },
+  {
+   "period": "2026-06",
+   "value": 58536
+  },
+  {
+   "period": "2026-07",
+   "value": 56527
+  },
+  {
+   "period": "2026-08",
+   "value": 64903
+  },
+  {
+   "period": "2026-09",
+   "value": 60732
+  },
+  {
+   "period": "2026-10",
+   "value": 58441
+  }
+ ]
+}

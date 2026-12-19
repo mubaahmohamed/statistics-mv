@@ -1,0 +1,4 @@
+{
+ "about": "Figures of source series corrected, added or deleted by hand with scripts/import_data.py. Applied to the synced files every time the site and the warehouse are built (scripts/manual_data.py).",
+ "corrections": []
+}

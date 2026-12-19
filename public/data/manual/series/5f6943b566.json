@@ -1,0 +1,282 @@
+{
+ "id": "5f6943b566",
+ "theme": "Electricity & Water",
+ "table": "Maldives in Figures: Water and electricity: Electricity Production",
+ "title": "Maldives in Figures: Water and electricity: Electricity Production",
+ "label": "Male'",
+ "unit": "'000 kWh",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Bureau of Statistics; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 30812.744
+  },
+  {
+   "period": "2021-02",
+   "value": 29658.034
+  },
+  {
+   "period": "2021-03",
+   "value": 33060.682
+  },
+  {
+   "period": "2021-04",
+   "value": 35401.664
+  },
+  {
+   "period": "2021-05",
+   "value": 33975.98
+  },
+  {
+   "period": "2021-06",
+   "value": 33372.799
+  },
+  {
+   "period": "2021-07",
+   "value": 29059.244
+  },
+  {
+   "period": "2021-08",
+   "value": 15236.28
+  },
+  {
+   "period": "2021-09",
+   "value": 15833.334
+  },
+  {
+   "period": "2021-10",
+   "value": 16380.874
+  },
+  {
+   "period": "2021-11",
+   "value": 15353.856
+  },
+  {
+   "period": "2021-12",
+   "value": 18243.341
+  },
+  {
+   "period": "2022-01",
+   "value": 18358.57
+  },
+  {
+   "period": "2022-02",
+   "value": 17891.618
+  },
+  {
+   "period": "2022-03",
+   "value": 22289.43
+  },
+  {
+   "period": "2022-04",
+   "value": 24747.748
+  },
+  {
+   "period": "2022-05",
+   "value": 21262.387
+  },
+  {
+   "period": "2022-06",
+   "value": 21799.356
+  },
+  {
+   "period": "2022-07",
+   "value": 17111.85
+  },
+  {
+   "period": "2022-08",
+   "value": 18807.541
+  },
+  {
+   "period": "2022-09",
+   "value": 18863.175
+  },
+  {
+   "period": "2022-10",
+   "value": 19120.458
+  },
+  {
+   "period": "2022-11",
+   "value": 19966.508
+  },
+  {
+   "period": "2022-12",
+   "value": 19567.069
+  },
+  {
+   "period": "2023-01",
+   "value": 22067.6172
+  },
+  {
+   "period": "2023-02",
+   "value": 23655.9165
+  },
+  {
+   "period": "2023-03",
+   "value": 28372.3857
+  },
+  {
+   "period": "2023-04",
+   "value": 29358.453
+  },
+  {
+   "period": "2023-05",
+   "value": 28138.1906
+  },
+  {
+   "period": "2023-06",
+   "value": 24782.78691
+  },
+  {
+   "period": "2023-07",
+   "value": 26123.76584
+  },
+  {
+   "period": "2023-08",
+   "value": 30019.14
+  },
+  {
+   "period": "2023-09",
+   "value": 24581.592239999998
+  },
+  {
+   "period": "2023-10",
+   "value": 28578.68721
+  },
+  {
+   "period": "2023-11",
+   "value": 25497.545710000002
+  },
+  {
+   "period": "2023-12",
+   "value": 27729.50304
+  },
+  {
+   "period": "2024-01",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-02",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-03",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-04",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-05",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-06",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-07",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-08",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-09",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-10",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-11",
+   "value": 23921.987
+  },
+  {
+   "period": "2024-12",
+   "value": 23921.987
+  },
+  {
+   "period": "2025-01",
+   "value": 23386.744
+  },
+  {
+   "period": "2025-02",
+   "value": 25323.985
+  },
+  {
+   "period": "2025-03",
+   "value": 29154.191
+  },
+  {
+   "period": "2025-04",
+   "value": 26902.3718
+  },
+  {
+   "period": "2025-05",
+   "value": 26119.3819
+  },
+  {
+   "period": "2025-06",
+   "value": 26124.5652
+  },
+  {
+   "period": "2025-07",
+   "value": 26119.3525
+  },
+  {
+   "period": "2025-08",
+   "value": 24978.1125
+  },
+  {
+   "period": "2025-09",
+   "value": 29275.029300000002
+  },
+  {
+   "period": "2025-10",
+   "value": 29700.5077
+  },
+  {
+   "period": "2025-11",
+   "value": 25808.0565
+  },
+  {
+   "period": "2025-12",
+   "value": 29199.74231
+  },
+  {
+   "period": "2026-01",
+   "value": 27585.8963
+  },
+  {
+   "period": "2026-02",
+   "value": 25943.2403
+  },
+  {
+   "period": "2026-03",
+   "value": 32344.1901
+  },
+  {
+   "period": "2026-04",
+   "value": 31007
+  },
+  {
+   "period": "2026-05",
+   "value": 30779
+  },
+  {
+   "period": "2026-06",
+   "value": 27021
+  },
+  {
+   "period": "2026-07",
+   "value": 32146
+  }
+ ]
+}

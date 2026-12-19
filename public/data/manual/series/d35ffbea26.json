@@ -1,0 +1,62 @@
+{
+ "id": "d35ffbea26",
+ "theme": "Electricity & Water",
+ "table": "Maldives in Figures: Water and electricity: Water Distribution",
+ "title": "Maldives in Figures: Water and electricity: Water Distribution",
+ "label": "Atolls",
+ "unit": "'000 tonnes",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Bureau of Statistics; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2022-01",
+   "value": 30201.585
+  },
+  {
+   "period": "2022-02",
+   "value": 34399.660950000005
+  },
+  {
+   "period": "2022-03",
+   "value": 36029.908200000005
+  },
+  {
+   "period": "2022-04",
+   "value": 41791.571
+  },
+  {
+   "period": "2022-05",
+   "value": 42150.216
+  },
+  {
+   "period": "2022-06",
+   "value": 39276.406
+  },
+  {
+   "period": "2022-07",
+   "value": 41379.944840000004
+  },
+  {
+   "period": "2022-08",
+   "value": 43993.443
+  },
+  {
+   "period": "2022-09",
+   "value": 44287.396
+  },
+  {
+   "period": "2022-10",
+   "value": 43706.951
+  },
+  {
+   "period": "2022-11",
+   "value": 47331.2748
+  },
+  {
+   "period": "2022-12",
+   "value": 43684
+  }
+ ]
+}

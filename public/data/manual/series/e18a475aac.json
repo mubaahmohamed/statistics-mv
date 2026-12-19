@@ -1,0 +1,250 @@
+{
+ "id": "e18a475aac",
+ "theme": "Transport & Communication",
+ "table": "Maldives in Figures: Transport: Male' area Bus passenger movement",
+ "title": "Maldives in Figures: Transport: Male' area Bus passenger movement",
+ "label": "Male'",
+ "unit": "Number",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Bureau of Statistics; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 0
+  },
+  {
+   "period": "2021-02",
+   "value": 0
+  },
+  {
+   "period": "2021-03",
+   "value": 0
+  },
+  {
+   "period": "2021-04",
+   "value": 0
+  },
+  {
+   "period": "2021-05",
+   "value": 0
+  },
+  {
+   "period": "2021-06",
+   "value": 0
+  },
+  {
+   "period": "2021-07",
+   "value": 0
+  },
+  {
+   "period": "2021-08",
+   "value": 0
+  },
+  {
+   "period": "2021-09",
+   "value": 0
+  },
+  {
+   "period": "2021-10",
+   "value": 0
+  },
+  {
+   "period": "2022-10",
+   "value": 85469
+  },
+  {
+   "period": "2022-11",
+   "value": 109162
+  },
+  {
+   "period": "2022-12",
+   "value": 93492
+  },
+  {
+   "period": "2023-01",
+   "value": 80242
+  },
+  {
+   "period": "2023-02",
+   "value": 72233
+  },
+  {
+   "period": "2023-03",
+   "value": 33189
+  },
+  {
+   "period": "2023-04",
+   "value": 52872
+  },
+  {
+   "period": "2023-05",
+   "value": 79526
+  },
+  {
+   "period": "2023-06",
+   "value": 69062
+  },
+  {
+   "period": "2023-07",
+   "value": 61192
+  },
+  {
+   "period": "2023-08",
+   "value": 67705
+  },
+  {
+   "period": "2023-09",
+   "value": 55177
+  },
+  {
+   "period": "2023-10",
+   "value": 57233
+  },
+  {
+   "period": "2023-11",
+   "value": 52545
+  },
+  {
+   "period": "2023-12",
+   "value": 48678
+  },
+  {
+   "period": "2024-01",
+   "value": 47669
+  },
+  {
+   "period": "2024-02",
+   "value": 50860
+  },
+  {
+   "period": "2024-03",
+   "value": 39240
+  },
+  {
+   "period": "2024-04",
+   "value": 32140
+  },
+  {
+   "period": "2024-05",
+   "value": 45164
+  },
+  {
+   "period": "2024-06",
+   "value": 43050
+  },
+  {
+   "period": "2024-07",
+   "value": 42437
+  },
+  {
+   "period": "2024-08",
+   "value": 40017
+  },
+  {
+   "period": "2024-09",
+   "value": 43753
+  },
+  {
+   "period": "2024-10",
+   "value": 39472
+  },
+  {
+   "period": "2024-11",
+   "value": 34412
+  },
+  {
+   "period": "2024-12",
+   "value": 40967
+  },
+  {
+   "period": "2025-01",
+   "value": 32304
+  },
+  {
+   "period": "2025-02",
+   "value": 38028
+  },
+  {
+   "period": "2025-03",
+   "value": 19786
+  },
+  {
+   "period": "2025-04",
+   "value": 34146
+  },
+  {
+   "period": "2025-05",
+   "value": 36559
+  },
+  {
+   "period": "2025-06",
+   "value": 30660
+  },
+  {
+   "period": "2025-07",
+   "value": 36018
+  },
+  {
+   "period": "2025-08",
+   "value": 37674
+  },
+  {
+   "period": "2025-09",
+   "value": 38854
+  },
+  {
+   "period": "2025-10",
+   "value": 37758
+  },
+  {
+   "period": "2025-11",
+   "value": 34698
+  },
+  {
+   "period": "2025-12",
+   "value": 38991
+  },
+  {
+   "period": "2026-01",
+   "value": 42238
+  },
+  {
+   "period": "2026-02",
+   "value": 31691
+  },
+  {
+   "period": "2026-03",
+   "value": 25214
+  },
+  {
+   "period": "2026-04",
+   "value": 33429
+  },
+  {
+   "period": "2026-05",
+   "value": 30827
+  },
+  {
+   "period": "2026-06",
+   "value": 32138
+  },
+  {
+   "period": "2026-07",
+   "value": 34551
+  },
+  {
+   "period": "2026-08",
+   "value": 27630
+  },
+  {
+   "period": "2026-09",
+   "value": 25939
+  },
+  {
+   "period": "2026-10",
+   "value": 27641
+  }
+ ]
+}

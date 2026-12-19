@@ -1,0 +1,274 @@
+{
+ "id": "e7d21db7ef",
+ "theme": "Public Finance",
+ "table": "Maldives in Figures: Public finance",
+ "title": "Maldives in Figures: Public finance",
+ "label": "Admin & Operative Expenses: Subsidies",
+ "unit": "MVR million",
+ "frequency": "M",
+ "place": null,
+ "source": "Ministry of Finance; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 46.89254046
+  },
+  {
+   "period": "2021-02",
+   "value": 47.483537
+  },
+  {
+   "period": "2021-03",
+   "value": 86.435876
+  },
+  {
+   "period": "2021-04",
+   "value": 101.041726
+  },
+  {
+   "period": "2021-05",
+   "value": 93.535352
+  },
+  {
+   "period": "2021-06",
+   "value": 125.67779
+  },
+  {
+   "period": "2021-07",
+   "value": 142.996392
+  },
+  {
+   "period": "2021-08",
+   "value": 73.120145
+  },
+  {
+   "period": "2021-09",
+   "value": 107.835787
+  },
+  {
+   "period": "2021-10",
+   "value": 127.683166
+  },
+  {
+   "period": "2021-11",
+   "value": 88.7
+  },
+  {
+   "period": "2021-12",
+   "value": 73.6
+  },
+  {
+   "period": "2022-01",
+   "value": 168.7
+  },
+  {
+   "period": "2022-02",
+   "value": 280.7
+  },
+  {
+   "period": "2022-03",
+   "value": 339.4
+  },
+  {
+   "period": "2022-04",
+   "value": 212.3
+  },
+  {
+   "period": "2022-05",
+   "value": 337.8
+  },
+  {
+   "period": "2022-06",
+   "value": 384.4
+  },
+  {
+   "period": "2022-07",
+   "value": 400.6
+  },
+  {
+   "period": "2022-08",
+   "value": 359.9
+  },
+  {
+   "period": "2022-09",
+   "value": 316.2
+  },
+  {
+   "period": "2022-10",
+   "value": 308.2
+  },
+  {
+   "period": "2022-11",
+   "value": 281.9
+  },
+  {
+   "period": "2022-12",
+   "value": 305.2
+  },
+  {
+   "period": "2023-01",
+   "value": 437.48969737
+  },
+  {
+   "period": "2023-02",
+   "value": 341.54833888999997
+  },
+  {
+   "period": "2023-03",
+   "value": 420.40122270000006
+  },
+  {
+   "period": "2023-04",
+   "value": 241.55601809000004
+  },
+  {
+   "period": "2023-05",
+   "value": 169.50526585000003
+  },
+  {
+   "period": "2023-06",
+   "value": 416.77742121
+  },
+  {
+   "period": "2023-07",
+   "value": 294.69711388999997
+  },
+  {
+   "period": "2023-08",
+   "value": 262.18091942
+  },
+  {
+   "period": "2023-09",
+   "value": 307.83198482000006
+  },
+  {
+   "period": "2023-10",
+   "value": 294.42226356
+  },
+  {
+   "period": "2023-11",
+   "value": 303.08745298
+  },
+  {
+   "period": "2023-12",
+   "value": 203.72745043
+  },
+  {
+   "period": "2024-01",
+   "value": 246.13255294
+  },
+  {
+   "period": "2024-02",
+   "value": 260.90179047
+  },
+  {
+   "period": "2024-03",
+   "value": 348.0370215
+  },
+  {
+   "period": "2024-04",
+   "value": 531.59661969
+  },
+  {
+   "period": "2024-05",
+   "value": 354.47980899000004
+  },
+  {
+   "period": "2024-06",
+   "value": 68.01858781
+  },
+  {
+   "period": "2024-07",
+   "value": 684.74118648
+  },
+  {
+   "period": "2024-08",
+   "value": 213.88923967
+  },
+  {
+   "period": "2024-09",
+   "value": 367.52354067999994
+  },
+  {
+   "period": "2024-10",
+   "value": 280.02030521999995
+  },
+  {
+   "period": "2024-11",
+   "value": 209.05122978
+  },
+  {
+   "period": "2024-12",
+   "value": 246.8
+  },
+  {
+   "period": "2025-01",
+   "value": 335.4
+  },
+  {
+   "period": "2025-02",
+   "value": 236.7
+  },
+  {
+   "period": "2025-03",
+   "value": 270.6
+  },
+  {
+   "period": "2025-04",
+   "value": 210.7
+  },
+  {
+   "period": "2025-05",
+   "value": 190.4
+  },
+  {
+   "period": "2025-06",
+   "value": 310.8
+  },
+  {
+   "period": "2025-07",
+   "value": 248.4
+  },
+  {
+   "period": "2025-08",
+   "value": 459.5
+  },
+  {
+   "period": "2025-09",
+   "value": 364.3
+  },
+  {
+   "period": "2025-10",
+   "value": 431.3
+  },
+  {
+   "period": "2025-11",
+   "value": 1169.9
+  },
+  {
+   "period": "2026-01",
+   "value": 197.4
+  },
+  {
+   "period": "2026-02",
+   "value": 311.9
+  },
+  {
+   "period": "2026-03",
+   "value": 383.1
+  },
+  {
+   "period": "2026-04",
+   "value": 546.9
+  },
+  {
+   "period": "2026-05",
+   "value": 861
+  },
+  {
+   "period": "2026-06",
+   "value": 655.3
+  }
+ ]
+}

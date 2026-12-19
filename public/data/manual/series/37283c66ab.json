@@ -1,0 +1,206 @@
+{
+ "id": "37283c66ab",
+ "theme": "Pension & Social Protection",
+ "table": "Maldives in Figures: Pension",
+ "title": "Maldives in Figures: Pension",
+ "label": "Employees: of which Govt. agencies, public institutions",
+ "unit": "Number",
+ "frequency": "M",
+ "place": null,
+ "source": "Maldives Pension Administration; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 40579
+  },
+  {
+   "period": "2021-02",
+   "value": 38885
+  },
+  {
+   "period": "2021-03",
+   "value": 40663
+  },
+  {
+   "period": "2021-04",
+   "value": 35953
+  },
+  {
+   "period": "2021-05",
+   "value": 37846
+  },
+  {
+   "period": "2021-06",
+   "value": 39144
+  },
+  {
+   "period": "2021-07",
+   "value": 46323
+  },
+  {
+   "period": "2021-08",
+   "value": 40909
+  },
+  {
+   "period": "2021-09",
+   "value": 38764
+  },
+  {
+   "period": "2021-10",
+   "value": 37709
+  },
+  {
+   "period": "2021-11",
+   "value": 40155
+  },
+  {
+   "period": "2021-12",
+   "value": 41454
+  },
+  {
+   "period": "2022-01",
+   "value": 40383
+  },
+  {
+   "period": "2022-02",
+   "value": 40742
+  },
+  {
+   "period": "2022-03",
+   "value": 37646
+  },
+  {
+   "period": "2022-04",
+   "value": 39595
+  },
+  {
+   "period": "2022-05",
+   "value": 39233
+  },
+  {
+   "period": "2022-06",
+   "value": 39675
+  },
+  {
+   "period": "2022-07",
+   "value": 38401
+  },
+  {
+   "period": "2022-08",
+   "value": 42118
+  },
+  {
+   "period": "2022-09",
+   "value": 41933
+  },
+  {
+   "period": "2022-10",
+   "value": 41882
+  },
+  {
+   "period": "2022-11",
+   "value": 40511
+  },
+  {
+   "period": "2022-12",
+   "value": 41943
+  },
+  {
+   "period": "2023-01",
+   "value": 37607
+  },
+  {
+   "period": "2023-02",
+   "value": 40644
+  },
+  {
+   "period": "2023-03",
+   "value": 39120
+  },
+  {
+   "period": "2023-04",
+   "value": 41825
+  },
+  {
+   "period": "2023-05",
+   "value": 43163
+  },
+  {
+   "period": "2023-06",
+   "value": 42523
+  },
+  {
+   "period": "2023-07",
+   "value": 42366
+  },
+  {
+   "period": "2023-08",
+   "value": 42657
+  },
+  {
+   "period": "2023-09",
+   "value": 43469
+  },
+  {
+   "period": "2023-10",
+   "value": 43440
+  },
+  {
+   "period": "2023-11",
+   "value": 44288
+  },
+  {
+   "period": "2023-12",
+   "value": 43271
+  },
+  {
+   "period": "2024-01",
+   "value": 41461
+  },
+  {
+   "period": "2024-02",
+   "value": 42315
+  },
+  {
+   "period": "2024-03",
+   "value": 45349
+  },
+  {
+   "period": "2024-04",
+   "value": 41164
+  },
+  {
+   "period": "2024-05",
+   "value": 44692
+  },
+  {
+   "period": "2024-06",
+   "value": 45700
+  },
+  {
+   "period": "2024-07",
+   "value": 43726
+  },
+  {
+   "period": "2024-08",
+   "value": 44799
+  },
+  {
+   "period": "2024-09",
+   "value": 45458
+  },
+  {
+   "period": "2024-10",
+   "value": 47352
+  },
+  {
+   "period": "2024-11",
+   "value": 45045
+  },
+  {
+   "period": "2024-12",
+   "value": 46383
+  }
+ ]
+}

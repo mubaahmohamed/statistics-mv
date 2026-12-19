@@ -1,0 +1,250 @@
+{
+ "id": "68f8bb9c62",
+ "theme": "Public Finance",
+ "table": "Maldives in Figures: Public Sector Investment Programme",
+ "title": "Maldives in Figures: Public Sector Investment Programme",
+ "label": "Health & Social Services",
+ "unit": "MVR million",
+ "frequency": "M",
+ "place": null,
+ "source": "Ministry of Finance; published in Maldives in Figures (Oct 2026)",
+ "imported": "2026-12-19",
+ "data": [
+  {
+   "period": "2021-01",
+   "value": 1.1
+  },
+  {
+   "period": "2021-02",
+   "value": 7.7
+  },
+  {
+   "period": "2021-03",
+   "value": 89.9
+  },
+  {
+   "period": "2021-04",
+   "value": 20
+  },
+  {
+   "period": "2021-05",
+   "value": 38.9
+  },
+  {
+   "period": "2021-06",
+   "value": 27.3
+  },
+  {
+   "period": "2021-07",
+   "value": 18.4
+  },
+  {
+   "period": "2021-08",
+   "value": 67.9
+  },
+  {
+   "period": "2021-09",
+   "value": 92
+  },
+  {
+   "period": "2021-10",
+   "value": 66.6
+  },
+  {
+   "period": "2021-11",
+   "value": 51.8
+  },
+  {
+   "period": "2021-12",
+   "value": -13.4
+  },
+  {
+   "period": "2022-01",
+   "value": 0.1
+  },
+  {
+   "period": "2022-02",
+   "value": 29.3
+  },
+  {
+   "period": "2022-03",
+   "value": 16.1
+  },
+  {
+   "period": "2022-04",
+   "value": 21
+  },
+  {
+   "period": "2022-05",
+   "value": 17.2
+  },
+  {
+   "period": "2022-06",
+   "value": 10.5
+  },
+  {
+   "period": "2022-07",
+   "value": 8.3
+  },
+  {
+   "period": "2022-08",
+   "value": 8.6
+  },
+  {
+   "period": "2022-09",
+   "value": 13.3
+  },
+  {
+   "period": "2022-10",
+   "value": 11.6
+  },
+  {
+   "period": "2022-11",
+   "value": 14.7
+  },
+  {
+   "period": "2022-12",
+   "value": -9.9
+  },
+  {
+   "period": "2023-01",
+   "value": 6.6
+  },
+  {
+   "period": "2023-02",
+   "value": 8.4
+  },
+  {
+   "period": "2023-03",
+   "value": 10.2
+  },
+  {
+   "period": "2023-04",
+   "value": 10.2
+  },
+  {
+   "period": "2023-05",
+   "value": 48.9
+  },
+  {
+   "period": "2023-06",
+   "value": 15
+  },
+  {
+   "period": "2023-07",
+   "value": 23.6
+  },
+  {
+   "period": "2023-08",
+   "value": 131.9
+  },
+  {
+   "period": "2023-09",
+   "value": 12.1
+  },
+  {
+   "period": "2023-10",
+   "value": 39.3
+  },
+  {
+   "period": "2023-11",
+   "value": 14.3
+  },
+  {
+   "period": "2023-12",
+   "value": 78.2
+  },
+  {
+   "period": "2024-01",
+   "value": 4.9
+  },
+  {
+   "period": "2024-02",
+   "value": 28.8
+  },
+  {
+   "period": "2024-03",
+   "value": 4.1
+  },
+  {
+   "period": "2024-04",
+   "value": 2
+  },
+  {
+   "period": "2024-05",
+   "value": 0.1
+  },
+  {
+   "period": "2024-06",
+   "value": 4.4
+  },
+  {
+   "period": "2024-07",
+   "value": 1
+  },
+  {
+   "period": "2024-08",
+   "value": 21
+  },
+  {
+   "period": "2024-09",
+   "value": 20.6
+  },
+  {
+   "period": "2024-10",
+   "value": 10.8
+  },
+  {
+   "period": "2024-11",
+   "value": 11.5
+  },
+  {
+   "period": "2024-12",
+   "value": 49.8
+  },
+  {
+   "period": "2025-02",
+   "value": 2
+  },
+  {
+   "period": "2025-03",
+   "value": 5
+  },
+  {
+   "period": "2025-04",
+   "value": 23.5
+  },
+  {
+   "period": "2025-05",
+   "value": 10.2
+  },
+  {
+   "period": "2025-06",
+   "value": 15.5
+  },
+  {
+   "period": "2025-07",
+   "value": 16
+  },
+  {
+   "period": "2025-08",
+   "value": 138.5
+  },
+  {
+   "period": "2025-09",
+   "value": 14.1
+  },
+  {
+   "period": "2025-10",
+   "value": 69.4
+  },
+  {
+   "period": "2025-11",
+   "value": 124.9
+  },
+  {
+   "period": "2025-12",
+   "value": 22.9
+  }
+ ]
+}
