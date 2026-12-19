@@ -198,6 +198,22 @@ test('the admin portal is served at admin.statistics.mv only', async () => {
   assert.equal(await r.text(), 'ADMIN PAGE /admin/');
 });
 
+test('the test site (test.statistics.mv) has no admin and is never indexed', async () => {
+  const run = (u, env = {}) => mw({request: new Request(u), env: {ASSETS: {fetch: async () => new Response('ADMIN PAGE')}, ...env},
+    next: async () => new Response('NEXT')});
+  for (const u of ['https://test.statistics.mv/admin', 'https://test.statistics.mv/admin/', 'https://test.statistics.mv/api/admin/reports']) {
+    const r = await run(u);
+    assert.equal(r.status, 404, u);
+    assert.equal(r.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  }
+  let r = await run('https://test.statistics.mv/');
+  assert.equal(await r.text(), 'NEXT');
+  assert.equal(r.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  assert.equal(await (await run('https://test.statistics.mv/api/report')).text(), 'NEXT', 'the forms still work');
+  assert.equal((await run('https://try.example.org/admin/', {TEST_HOST: 'try.example.org'})).status, 404);
+  assert.equal((await run('https://statistics.mv/')).headers.get('X-Robots-Tag'), null, 'the live site is unchanged');
+});
+
 test('readCapped stops reading past its limit', async () => {
   let pulled = 0;
   const big = new ReadableStream({pull(c) { pulled++; c.enqueue(new Uint8Array(1024).fill(65)); if (pulled > 100) c.close(); }});

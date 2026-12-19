@@ -382,6 +382,17 @@ privacy policy (`/privacy/`) and the admin portal; the APIs keep working. Previe
 have the variable, so they still show the whole site for checking. To launch, delete the variable and redeploy.
 The page is always built at `/coming-soon/` too (hidden from search engines), so it can be checked at any time.
 
+### Test site (test.statistics.mv)
+
+`.github/workflows/deploy-test.yml` builds the full site from `main` with `TEST_SITE=1` and publishes it to its own
+Cloudflare Pages project, `statistics-mv-test`, on every push to `main`, after each data workflow, and from the
+"Run workflow" button. The test copy has a "Test version" strip on every page, no admin portal (`/admin` and
+`/api/admin` answer 404), and is hidden from search engines (`robots.txt` and `X-Robots-Tag`). It needs the GitHub
+secrets `CLOUDFLARE_API_TOKEN` (Account › Cloudflare Pages › Edit) and `CLOUDFLARE_ACCOUNT_ID`, and the variable
+`TURNSTILE_SITEKEY`. In the `statistics-mv-test` project, add the custom domain `test.statistics.mv`, a separate
+KV namespace bound as `REPORTS_KV`, and the secret `TURNSTILE_SECRET`; add `test.statistics.mv` to the Turnstile
+widget's hostnames.
+
 ### Home page adverts and social media links
 
 The admin portal's **Advertisements** area manages two things:

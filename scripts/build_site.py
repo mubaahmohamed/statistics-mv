@@ -58,6 +58,18 @@ try:
     subprocess.run([sys.executable, str(wh / "export.py"), "--out", str(dist / "warehouse")], check=True)
 except ImportError:
     print("note: duckdb is not installed, so the data downloads (dist/warehouse) were left out")
+# The test copy of the site (test.statistics.mv, deployed by .github/workflows/deploy-test.yml with TEST_SITE set):
+# the full site, with a "Test version" strip on every page (scripts/build_pages.py), hidden from search engines and
+# without the admin portal (the admin works only at admin.statistics.mv, behind Cloudflare Access).
+if os.environ.get("TEST_SITE", "").strip():
+    shutil.rmtree(dist / "admin", ignore_errors=True)
+    (dist / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    hdr = dist / "_headers"
+    rules = hdr.read_text(encoding="utf-8")
+    if "\n/*\n" not in "\n" + rules:
+        sys.exit("TEST_SITE: no /* block in _headers")
+    hdr.write_text(("\n" + rules).replace("\n/*\n", "\n/*\n  X-Robots-Tag: noindex, nofollow\n", 1)[1:], encoding="utf-8")
+    print("TEST_SITE is set: test copy (no admin portal, not indexed)")
 files = [p for p in dist.rglob("*") if p.is_file()]
 big = [p for p in files if p.stat().st_size > 25 * 1024 * 1024]
 print(f"dist/ ready: {len(files)} files, {sum(p.stat().st_size for p in files) / 1048576:.1f} MB")

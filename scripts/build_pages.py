@@ -416,6 +416,8 @@ ERR_PREFIX = "Data error: "
 # form says reporting is unavailable and asks for an email instead.
 TS_META = (f'<meta name="ts-sitekey" content="{e(os.environ["TURNSTILE_SITEKEY"])}">\n'
            if os.environ.get("TURNSTILE_SITEKEY") else "")
+# the test copy of the site (test.statistics.mv, built with TEST_SITE set): a strip under the menu on every page
+TEST_BAR = ('<div class="testbar" role="note"><b>Test version</b> of statistics.mv. Things may change.</div>\n' if os.environ.get("TEST_SITE", "").strip() else "")
 
 
 def report_attrs(sid="", name=""):
@@ -577,7 +579,7 @@ def page(title, body, desc, path, built, extra_head="", scripts=()):
 {"" if path == "/" else HSEARCH}</div>
 <button type="button" class="mode" id="mode" aria-label="Switch to night mode" title="Switch to night mode">{MOON}</button>
 <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nmenu" aria-label="Menu">{MENU_I}</button></div></nav>
-<main>
+{TEST_BAR}<main>
 {body}
 </main>
 {FOOTER}

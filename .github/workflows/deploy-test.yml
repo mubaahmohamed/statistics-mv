@@ -1,0 +1,65 @@
+# Builds the full site from main and publishes it at test.statistics.mv (Cloudflare Pages project statistics-mv-test).
+# The live statistics.mv is not touched. The test copy has a "Test version" strip, no admin portal, and is hidden
+# from search engines (TEST_SITE in scripts/build_site.py).
+#
+# Needs, in GitHub → Settings → Secrets and variables → Actions:
+#   secret   CLOUDFLARE_API_TOKEN   a Cloudflare API token with Account › Cloudflare Pages › Edit
+#   secret   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account ID
+#   variable TURNSTILE_SITEKEY      the Turnstile site key (public), for the report and idea forms
+name: Deploy test site
+
+on:
+  push:
+    branches: [main]
+  workflow_run:                 # data commits made by these workflows do not trigger "push", so redeploy after them
+    workflows: ["Sync MMA data", "Sync MBS Yearbook", "Sync API sources", "Import data", "Assign series IDs"]
+    types: [completed]
+  workflow_dispatch:            # "Run workflow" button
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Build the site (test copy)
+        env:
+          TEST_SITE: "1"
+          TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY }}
+        run: python3 scripts/build_site.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Run from the repository root so wrangler also uploads the functions/ folder (the forms' server code)
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets first (see the top of this file)"
+            exit 1
+          fi
+          npx --yes wrangler@4 pages project list | grep -q "statistics-mv-test" ||
+            npx --yes wrangler@4 pages project create statistics-mv-test --production-branch=main
+          npx --yes wrangler@4 pages deploy dist --project-name=statistics-mv-test --branch=main --commit-dirty=true

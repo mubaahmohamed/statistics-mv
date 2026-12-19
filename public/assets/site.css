@@ -1060,3 +1060,6 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .abdqlede{max-width:760px;margin:14px 0 0;font-size:17px;line-height:1.6;color:var(--mute)}
 .absand .abdq div{background:var(--card)}
 .abdq a{color:var(--acc)}
+/* Test copy of the site (built with TEST_SITE): a strip under the menu */
+.testbar{padding:7px 16px;text-align:center;font-size:13.5px;line-height:1.4;background:light-dark(#eef6f6,#16282d);color:var(--ink);border-bottom:1px solid var(--line)}
+.testbar b{color:light-dark(#0d6b6f,#6cc4c1)}
