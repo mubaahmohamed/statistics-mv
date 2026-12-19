@@ -40348,6 +40348,7 @@
 ["NAC.25.003", "cur-nac-deflator", "03988739c52a"],
 ["NAC.25.004", "cur-nac-growth", "d85ede688b05"],
 ["NAC.25.005", "cur-nac-growth_m", "923ef2464e7c"],
+["NAC.25.006", "cur-nac-gdp_m", "bc24ae4f9636"],
 ["PEN.01.001", "mbs-557d2a43a3", "223debb913b9"],
 ["PEN.01.002", "mbs-fe2b9e7960", "d90a3f7c0d5c"],
 ["PEN.01.003", "mbs-c50de36a60", "dd7a83b651df"],
