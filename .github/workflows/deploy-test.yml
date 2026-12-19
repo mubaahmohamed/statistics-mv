@@ -4,8 +4,8 @@
 #
 # Needs, in GitHub → Settings → Secrets and variables → Actions:
 #   secret   CLOUDFLARE_API_TOKEN   a Cloudflare API token with Account › Cloudflare Pages › Edit
-#   secret   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account ID
-#   variable TURNSTILE_SITEKEY      the Turnstile site key (public), for the report and idea forms
+#   CLOUDFLARE_ACCOUNT_ID          your Cloudflare account ID (a secret or a variable)
+#   TURNSTILE_SITEKEY              the Turnstile site key (public), for the report and idea forms (a variable or a secret)
 name: Deploy test site
 
 on:
@@ -43,7 +43,7 @@ jobs:
       - name: Build the site (test copy)
         env:
           TEST_SITE: "1"
-          TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY }}
+          TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY || secrets.TURNSTILE_SITEKEY }}
         run: python3 scripts/build_site.py
 
       - uses: actions/setup-node@v4
@@ -53,8 +53,8 @@ jobs:
       # Run from the repository root so wrangler also uploads the functions/ folder (the forms' server code)
       - name: Publish to Cloudflare Pages
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}       # a secret only: it can publish to your account
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets first (see the top of this file)"
