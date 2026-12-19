@@ -48,10 +48,10 @@ saving anything. Every import is logged in `public/data/manual/imports.csv` (bef
 Two monthly releases need no template: upload the workbook exactly as it is published, into the inbox or through
 **Data imports**, each month (`scripts/releases.py` reads them).
 
-- **Monthly Indicator of Economic Growth** (the MIEG tables, e.g. `MIEG-OCT2026-Tables.xlsx`). Table 1 (monthly GDP
-  at constant 2019 prices by industry) updates *GDP at constant 2019 prices* (NAC.25.001): the release's months are
-  used first, the MMA's copy fills any month it lacks. Table 3 (growth on the same month a year earlier) is the
-  series *Monthly GDP growth, compared with the same month a year earlier*.
+- **Monthly Indicator of Economic Growth** (the MIEG tables, e.g. `MIEG-OCT2026-Tables.xlsx`). Two series of their own
+  under National Accounts › Gross domestic product, by industry: Table 1 is *Monthly GDP at constant 2019 prices*,
+  Table 3 is *Monthly GDP growth, compared with the same month a year earlier*. *GDP at constant 2019 prices*
+  (NAC.25.001) keeps its figures from the MMA and the Data Explorer Portal.
 - **Maldives in Figures** (e.g. `MIF-Oct-2026.xlsx`). Only the release sheet (the first, named like "Oct 2026") is
   read; every row with figures is its own series, under "Maldives in Figures: …" in its theme (tourism, consumer
   prices, public finance, trade, fisheries, money and banking, reserves, exchange rate, fuel prices, transport,
