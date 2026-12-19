@@ -49,6 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_db import FREQ, THEME_ID, norm_period, period_row  # noqa: E402
 from manual_data import Overlay, canon_period  # noqa: E402
 from reference import ATOLLS  # noqa: E402
+import releases  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
@@ -133,6 +134,14 @@ def read_rows(path):
     if ext in (".xlsx", ".xlsm"):
         import openpyxl
         wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
+        try:
+            release = releases.rows(wb, path.name)       # a monthly release uploaded as published (MIEG, MIF)
+        except ValueError as e:
+            raise Rejected(f"{path.name}: {e}") from None
+        if release is not None:
+            if not release:
+                raise Rejected(f"{path.name}: no figures found in the release")
+            return release
         sheets = [wb["Data"]] if "Data" in wb.sheetnames else wb.worksheets
         for ws in sheets:
             rows = list(ws.iter_rows(values_only=True))
@@ -311,6 +320,9 @@ def run(paths, check=False, data=DATA, today=None):
             where = f"{Path(path).name} row {n}"
             try:
                 action = text(r.get("action")).lower() or "add"
+                release = action == "release"                 # from a monthly release (scripts/releases.py)
+                if release:
+                    action = "add"
                 if action not in ("add", "correct", "delete", "revert"):
                     raise Rejected(f"action {action!r}: use add, correct, delete or revert")
                 note = text(r.get("note"))
@@ -345,6 +357,10 @@ def run(paths, check=False, data=DATA, today=None):
                         raise Rejected("revert is for source series; to change a hand-entered figure use correct or delete")
                     doc = new_docs.setdefault(code, doc)
                     old = Catalogue.published(doc, period)
+                    if release and old == value:
+                        continue                              # unchanged since the last release
+                    if release and old is not None:
+                        action = "correct"                    # revised in this release
                     if action == "add" and old is not None and old != value:
                         raise Rejected(f"{code} {period} is already {old}: use correct to change it")
                     if action in ("correct", "delete") and old is None:
