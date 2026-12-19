@@ -485,14 +485,21 @@ INDUSTRY_NAMES = {
     "arts, entertainment and recreation & other service activities": "Arts, entertainment, recreation and other services",
     "accommodation and food services": "Tourism"}
 NAC_ABOUT = ("Latest MBS release, 2019 base year. Annual and quarterly figures from the MMA Statistics Database. "
-             "Monthly figures from the MMA Statistics Database and the MBS Data Explorer Portal; where they differ "
-             "(revisions from 2023), the MMA's newer copy is used, as its months add up to the annual figures.")
+             "Monthly figures from the Monthly Indicator of Economic Growth (MBS; Ministry of Finance and Public "
+             "Enterprises) as released each month, then the MMA Statistics Database and the MBS Data Explorer "
+             "Portal for any month the release lacks; where those two differ (revisions from 2023), the MMA's newer "
+             "copy is used, as its months add up to the annual figures.")
 NAC_SERIES = {
     "gdp_current": dict(name="GDP at current prices", unit="MVR million", category="Gross domestic product",
                         dim="Industry", year_value="total", order=INDUSTRY_ORDER),
     "gdp_constant": dict(name="GDP at constant 2019 prices", unit="MVR million", category="Gross domestic product",
                          dim="Industry", year_value="total", order=INDUSTRY_ORDER),
     "growth": dict(name="Real GDP growth rate", unit="%", category="Gross domestic product"),
+    "growth_m": dict(name="Monthly GDP growth, compared with the same month a year earlier", unit="%",
+                     category="Gross domestic product", dim="Industry", order=INDUSTRY_ORDER,
+                     about=("Growth of monthly GDP at constant 2019 prices on the same month a year earlier, from "
+                            "the Monthly Indicator of Economic Growth (Maldives Bureau of Statistics; Ministry of "
+                            "Finance and Public Enterprises).")),
     "deflator": dict(name="Implicit price deflator", unit="index (2019 = 100)", category="Gross domestic product",
                      dim="Industry", order=INDUSTRY_ORDER),
     "gdp_usd": dict(name="GDP in US dollars", unit="US$ million", category="GDP in US dollars and per person",
@@ -544,6 +551,12 @@ def national_accounts(docs, put, report):
                     "Current prices" if "nominal" in name.lower() else "Constant 2019 prices")
             else:
                 report["skipped"]["MMA: " + name] += 1
+        elif d.get("manual"):                                        # the MIEG release, uploaded each month
+            if d.get("table") == "Monthly GDP (MIEG)":
+                # the newest release of the monthly figures: ranked above the MMA's copy
+                put("gdp_constant", dict(d, rank=2), "M", None, industry(d.get("label")))
+            elif d.get("table") == "Monthly GDP growth (MIEG)":
+                put("growth_m", d, "M", None, industry(d.get("label")))
         elif d.get("portal"):
             if d.get("table", "").startswith("Monthly GDP"):
                 put("gdp_constant", d, "M", None, industry((d.get("label") or "").split(" › ")[-1]))
@@ -3349,6 +3362,8 @@ def natural_levels(order):
 # ------------------------------------------------------------------------------------------- engine
 def source_code(d):
     """Code of a harvested series, as build_db.py and the warehouse use it: mma-410, mbs-c6202ee3dd, mbs-p1a45533ceb."""
+    if d.get("manual"):
+        return f"man-{d.get('id')}"
     return f"mma-{d.get('id')}" if d.get("mma") else f"mbs-{d.get('id')}"
 
 

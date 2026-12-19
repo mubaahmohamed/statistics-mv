@@ -763,6 +763,11 @@ def build(data, out, today, ids_path=None, assign=False):
         th = d.get("theme") if d.get("theme") in THEME_ID else "National Accounts"
         if th in curated_docs:
             curated_docs[th].append(dict(d, portal=True))
+    for f in sorted((data / "manual" / "series").glob("*.json")):     # monthly GDP releases (MIEG) entered by hand
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("theme") == "National Accounts" and d.get("table", "").startswith("Monthly GDP") \
+                and "National Accounts" in curated_docs:
+            curated_docs["National Accounts"].append(dict(d, manual=True))
     for theme, docs in curated_docs.items():
         made, report = curate(theme, docs) if docs else ([], {})
         for c in made:
@@ -787,6 +792,8 @@ def build(data, out, today, ids_path=None, assign=False):
     # --- entered by hand (scripts/import_data.py)
     for f in sorted((data / "manual" / "series").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("theme") == "National Accounts" and d.get("table", "").startswith("Monthly GDP"):
+            continue                                   # the MIEG release: part of the curated GDP series (above)
         parts = [p for p in d["label"].split(" › ") if p]
         before = sid
         add(f"man-{d['id']}", "manual", d.get("reference") or "Entered by hand", d["theme"], [d["table"]], d["label"],

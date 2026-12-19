@@ -43,6 +43,24 @@ Combined website series (built from several sources) can't be corrected directly
 are made from. On your own computer, `python3 scripts/import_data.py my-file.xlsx --check` checks a file without
 saving anything. Every import is logged in `public/data/manual/imports.csv` (before and after values).
 
+### Monthly releases: upload the file as published
+
+Two monthly releases need no template: upload the workbook exactly as it is published, into the inbox or through
+**Data imports**, each month (`scripts/releases.py` reads them).
+
+- **Monthly Indicator of Economic Growth** (the MIEG tables, e.g. `MIEG-OCT2026-Tables.xlsx`). Table 1 (monthly GDP
+  at constant 2019 prices by industry) updates *GDP at constant 2019 prices* (NAC.25.001): the release's months are
+  used first, the MMA's copy fills any month it lacks. Table 3 (growth on the same month a year earlier) is the
+  series *Monthly GDP growth, compared with the same month a year earlier*.
+- **Maldives in Figures** (e.g. `MIF-Oct-2026.xlsx`). Only the release sheet (the first, named like "Oct 2026") is
+  read; every row with figures is its own series, under "Maldives in Figures: …" in its theme (tourism, consumer
+  prices, public finance, trade, fisheries, money and banking, reserves, exchange rate, fuel prices, transport,
+  water and electricity, pension, offences, public sector investment). Empty sections, the GDP table at the end and
+  the "% share" rows (worked out from the rows above) are not read.
+
+Next month's file updates the same series: new months are added, months the release revised are replaced (logged in
+`imports.csv`), and unchanged months are left alone. A month missing from the new file ("NA") keeps its figure.
+
 ### From the admin portal (Data imports)
 
 The admin portal's **Data imports** area does the same without GitHub, for Admins and Editors (Support can look):
