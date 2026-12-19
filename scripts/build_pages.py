@@ -492,7 +492,7 @@ MENU_I = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
           'stroke-linecap="round" aria-hidden="true"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg>')
 HSEARCH = f"""<form class="hsearch" action="/search/" role="search"><label class="sr" for="hq">Search series</label>
 <button type="submit" aria-label="Search">{SEARCH_I}</button><input id="hq" name="q" type="search" placeholder="Search series…" autocomplete="off"><kbd aria-hidden="true">/</kbd></form>"""
-NAV = [("Themes", "/#themes"), ("Atolls &amp; Islands", "/places/"), ("Query", "/query/"), ("About", "/about/")]
+NAV = [("Themes", "/#themes"), ("Atolls &amp; Islands", "/places/"), ("Query", "/query/"), ("Data gaps", "/gaps/"), ("About", "/about/")]
 
 
 def nav_section(path):
@@ -1283,6 +1283,147 @@ def query_page(built):
                 "/query/", built, scripts=["/assets/series.js", "/assets/query.js"])
 
 
+# ----------------------------------------------------------------------------- data gaps (/gaps/)
+GAP_FREQ = {"A": 1, "Q": 4, "M": 12}          # frequencies checked for gaps; daily series are left out
+
+
+def period_ord(code, f):
+    """a period code as a count of periods since year 0 (2021 -> 2021; 2021-03 -> 2021*12+2; 2021-Q2 -> 2021*4+1)."""
+    y = int(code[:4])
+    if f == "A":
+        return y
+    return y * GAP_FREQ[f] + int(code[-1] if f == "Q" else code[5:7]) - 1
+
+
+def ord_label(n, f, year=True):
+    if f == "A":
+        return str(n)
+    y, k = divmod(n, GAP_FREQ[f])
+    name = f"Q{k + 1}" if f == "Q" else MONTHS[k]
+    return f"{name} {y}" if year else name
+
+
+def gap_runs(missing, f):
+    """missing periods (as period_ord numbers, sorted) -> labels of each run of consecutive periods:
+    2022, 2023, 2024 -> "2022–2024"; Jan..Dec 2021 -> "Jan–Dec 2021"; Q4 2009..Q2 2010 -> "Q4 2009–Q2 2010"."""
+    runs, out = [], []
+    for n in missing:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    for a, b in runs:
+        if a == b:
+            out.append(ord_label(a, f))
+        elif f != "A" and a // GAP_FREQ[f] == b // GAP_FREQ[f]:
+            out.append(f"{ord_label(a, f, False)}–{ord_label(b, f)}")
+        else:
+            out.append(f"{ord_label(a, f)}–{ord_label(b, f)}")
+    return out
+
+
+def series_gaps(s):
+    """[(frequency, first, last, missing periods (ord), periods in range, periods with figures (ord))] for each
+    frequency of a series that has
+    periods with no figures at all between its first and last period."""
+    by = defaultdict(set)
+    for o in s.obs:
+        if o[1] in GAP_FREQ:
+            by[o[1]].add(period_ord(o[0], o[1]))
+    out = []
+    for f, have in by.items():
+        lo, hi = min(have), max(have)
+        miss = [n for n in range(lo, hi + 1) if n not in have]
+        if miss:
+            out.append((f, lo, hi, miss, hi - lo + 1, sorted(have)))
+    return out
+
+
+def last_updates(data):
+    """{website series ID: (date, kind)}: when each series' figures last changed, from the revision history
+    (public/data/history/*.parquet, scripts/warehouse/history.py). kind is "sync" (a source update picked up by the
+    site, dated to the day) or "edition" (a yearly publication, dated to its year). Empty without duckdb or history."""
+    files = sorted((data / "history").glob("*.parquet")) if data else []
+    if not files:
+        return {}
+    try:
+        import duckdb
+    except ImportError:
+        return {}
+    out = {}
+    rows = duckdb.sql("SELECT series_id, vintage_kind, max(event_date) FROM read_parquet(?) GROUP BY 1, 2",
+                      params=[[str(f) for f in files]]).fetchall()
+    for sid, kind, day in rows:
+        if day and (sid not in out or day > out[sid][0]):
+            out[sid] = (day, kind)
+    return out
+
+
+def updated_cell(u):
+    if not u:
+        return '<td class="gup">–</td>'
+    day, kind = u
+    if kind == "edition":            # dated 1 January of the edition's year: show the year only
+        return f'<td class="gup">{day.year}<small>yearly publication</small></td>'
+    return f'<td class="gup">{day.day} {MONTHS[day.month - 1]} {day.year}<small>source update</small></td>'
+
+
+def gaps_page(built, series, themes, updates=None):
+    """/gaps/: every series with periods missing inside its range. Series collected only in some years (more than half
+    of the range empty: the census, elections and the like) are not gaps and are left out."""
+    updates = updates or {}
+    rows, nper, occasional = [], 0, set()
+    for s in series:
+        for f, lo, hi, miss, span, have in series_gaps(s):
+            if len(miss) / span > 0.5:
+                occasional.add(s.series_id)
+                continue
+            rows.append((s, f, lo, hi, miss))
+            nper += len(miss)
+    order = {t["id"]: i for i, t in enumerate(themes)}
+    rows.sort(key=lambda r: (order.get(r[0].theme_id, 99), -len(r[4]), r[0].series_id))
+    nser = len({r[0].series_id for r in rows})
+    occasional -= {r[0].series_id for r in rows}
+    used = [t for t in themes if any(r[0].theme_id == t["id"] for r in rows)]
+
+    def row(s, f, lo, hi, miss):
+        runs = gap_runs(miss, f)
+        chips = "".join(f"<span>{e(x)}</span>" for x in runs[:6])
+        more = f'<span class="gmore" title="{e(", ".join(runs[6:]))}">+{len(runs) - 6} more</span>' if len(runs) > 6 else ""
+        return (f'<tr data-theme="{e(s.theme["code"])}"><td class="s"><a href="/series/{e(s.series_id)}/">{e(s.name)}</a>'
+                f'<small>{e(s.series_id)}</small></td><td>{e(s.theme["name"])}</td><td>{e(FREQ_NAME[f])}</td>'
+                f'<td>{e(ord_label(lo, f))}–{e(ord_label(hi, f))}</td><td class="gmiss"><div class="gruns">{chips}{more}</div></td>'
+                f'<td class="n" data-l="missing">{len(miss)}</td>{updated_cell(updates.get(s.series_id))}</tr>')
+
+    body = f"""<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › Data gaps</div>
+<h1>Data gaps</h1>
+<p class="lede2">Years, quarters or months with no figures inside a series' range: between its first and its latest figure.
+A gap usually means the source did not publish that period, or has not published it yet.</p>
+<ul class="gnotes">
+<li><b>What counts as a gap.</b> A period with no figure at all for the series. A figure missing for only one atoll,
+island or breakdown is not counted.</li>
+<li><b>Not counted.</b> Series that are collected only in some years, such as the census and elections
+({len(occasional)} series), because their empty years are expected. Daily series are not checked.</li>
+<li><b>Last updated.</b> When the series' figures last changed on this site: the day a source update was picked up,
+or the year of the yearly publication the figures come from. It changes on its own whenever a series is updated.</li>
+<li><b>Kept up to date.</b> This page is rebuilt with the rest of the site, so a gap disappears as soon as the
+missing figures are published and added.</li>
+</ul>
+<div class="gsum"><div><b>{nser}</b><span>series with gaps</span></div><div><b>{nper:,}</b><span>missing periods</span></div>
+<div><b>{len(series) - nser}</b><span>series with no gaps</span></div></div>
+<div class="viz-ctl ftr gftr" id="gfilters"><label>Theme<select id="gTheme"><option value="">All themes</option>{"".join(f'<option value="{e(t["code"])}">{e(t["name"])}</option>' for t in used)}</select></label>
+<button type="button" class="freset" id="gReset" hidden>Clear</button></div>
+<p class="cnt" id="gCount" role="status">{nser} series · {nper:,} missing periods</p>
+<div class="dtw gtw"><table class="dt gtab"><thead><tr><th class="s">Series</th><th>Theme</th><th>Frequency</th><th>Range</th><th>Gaps</th><th class="n">Periods missing</th><th>Last updated</th></tr></thead>
+<tbody>{"".join(row(*r) for r in rows)}</tbody></table></div>
+<p class="gempty" id="gEmpty" hidden>No gaps in this theme.</p>
+<p class="psrc">Checked when the site was last built ({e(built)}). Know where a missing figure was published? <a href="/errors/">Tell us</a>.</p>
+</div></section>"""
+    return page("Data gaps – statistics.mv", body, "Every Maldives statistics series on statistics.mv with years, quarters or "
+                "months missing, which periods, and when each series was last updated.", "/gaps/", built, scripts=["/assets/gaps.js"])
+
+
 def errors_page(built):
     """/errors/: how to report an error and what happens to a report. Reports are not listed here: once an Admin has
     approved one in the admin portal, it is shown on its series page (report_notice())."""
@@ -1443,6 +1584,7 @@ def build(db_path, out, data):
     write(out, "places/index.html", places_page(built))
     write(out, "query/index.html", query_page(built))
     write(out, "errors/index.html", errors_page(built))
+    write(out, "gaps/index.html", gaps_page(built, series, themes, last_updates(data)))
     write(out, "admin/index.html", admin_page(built))
     admin_data(out, series, data)
     write(out, "index.html", home_page(themes, series, by_id, built, cats, reports))
@@ -1476,7 +1618,7 @@ def build(db_path, out, data):
     for path in ("404.html", "not-found/index.html"):  # /not-found/: a page to link to for things not ready yet
         write(out, path, page("Page not found – statistics.mv", NOT_FOUND, "Page not found", "/404.html", built,
                               '<meta name="robots" content="noindex">', ["/assets/notfound.js"]))
-    urls = ["/", "/search/", "/places/", "/query/", "/errors/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
+    urls = ["/", "/search/", "/places/", "/query/", "/gaps/", "/errors/", "/about/", "/privacy/", "/warehouse/"] + [f"/theme/{t['code']}/" for t in themes] + \
            [f"/series/{s.series_id}/" for s in sorted(series, key=lambda s: s.series_id)]
     write(out, "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE_URL}{u}</loc><lastmod>{built}</lastmod></url>\n" for u in urls) + "</urlset>\n")

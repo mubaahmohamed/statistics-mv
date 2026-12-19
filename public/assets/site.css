@@ -1029,3 +1029,34 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .ideacard .ib-new{background:light-dark(#b3261e,#ff8a7a)}.ideacard .ib-done{background:var(--acc)}.ideacard .ib-planned{background:light-dark(#6cc4c1,#2c7f7c)}.ideacard .ib-not-now{background:var(--mute)}
 .asub2{margin:16px 0 6px;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .ilatest{list-style:none;margin:0;padding:0}.ilatest li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.ilatest li:first-child{border-top:0}
+/* Data gaps page (/gaps/, gaps.js) */
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;max-width:720px}
+.gsum div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.gsum b{display:block;font:700 26px Sora,sans-serif;color:var(--ink)}.gsum span{font-size:13px;color:var(--mute)}
+.gtw{max-height:none;overflow:auto}.gtw[hidden]{display:none}
+.gtab .s small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.gtab .s a{color:var(--ink);font-weight:600;text-decoration:none}.gtab .s a:hover{color:var(--acc);text-decoration:underline}
+.gtab td{vertical-align:top}.gtab .gmiss{white-space:normal;min-width:260px;max-width:460px}
+.gruns{display:flex;flex-wrap:wrap;gap:5px}
+.gruns span{padding:2px 8px;border-radius:999px;background:var(--accsoft);color:var(--acc);font-size:12.5px;font-weight:600;white-space:nowrap}
+.gruns .gmore{background:transparent;color:var(--mute);font-weight:500;cursor:help}
+.gempty{margin-top:14px;color:var(--mute)}
+@media(max-width:600px){.gsum{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gsum div{padding:10px}.gsum b{font-size:20px}.gsum span{font-size:11.5px}.gtab .gmiss{min-width:200px}}
+.gtab{width:100%;min-width:720px}.gtab td,.gtab th{white-space:normal}.gtab td:nth-child(4){white-space:nowrap}
+.gtab .s{width:28%;max-width:none;min-width:180px}.gtab .gmiss{width:32%;min-width:0;max-width:none}
+.gtab .gup{white-space:nowrap}.gtab .gup small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.gnotes{max-width:78ch;margin:14px 0 0;padding-left:20px;color:var(--mute);font-size:14.5px;line-height:1.55}.gnotes li{margin:4px 0}.gnotes b{color:var(--ink)}
+@media(max-width:600px){
+.gtw{border:0;overflow:visible}.gtab{min-width:0;display:block}.gtab thead{display:none}.gtab tbody{display:block}
+.gtab tr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.gtab tr[hidden]{display:none}.gtab tbody tr:hover td{background:transparent}
+.gtab td{display:block;padding:0;border:0;background:transparent;font-size:13px;color:var(--mute)}
+.gtab td.s{grid-column:1/-1;position:static;border:0;width:auto;min-width:0;margin-bottom:4px;color:var(--ink);font-size:14px}
+.gtab td:nth-child(3)::before,.gtab td:nth-child(4)::before{content:"· "}
+.gtab .gmiss{grid-column:1/-1;width:auto;margin-top:8px}
+.gtab td.n{grid-column:1/-1;text-align:left;margin-top:6px;font-size:12.5px}.gtab td.n::after{content:" missing"}
+.gtab td.gup{grid-column:1/-1;font-size:12.5px}.gtab td.gup::before{content:"Last updated "}.gtab td.gup small{display:inline;margin-left:4px}.gtab td.gup small::before{content:"· "}}
+/* About: data quality */
+.abdqlede{max-width:760px;margin:14px 0 0;font-size:17px;line-height:1.6;color:var(--mute)}
+.absand .abdq div{background:var(--card)}
+.abdq a{color:var(--acc)}
