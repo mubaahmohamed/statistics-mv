@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T09:36:03+00:00",
+ "generated_at": "2026-12-21T09:35:42+00:00",
  "editions": {
   "2026": {
    "tables": 239,
@@ -99,8 +99,8 @@
    "edition": 2025
   }
  },
- "parsed": 3417,
- "changed": 4799,
+ "parsed": 3383,
+ "changed": 2202,
  "failed": [
   {
    "edition": 2026,
@@ -884,6 +884,11 @@
   },
   {
    "edition": 2013,
+   "table": "6.7",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2013,
    "table": "7.12",
    "reason": "no data found (single-year)"
   },
@@ -948,6 +953,11 @@
    "reason": "no data found (too-large)"
   },
   {
+   "edition": 2014,
+   "table": "6.7",
+   "reason": "no data found (years-down)"
+  },
+  {
    "edition": 2015,
    "table": "11.28",
    "reason": "no data found (single-year)"
@@ -966,6 +976,11 @@
    "edition": 2015,
    "table": "16.7",
    "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2015,
+   "table": "17.4",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2015,
@@ -994,6 +1009,11 @@
   },
   {
    "edition": 2015,
+   "table": "7.13",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2015,
    "table": "8.24",
    "reason": "no data found (single-year)"
   },
@@ -1011,6 +1031,11 @@
    "edition": 2016,
    "table": "16.7",
    "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2016,
+   "table": "17.4",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2016,
@@ -1059,6 +1084,11 @@
   },
   {
    "edition": 2016,
+   "table": "6.7",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2016,
    "table": "7.14",
    "reason": "no data found (too-large)"
   },
@@ -1086,6 +1116,11 @@
    "edition": 2017,
    "table": "16.7",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2017,
+   "table": "17.4",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2017,
@@ -1164,6 +1199,11 @@
   },
   {
    "edition": 2018,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2018,
    "table": "15.8",
    "reason": "no data found (too-large)"
   },
@@ -1226,6 +1266,11 @@
    "edition": 2018,
    "table": "3.3",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2018,
+   "table": "6.13",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2018,
@@ -1304,6 +1349,11 @@
   },
   {
    "edition": 2019,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2019,
    "table": "11.16",
    "reason": "no data found (too-large)"
   },
@@ -1369,6 +1419,11 @@
   },
   {
    "edition": 2019,
+   "table": "6.15",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2019,
    "table": "6.18",
    "reason": "no data found (too-large)"
   },
@@ -1421,6 +1476,11 @@
    "edition": 2020,
    "table": "10.13",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2020,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2020,
@@ -1554,6 +1614,11 @@
   },
   {
    "edition": 2021,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2021,
    "table": "11.17",
    "reason": "no data found (too-large)"
   },
@@ -1644,6 +1709,11 @@
   },
   {
    "edition": 2021,
+   "table": "3.18",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2021,
    "table": "3.2",
    "reason": "no data found (years-down)"
   },
@@ -1656,6 +1726,11 @@
    "edition": 2021,
    "table": "5.4",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2021,
+   "table": "6.15",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2021,
@@ -1719,6 +1794,11 @@
   },
   {
    "edition": 2022,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2022,
    "table": "11.16",
    "reason": "no data found (too-large)"
   },
@@ -1766,6 +1846,11 @@
    "edition": 2022,
    "table": "2.1",
    "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2022,
+   "table": "3.18",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2022,
@@ -1856,6 +1941,11 @@
    "edition": 2023,
    "table": "10.4",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2023,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2023,
@@ -1959,6 +2049,11 @@
   },
   {
    "edition": 2023,
+   "table": "3.18",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2023,
    "table": "3.2",
    "reason": "no data found (years-down)"
   },
@@ -1976,6 +2071,11 @@
    "edition": 2023,
    "table": "6.1",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2023,
+   "table": "6.15",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2023,
@@ -2026,6 +2126,11 @@
    "edition": 2024,
    "table": "10.1",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2024,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2024,
@@ -2184,6 +2289,11 @@
   },
   {
    "edition": 2024,
+   "table": "6.15",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2024,
    "table": "6.18",
    "reason": "no data found (too-large)"
   },
@@ -2216,6 +2326,11 @@
    "edition": 2025,
    "table": "1.5",
    "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2025,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2025,
@@ -2334,6 +2449,11 @@
   },
   {
    "edition": 2025,
+   "table": "3.18",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2025,
    "table": "3.2",
    "reason": "no data found (years-down)"
   },
@@ -2351,6 +2471,11 @@
    "edition": 2025,
    "table": "6.1",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2025,
+   "table": "6.15",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2025,
@@ -2381,6 +2506,11 @@
    "edition": 2026,
    "table": "1.5",
    "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2026,
+   "table": "10.8",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2026,
@@ -2474,6 +2604,11 @@
   },
   {
    "edition": 2026,
+   "table": "3.19",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2026,
    "table": "3.2",
    "reason": "no data found (years-down)"
   },
@@ -2496,6 +2631,11 @@
    "edition": 2026,
    "table": "5.4",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2026,
+   "table": "6.15",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": 2026,
@@ -2575,6 +2715,11 @@
   {
    "edition": "a2025",
    "table": "11.3",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "14.4",
    "reason": "no data found (years-down)"
   },
   {
@@ -2719,6 +2864,16 @@
   },
   {
    "edition": "a2025",
+   "table": "3.22",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "3.2",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
    "table": "3.2",
    "reason": "no data found (single-year)"
   },
@@ -2759,6 +2914,11 @@
   },
   {
    "edition": "a2025",
+   "table": "5.4",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
    "table": "6.12",
    "reason": "no data found (too-large)"
   },
@@ -2794,8 +2954,18 @@
   },
   {
    "edition": "a2025",
+   "table": "8.6",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": "a2025",
    "table": "8.8",
    "reason": "no data found (too-large, years-down)"
+  },
+  {
+   "edition": "a2025",
+   "table": "9.2",
+   "reason": "no data found (years-down)"
   },
   {
    "edition": "a2025",
@@ -2808,6 +2978,7 @@
    "reason": "no data found (single-year)"
   }
  ],
+ "year_headings_dropped": 253,
  "layouts": {
   "single-year": 1981,
   "no-year": 96,
@@ -2816,11 +2987,11 @@
   "too-large": 251,
   "empty": 4
  },
- "archive_series": 3281,
- "series": 69408,
- "multi_edition_series": 59505,
+ "archive_series": 3275,
+ "series": 69373,
+ "multi_edition_series": 59502,
  "failed_by_reason": {
   "download failed or not a table": 5,
-  "no data found": 536
+  "no data found": 570
  }
 }
