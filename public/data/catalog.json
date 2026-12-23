@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T14:00:18+00:00",
+ "generated_at": "2026-12-23T10:54:07+00:00",
  "terms": "https://database.mma.gov.mv/api/terms",
  "series": [
   {
@@ -48680,9 +48680,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4963,
@@ -48700,9 +48700,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4952,
@@ -48720,9 +48720,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4961,
@@ -48740,9 +48740,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4951,
@@ -48760,9 +48760,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4957,
@@ -48780,9 +48780,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4948,
@@ -48800,9 +48800,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4943,
@@ -48817,9 +48817,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4962,
@@ -48837,9 +48837,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4950,
@@ -48857,9 +48857,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4946,
@@ -48876,9 +48876,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4959,
@@ -48896,9 +48896,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4960,
@@ -48916,9 +48916,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4958,
@@ -48936,9 +48936,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4949,
@@ -48955,9 +48955,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4944,
@@ -48973,9 +48973,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4953,
@@ -48992,9 +48992,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4945,
@@ -49010,9 +49010,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4955,
@@ -49030,9 +49030,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4956,
@@ -49050,9 +49050,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 4954,
@@ -49070,9 +49070,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-22 09:40:21",
+   "updated_at": "2026-12-17 13:44:58",
    "first": "2014-01-31",
-   "last": "2026-09-30"
+   "last": "2026-10-31"
   },
   {
    "id": 2254,

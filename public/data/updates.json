@@ -1,5 +1,152 @@
 [
  {
+  "id": 4943,
+  "name": "GDP at market price",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4944,
+  "name": "Taxes less subsidies",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4945,
+  "name": "Total GVA at basic prices",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4946,
+  "name": "Primary",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4947,
+  "name": "Agriculture",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4948,
+  "name": "Fisheries",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31)",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4949,
+  "name": "Secondary",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4950,
+  "name": "Manufacturing",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4951,
+  "name": "Electricity, water and waste management",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31)",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4952,
+  "name": "Construction",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 2 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4953,
+  "name": "Tertiary",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4954,
+  "name": "Wholesale and retail trade",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 7 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4955,
+  "name": "Tourism",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4956,
+  "name": "Transportation and communication",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 45 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4957,
+  "name": "Financial services",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31)",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4958,
+  "name": "Real estate activities",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31)",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4959,
+  "name": "Professional, scientific and technical activities",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 7 values revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4960,
+  "name": "Public administration and defence; compulsory social security",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31)",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4961,
+  "name": "Education",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31)",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4962,
+  "name": "Human health and social work activities",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31)",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
+  "id": 4963,
+  "name": "Arts, entertainment and recreation & Other service activities",
+  "category": "Monthly Gross Domestic Product (Constant Prices)",
+  "change": "1 new period (latest 2026-10-31), 1 value revised",
+  "at": "2026-12-17 13:44:58"
+ },
+ {
   "id": 5221,
   "name": "Quarterly Nominal GDP at market price (USD)",
   "category": "Quarterly National Accounts",
@@ -1248,153 +1395,6 @@
  {
   "id": 464,
   "name": "Information and communication",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 465,
-  "name": "Information and communication equipment",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 466,
-  "name": "Mobile telephone equipment (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 467,
-  "name": "Mobile telephone equipment (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 468,
-  "name": "Information processing equipment (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 469,
-  "name": "Computers, laptops and tablets (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 470,
-  "name": "Equipment for the reception, recording and reproduction of sound and vision (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 471,
-  "name": "Equipment for the reception, recording and reproduction of sound and vision (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 474,
-  "name": "Information and communication services",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 477,
-  "name": "Mobile communication services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 478,
-  "name": "Mobile communication services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 479,
-  "name": "Internet access provision services and net storage services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 480,
-  "name": "Internet access provision services and net storage services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 481,
-  "name": "Other information and communication services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 482,
-  "name": "Subscription to audio-visual content, streaming services and rentals of audio-visual content (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 483,
-  "name": "Recreation, sport and culture",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 484,
-  "name": "Other recreational goods",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 485,
-  "name": "Games, toys and hobbies (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 486,
-  "name": "Video game computers, game consoles, game apps and software (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 487,
-  "name": "Other games, toys and hobbies (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 488,
-  "name": "Garden products and pets",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 489,
-  "name": "Pets and products for pets (nd)",
   "category": "Prices",
   "change": "1 new period (latest 2026-10-31)",
   "at": "2026-12-01 15:10:59"
