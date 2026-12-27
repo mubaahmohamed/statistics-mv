@@ -1,5 +1,964 @@
 [
  {
+  "id": 2249,
+  "name": "Net foreign assets",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2250,
+  "name": "Claims on nonresidents",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2251,
+  "name": "Liabilities to nonresidents",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2252,
+  "name": "Net domestic assets",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2253,
+  "name": "Domestic claims",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2254,
+  "name": "Claims on central bank",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2255,
+  "name": "Currency",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2256,
+  "name": "Deposits",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2257,
+  "name": "Securities other than shares",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2258,
+  "name": "Other claims",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2259,
+  "name": "Net claims on central government",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2260,
+  "name": "Claims on central government",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2261,
+  "name": "Liabilities to central government",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2262,
+  "name": "Claims on other sectors",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2263,
+  "name": "Claims on other financial corporations",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2264,
+  "name": "Claims on public nonfinancial corporations",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2265,
+  "name": "Claims on private sector",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2266,
+  "name": "Other items (net)",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2267,
+  "name": "Liabilities to central bank",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2268,
+  "name": "Deposits excluded from broad money",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2269,
+  "name": "Securities other than shares excluded from broad money",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2270,
+  "name": "Loans",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2271,
+  "name": "Shares and other equity",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2272,
+  "name": "Others (net)",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2273,
+  "name": "Transferable deposits included in broad money",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2274,
+  "name": "Other deposits included in broad money",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2275,
+  "name": "Securities other than shares included in broad money",
+  "category": "Other Depository Corporation Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:32"
+ },
+ {
+  "id": 2277,
+  "name": "Net foreign assets",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2278,
+  "name": "Central bank",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2279,
+  "name": "Claims on nonresidents",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2280,
+  "name": "Liabilities to nonresidents",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2281,
+  "name": "Other depository corporations",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2282,
+  "name": "Claims on nonresidents",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2283,
+  "name": "Liabilities to nonresidents",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2284,
+  "name": "Net domestic assets",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2285,
+  "name": "Domestic claims",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2286,
+  "name": "Net claims on central government",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2287,
+  "name": "Claims on central government",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2288,
+  "name": "Liabilities to central government",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2289,
+  "name": "Claims on other sectors",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2290,
+  "name": "Claims on other financial corporations",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2291,
+  "name": "Claims on public nonfinancial corporations",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2292,
+  "name": "Claims on private sectors",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2293,
+  "name": "Other items (net)",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2294,
+  "name": "Deposits excluded from broad money",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2295,
+  "name": "Securities other than shares excluded from broad money",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2296,
+  "name": "Loans",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2297,
+  "name": "Shares and other equity",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2298,
+  "name": "Others (net)",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2299,
+  "name": "Broad money",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2300,
+  "name": "Narrow money",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2301,
+  "name": "Currency outside depository corporations",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2302,
+  "name": "Transferable deposits",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2303,
+  "name": "Quasi money",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2304,
+  "name": "In national currency",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2305,
+  "name": "In foreign currency",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2306,
+  "name": "Securities other than shares included in broad money",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:41"
+ },
+ {
+  "id": 2307,
+  "name": "Dollarization ratio",
+  "category": "Depository Corporations Survey",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:49"
+ },
+ {
+  "id": 2395,
+  "name": "Assets",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2396,
+  "name": "Foreign assets",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2397,
+  "name": "Cash",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2398,
+  "name": "Deposits with central bank",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2399,
+  "name": "Securities other than shares",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2400,
+  "name": "Loans and advances",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2401,
+  "name": "Central bank",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2402,
+  "name": "Central government",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2403,
+  "name": "Other financial corporations",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2404,
+  "name": "Public nonfinancial corporations",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2405,
+  "name": "Private sector",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2406,
+  "name": "Shares and other equity",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2407,
+  "name": "Other assets",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2408,
+  "name": "Non-financial assets",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2409,
+  "name": "Fixed assets",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2410,
+  "name": "Other nonfinancial assets",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2411,
+  "name": "Liabilities",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2412,
+  "name": "Foreign liabilities",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2413,
+  "name": "Deposits",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2414,
+  "name": "Transferable deposits",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2415,
+  "name": "Local currency",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2416,
+  "name": "Foreign currency",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2417,
+  "name": "Other deposits",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2418,
+  "name": "Local currency",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2419,
+  "name": "Foreign currency",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2420,
+  "name": "Central government liabilities",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2421,
+  "name": "Credit from central bank",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2422,
+  "name": "Securities other than shares",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2423,
+  "name": "Loans",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2424,
+  "name": "Other liabilities",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2425,
+  "name": "Shares and other equity",
+  "category": "Assets And Liabilities of Other Depository Corporations",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:15:56"
+ },
+ {
+  "id": 2605,
+  "name": "Total loans and advances",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2606,
+  "name": "Agriculture",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2607,
+  "name": "Crops cultivations",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2608,
+  "name": "Others",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2609,
+  "name": "Fishing",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2610,
+  "name": "Building of fishing vessels",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2611,
+  "name": "Mechanization of fishing vessels",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2612,
+  "name": "Repair / refurbishment fishing vessels",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2613,
+  "name": "Purchase of fishing gear",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2614,
+  "name": "Fish processing and preservation",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2615,
+  "name": "Other fishing activities",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2616,
+  "name": "Manufacturing",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2617,
+  "name": "Food and beverages",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2618,
+  "name": "Textiles and clothing",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2619,
+  "name": "Wood, wood products and furniture",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2620,
+  "name": "Electrical and electronic productions",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2621,
+  "name": "Printing and publishing",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2622,
+  "name": "Basic metal industries",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2623,
+  "name": "Boat building and construction",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2624,
+  "name": "Others",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2625,
+  "name": "Construction",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2626,
+  "name": "Residential / housing",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2627,
+  "name": "Commercial building",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2628,
+  "name": "Property development",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2629,
+  "name": "Other",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2630,
+  "name": "Real estate",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2631,
+  "name": "Residential / housing",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2632,
+  "name": "Commercial building",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2633,
+  "name": "Other",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2634,
+  "name": "Tourism",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2635,
+  "name": "New resort development",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2636,
+  "name": "Renovation of resorts",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2637,
+  "name": "Yacht safari building",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2638,
+  "name": "Working capital",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2639,
+  "name": "Guest house",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2640,
+  "name": "Commerce",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2641,
+  "name": "Wholesale and retail",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2642,
+  "name": "Restaurants and cafes",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2643,
+  "name": "Transport and communication",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2644,
+  "name": "Transport",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2645,
+  "name": "Communication",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2646,
+  "name": "Electricity, gas, water and sanitary services",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2647,
+  "name": "Electricity, lighting and power",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2648,
+  "name": "Water, waterworks and supply",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2649,
+  "name": "Personal loans",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2650,
+  "name": "Credit cards and consumer durables",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2651,
+  "name": "Educational loans",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
+  "id": 2652,
+  "name": "Other loans and loans not adequately described",
+  "category": "Loans and Advances",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-21 10:16:04"
+ },
+ {
   "id": 4943,
   "name": "GDP at market price",
   "category": "Monthly Gross Domestic Product (Constant Prices)",
@@ -436,965 +1395,6 @@
  {
   "id": 323,
   "name": "Sugar, jam, honey, chocolate and confectionery(nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 324,
-  "name": "Cane and beet sugar (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 325,
-  "name": "Jams, fruit jellies, marmalades, fruit purée and pastes, honey (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 326,
-  "name": "Nut purée, nut butter and nut pastes (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 327,
-  "name": "Chocolate, cocoa, and cocoa-based food products (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 328,
-  "name": "Ice, ice cream and sorbet (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 329,
-  "name": "Food products n.e.c (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 330,
-  "name": "Ready-made food (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 331,
-  "name": "Baby food (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 332,
-  "name": "Salt, condiments and sauces (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 333,
-  "name": "Spices, culinary herbs and seeds (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 334,
-  "name": "Other food products n.e.c. (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 335,
-  "name": "Beverages",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 336,
-  "name": "Fruit and vegetable juices (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 337,
-  "name": "Fruit and vegetable juices (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 338,
-  "name": "Coffee and coffee substitutes (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 339,
-  "name": "Coffee and coffee substitutes (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 340,
-  "name": "Tea, maté and other plant products for infusion (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 341,
-  "name": "Tea, maté and other plant products for infusion (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 342,
-  "name": "Water (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 343,
-  "name": "Water (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 344,
-  "name": "Soft drinks (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 345,
-  "name": "Soft drinks (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 346,
-  "name": "Other beverages (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 347,
-  "name": "Other beverages (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 348,
-  "name": "Tobacco and araca nut",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 349,
-  "name": "Tobacco",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 350,
-  "name": "Tobacco (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 351,
-  "name": "Cigarettes (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 353,
-  "name": "Araca nut",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 354,
-  "name": "Aracanut (ND)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 355,
-  "name": "Aracanut (ND)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 356,
-  "name": "Clothing and footwear",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 357,
-  "name": "Clothing",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 358,
-  "name": "Clothing materials (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 359,
-  "name": "Clothing materials (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 360,
-  "name": "Garments (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 361,
-  "name": "Garments for men or boys (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 362,
-  "name": "Garments for women or girls (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 363,
-  "name": "Garments for infants (0 to under 2 years) (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 364,
-  "name": "School uniforms (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 365,
-  "name": "Other articles of clothing and clothing accessories (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 366,
-  "name": "Other articles of clothing (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 367,
-  "name": "Cleaning, repair, tailoring and hire of clothing (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 368,
-  "name": "Repair, tailoring and hire of clothing (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 369,
-  "name": "Footwear",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 370,
-  "name": "Shoes and other footwear (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 371,
-  "name": "Footwear for men (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 372,
-  "name": "Footwear for women (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 373,
-  "name": "Footwear for infants and children (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 374,
-  "name": "Housing, water, electricity, gas and other fuels",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 375,
-  "name": "Actual rentals for housing",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 376,
-  "name": "Actual rentals paid by tenants for main residence (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 377,
-  "name": "Actual rentals paid by tenants for main residence (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 378,
-  "name": "Maintenance, repair and security of the dwelling",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 379,
-  "name": "Security equipment and materials for the maintenance and repair of the dwelling (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 380,
-  "name": "Materials for the maintenance and repair of the dwelling (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 381,
-  "name": "Services for the maintenance, repair and security of the dwelling (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 382,
-  "name": "Services for the maintenance, repair and security of the dwelling (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 383,
-  "name": "Water supply and miscellaneous services relating to the dwelling",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 384,
-  "name": "Water supply (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 385,
-  "name": "Water supply through network systems (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 386,
-  "name": "Refuse collection (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 387,
-  "name": "Refuse collection (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 388,
-  "name": "Electricity, gas and other fuels",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 389,
-  "name": "Electricity (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 390,
-  "name": "Electricity (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 391,
-  "name": "Gas (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 392,
-  "name": "Liquefied hydrocarbons (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 393,
-  "name": "Furnishing household equipments. carpets, and other floor coverings",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 394,
-  "name": "Furniture, furnishings, and loose carpets",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 395,
-  "name": "Furniture, furnishings and loose carpets (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 396,
-  "name": "Household furniture (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 397,
-  "name": "Household textiles",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 398,
-  "name": "Household textiles (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 400,
-  "name": "Bed linen and bedding (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 401,
-  "name": "Table linen and bathroom linen (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 402,
-  "name": "Household appliances",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 403,
-  "name": "Major household appliances, whether electric or not (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 404,
-  "name": "Major kitchen appliances (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 405,
-  "name": "Major laundry appliances (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 406,
-  "name": "Heaters, air conditioners (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 407,
-  "name": "Small household appliances (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 408,
-  "name": "Small appliances for cooking and processing of food (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 409,
-  "name": "Other small household appliances (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 410,
-  "name": "Repair, installation and hire of household appliances (s)s",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 411,
-  "name": "Repair, installation and hire of household appliances (s)s",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 412,
-  "name": "Glassware, tableware and household utensils",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 413,
-  "name": "Glassware, tableware and household utensils (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 415,
-  "name": "Cutlery, flatware and silverware (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 416,
-  "name": "Kitchen utensils and articles (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 417,
-  "name": "Tools and equipment for house and garden",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 418,
-  "name": "Motorized tools and equipment (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 419,
-  "name": "Motorized tools and equipment (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 420,
-  "name": "Non-motorized tools and miscellaneous accessories (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 421,
-  "name": "Miscellaneous accessories (sd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 422,
-  "name": "Goods and services for routine household maintenance",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 423,
-  "name": "Non-durable household goods (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 424,
-  "name": "Household cleaning and maintenance products (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 425,
-  "name": "Other non-durable household goods (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 426,
-  "name": "Domestic services and household services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 427,
-  "name": "Domestic services by paid staff (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 428,
-  "name": "Health",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 429,
-  "name": "Medicines and health products",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 430,
-  "name": "Medicines (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 431,
-  "name": "Medicines, vaccines and other pharmaceutical preparations (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 432,
-  "name": "Assistive products (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 433,
-  "name": "Assistive products for vision (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 434,
-  "name": "Outpatient care services",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 435,
-  "name": "Other outpatient care services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 436,
-  "name": "Outpatient curative and rehabilitative services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 437,
-  "name": "Inpatient care services",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 438,
-  "name": "Inpatient curative and rehabilitative services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 439,
-  "name": "Inpatient curative and rehabilitative services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 440,
-  "name": "Other health services",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 441,
-  "name": "Diagnostic imaging services and medical laboratory services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 442,
-  "name": "Diagnostic imaging services and medical laboratory services (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 443,
-  "name": "Transport",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 444,
-  "name": "Purchase of vehicles",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 445,
-  "name": "Motorcycles (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 446,
-  "name": "Motorcycles (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 447,
-  "name": "Bicycles (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 448,
-  "name": "Bicycles (d)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 449,
-  "name": "Operation of personal transport equipment",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 450,
-  "name": "Fuels and lubricants for personal transport equipment (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 451,
-  "name": "Petrol (nd)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 453,
-  "name": "Maintenance and repair of personal transport equipment (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 454,
-  "name": "Maintenance and repair of personal transport equipment (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 455,
-  "name": "Passenger transport services",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 456,
-  "name": "Passenger transport by road (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 457,
-  "name": "Passenger transport by bus and coach (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 458,
-  "name": "Passenger transport by taxi and hired car with driver (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 459,
-  "name": "Passenger transport by air (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 460,
-  "name": "Passenger transport by air, domestic (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 461,
-  "name": "Passenger transport by air, international (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 462,
-  "name": "Passenger transport by sea and inland waterway (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 463,
-  "name": "Passenger transport by sea and inland waterway (s)",
-  "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
- },
- {
-  "id": 464,
-  "name": "Information and communication",
   "category": "Prices",
   "change": "1 new period (latest 2026-10-31)",
   "at": "2026-12-01 15:10:59"

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T10:54:07+00:00",
+ "generated_at": "2026-12-27T14:05:21+00:00",
  "terms": "https://database.mma.gov.mv/api/terms",
  "series": [
   {
@@ -2638,9 +2638,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2397,
@@ -2656,9 +2656,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2401,
@@ -2675,9 +2675,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2402,
@@ -2694,9 +2694,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2420,
@@ -2712,9 +2712,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2421,
@@ -2730,9 +2730,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2413,
@@ -2748,9 +2748,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2398,
@@ -2766,9 +2766,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2409,
@@ -2785,9 +2785,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2396,
@@ -2803,9 +2803,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2416,
@@ -2823,9 +2823,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2419,
@@ -2843,9 +2843,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2412,
@@ -2861,9 +2861,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2411,
@@ -2878,9 +2878,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2423,
@@ -2896,9 +2896,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2400,
@@ -2914,9 +2914,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2415,
@@ -2934,9 +2934,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2418,
@@ -2954,9 +2954,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2408,
@@ -2972,9 +2972,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2407,
@@ -2990,9 +2990,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2417,
@@ -3009,9 +3009,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2403,
@@ -3028,9 +3028,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2424,
@@ -3046,9 +3046,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2410,
@@ -3065,9 +3065,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2405,
@@ -3084,9 +3084,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2404,
@@ -3103,9 +3103,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2399,
@@ -3121,9 +3121,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2422,
@@ -3139,9 +3139,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2406,
@@ -3157,9 +3157,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2425,
@@ -3175,9 +3175,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2414,
@@ -3194,9 +3194,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:29",
+   "updated_at": "2026-12-21 10:15:56",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2427,
@@ -11674,9 +11674,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2278,
@@ -11692,9 +11692,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2287,
@@ -11712,9 +11712,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2279,
@@ -11731,9 +11731,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2282,
@@ -11750,9 +11750,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2290,
@@ -11770,9 +11770,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2289,
@@ -11789,9 +11789,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2292,
@@ -11809,9 +11809,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2291,
@@ -11829,9 +11829,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2301,
@@ -11848,9 +11848,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2294,
@@ -11867,9 +11867,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2307,
@@ -11884,9 +11884,9 @@
    "unit": "Percent",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:22",
+   "updated_at": "2026-12-21 10:15:49",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2285,
@@ -11902,9 +11902,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2305,
@@ -11921,9 +11921,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2304,
@@ -11940,9 +11940,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2288,
@@ -11960,9 +11960,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2280,
@@ -11979,9 +11979,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2283,
@@ -11998,9 +11998,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2296,
@@ -12017,9 +12017,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2300,
@@ -12035,9 +12035,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2286,
@@ -12054,9 +12054,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2284,
@@ -12071,9 +12071,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2277,
@@ -12088,9 +12088,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2281,
@@ -12106,9 +12106,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2293,
@@ -12124,9 +12124,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2298,
@@ -12143,9 +12143,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2303,
@@ -12161,9 +12161,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2295,
@@ -12180,9 +12180,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2306,
@@ -12199,9 +12199,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2297,
@@ -12218,9 +12218,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2302,
@@ -12237,9 +12237,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:16",
+   "updated_at": "2026-12-21 10:15:41",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 3530,
@@ -38109,9 +38109,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2655,
@@ -38293,9 +38293,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2671,
@@ -38482,9 +38482,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2672,
@@ -38671,9 +38671,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2659,
@@ -38856,9 +38856,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2689,
@@ -39103,9 +39103,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2632,
@@ -39124,9 +39124,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2676,
@@ -39418,9 +39418,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2694,
@@ -39603,9 +39603,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2674,
@@ -39787,9 +39787,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2015-06-30",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2699,
@@ -39976,9 +39976,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2656,
@@ -40165,9 +40165,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2015-06-30",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2700,
@@ -40354,9 +40354,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2669,
@@ -40539,9 +40539,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1992-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2695,
@@ -40723,9 +40723,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2696,
@@ -40912,9 +40912,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2663,
@@ -41097,9 +41097,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2658,
@@ -41281,9 +41281,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2666,
@@ -41470,9 +41470,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2015-06-30",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2688,
@@ -41655,9 +41655,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2665,
@@ -41839,9 +41839,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2660,
@@ -42028,9 +42028,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2684,
@@ -42280,9 +42280,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2633,
@@ -42301,9 +42301,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2678,
@@ -42595,9 +42595,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2664,
@@ -42780,9 +42780,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2701,
@@ -43027,9 +43027,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2624,
@@ -43048,9 +43048,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2657,
@@ -43338,9 +43338,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2015-06-30",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2698,
@@ -43522,9 +43522,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2670,
@@ -43711,9 +43711,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2015-06-30",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2677,
@@ -43900,9 +43900,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2662,
@@ -44085,9 +44085,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2679,
@@ -44269,9 +44269,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2685,
@@ -44458,9 +44458,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2661,
@@ -44710,9 +44710,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2631,
@@ -44731,9 +44731,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2675,
@@ -45025,9 +45025,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2691,
@@ -45214,9 +45214,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2667,
@@ -45395,9 +45395,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2654,
@@ -45570,9 +45570,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2683,
@@ -45754,9 +45754,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2693,
@@ -45939,9 +45939,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "1991-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2692,
@@ -46123,9 +46123,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2697,
@@ -46312,9 +46312,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2690,
@@ -46501,9 +46501,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2008-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2668,
@@ -46690,9 +46690,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2687,
@@ -46879,9 +46879,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:35",
+   "updated_at": "2026-12-21 10:16:04",
    "first": "2007-08-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2686,
@@ -49089,9 +49089,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2260,
@@ -49109,9 +49109,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2250,
@@ -49127,9 +49127,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2263,
@@ -49147,9 +49147,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2262,
@@ -49166,9 +49166,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2265,
@@ -49186,9 +49186,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2264,
@@ -49206,9 +49206,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2255,
@@ -49226,9 +49226,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2256,
@@ -49246,9 +49246,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2268,
@@ -49265,9 +49265,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2253,
@@ -49283,9 +49283,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2267,
@@ -49302,9 +49302,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2261,
@@ -49322,9 +49322,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2251,
@@ -49340,9 +49340,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2270,
@@ -49359,9 +49359,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2259,
@@ -49378,9 +49378,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2252,
@@ -49395,9 +49395,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2249,
@@ -49412,9 +49412,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2258,
@@ -49432,9 +49432,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2274,
@@ -49449,9 +49449,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2266,
@@ -49467,9 +49467,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2272,
@@ -49486,9 +49486,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2257,
@@ -49506,9 +49506,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2269,
@@ -49525,9 +49525,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2275,
@@ -49542,9 +49542,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2271,
@@ -49561,9 +49561,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "2001-12-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2273,
@@ -49578,9 +49578,9 @@
    "unit": "Rufiyaa",
    "frequency": "Monthly",
    "discontinued": false,
-   "updated_at": "2026-11-23 09:38:09",
+   "updated_at": "2026-12-21 10:15:32",
    "first": "1986-01-31",
-   "last": "2026-10-31"
+   "last": "2026-11-30"
   },
   {
    "id": 2316,
