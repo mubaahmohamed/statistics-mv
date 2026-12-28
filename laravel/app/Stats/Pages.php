@@ -694,4 +694,232 @@ HTML;
             'Maldives statistics from public sources in one place: charts, tables and downloads.', '/', '',
             ['/assets/series.js', '/assets/browse.js']);
     }
+
+    // ------------------------------------------------------------------ step 2: the other pages
+
+    /** a page with no figures in it (places, query, errors, search), generated from build_pages.py into Site */
+    public static function staticPage(string $name): string
+    {
+        [$title, $body, $desc, $path, $extra, $scripts] = Site::STATIC_PAGES[$name];
+        return self::page($title, $body, $desc, $path, $extra, $scripts);
+    }
+
+    /** "1 million+" or "45,000+": how many figures the site holds */
+    public static function figures(int $n): string
+    {
+        if ($n >= 1000000) {
+            $x = intdiv($n, 100000) / 10;
+            return (fmod($x, 1.0) == 0.0 ? (string) (int) $x : (string) $x) . ' million+';
+        }
+        return number_format(intdiv($n, 1000) * 1000) . '+';
+    }
+
+    /** {{series}}, {{themes}} and {{figures}} in the about and coming soon pages */
+    public function counts(string $t): string
+    {
+        return str_replace(['{{series}}', '{{themes}}', '{{figures}}'],
+            [number_format(count($this->cat->withObs())), (string) count($this->cat->themes), self::figures($this->cat->observationCount())], $t);
+    }
+
+    private static function siteFile(string $name): string
+    {
+        return file_get_contents(config('stats.site_dir') . "/$name.html");
+    }
+
+    public function aboutPage(): string
+    {
+        return self::page('About – statistics.mv', $this->counts(self::siteFile('about')),
+            "Where the Maldives statistics on statistics.mv come from, how often they are updated, the site's independence and AI use, and how to reuse the figures.",
+            '/about/');
+    }
+
+    public static function privacyPage(): string
+    {
+        return self::page('Privacy policy – statistics.mv', '<section class="band"><div class="wrap doc">' . self::siteFile('privacy') . '</div></section>',
+            'What statistics.mv collects (as little as possible), why, and how long it is kept. No sign-in needed, no tracking cookies, nothing sold.',
+            '/privacy/');
+    }
+
+    public static function notFoundPage(): string
+    {
+        return self::page('Page not found – statistics.mv', Site::NOT_FOUND, 'Page not found', '/404.html',
+            '<meta name="robots" content="noindex">', ['/assets/notfound.js']);
+    }
+
+    /** a page that stands alone: a Content-Security-Policy allowing only its own inline scripts (by hash) */
+    public static function strictCsp(string $doc): string
+    {
+        preg_match_all('/<script>(.*?)<\/script>/s', $doc, $m);
+        $hashes = implode(' ', array_map(fn ($x) => "'sha256-" . base64_encode(hash('sha256', $x, true)) . "'", $m[1]));
+        $policy = "default-src 'self'; script-src 'self' $hashes; style-src 'self' 'unsafe-inline'; "
+            . "font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
+            . "object-src 'none'; form-action 'self'";
+        $i = strpos($doc, '<head>');
+        return $i === false ? $doc : substr_replace($doc, "<head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"$policy\">", $i, 6);
+    }
+
+    /** the coming soon page; at /coming-soon/ it is hidden from search engines, in coming soon mode it is the site */
+    public function comingSoon(bool $index = false): string
+    {
+        $soon = self::strictCsp(str_replace('{{logo}}', Site::LOGO, $this->counts(self::siteFile('coming-soon'))));
+        if ($index) {
+            return $soon;
+        }
+        $i = strpos($soon, '</title>');
+        return $i === false ? $soon : substr_replace($soon, "</title>\n<meta name=\"robots\" content=\"noindex\">", $i, 8);
+    }
+
+    public function sitemap(): string
+    {
+        $urls = ['/', '/search/', '/places/', '/query/', '/gaps/', '/errors/', '/about/', '/privacy/', '/warehouse/'];
+        foreach ($this->cat->themes as $t) {
+            $urls[] = "/theme/{$t['code']}/";
+        }
+        $ids = Catalog::sortedStrings(array_column($this->cat->withObs(), 'series_id'));
+        foreach ($ids as $id) {
+            $urls[] = "/series/$id/";
+        }
+        $built = $this->cat->built();
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+            . implode('', array_map(fn ($u) => '<url><loc>' . Site::SITE_URL . "$u</loc><lastmod>$built</lastmod></url>\n", $urls)) . "</urlset>\n";
+    }
+
+    public static function robots(): string
+    {
+        if (config('stats.test_site')) {
+            return "User-agent: *\nDisallow: /\n";
+        }
+        if (config('stats.coming_soon')) {
+            return "User-agent: *\nAllow: /\nDisallow: /admin/\n";
+        }
+        return "User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: " . Site::SITE_URL . "/sitemap.xml\n";
+    }
+
+    // the data gaps page (gaps_page() in scripts/build_pages.py)
+
+    private static function ordLabel(int $n, string $f, bool $year = true): string
+    {
+        if ($f === 'A') {
+            return (string) $n;
+        }
+        $per = Catalog::GAP_FREQ[$f];
+        $y = intdiv($n, $per);
+        $k = $n % $per;
+        $name = $f === 'Q' ? 'Q' . ($k + 1) : F::MONTHS[$k];
+        return $year ? "$name $y" : $name;
+    }
+
+    public static function gapRuns(array $missing, string $f): array
+    {
+        $runs = $out = [];
+        foreach ($missing as $n) {
+            if ($runs && $n === $runs[count($runs) - 1][1] + 1) {
+                $runs[count($runs) - 1][1] = $n;
+            } else {
+                $runs[] = [$n, $n];
+            }
+        }
+        foreach ($runs as [$a, $b]) {
+            if ($a === $b) {
+                $out[] = self::ordLabel($a, $f);
+            } elseif ($f !== 'A' && intdiv($a, Catalog::GAP_FREQ[$f]) === intdiv($b, Catalog::GAP_FREQ[$f])) {
+                $out[] = self::ordLabel($a, $f, false) . '–' . self::ordLabel($b, $f);
+            } else {
+                $out[] = self::ordLabel($a, $f) . '–' . self::ordLabel($b, $f);
+            }
+        }
+        return $out;
+    }
+
+    private static function updatedCell(?array $u): string
+    {
+        if (! $u) {
+            return '<td class="gup">–</td>';
+        }
+        [$day, $kind] = $u;
+        [$y, $m, $d] = array_map('intval', explode('-', $day));
+        if ($kind === 'edition') {
+            return "<td class=\"gup\">$y<small>yearly publication</small></td>";
+        }
+        return "<td class=\"gup\">$d " . F::MONTHS[$m - 1] . " $y<small>source update</small></td>";
+    }
+
+    public function gapsPage(): string
+    {
+        $updates = $this->cat->extras()['updates'];
+        $rows = [];
+        $nper = 0;
+        $occasional = [];
+        $byId = [];
+        foreach ($this->cat->withObs() as $r) {
+            $byId[$r['series_id']] = $r;
+        }
+        foreach ($this->cat->summaries()['series'] as $sum) {
+            foreach ($sum['gaps'] as [$f, $lo, $hi, $miss, $span]) {
+                if (count($miss) / $span > 0.5) {
+                    $occasional[$sum['id']] = 1;
+                    continue;
+                }
+                $rows[] = [$byId[$sum['id']], $f, $lo, $hi, $miss];
+                $nper += count($miss);
+            }
+        }
+        $order = [];
+        foreach ($this->cat->themes as $i => $t) {
+            $order[(int) $t['id']] = $i;
+        }
+        usort($rows, fn ($a, $b) => F::cmp([$order[(int) $a[0]['theme_id']] ?? 99, -count($a[4]), $a[0]['series_id']],
+            [$order[(int) $b[0]['theme_id']] ?? 99, -count($b[4]), $b[0]['series_id']]));
+        $withRows = [];
+        foreach ($rows as $r) {
+            $withRows[$r[0]['series_id']] = 1;
+        }
+        $nser = count($withRows);
+        $nOcc = count(array_diff_key($occasional, $withRows));
+        $used = array_filter($this->cat->themes, fn ($t) => (bool) array_filter($rows, fn ($r) => (int) $r[0]['theme_id'] === (int) $t['id']));
+        $trs = '';
+        foreach ($rows as [$s, $f, $lo, $hi, $miss]) {
+            $th = $this->cat->themes[(int) $s['theme_id'] - 1];
+            $runs = self::gapRuns($miss, $f);
+            $chips = implode('', array_map(fn ($x) => '<span>' . F::e($x) . '</span>', array_slice($runs, 0, 6)));
+            $more = count($runs) > 6 ? '<span class="gmore" title="' . F::e(implode(', ', array_slice($runs, 6))) . '">+' . (count($runs) - 6) . ' more</span>' : '';
+            $trs .= '<tr data-theme="' . F::e($th['code']) . '"><td class="s"><a href="/series/' . F::e($s['series_id']) . '/">' . F::e($s['name']) . '</a>'
+                . '<small>' . F::e($s['series_id']) . '</small></td><td>' . F::e($th['name']) . '</td><td>' . F::e(F::FREQ_NAME[$f]) . '</td>'
+                . '<td>' . F::e(self::ordLabel($lo, $f)) . '–' . F::e(self::ordLabel($hi, $f)) . "</td><td class=\"gmiss\"><div class=\"gruns\">$chips$more</div></td>"
+                . '<td class="n" data-l="missing">' . count($miss) . '</td>' . self::updatedCell($updates[$s['series_id']] ?? null) . '</tr>';
+        }
+        $opts = implode('', array_map(fn ($t) => '<option value="' . F::e($t['code']) . '">' . F::e($t['name']) . '</option>', $used));
+        $nperS = number_format($nper);
+        $noGaps = count($this->cat->withObs()) - $nser;
+        $built = F::e($this->cat->built());
+        $body = <<<HTML
+<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › Data gaps</div>
+<h1>Data gaps</h1>
+<p class="lede2">Years, quarters or months with no figures inside a series' range: between its first and its latest figure.
+A gap usually means the source did not publish that period, or has not published it yet.</p>
+<ul class="gnotes">
+<li><b>What counts as a gap.</b> A period with no figure at all for the series. A figure missing for only one atoll,
+island or breakdown is not counted.</li>
+<li><b>Not counted.</b> Series that are collected only in some years, such as the census and elections
+($nOcc series), because their empty years are expected. Daily series are not checked.</li>
+<li><b>Last updated.</b> When the series' figures last changed on this site: the day a source update was picked up,
+or the year of the yearly publication the figures come from. It changes on its own whenever a series is updated.</li>
+<li><b>Kept up to date.</b> This page is rebuilt with the rest of the site, so a gap disappears as soon as the
+missing figures are published and added.</li>
+</ul>
+<div class="gsum"><div><b>$nser</b><span>series with gaps</span></div><div><b>$nperS</b><span>missing periods</span></div>
+<div><b>$noGaps</b><span>series with no gaps</span></div></div>
+<div class="viz-ctl ftr gftr" id="gfilters"><label>Theme<select id="gTheme"><option value="">All themes</option>$opts</select></label>
+<button type="button" class="freset" id="gReset" hidden>Clear</button></div>
+<p class="cnt" id="gCount" role="status">$nser series · $nperS missing periods</p>
+<div class="dtw gtw"><table class="dt gtab"><thead><tr><th class="s">Series</th><th>Theme</th><th>Frequency</th><th>Range</th><th>Gaps</th><th class="n">Periods missing</th><th>Last updated</th></tr></thead>
+<tbody>$trs</tbody></table></div>
+<p class="gempty" id="gEmpty" hidden>No gaps in this theme.</p>
+<p class="psrc">Checked when the site was last built ($built). Know where a missing figure was published? <a href="/errors/">Tell us</a>.</p>
+</div></section>
+HTML;
+        return self::page('Data gaps – statistics.mv', $body, 'Every Maldives statistics series on statistics.mv with years, quarters or '
+            . 'months missing, which periods, and when each series was last updated.', '/gaps/', '', ['/assets/gaps.js']);
+    }
 }

@@ -17,7 +17,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         Http::preventStrayRequests();
         Http::fake(['api.github.com/*' => Http::response([], 200)]);
-        config(['database.connections.stats.database' => self::fixture(), 'stats.database' => self::fixture()]);
+        config(['database.connections.stats.database' => self::fixture(), 'stats.database' => self::fixture(),
+            'stats.extras' => null, 'stats.coming_soon' => false, 'stats.test_site' => false]);
         DB::purge('stats');
         Catalog::forget();
     }
@@ -35,6 +36,8 @@ abstract class TestCase extends BaseTestCase
         @unlink($f);
         $db = new PDO("sqlite:$f");
         $db->exec(<<<'SQL'
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
+INSERT INTO meta VALUES ('built_at', '2026-12-01T06:00:00+00:00');
 CREATE TABLE themes (id INTEGER PRIMARY KEY, code TEXT, name TEXT, description TEXT);
 CREATE TABLE categories (id INTEGER PRIMARY KEY, code TEXT, name TEXT);
 CREATE TABLE atolls (id INTEGER PRIMARY KEY, code TEXT, name TEXT, kind TEXT);
@@ -83,7 +86,9 @@ SQL);
                 $ins->execute([1, $p, 1, 0, 2, 50000 + 1000 * $i, null]);
                 $ins->execute([1, $p, 1, 0, 3, 60000 + 500 * $i, null]);
                 $ins->execute([1, $p, 1, 0, 1, 110000 + 1500 * $i, null]);
-                $ins->execute([2, $p, 1, 0, 0, round(1.5 + ($i % 5) * 0.37, 2), null]);
+                if ($code !== '2025-06') {             // a gap: no inflation figure for June 2025
+                    $ins->execute([2, $p, 1, 0, 0, round(1.5 + ($i % 5) * 0.37, 2), null]);
+                }
             } else {
                 $ins->execute([3, $p, 2, 1, 0, $code === '2024' ? 1200 : 1350.5, null]);
             }

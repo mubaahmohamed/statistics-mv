@@ -45,7 +45,9 @@ class StatsController extends Controller
 
     public static function remember(string $key, callable $make): string
     {
-        return Cache::rememberForever('stats:' . Catalog::version() . ':' . $key, $make);
+        // the settings that change the pages (the test strip, the report form's key) are part of the key too
+        $mode = substr(md5(json_encode([config('stats.test_site'), config('stats.turnstile_sitekey')])), 0, 6);
+        return Cache::rememberForever('stats:' . Catalog::version() . ":$mode:" . $key, $make);
     }
 
     private function html(string $body): Response
@@ -127,5 +129,91 @@ class StatsController extends Controller
             $kind = json_decode(self::remember("data:$id", fn () => self::compact($s->dataJson())), true)['kind'];
             return self::compact($s->dataJson(true, $since, $kind));
         }));
+    }
+
+    // ------------------------------------------------------------------ step 2
+
+    private function text(string $body, string $type): Response
+    {
+        return response($body, 200, ['Content-Type' => $type]);
+    }
+
+    public function staticPage(string $name): Response
+    {
+        return $this->html(self::remember("page:$name", fn () => Pages::page(...array_values(Site::STATIC_PAGES[$name]))));
+    }
+
+    public function search(): Response
+    {
+        return $this->staticPage('search');
+    }
+
+    public function places(): Response
+    {
+        return $this->staticPage('places');
+    }
+
+    public function query(): Response
+    {
+        return $this->staticPage('query');
+    }
+
+    public function errors(): Response
+    {
+        return $this->staticPage('errors');
+    }
+
+    public function searchJson(): Response
+    {
+        return $this->json(self::remember('search.json', fn () => self::compact($this->cat()->searchIndex())));
+    }
+
+    public function placesJson(): Response
+    {
+        return $this->json(self::remember('places.json', fn () => self::compact($this->cat()->placesIndex())));
+    }
+
+    public function gaps(): Response
+    {
+        return $this->html(self::remember('page:/gaps/', fn () => $this->pages()->gapsPage()));
+    }
+
+    public function about(): Response
+    {
+        return $this->html(self::remember('page:/about/', fn () => $this->pages()->aboutPage()));
+    }
+
+    public function privacy(): Response
+    {
+        return $this->html(self::remember('page:/privacy/', fn () => Pages::privacyPage()));
+    }
+
+    public function notFound(): Response
+    {
+        return $this->html(self::remember('page:404', fn () => Pages::notFoundPage()));
+    }
+
+    public function comingSoonPage(): Response
+    {
+        return $this->html(self::remember('page:/coming-soon/', fn () => $this->pages()->comingSoon()));
+    }
+
+    /** the coming soon page as the whole site (COMING_SOON mode): no noindex */
+    public function comingSoonSite(): string
+    {
+        return self::remember('page:soon-site', fn () => $this->pages()->comingSoon(true));
+    }
+
+    public function sitemap(): Response
+    {
+        if (config('stats.coming_soon')) {
+            abort(404);
+        }
+        return $this->text(self::remember('sitemap.xml', fn () => $this->pages()->sitemap()), 'application/xml; charset=utf-8');
+    }
+
+    public function robots(): Response
+    {
+        return $this->text(Pages::robots(), 'text/plain; charset=utf-8');
     }
 }
