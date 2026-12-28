@@ -5,7 +5,9 @@
  *
  *   python3 scripts/build_db.py --data public/data --out /tmp/x
  *   python3 scripts/build_pages.py --db /tmp/x/statistics.db --out /tmp/x/site --data public/data
- *   STATS_DB=/tmp/x/statistics.db CACHE_STORE=array php laravel/tests/parity/compare.php /tmp/x/site [N series]
+ *   python3 scripts/site_extras.py --db /tmp/x/statistics.db --out /tmp/x/extras.json
+ *   STATS_DB=/tmp/x/statistics.db STATS_EXTRAS=/tmp/x/extras.json CACHE_STORE=array \
+ *       php laravel/tests/parity/compare.php /tmp/x/site [N series]
  */
 
 use App\Http\Controllers\StatsController;
@@ -47,6 +49,15 @@ $check = function (string $what, string $file, callable $make, bool $json = fals
     echo "DIFFERS: $what at byte $i\n  python:  " . substr($want, max(0, $i - 60), 160) . "\n  laravel: " . substr($got, max(0, $i - 60), 160) . "\n";
 };
 $check('/', "$ref/index.html", fn () => $c->home());
+foreach ([['/search/', 'search/index.html', 'search'], ['/places/', 'places/index.html', 'places'], ['/query/', 'query/index.html', 'query'],
+          ['/gaps/', 'gaps/index.html', 'gaps'], ['/errors/', 'errors/index.html', 'errors'], ['/about/', 'about/index.html', 'about'],
+          ['/privacy/', 'privacy/index.html', 'privacy'], ['/not-found/', 'not-found/index.html', 'notFound'], ['404', '404.html', 'notFound'],
+          ['/coming-soon/', 'coming-soon/index.html', 'comingSoonPage'], ['/sitemap.xml', 'sitemap.xml', 'sitemap'],
+          ['/robots.txt', 'robots.txt', 'robots']] as [$what, $file, $fn]) {
+    $check($what, "$ref/$file", fn () => $c->$fn());
+}
+$check('/search.json', "$ref/search.json", fn () => $c->searchJson(), true);
+$check('/places/index.json', "$ref/places/index.json", fn () => $c->placesJson(), true);
 foreach ($cat->themes as $th) {
     if ($cat->byTheme((int) $th['id'])) {
         $check("/theme/{$th['code']}/", "$ref/theme/{$th['code']}/index.html", fn () => $c->themePage($th['code']));

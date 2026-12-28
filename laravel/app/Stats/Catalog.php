@@ -136,10 +136,168 @@ final class Catalog
                 }
                 $out[] = ['id' => $s->id, 'status' => $r['status'], 'f' => $s->default['f'], 'latest' => $s->latest['period'] ?? null,
                     'cat' => (int) $r['category_id'], 'theme' => (int) $r['theme_id'],
-                    'moves' => count(array_unique(array_map(fn ($v) => (string) (float) $v, $vals)))];
+                    'moves' => count(array_unique(array_map(fn ($v) => (string) (float) $v, $vals))),
+                    'search' => $this->searchEntry($s), 'places' => $this->placeKeys($s), 'gaps' => self::seriesGaps($s)];
             }
             return ['series' => $out, 'rank' => $rank];
         });
+    }
+
+    /** strings sorted as Python sorts them (by code point), with numeric strings kept as strings */
+    public static function sortedStrings(array $a): array
+    {
+        $a = array_map('strval', $a);
+        sort($a, SORT_STRING);
+        return $a;
+    }
+
+    /** one series' entry in /search.json (search_index() in scripts/build_pages.py) */
+    private function searchEntry(Series $s): array
+    {
+        $places = $mem = $fa = [];
+        foreach ($s->obs as $o) {
+            $places[$this->placeLabel([$o[2], $o[3]])] = 1;
+            foreach ([$o[4], $o[5]] as $m) {
+                if ($m) {
+                    $mem[$s->memberName($m)] = 1;
+                }
+            }
+            if ($o[6] !== null) {
+                $fa[$o[1]] = 1;
+            }
+        }
+        unset($places['']);
+        $places = self::sortedStrings(array_keys($places));
+        $mem = self::sortedStrings(array_keys($mem));
+        $fa = implode('', self::sortedStrings(array_keys($fa)));
+        $lt = $s->latest;
+        $e = ['i' => $s->id, 'n' => $s->name, 't' => $s->theme()['name'], 'c' => $s->category(), 'u' => $s->unit ?? '',
+            'f' => Format::FREQ_NAME[$s->default['f']] ?? '', 'fc' => $s->default['f']];
+        if (strlen($fa) > 1) {
+            $e['fa'] = $fa;
+        }
+        return $e + ['s' => $s->sourceName(), 'r' => Format::plabel($s->first_period) . '–' . Format::plabel($s->last_period),
+            'v' => $lt ? Format::fmt($lt['value']) . ' ' . ($s->unit ?? '') . ' (' . Format::plabel($lt['period']) . ')' : '',
+            'k' => mb_substr(implode(' ', [$s->full_name ?? '', $s->description ?? '', implode(' ', $places),
+                implode(' ', array_slice($mem, 0, 200))]), 0, 6000)];
+    }
+
+    /** the atolls and islands a series has figures for, as [atoll id, island id] (places_index()) */
+    private function placeKeys(Series $s): array
+    {
+        $keys = [];
+        foreach ($s->obs as $o) {
+            [$aid, $iid] = [$o[2], $o[3]];
+            if ($iid && ! $aid && isset($this->islands[$iid])) {
+                $aid = (int) $this->islands[$iid]['atoll_id'];
+            }
+            if (isset($this->atolls[$aid]) && ! in_array($this->atolls[$aid]['kind'], ['national', 'aggregate'], true)) {
+                $keys["$aid,$iid"] = [$aid, $iid];
+            }
+        }
+        $keys = array_values($keys);
+        usort($keys, fn ($a, $b) => $a <=> $b);
+        return $keys;
+    }
+
+    public const GAP_FREQ = ['A' => 1, 'Q' => 4, 'M' => 12];      // daily series are not checked for gaps
+
+    public static function periodOrd(string $code, string $f): int
+    {
+        $y = (int) substr($code, 0, 4);
+        if ($f === 'A') {
+            return $y;
+        }
+        return $y * self::GAP_FREQ[$f] + (int) ($f === 'Q' ? substr($code, -1) : substr($code, 5, 2)) - 1;
+    }
+
+    /** [[frequency, first, last, missing periods, periods in range]] for each frequency with periods missing */
+    public static function seriesGaps(Series $s): array
+    {
+        $by = [];
+        foreach ($s->obs as $o) {
+            if (isset(self::GAP_FREQ[$o[1]])) {
+                $by[$o[1]][self::periodOrd($o[0], $o[1])] = true;
+            }
+        }
+        $out = [];
+        foreach ($by as $f => $have) {
+            $lo = min(array_keys($have));
+            $hi = max(array_keys($have));
+            $miss = [];
+            for ($n = $lo; $n <= $hi; $n++) {
+                if (! isset($have[$n])) {
+                    $miss[] = $n;
+                }
+            }
+            if ($miss) {
+                $out[] = [(string) $f, $lo, $hi, $miss, $hi - $lo + 1];
+            }
+        }
+        return $out;
+    }
+
+    /** extras.json from scripts/site_extras.py (island types and last update dates), or nothing */
+    public function extras(): array
+    {
+        $f = config('stats.extras');
+        $x = $f && is_file($f) ? json_decode(file_get_contents($f), true) : null;
+        return is_array($x) ? $x + ['island_types' => [], 'updates' => []] : ['island_types' => [], 'updates' => []];
+    }
+
+    /** the day the database was built (YYYY-MM-DD) */
+    public function built(): string
+    {
+        $v = self::pdo()->query("SELECT value FROM meta WHERE key = 'built_at'")->fetchColumn();
+        return $v ? substr($v, 0, 10) : date('Y-m-d', filemtime(config('database.connections.stats.database')));
+    }
+
+    public function observationCount(): int
+    {
+        return (int) self::pdo()->query('SELECT COUNT(*) FROM observations')->fetchColumn();
+    }
+
+    /** /search.json: every series, by ID */
+    public function searchIndex(): array
+    {
+        $out = array_column($this->summaries()['series'], 'search');
+        usort($out, fn ($a, $b) => strcmp($a['i'], $b['i']));
+        return $out;
+    }
+
+    /** /places/index.json for public/assets/places.js: atolls and cities, their islands, and each series' places */
+    public function placesIndex(): array
+    {
+        $kinds = $this->extras()['island_types'];
+        $sp = $an = $in = [];
+        foreach ($this->summaries()['series'] as $sum) {
+            if (! $sum['places']) {
+                continue;
+            }
+            $sp[$sum['id']] = $sum['places'];
+            foreach (array_unique(array_column($sum['places'], 0)) as $a) {
+                $an[$a] = ($an[$a] ?? 0) + 1;
+            }
+            foreach (array_unique(array_filter(array_column($sum['places'], 1))) as $i) {
+                $in[$i] = ($in[$i] ?? 0) + 1;
+            }
+        }
+        $atolls = $this->atolls;
+        ksort($atolls);
+        $islands = array_values($this->islands);
+        usort($islands, fn ($a, $b) => strcmp($a['name'], $b['name']) ?: $a['id'] <=> $b['id']);
+        $outA = $outI = [];
+        foreach ($atolls as $a) {
+            if (! empty($an[$a['id']])) {
+                $outA[] = [(int) $a['id'], $a['name'], $a['code'], $a['kind'], $an[$a['id']]];
+            }
+        }
+        foreach ($islands as $i) {
+            if (! empty($in[$i['id']])) {
+                $outI[] = array_merge([(int) $i['id'], (int) $i['atoll_id'], $i['name'], $in[$i['id']]], $kinds[(string) $i['id']] ?? [$i['kind'], null]);
+            }
+        }
+        return ['atolls' => $outA, 'islands' => $outI, 's' => $sp];
     }
 
     /**

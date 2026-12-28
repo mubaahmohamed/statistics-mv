@@ -44,6 +44,16 @@ class StatsRefreshed extends Command
                 $c->view($f[0]);
             }
         }
+        foreach (['search', 'searchJson', 'places', 'placesJson', 'query', 'gaps', 'errors', 'about', 'privacy', 'notFound',
+                  'comingSoonPage', 'robots'] as $page) {
+            $c->$page();
+        }
+        if (config('stats.coming_soon')) {
+            $c->comingSoonSite();
+        } else {
+            $c->sitemap();
+        }
+        $c->forgetLoaded();
         $n = 0;
         foreach ($cat->withObs() as $r) {
             $c->series($r['series_id']);
