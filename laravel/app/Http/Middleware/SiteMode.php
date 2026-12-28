@@ -18,6 +18,9 @@ class SiteMode
     public function handle(Request $request, Closure $next)
     {
         $path = $request->getPathInfo();
+        if (strtolower($request->getHost()) === strtolower((string) config('stats.admin_host'))) {
+            return response()->json(['error' => 'Not found'], 404);      // the admin address serves only the portal
+        }
         if (! config('stats.coming_soon') || in_array(rtrim($path, '/'), self::OPEN, true) || str_starts_with($path, '/assets/')
             || str_starts_with($path, '/api/')) {
             return $next($request);

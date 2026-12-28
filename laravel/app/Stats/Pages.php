@@ -746,6 +746,38 @@ HTML;
             '<meta name="robots" content="noindex">', ['/assets/notfound.js']);
     }
 
+    /**
+     * the admin portal (admin_page() in build_pages.py): public/assets/admin.js and its areas. Served only on the admin
+     * address, after signing in; its links to the site go to the site.
+     */
+    public static function adminPage(): string
+    {
+        $body = <<<'HTML'
+<section class="band"><div class="wrap">
+<div class="crumbs"><a href="/">Home</a> › Admin</div>
+<h1>Admin portal</h1>
+<div class="abanner"><b>Design prototype – sample data.</b> Users, subscriptions, adverts and payments here are examples kept only in
+this browser, so every button can be tried; nothing is emailed, charged or published. On the live site, adverts and the social media
+links are saved through the admin API and shown on the home page and in the footer. Reported errors are sample reports too, plus any
+you send with the form in this browser; on the live site the queue is read from the admin API. Feature ideas work the same way.
+Data imports here are checked in
+the browser and then only pretend to run; on the live site they go to the importer, which updates the database, the warehouse and the site.
+The working portal needs a server: Cloudflare Pages Functions with a D1 database, sign-in through Cloudflare Access with 2-step
+verification, and Stripe for payments.</div>
+<p id="aflash" class="aflash" role="status" hidden></p>
+<div class="adm" id="admin"><div id="anav" role="navigation" aria-label="Admin sections"></div><div id="amain"></div>
+</div>
+<noscript><p>The admin portal needs JavaScript.</p></noscript>
+</div></section>
+HTML;
+        $doc = self::page('Admin portal – statistics.mv', $body, 'statistics.mv admin portal (prototype).', '/admin/',
+            '<meta name="robots" content="noindex,nofollow">', ['/assets/admin-data.js', '/assets/admin-promo.js', '/assets/admin-ideas.js', '/assets/admin.js']);
+        $doc = preg_replace('#(href|action)="/(?!assets/)#', '$1="' . Site::SITE_URL . '/', $doc);
+        $doc = str_replace(Site::SITE_URL . '/admin/"', Site::ADMIN_URL . '/"', $doc);
+        $at = strpos($doc, 'id="admin">');
+        return $at === false ? $doc : substr_replace($doc, 'id="admin" data-site="' . Site::SITE_URL . '">', $at, strlen('id="admin">'));
+    }
+
     /** a page that stands alone: a Content-Security-Policy allowing only its own inline scripts (by hash) */
     public static function strictCsp(string $doc): string
     {

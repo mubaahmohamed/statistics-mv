@@ -7,7 +7,7 @@ site in stages. The data pipeline stays in Python on GitHub.
 |---|---|---|
 | 1 | Home, theme and series pages, `data.json`, `view.json`, `theme/<CODE>/index.json` | done |
 | 2 | Search, places, query, data gaps, errors, about, privacy, 404, sitemap, robots, coming soon and test modes, headers | done |
-| 3 | MySQL tables, the report and suggestion forms, adverts, the admin portal | to do |
+| 3 | MySQL tables, the report and suggestion forms, adverts, the admin portal | done |
 | 4 | Deploy workflows and the Hostinger setup checklist | to do |
 
 Until step 4, statistics.mv keeps being served by Cloudflare Pages.
@@ -49,6 +49,46 @@ Until step 4, statistics.mv keeps being served by Cloudflare Pages.
   - Laravel's usual `.htaccess` rule that removes the slash is left out.
 - **No sessions or cookies on these pages:** their routes are in `routes/stats.php`, outside the `web` group.
 
+### Forms, adverts and the admin portal (MySQL)
+
+- **What MySQL holds** (`database/migrations/2026_12_28_000001_create_site_tables.php`), all of it once kept in GitHub
+  issues and Cloudflare KV:
+  - `reports` and `report_replies`: error reports from the form on series pages, and the team's replies;
+  - `ideas`: feature ideas from the "Suggest a feature" form, never published;
+  - `ads` and `settings`: the home page's sponsored cards and the social links (pictures in `storage/app/private/promo/`);
+  - `data_uploads`: who put which file into the data inbox from the portal;
+  - `users`: admin portal accounts, each `admin` (may change things) or `staff` (may look, set the status of
+    approved reports, reply, upload data); plus Laravel's sessions, cache and jobs tables.
+  - Reporters' and visitors' emails are stored encrypted with `APP_KEY` and shown only in the admin portal.
+- **The public API** (`routes/site-api.php`, `app/Http/Controllers/ApiController.php`): the same addresses and answers
+  as the old Cloudflare functions, so `report.js`, `suggest.js` and `promo.js` work unchanged.
+  - `POST /api/report` and `POST /api/suggest`: same-site only, JSON, a size limit, a hidden trap field, at least
+    3 seconds on the form, Cloudflare Turnstile, at most 2 web links and 5 a visitor an hour (only a hash of the
+    address is kept, for an hour).
+  - `GET /api/reports`, `/api/reports/<n>`: approved reports and replies, without emails.
+  - `GET /api/promo`, `/api/promo/go/<id>`, `/api/promo/img/<id>`: live adverts, clicks (counted once per visitor,
+    advert and hour, and only from the site's own pages) and pictures.
+- **Pages show report changes at once:** approving or answering a report changes the reports' version, which is part
+  of every page's cache key.
+- **The admin portal** is only at `ADMIN_HOST` (admin.statistics.mv) (`routes/web.php`):
+  - sign-in with email and password, then a code from an authenticator app; the first sign-in sets the app up with
+    a QR code. Wrong tries wait a minute after 5 (and 20 an hour per account). A code works once.
+  - `/` is the portal (`public/assets/admin*.js`), `/api/admin/*` its API, same addresses as before;
+  - `statistics.mv/admin/...` moves to the admin address; `statistics.mv/api/admin/...` answers 404;
+  - the admin address serves nothing else, is never indexed or cached, and the test site has no portal.
+  - Data imports go through the repository exactly as before (`app/Support/GitHubData.php`, a port of
+    `functions/_lib/data.js`): the file is saved into `public/data/manual/inbox/` on main and the "Import data"
+    workflow does the rest. It needs `GITHUB_DATA_TOKEN`.
+  - Its Data imports area reads `admin/lines/*.json`, `admin/meta.json` and the templates that
+    `scripts/build_pages.py` writes; the data deploy puts that folder at `storage/data/admin/`.
+- **Commands:**
+  - `php artisan admin:user someone@example.com --role=admin` makes an account and asks for its password
+    (at least 12 characters). `--role=staff`, `--password` (a new password), `--reset-2fa` (a lost phone) and
+    `--remove` change it.
+  - `php artisan reports:import-github` brings the reports kept as GitHub issues into MySQL under the same numbers,
+    with their status, moderation and replies. Run it once at the cut-over; again, it skips what is there.
+    Reporters' emails were kept in Cloudflare KV and are not brought over.
+
 ## Working on it
 
 ```bash
@@ -57,9 +97,13 @@ composer install
 python3 ../scripts/build_db.py --data ../public/data --out /tmp/stats   # or use any copy of statistics.db
 mkdir -p storage/data && cp /tmp/stats/statistics.db storage/data/current.db
 python3 ../scripts/site_extras.py --db storage/data/current.db --out storage/data/extras.json
+php artisan migrate
+php artisan admin:user you@example.com --role=admin
 php artisan stats:refreshed
 php artisan serve
 ```
+
+To try the admin portal locally, set `ADMIN_HOST=admin.localhost` and open `http://admin.localhost:8000/`.
 
 The settings come from `.env`. Besides Laravel's own, the site reads these (see `config/stats.php`):
 
@@ -71,7 +115,12 @@ The settings come from `.env`. Besides Laravel's own, the site reads these (see 
 | `STATS_EXTRAS` | `extras.json` from `scripts/site_extras.py`, if not `storage/data/extras.json` |
 | `TEST_SITE` | `1` on the test copy of the site |
 | `COMING_SOON` | `1` to show only the coming soon page |
-| `GITHUB_TOKEN` | optional: reads the error reports from GitHub with a higher rate limit |
+| `DB_CONNECTION`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | the MySQL database (`mysql`) |
+| `TURNSTILE_SECRET` | the secret Turnstile key: the forms answer 503 without it |
+| `ADMIN_HOST` | the admin portal's address, if not `admin.statistics.mv` (`admin.localhost` to try it locally) |
+| `GITHUB_DATA_TOKEN` | the portal's Data imports: a fine-grained token, this repository only, Contents and Actions read and write |
+| `STATS_ADMIN_FILES` | the portal's data files, if not `storage/data/admin` |
+| `SESSION_SECURE_COOKIE` | `true` on the live site |
 
 ## Checks
 
@@ -88,6 +137,7 @@ STATS_DB=/tmp/x/statistics.db STATS_EXTRAS=/tmp/x/extras.json CACHE_STORE=array 
   php -d memory_limit=2G laravel/tests/parity/compare.php /tmp/x/site
 ```
 
-At step 2 it found every page and JSON file the same: 711 checks and 0 differences. They cover:
+At step 3 it found every page and JSON file the same: 712 checks and 0 differences. They cover:
 - the home page, every theme and all 326 series;
-- search, places, query, gaps, errors, about, privacy, 404, coming soon, sitemap and robots.txt.
+- search, places, query, gaps, errors, about, privacy, 404, coming soon, sitemap and robots.txt;
+- the admin portal page.
