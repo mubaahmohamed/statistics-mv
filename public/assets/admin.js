@@ -66,7 +66,7 @@
   let S;
   const load = () => { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!S || S.v !== 1) S = sample(); };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-  const me = () => S.users.find(u => u.id === S.me) || S.users[0];
+  const me = () => (S.me === 'live' && liveUser()) || S.users.find(u => u.id === S.me) || S.users[0];
   const user = id => S.users.find(u => u.id === id) || {name: '(removed user)', email: ''};
   const plan = id => S.plans.find(p => p.id === id) || {name: id, price: 0, features: []};
   const log = what => { S.log.unshift({t: new Date().toISOString(), who: me().name, what}); S.log = S.log.slice(0, 200); save(); };
@@ -197,7 +197,7 @@ ${mine.map(r => `<tr><td class="n">${r.n}</td><td class="s"><b>${link(r)}</b><br
 <td class="aact">${admin ? `<button type="button" data-a="eapprove" data-n="${r.n}">Approve</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="s aempty">No rejected reports.</td></tr>'}
 </tbody></table></div>`;
     }
-    return `<div class="ahead"><h2>Reported errors</h2><a class="abtn" href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">Open on GitHub ›</a></div>
+    return `<div class="ahead"><h2>Reported errors</h2>${!live || live.some(r => r.u) ? `<a class="abtn" href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">Open on GitHub ›</a>` : ''}</div>
 ${lede}${tabs}${body}
 <p class="asmall u">${liveMsg ? esc(liveMsg) + ' ' : ''}Each report is a GitHub issue; approving adds the label <code>approved</code>, rejecting adds <code>rejected</code> and closes it.
 A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on GitHub or the site.</p>`;
@@ -326,7 +326,9 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
       case 'resendcode':
         if (Date.now() - L.sent < 30000) { L.err = `Wait ${Math.ceil((30000 - Date.now() + L.sent) / 1000)} seconds before asking for a new code.`; render(); return; }
         L.sent = Date.now(); L.err = ''; render(); flash('A new code was sent (sample: no email is sent).'); return;
-      case 'signout': log('Signed out'); session.set(''); tab = 'Overview'; render(); return;
+      case 'signout':
+        if (liveUser()) { fetch('/logout', {method: 'POST', credentials: 'same-origin'}).finally(() => location.assign('/login')); return; }
+        log('Signed out'); session.set(''); tab = 'Overview'; render(); return;
       case 'resetdemo': if (!confirm('Put back the sample data? Your changes in this browser are lost.')) return; S = sample(); RS().reset(); if (DATA) DATA.reset(); if (PROMO) PROMO.reset(); if (IDEAS) IDEAS.reset(); eview = ''; save(); session.set(''); break;
       default: return;
     }
@@ -373,7 +375,10 @@ A reporter's email is private: it is kept in Cloudflare (REPORTS_KV), never on G
     get() { try { return sessionStorage.getItem(SKEY) || ''; } catch (e) { return ''; } },
     set(v) { try { if (v) sessionStorage.setItem(SKEY, v); else sessionStorage.removeItem(SKEY); } catch (e) {} },
   };
-  const signedIn = () => { const id = session.get(), u = S.users.find(x => x.id === id); return u && u.status === 'Active' && u.role !== 'Member' ? u : null; };
+  // on the live portal the server has signed the person in (password and 2-step code): that account is used, with
+  // the Admin role or, for staff, the Editor role (reports and data imports); the sample sign-in is only the prototype's
+  const liveUser = () => liveMe && liveMe.email ? {id: 'live', name: liveMe.email, email: liveMe.email, role: liveMe.admin ? 'Admin' : 'Editor', status: 'Active'} : null;
+  const signedIn = () => { if (liveUser()) return liveUser(); const id = session.get(), u = S.users.find(x => x.id === id); return u && u.status === 'Active' && u.role !== 'Member' ? u : null; };
   const mask = e => e.replace(/^(.)[^@]*(@.*)$/, (m, a, b) => a + '•••' + b);
   function qr(seed) {                              // a look-alike QR code (the real one comes from the server)
     let h = 7; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;

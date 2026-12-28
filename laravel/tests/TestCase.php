@@ -15,10 +15,14 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['app.key' => 'base64:' . base64_encode(random_bytes(32))]);   // a fresh key for each test
+        $this->app->forgetInstance('encrypter');
         Http::preventStrayRequests();
         Http::fake(['api.github.com/*' => Http::response([], 200)]);
+        $this->artisan('migrate', ['--force' => true]);          // the site's own tables, in memory
         config(['database.connections.stats.database' => self::fixture(), 'stats.database' => self::fixture(),
-            'stats.extras' => null, 'stats.coming_soon' => false, 'stats.test_site' => false]);
+            'stats.extras' => null, 'stats.coming_soon' => false, 'stats.test_site' => false,
+            'stats.admin_host' => 'admin.statistics.mv', 'stats.turnstile_secret' => 'test-secret', 'stats.github_data_token' => '']);
         DB::purge('stats');
         Catalog::forget();
     }

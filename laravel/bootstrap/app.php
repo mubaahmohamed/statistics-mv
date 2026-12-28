@@ -17,11 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         // the statistics pages: public and the same for everyone, so no session, cookies or CSRF token
         then: function () {
+            Route::middleware(SiteMode::class)->group(base_path('routes/site-api.php'));
             Route::middleware([SiteMode::class, TrailingSlash::class])->group(base_path('routes/stats.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        // the admin API's changes, and signing out from the portal page, are checked by their Origin header instead
+        // (AdminSignedIn, AuthController::logout), as before
+        $middleware->validateCsrfTokens(except: ['api/admin/*', 'logout']);
+        $middleware->redirectGuestsTo('/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // any address that is not a page: the site's own "page not found" page (or, in coming soon mode, that page),

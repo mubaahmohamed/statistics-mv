@@ -16,7 +16,14 @@ return [
     'turnstile_sitekey' => env('TURNSTILE_SITEKEY', ''),
     // the test copy of the site: a "Test version" strip on every page
     'test_site' => (bool) env('TEST_SITE', false),
-    // error reports are GitHub issues on this repository until they move to MySQL
+    // the secret Cloudflare Turnstile key of the report and suggestion forms
+    'turnstile_secret' => env('TURNSTILE_SECRET', ''),
+    // the admin portal's own address
+    'admin_host' => env('ADMIN_HOST', 'admin.statistics.mv'),
+    // the files the admin portal's Data imports reads (admin/ from scripts/build_pages.py, put there by the data deploy)
+    'admin_files' => env('STATS_ADMIN_FILES', storage_path('data/admin')),
+    // data imports go through this repository: a fine-grained token, this repository only, Contents and Actions read
+    // and write (functions/_lib/data.js)
     'repo' => env('STATS_REPO', 'mubaahmohamed/statistics-mv'),
-    'github_token' => env('GITHUB_TOKEN', ''),
+    'github_data_token' => env('GITHUB_DATA_TOKEN', ''),
 ];

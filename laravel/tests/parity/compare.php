@@ -58,6 +58,7 @@ foreach ([['/search/', 'search/index.html', 'search'], ['/places/', 'places/inde
 }
 $check('/search.json', "$ref/search.json", fn () => $c->searchJson(), true);
 $check('/places/index.json', "$ref/places/index.json", fn () => $c->placesJson(), true);
+$check('/admin/ (the portal page)', "$ref/admin/index.html", fn () => response(App\Stats\Pages::adminPage()));
 foreach ($cat->themes as $th) {
     if ($cat->byTheme((int) $th['id'])) {
         $check("/theme/{$th['code']}/", "$ref/theme/{$th['code']}/index.html", fn () => $c->themePage($th['code']));
