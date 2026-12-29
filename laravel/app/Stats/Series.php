@@ -336,7 +336,8 @@ final class Series
         foreach (array_keys($pidx) as $pk) {
             $periods[] = explode('|', $pk, 2);
         }
-        return ['id' => $this->id, 'name' => $this->name, 'unit' => $this->unit ?? '',
+        $agg = ['total' => 'sum', 'average' => 'average', 'end' => 'last'][$this->row['year_value'] ?? ''] ?? null;   // as AGG in build_pages.py
+        return ['id' => $this->id, 'name' => $this->name, 'unit' => $this->unit ?? ''] + ($agg ? ['agg' => $agg] : []) + [
             'kind' => $kind ?? $this->chartKind($rows, $periods, $m1, $m2, $d['f']),
             'periods' => $periods, 'places' => array_map(fn ($k) => $this->cat->placeLabel($k), $places),
             'dims' => [$d1, $d2], 'm1' => $m1, 'm2' => $m2, 'rows' => $rows,

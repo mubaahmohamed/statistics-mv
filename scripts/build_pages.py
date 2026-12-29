@@ -624,6 +624,9 @@ def series_card(s):
 
 
 # ----------------------------------------------------------------------------- pages
+AGG = {"total": "sum", "average": "average", "end": "last"}    # a series' year_value -> how its periods add up
+
+
 def data_json(s, default_only=False, since=None):
     """the values of one series for public/assets/series.js: lists of periods, places and members, and rows of
     [period, place, member, member2, value(, flag)] pointing into them."""
@@ -650,7 +653,9 @@ def data_json(s, default_only=False, since=None):
         if fl:
             r.append(fl)
         rows.append(r)
-    return {"id": s.series_id, "name": s.name, "unit": s.unit or "", "kind": KIND.get(s.series_id) or chart_kind(s, rows, pidx, m1, m2, d["f"]),
+    agg = AGG.get(s.year_value)              # how the chart sums finer periods into coarser ones (public/assets/series.js)
+    return {"id": s.series_id, "name": s.name, "unit": s.unit or "", **({"agg": agg} if agg else {}),
+            "kind": KIND.get(s.series_id) or chart_kind(s, rows, pidx, m1, m2, d["f"]),
             "periods": [[p, f] for p, f in pidx], "places": [s.place_label(k) or "" for k in places],
             "dims": [d1, d2], "m1": m1, "m2": m2, "rows": rows,
             "default": {"f": d["f"], "a": ra.get(d["a"], 0), "m1": r1.get(d["m1"], 0), "m2": r2.get(d["m2"], 0)}}

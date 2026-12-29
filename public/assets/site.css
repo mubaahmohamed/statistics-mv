@@ -1063,3 +1063,13 @@ background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://ww
 /* Test copy of the site (built with TEST_SITE): a strip under the menu */
 .testbar{padding:7px 16px;text-align:center;font-size:13.5px;line-height:1.4;background:light-dark(#eef6f6,#16282d);color:var(--ink);border-bottom:1px solid var(--line)}
 .testbar b{color:light-dark(#0d6b6f,#6cc4c1)}
+/* series charts: "Show by" day / month / quarter / year (worked out from finer periods where not published), and
+   Back after clicking a period to open it (public/assets/series.js) */
+.viz-ctl .byf{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.viz-ctl .byf .seg{gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-transform:none;letter-spacing:0}
+.viz-ctl .byf .seg button{padding:8px 14px!important;min-height:44px;border-bottom:0!important;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.viz-ctl .byf .seg button+button{border-left:1px solid var(--line)!important}
+.viz-ctl .byf .seg button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.viz-ctl .dback{align-self:flex-end;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.viz-ctl .dback:hover{border-color:var(--acc);color:var(--acc)}
+.viz.zoomable.pickable{cursor:pointer}

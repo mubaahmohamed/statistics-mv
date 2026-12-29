@@ -8,6 +8,9 @@
 'use strict';
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FREQ = {A: 'Annual', Q: 'Quarterly', M: 'Monthly', D: 'Daily', F: 'Fiscal year'};
+const BY = {D: 'Day', M: 'Month', Q: 'Quarter', A: 'Year', F: 'Fiscal year'};     // the "Show by" buttons
+const WORD = {D: 'days', M: 'months', Q: 'quarters', A: 'years', F: 'fiscal years'};
+const ONE = {D: 'day', M: 'month', Q: 'quarter'};
 const PERIOD = {A: 1, F: 1, Q: 0.25, M: 1 / 12, D: 1 / 365};     // length of a period in years
 const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)', 'var(--c8)'];
 const MAX_LINES = 5;
@@ -217,6 +220,13 @@ class Chart {
     new ResizeObserver(() => this.draw()).observe(box);
     box.addEventListener('pointermove', e => { if (!this.drag && !this.pinch) this.hover(e); });
     box.addEventListener('pointerleave', () => this.unhover());
+    box.addEventListener('click', e => {     // a click on a period: the page may open it (Viz.drill)
+      if (this.dragged) { this.dragged = false; return; }
+      if (!this.onPick || !this.xs) return;
+      this.hover(e);
+      const t = this.xs[this.hi], r = t != null && this.data.flatMap(rows => rows.filter(x => x[0] === t))[0];
+      if (r) this.onPick(r[1]);
+    });
     box.addEventListener('keydown', e => this.key(e));
     box.addEventListener('blur', () => this.unhover());
   }
@@ -308,7 +318,7 @@ class Chart {
       const dr = this.drag;
       if (!dr) return;
       if (!dr.moved && Math.abs(e.clientX - dr.x) < 4) return;
-      if (!dr.moved) { dr.moved = true; box.setPointerCapture(e.pointerId); box.classList.add('dragging'); this.unhover(); }
+      if (!dr.moved) { dr.moved = true; this.dragged = true; box.setPointerCapture(e.pointerId); box.classList.add('dragging'); this.unhover(); }
       const [a, b] = dr.win, iw = this.iw || 1;
       this.win = [a - (e.clientX - dr.x) / iw * (b - a), b - (e.clientX - dr.x) / iw * (b - a)];
       this.clamp(); this.draw();
@@ -538,7 +548,69 @@ function indexRows(d) {
     index.get(k).push([ptime(code), code, r[4], r[5] || '']);
   }
   for (const v of index.values()) v.sort((a, b) => a[0] - b[0]);
+  d._derived = summarise(d, index);
   return (d._index = index);
+}
+
+// Coarser periods worked out from finer ones (days -> months, quarters, years; months -> quarters, years; quarters ->
+// years), by the series' rule d.agg: sum (a total), average, or last (the value at the end of the period). A period
+// is made only when all its parts are there (for last: its final part), and never where one is published. Returns the
+// frequencies made, each with the one it was made from.
+const BUCKET = {
+  M: c => c.slice(0, 7),
+  Q: c => `${c.slice(0, 4)}-Q${Math.floor((+c.slice(5, 7) - 1) / 3) + 1}`,
+  A: c => c.slice(0, 4),
+};
+function parts(code, from, to) {          // how many `from` periods make the `to` period, and the code of its last one
+  const y = +code.slice(0, 4);
+  const lastMonth = to === 'M' ? +code.slice(5, 7) : to === 'Q' ? +code.slice(6) * 3 : 12;
+  const firstMonth = to === 'M' ? lastMonth : to === 'Q' ? lastMonth - 2 : 1;
+  const mm = String(lastMonth).padStart(2, '0');
+  if (from === 'Q') return [to === 'A' ? 4 : 1, `${y}-Q${Math.ceil(lastMonth / 3)}`];
+  if (from === 'M') return [lastMonth - firstMonth + 1, `${y}-${mm}`];
+  const days = m => new Date(Date.UTC(y, m, 0)).getUTCDate();     // m is 1-12: day 0 of the next month
+  let n = 0;
+  for (let m = firstMonth; m <= lastMonth; m++) n += days(m);
+  return [n, `${y}-${mm}-${String(days(lastMonth)).padStart(2, '0')}`];
+}
+function summarise(d, index) {
+  const made = new Map();
+  if (!['sum', 'average', 'last'].includes(d.agg)) return made;
+  const groups = new Map();               // "a|m1|m2" -> {f: rows}
+  for (const [k, rows] of index) {
+    const i = k.indexOf('|'), g = k.slice(i + 1);
+    if (!groups.has(g)) groups.set(g, {});
+    groups.get(g)[k.slice(0, i)] = rows;
+  }
+  for (const [g, by] of groups) {
+    const pub = {...by};                  // made only from published values: the coarsest finer one there is
+    for (const to of ['M', 'Q', 'A']) {
+      if (by[to]) continue;
+      const from = ['D', 'M', 'Q'].slice(0, ['M', 'Q', 'A'].indexOf(to) + 1).filter(f => pub[f] && f !== to).pop();
+      if (!from) continue;
+      const bins = new Map();
+      for (const r of pub[from]) {
+        const b = BUCKET[to](r[1]);
+        if (!bins.has(b)) bins.set(b, []);
+        bins.get(b).push(r);
+      }
+      const out = [];
+      for (const [code, rs] of bins) {
+        const [need, last] = parts(code, from, to);
+        if (rs.some(r => r[2] == null)) continue;
+        let v;
+        if (d.agg === 'last') { const r = rs.find(x => x[1] === last); if (!r) continue; v = r[2]; }
+        else { if (rs.length !== need) continue; v = rs.reduce((t, r) => t + r[2], 0); if (d.agg === 'average') v /= need; }
+        out.push([ptime(code), code, Math.round(v * 1e6) / 1e6, rs.some(r => r[3] === 'p') ? 'p' : '']);
+      }
+      if (!out.length) continue;
+      out.sort((a, b) => a[0] - b[0]);
+      index.set(`${to}|${g}`, out);
+      by[to] = out;
+      made.set(to, made.get(to) || from);
+    }
+  }
+  return made;
 }
 
 // Units a reader can switch between (as the uploaded design): °C/°F, mm/cm/inches, a count in thousands or millions…
@@ -651,7 +723,7 @@ class Viz {
   }
   inRange(code) {
     const y = code.slice(0, 4);
-    if (this.f === 'M' && code.length >= 7) { const k = code.slice(0, 7); return k >= `${this.y0}-${this.mo0}` && k <= `${this.y1}-${this.mo1}`; }
+    if ((this.f === 'M' || this.f === 'D') && code.length >= 7) { const k = code.slice(0, 7); return k >= `${this.y0}-${this.mo0}` && k <= `${this.y1}-${this.mo1}`; }
     return y >= this.y0 && y <= this.y1;
   }
   // every line the picks give (the table shows them all); the chart shows a readable part of them
@@ -821,7 +893,7 @@ class Viz {
       const k = e.target.dataset.k;
       if (!k || e.target.dataset.multi) return;
       const v = e.target.value;
-      if (k === 'f') { this.f = v; this.setRange(false); this.lvl = null; this.tx = null; }
+      if (k === 'f') { this.back = []; this.setF(v); }
       else if (k === 'y0') { this.y0 = v; if (this.y1 < v) this.y1 = v; }
       else if (k === 'y1') { this.y1 = v; if (this.y0 > v) this.y0 = v; }
       else if (k === 'mo0') this.mo0 = v;
@@ -835,6 +907,8 @@ class Viz {
       const b = e.target.closest('button');
       if (!b || !this.root.contains(b)) return;
       if (b.dataset.act === 'csv') this.csv();
+      else if (b.dataset.fq) { if (b.dataset.fq !== this.f) { this.back = []; this.setF(b.dataset.fq); this.update(); } }
+      else if (b.dataset.back != null) this.undrill();
       else if (b.closest('#sxview')) {
         this.view = b.dataset.v;
         this.root.querySelectorAll('#sxview button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -864,6 +938,37 @@ class Viz {
       if (th) w.scrollLeft += th.getBoundingClientRect().left - w.getBoundingClientRect().left - w.querySelector('th.s').offsetWidth;
     });
   }
+  setF(f) { this.f = f; this.setRange(false); this.lvl = null; this.tx = null; this.chart.win = null; }
+  // A click on a period on the chart opens it: a year shows its months (or quarters, or days), a quarter its months,
+  // a month its days. "Back" returns to the view before.
+  finer(code) {
+    const fq = this.freqs(), f = this.f;
+    const want = f === 'A' ? ['M', 'Q', 'D'] : f === 'Q' ? ['M', 'D'] : f === 'M' ? ['D'] : [];
+    return want.find(x => fq.includes(x) && [...this.index.keys()].some(k => k.startsWith(x + '|') &&
+      (this.index.get(k) || []).some(r => r[1].startsWith(String(code).slice(0, 4)))));
+  }
+  drill(code) {
+    const to = this.finer(code);
+    if (!to) return;
+    (this.back = this.back || []).push({f: this.f, y0: this.y0, y1: this.y1, mo0: this.mo0, mo1: this.mo1, label: `all ${WORD[this.f]}`});
+    const y = code.slice(0, 4);
+    let mo0 = '01', mo1 = '12';
+    if (/^\d{4}-Q[1-4]$/.test(code)) { const q = +code.slice(6); mo0 = String(q * 3 - 2).padStart(2, '0'); mo1 = String(q * 3).padStart(2, '0'); }
+    else if (/^\d{4}-\d{2}$/.test(code)) { mo0 = mo1 = code.slice(5, 7); }
+    this.setF(to);
+    this.y0 = this.y1 = y; this.mo0 = mo0; this.mo1 = mo1;
+    if (to === 'Q') { this.mo0 = '01'; this.mo1 = '12'; }
+    this.update();
+    this.chart.unhover();
+  }
+  undrill() {
+    const b = this.back && this.back.pop();
+    if (!b) return;
+    this.setF(b.f);
+    Object.assign(this, {y0: b.y0, y1: b.y1, mo0: b.mo0, mo1: b.mo1});
+    this.update();
+    this.chart.unhover();
+  }
   pick(set, v, on) { if (on) set.add(v); else set.delete(v); this.chart.win = null; this.lvl = null; this.tx = null; this.update(); }
   controls(all) {
     const ctl = this.$('ctl'), d = this.d, K = this.keys();
@@ -871,13 +976,21 @@ class Viz {
     const opt = (v, t, off) => `<option value="${esc(v)}"${off ? ' disabled' : ''}>${esc(t)}</option>`;
     const lab = (k, label, opts, multiple) => `<label>${esc(label)}<select data-k="${k}"${multiple ? ' data-multi="1"' : ''}>${opts}</select></label>`;
     const indent = (name, lvl) => '  '.repeat(Math.min(lvl, 6)) + name;
-    const fq = this.freqs(), Y = this.years, M = this.f === 'M';
+    const fq = this.freqs(), Y = this.years, M = this.f === 'M' || this.f === 'D';
     const yo = Y.map(y => opt(y, y)).join(''), mo = MON.map((m, i) => opt(String(i + 1).padStart(2, '0'), m)).join('');
     let h = '';
     if (d.places.length > 1) h += lab('a', 'Locations', d.places.map((p, i) => opt(i, p || 'No location', !has(0, i))).join(''), 1);
     if (d.m1.length > 1) h += lab('m1', d.dims[0] || 'Breakdown', d.m1.map((m, i) => opt(i, indent(m[0], m[1]), !has(1, i))).join(''), 1);
     if (d.m2.length > 1) h += lab('m2', d.dims[1] || 'Breakdown', d.m2.map((m, i) => opt(i, indent(m[0], m[1]), !has(2, i))).join(''), 1);
-    if (fq.length > 1) h += lab('f', 'Frequency', fq.map(f => opt(f, FREQ[f] || f)).join(''));
+    if (fq.length > 1) {
+      const order = ['D', 'M', 'Q', 'A', 'F'].filter(f => fq.includes(f));
+      h += `<div class="lab byf"><span>Show by</span><div class="seg" role="group" aria-label="Show by">${order.map(f =>
+        `<button type="button" data-fq="${f}" aria-pressed="${f === this.f}"${d._derived.has(f) ? ` title="${esc(FREQ[f] || f)}: worked out from the ${WORD[d._derived.get(f)]} where not published"` : ''}>${esc(BY[f] || f)}</button>`).join('')}</div></div>`;
+    }
+    if (this.back && this.back.length) {
+      const b = this.back[this.back.length - 1];
+      h += `<button type="button" class="dback" data-back>← Back to ${esc(b.label)}</button>`;
+    }
     h += `<label>From<span class="ym">${M ? `<select data-k="mo0" aria-label="From month">${mo}</select>` : ''}<select data-k="y0" aria-label="From year">${yo}</select></span></label>`;
     h += `<label>To<span class="ym">${M ? `<select data-k="mo1" aria-label="To month">${mo}</select>` : ''}<select data-k="y1" aria-label="To year">${yo}</select></span></label>`;
     if (this.uopts) h += lab('u', 'Unit', this.uopts.map(([n]) => opt(n, n)).join(''));
@@ -903,7 +1016,7 @@ class Viz {
     const sum = [...ctl.querySelectorAll('label')].map(l => {
       const t = [...l.querySelectorAll('.dd-t')].map(x => x.textContent.trim()).join(' ');
       return l.firstChild.textContent.trim() === 'To' ? '– ' + t : t;
-    }).join(' · ').replace(/ · – /, ' – ');
+    }).filter(Boolean).join(' · ').replace(/ · – /, ' – ');
     ctl.querySelector('.ff-s').textContent = sum;
   }
   update() {
@@ -922,10 +1035,19 @@ class Viz {
     const ch = this.root.querySelector('.sxchart'), tb = this.root.querySelector('.sxtable');
     if (ch) ch.hidden = tbl;
     if (tb) tb.hidden = !tbl && !this.both;
+    const made = this.d._derived.get(this.f);
+    const dnote = !made ? '' : `${FREQ[this.f] || this.f} figures not published are worked out here ` + (this.d.agg === 'last'
+      ? `as the value of the last ${ONE[made]} in each.` : `as the ${this.d.agg === 'sum' ? 'total' : 'average'} of the ${WORD[made]}, only where every ${ONE[made]} is in.`);
     const cn = this.$('chnote');
     if (cn) {
-      cn.textContent = tbl ? '' : note; cn.hidden = tbl || !note;
+      const t = [tbl ? '' : note, dnote].filter(Boolean).join(' ');
+      cn.textContent = t; cn.hidden = !t;
     }
+    const fin = this.finer(this.y1) || this.finer(this.y0);        // something finer to open in the range shown
+    this.chart.onPick = fin ? c => this.drill(c) : null;
+    this.box.classList.toggle('pickable', !!this.chart.onPick);
+    const zh = this.chart.tb && this.chart.tb.querySelector('.zhint');
+    if (zh) zh.textContent = (fin ? `Click a ${BY[this.f].toLowerCase()} for its ${WORD[fin]} · ` : '') + 'Scroll or pinch to zoom · drag to move';
     const lg = this.$('lines');
     if (lg) lg.classList.toggle('lgbar', this.d.kind !== 'line');   // square swatches for bars
     // projections: dashed lines or paler bars on the chart, named in the legend
