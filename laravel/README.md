@@ -72,8 +72,9 @@ first at a trial address.
 - **Pages show report changes at once:** approving or answering a report changes the reports' version, which is part
   of every page's cache key.
 - **The admin portal** is only at `ADMIN_HOST` (admin.statistics.mv) (`routes/web.php`):
-  - sign-in with email and password, then a code from an authenticator app; the first sign-in sets the app up with
-    a QR code. Wrong tries wait a minute after 5 (and 20 an hour per account). A code works once.
+  - sign-in with email and password, then a 6-digit code emailed to the account (MAIL_* settings). A code works
+    once, for 10 minutes and 5 tries; at most one email a minute and five an hour. Wrong passwords wait a minute
+    after 5 (and 20 an hour per account).
   - `/` is the portal (`public/assets/admin*.js`), `/api/admin/*` its API, same addresses as before;
   - `statistics.mv/admin/...` moves to the admin address; `statistics.mv/api/admin/...` answers 404;
   - the admin address serves nothing else, is never indexed or cached, and the test site has no portal.
@@ -84,8 +85,8 @@ first at a trial address.
     `scripts/build_pages.py` writes; the data deploy puts that folder at `storage/data/admin/`.
 - **Commands:**
   - `php artisan admin:user someone@example.com --role=admin` makes an account and asks for its password
-    (at least 12 characters). `--role=staff`, `--password` (a new password), `--reset-2fa` (a lost phone) and
-    `--remove` change it.
+    (at least 12 characters). `--role=staff`, `--password` (a new password) and `--remove` change
+    it.
   - `php artisan reports:import-github` brings the reports kept as GitHub issues into MySQL under the same numbers,
     with their status, moderation and replies. Run it once at the cut-over; again, it skips what is there.
     Reporters' emails were kept in Cloudflare KV and are not brought over.
@@ -124,6 +125,7 @@ The settings come from `.env`. Besides Laravel's own, the site reads these (see 
 | `SESSION_SECURE_COOKIE` | `true` on the live site |
 | `NOINDEX` | `1` on a trial copy: hidden from search engines, but complete, admin portal included |
 | `TRUSTED_PROXIES` | only behind a proxy such as Cloudflare: its IP ranges, comma-separated |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | the mailbox that emails sign-in codes, e.g. a Gmail address and a Google app password; `MAIL_HOST` and `MAIL_PORT` for other mail (default smtp.gmail.com, 587) |
 
 On Hostinger the deploy writes all of these into the server's `.env` from GitHub secrets and variables
 (`deploy/settings.py`, `deploy/remote.sh`); see [HOSTINGER.md](HOSTINGER.md).

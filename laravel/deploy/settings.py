@@ -44,6 +44,20 @@ env = {
     "GITHUB_DATA_TOKEN": e("GITHUB_DATA_TOKEN", ""), "NOINDEX": flag("NOINDEX"), "COMING_SOON": flag("COMING_SOON"),
     "TRUSTED_PROXIES": e("TRUSTED_PROXIES", ""),
 }
+# sign-in codes are emailed (Admin\AuthController); with no MAIL_USERNAME the site says mail is not set up
+mail_user = e("MAIL_USERNAME", "")
+if mail_user:
+    port = e("MAIL_PORT", "") or "587"
+    if not port.isdigit():
+        sys.exit("::error::MAIL_PORT: a number, such as 587")
+    env.update({
+        "MAIL_MAILER": "smtp", "MAIL_HOST": e("MAIL_HOST", "") or "smtp.gmail.com", "MAIL_PORT": port,
+        "MAIL_SCHEME": "smtps" if port == "465" else "smtp", "MAIL_USERNAME": mail_user,
+        "MAIL_PASSWORD": e("MAIL_PASSWORD", "").replace(" ", ""),     # Google shows app passwords in groups of four
+        "MAIL_FROM_ADDRESS": e("MAIL_FROM_ADDRESS", "") or mail_user, "MAIL_FROM_NAME": "statistics.mv admin",
+    })
+else:
+    env["MAIL_MAILER"] = "log"
 for k, v in env.items():
     print(f"{k}={q(v)}")
 print(f"DEPLOY_DOCROOTS={docroots}")

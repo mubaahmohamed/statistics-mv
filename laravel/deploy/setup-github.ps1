@@ -63,6 +63,10 @@ $dbName = Ask '  Database name (like u816834143_stats)'
 $dbUser = Ask '  Database user (like u816834143_stats)'
 $dbPass = AskSecret '  Database password'
 
+Write-Host "`nEmail for sign-in codes (the admin portal emails a code at each sign-in)"
+$mailUser = Ask '  Gmail address that sends the codes (Enter to skip)'
+$mailPass = AskSecret '  Its Google app password (myaccount.google.com/apppasswords)'
+
 Write-Host "`nOptional: Enter skips; add them later by running this again"
 $turnstile = AskSecret '  Turnstile secret key (Cloudflare > Turnstile > the widget)'
 $dataToken = AskSecret '  Data-import token (GitHub fine-grained token, this repository, Contents and Actions read and write)'
@@ -78,17 +82,25 @@ Write-Host "`nReading the server's key..."
 $known = (ssh-keyscan -p $sshPort $sshHost 2>$null) -join "`n"
 if (-not $known.Trim()) { Fail "No answer from ${sshHost}:$sshPort. Check the IP and the port." }
 
-# 4. does the deploy key sign in?
+# 4. the variables first, so a problem below can't lose them
+Write-Host "`nSaving the variables to GitHub ($Repo)..."
+SetVar 'HOSTINGER_KNOWN_HOSTS' $known
+SetVar 'HOSTINGER_DOCROOTS' $docroots
+SetVar 'SITE_HOST' $siteHost
+SetVar 'ADMIN_HOST' $adminHost
+SetVar 'NOINDEX' $noindex
+
+# 5. does the deploy key sign in? (-n: Windows ssh otherwise waits for the keyboard inside a script)
 Write-Host "Trying the deploy key..."
 $tmpKnown = New-TemporaryFile
 Set-Content -Path $tmpKnown -Value $known -Encoding ascii
-$ok = ssh -i $keyFile -p $sshPort -o BatchMode=yes -o "UserKnownHostsFile=$tmpKnown" -o StrictHostKeyChecking=yes "$sshUser@$sshHost" 'echo ok' 2>$null
+$ok = ssh -n -o ConnectTimeout=20 -i $keyFile -p $sshPort -o BatchMode=yes -o "UserKnownHostsFile=$tmpKnown" -o StrictHostKeyChecking=yes "$sshUser@$sshHost" 'echo ok' 2>$null
 Remove-Item $tmpKnown
 if ($ok -ne 'ok') { Fail "The deploy key could not sign in as $sshUser. Is its .pub added in hPanel > SSH access > SSH keys, and is the key without a passphrase?" }
 Write-Host "  the key signs in" -ForegroundColor Green
 
-# 5. save
-Write-Host "`nSaving to GitHub ($Repo)..."
+# 6. the secrets
+Write-Host "`nSaving the secrets to GitHub ($Repo)..."
 SetSecret 'HOSTINGER_SSH_HOST' $sshHost
 SetSecret 'HOSTINGER_SSH_PORT' $sshPort
 SetSecret 'HOSTINGER_SSH_USER' $sshUser
@@ -105,11 +117,8 @@ SetSecret 'DB_USERNAME' $dbUser
 SetSecret 'DB_PASSWORD' $dbPass
 SetSecret 'TURNSTILE_SECRET' $turnstile
 SetSecret 'DATA_IMPORT_TOKEN' $dataToken
-SetVar 'HOSTINGER_KNOWN_HOSTS' $known
-SetVar 'HOSTINGER_DOCROOTS' $docroots
-SetVar 'SITE_HOST' $siteHost
-SetVar 'ADMIN_HOST' $adminHost
-SetVar 'NOINDEX' $noindex
+SetSecret 'MAIL_USERNAME' $mailUser
+SetSecret 'MAIL_PASSWORD' ($mailPass -replace ' ', '')
 
 # the deploy needs the database settings: typed now, or saved on an earlier run
 $missing = @()
@@ -118,7 +127,7 @@ if (-not $dbUser -and -not ($have -contains 'DB_USERNAME')) { $missing += 'datab
 if (-not $dbPass -and -not ($have -contains 'DB_PASSWORD')) { $missing += 'database password' }
 if ($missing) { Write-Host "`nStill needed before the first deploy: $($missing -join ', '). Run this again when you have them." -ForegroundColor Yellow }
 
-# 6. deploy?
+# 7. deploy?
 Write-Host ""
 if (-not $missing -and (Read-Host 'Start "Deploy Laravel (Hostinger)" now? (y/n)') -eq 'y') {
     gh workflow run deploy-laravel.yml --repo $Repo --ref main

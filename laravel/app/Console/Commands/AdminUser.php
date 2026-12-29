@@ -8,13 +8,13 @@ use Illuminate\Support\Str;
 
 /**
  * Make or change an admin portal account: php artisan admin:user someone@example.com --role=admin
- * The password is asked for (never on the command line). --reset-2fa makes the account set up its authenticator app
- * again at the next sign-in (a lost phone); --remove deletes the account.
+ * The password is asked for (never on the command line); --password sets a new one; --remove deletes the account.
+ * Each sign-in also needs a code emailed to the account's address.
  */
 class AdminUser extends Command
 {
     protected $signature = 'admin:user {email} {--role= : admin (may change things) or staff (may look)} {--name=}
-        {--password : set a new password} {--reset-2fa : set up the authenticator app again} {--remove : delete the account}';
+        {--password : set a new password} {--remove : delete the account}';
 
     protected $description = 'Make or change an admin portal account';
 
@@ -51,12 +51,8 @@ class AdminUser extends Command
             }
             $user->password = $pw;
         }
-        if ($this->option('reset-2fa')) {
-            $user->two_factor_secret = null;
-            $user->two_factor_confirmed_at = null;
-        }
         $user->save();
-        $this->info("{$user->email}: {$user->role}" . ($user->two_factor_confirmed_at ? '' : ' (sets up 2-step verification at the next sign-in)'));
+        $this->info("{$user->email}: {$user->role} (signs in with a code emailed to this address)");
         return self::SUCCESS;
     }
 }

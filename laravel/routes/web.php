@@ -14,8 +14,8 @@ Route::domain(config('stats.admin_host'))->middleware(AdminArea::class)->group(f
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/two-factor', [AuthController::class, 'showCode']);
     Route::post('/two-factor', [AuthController::class, 'code']);
-    Route::get('/two-factor/setup', [AuthController::class, 'showSetup']);
-    Route::post('/two-factor/setup', [AuthController::class, 'setup']);
+    Route::post('/two-factor/resend', [AuthController::class, 'resend']);
+    Route::redirect('/two-factor/setup', '/two-factor');                     // the old authenticator set-up page
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::permanentRedirect('/admin', '/');
     Route::permanentRedirect('/admin/index.html', '/');

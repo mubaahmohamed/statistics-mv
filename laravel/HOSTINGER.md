@@ -129,9 +129,26 @@ Then make your account. It asks for a password of at least 12 characters:
 ```bash
 cd statistics-mv/current && php artisan admin:user you@example.com --role=admin
 ```
-Open `https://admin-new.statistics.mv`, sign in, and scan the QR code with an authenticator app.
+Use an address you can read: each sign-in emails a 6-digit code to it (see "Email for sign-in codes" below).
+Open `https://admin-new.statistics.mv`, sign in with the email and password, then type the code from the email.
 - Add staff the same way with `--role=staff`.
-- A lost phone: `--reset-2fa`.
+- A forgotten password: `--password`.
+
+### Email for sign-in codes
+The codes are sent from a Gmail account (any SMTP mailbox works).
+1. In that Google account, turn on 2-Step Verification (myaccount.google.com/security).
+2. At myaccount.google.com/apppasswords, make an app password named `statistics.mv`. Google shows 16 letters.
+3. Save both as GitHub secrets. Each command asks for the value, so it never shows on the screen or in history:
+   ```powershell
+   gh secret set MAIL_USERNAME --repo mubaahmohamed/statistics-mv
+   ```
+   ```powershell
+   gh secret set MAIL_PASSWORD --repo mubaahmohamed/statistics-mv
+   ```
+4. Run **Deploy Laravel (Hostinger)** again.
+
+Another mailbox: also set the variables `MAIL_HOST`, `MAIL_PORT` (587, or 465) and, if the sender differs from the
+login, `MAIL_FROM_ADDRESS`.
 
 ## 7. Bring over the existing error reports (once)
 Run **Deploy Laravel (Hostinger)** with "Also bring the error reports kept as GitHub issues into the database" ticked.

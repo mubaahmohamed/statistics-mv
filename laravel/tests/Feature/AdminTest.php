@@ -6,21 +6,19 @@ use App\Models\Ad;
 use App\Models\Idea;
 use App\Models\Report;
 use App\Models\User;
-use PragmaRX\Google2FA\Google2FA;
+use App\Mail\SignInCode;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/** The admin portal: sign-in with a password and a 2-step code, roles, and the admin API. */
+/** The admin portal: sign-in with a password and an emailed code, roles, and the admin API. */
 class AdminTest extends TestCase
 {
     private const HOST = 'http://admin.statistics.mv';
 
-    private function user(string $role = 'admin', bool $twoFactor = true): User
+    private function user(string $role = 'admin'): User
     {
-        $u = User::create(['name' => 'A', 'email' => "$role@example.com", 'password' => 'a long password here', 'role' => $role]);
-        if ($twoFactor) {
-            $u->forceFill(['two_factor_secret' => (new Google2FA())->generateSecretKey(32), 'two_factor_confirmed_at' => now()])->save();
-        }
-        return $u;
+        return User::create(['name' => 'A', 'email' => "$role@example.com", 'password' => 'a long password here', 'role' => $role]);
     }
 
     /** signed in as if through both steps */
@@ -35,32 +33,75 @@ class AdminTest extends TestCase
             'Content-Type' => 'application/json', 'Accept' => 'application/json']), json_encode($body));
     }
 
-    public function test_sign_in_needs_password_then_code(): void
+    /** signs in with the password; returns the code that was emailed */
+    private function password(User $u): string
     {
+        $this->post(self::HOST . '/login', ['email' => $u->email, 'password' => 'a long password here'])->assertRedirect('/two-factor');
+        $sent = null;
+        Mail::assertSent(SignInCode::class, function (SignInCode $m) use ($u, &$sent) {
+            $sent = $m->code;
+            return $m->hasTo($u->email);
+        });
+        return $sent;
+    }
+
+    public function test_sign_in_needs_password_then_emailed_code(): void
+    {
+        Mail::fake();
         $u = $this->user();
         $this->get(self::HOST . '/')->assertRedirect('/login');
         $this->getJson(self::HOST . '/api/admin/reports')->assertStatus(403)->assertJson(['error' => 'forbidden']);
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
         $this->post(self::HOST . '/login', ['email' => $u->email, 'password' => 'wrong password'])->assertRedirect();
-        $this->post(self::HOST . '/login', ['email' => $u->email, 'password' => 'a long password here'])->assertRedirect('/two-factor');
+        Mail::assertNothingSent();
+        $code = $this->password($u);
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
+        $this->get(self::HOST . '/two-factor')->assertOk()->assertSee('a•••@example.com')->assertDontSee($code);
         $this->get(self::HOST . '/')->assertRedirect('/login');                               // the password alone is not enough
-        $this->post(self::HOST . '/two-factor', ['code' => '000000'])->assertRedirect();
+        $wrong = $code === '000000' ? '111111' : '000000';
+        $this->post(self::HOST . '/two-factor', ['code' => $wrong])->assertRedirect();
         $this->get(self::HOST . '/')->assertRedirect('/login');
-        $code = (new Google2FA())->getCurrentOtp($u->two_factor_secret);
-        $this->post(self::HOST . '/two-factor', ['code' => $code])->assertRedirect('/');
+        $this->post(self::HOST . '/two-factor', ['code' => substr($code, 0, 3) . ' ' . substr($code, 3)])->assertRedirect('/');
         $this->get(self::HOST . '/')->assertOk()->assertSee('id="admin" data-site="https://statistics.mv"', false)
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->assertNull(Cache::get("admin-mailcode:{$u->id}"));                          // a code works once
     }
 
-    public function test_first_sign_in_sets_up_the_app(): void
+    public function test_codes_run_out_and_resend_is_limited(): void
     {
-        $u = $this->user('staff', false);
+        Mail::fake();
+        $u = $this->user('staff');
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
-        $this->post(self::HOST . '/login', ['email' => $u->email, 'password' => 'a long password here'])->assertRedirect('/two-factor/setup');
-        $this->get(self::HOST . '/two-factor/setup')->assertOk()->assertSee('<svg', false);
-        $secret = session('admin.newsecret');
-        $this->post(self::HOST . '/two-factor/setup', ['code' => (new Google2FA())->getCurrentOtp($secret)])->assertRedirect('/');
-        $this->assertNotNull($u->fresh()->two_factor_confirmed_at);
+        $code = $this->password($u);
+        $this->travel(11)->minutes();                                                          // 10 minutes only
+        $this->post(self::HOST . '/two-factor', ['code' => $code])->assertRedirect();
+        $this->get(self::HOST . '/')->assertRedirect('/login');
+        $this->post(self::HOST . '/two-factor/resend')->assertRedirect();
+        Mail::assertSentCount(2);
+        $this->post(self::HOST . '/two-factor/resend');                                         // one a minute
+        Mail::assertSentCount(2);
+        $code = null;
+        Mail::assertSent(SignInCode::class, function (SignInCode $m) use (&$code) { $code = $m->code; return true; });
+        $wrong = $code === '000000' ? '111111' : '000000';
+        foreach (range(1, 4) as $i) {
+            $this->post(self::HOST . '/two-factor', ['code' => $wrong]);
+        }
+        $this->travel(2)->minutes();                                                           // past the per-minute limit
+        $this->post(self::HOST . '/two-factor', ['code' => $wrong]);                           // the 5th wrong try ends it
+        $this->post(self::HOST . '/two-factor', ['code' => $code])->assertRedirect();
+        $this->get(self::HOST . '/')->assertRedirect('/login');
+        $this->get(self::HOST . '/two-factor/setup')->assertRedirect('/two-factor');
+    }
+
+    public function test_no_mail_settings_says_so(): void
+    {
+        config(['mail.default' => 'log']);
+        Mail::fake();
+        $u = $this->user();
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        $this->post(self::HOST . '/login', ['email' => $u->email, 'password' => 'a long password here'])->assertRedirect('/two-factor');
+        Mail::assertNothingSent();
+        $this->get(self::HOST . '/two-factor')->assertSee('mail settings are missing');
     }
 
     public function test_reports_moderation_and_roles(): void
