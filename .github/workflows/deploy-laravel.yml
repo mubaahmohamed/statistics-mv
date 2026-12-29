@@ -75,6 +75,11 @@ jobs:
           NOINDEX: ${{ vars.NOINDEX }}
           COMING_SOON: ${{ vars.COMING_SOON }}
           TRUSTED_PROXIES: ${{ vars.TRUSTED_PROXIES }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}       # the account that emails sign-in codes, e.g. a Gmail address
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}       # for Gmail: a Google app password
+          MAIL_HOST: ${{ vars.MAIL_HOST }}
+          MAIL_PORT: ${{ vars.MAIL_PORT }}
+          MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS }}
           DOCROOTS: ${{ vars.HOSTINGER_DOCROOTS }}
           HOSTINGER_PHP: ${{ vars.HOSTINGER_PHP }}
           IMPORT_REPORTS: ${{ inputs.import_reports && '1' || '0' }}
