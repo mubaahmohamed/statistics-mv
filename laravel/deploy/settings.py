@@ -18,7 +18,10 @@ def need(k):
     return v
 
 
-e = os.environ.get
+def e(k, d=""):                               # a setting, without the line end Windows may add when piping
+    return os.environ.get(k, d).strip()
+
+
 site, admin = need("SITE_HOST"), need("ADMIN_HOST")
 for h in (site, admin):
     if not re.fullmatch(r"[a-z0-9.-]+", h):

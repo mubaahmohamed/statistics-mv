@@ -68,9 +68,11 @@ jobs:
         run: |
           set -euo pipefail
           case "$HOSTINGER_PHP" in *[!A-Za-z0-9_./-]*) echo "::error::HOSTINGER_PHP: a path only"; exit 1;; esac
+          # a value saved from Windows may end in a line break
+          SSH_HOST=$(printf %s "$SSH_HOST" | tr -d '\r\n '); SSH_PORT=$(printf %s "$SSH_PORT" | tr -d '\r\n '); SSH_USER=$(printf %s "$SSH_USER" | tr -d '\r\n ')
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           ssh_() { ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$@"; }
           id="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           tar -C "$RUNNER_TEMP/data" -czf - . | ssh_ "mkdir -p statistics-mv/shared/data/$id.new && tar xzf - -C statistics-mv/shared/data/$id.new"

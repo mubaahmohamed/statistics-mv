@@ -19,8 +19,8 @@ the server.
 2. **Domains → Subdomains:** create `new` and `admin-new`.
    - Note each one's folder; usually `domains/statistics.mv/public_html/new` and `.../admin-new`.
    - These are the web folders the deploy fills.
-3. **Advanced → PHP configuration:** choose **PHP 8.3**. Make sure these modules are on: `pdo_mysql`, `pdo_sqlite`,
-   `sqlite3`, `mbstring`, `openssl`, `tokenizer`, `ctype`, `fileinfo`, `intl`.
+3. **Advanced → PHP configuration:** choose **PHP 8.3**. Make sure these extensions are ticked: `nd_pdo_mysql` (that is
+   pdo_mysql), `pdo_sqlite`, `mbstring`, `fileinfo`, `intl`. openssl, tokenizer and ctype are always on.
 4. **Databases → MySQL databases:** create a database and a user with a long random password.
    - Hostinger shows the names with a prefix, such as `u123456789_stats`.
 5. **Advanced → SSH access:** turn SSH on.
@@ -55,6 +55,29 @@ echo "base64:$(openssl rand -base64 32)"
 - **Turnstile:** add `new.statistics.mv` to the widget's hostnames.
 
 ## 4. GitHub → Settings → Secrets and variables → Actions
+**The quick way, on Windows:** a script fills in all of this section for you.
+1. Install GitHub's command-line tool once, then open a new PowerShell window and sign in:
+   ```powershell
+   winget install GitHub.cli
+   ```
+   ```powershell
+   gh auth login
+   ```
+2. Download [`deploy/setup-github.ps1`](deploy/setup-github.ps1) (on GitHub: open it, then "Download raw file") to your
+   home folder, next to `statistics-mv-deploy`, and run it:
+   ```powershell
+   cd $HOME
+   ```
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\setup-github.ps1
+   ```
+   - It asks for the SSH details, the database and, if you have them, the Turnstile secret and data-import token.
+   - It makes the APP_KEY (only the first time), reads the server's key, checks the deploy key signs in, and saves
+     everything. It can then start the first deploy.
+   - Run it again any time to change a value; press Enter to keep the rest.
+
+**By hand,** if you prefer:
+
 **Secrets:**
 
 | Name | Value |
