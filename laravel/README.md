@@ -8,9 +8,10 @@ site in stages. The data pipeline stays in Python on GitHub.
 | 1 | Home, theme and series pages, `data.json`, `view.json`, `theme/<CODE>/index.json` | done |
 | 2 | Search, places, query, data gaps, errors, about, privacy, 404, sitemap, robots, coming soon and test modes, headers | done |
 | 3 | MySQL tables, the report and suggestion forms, adverts, the admin portal | done |
-| 4 | Deploy workflows and the Hostinger setup checklist | to do |
+| 4 | Deploy workflows and the Hostinger setup checklist ([HOSTINGER.md](HOSTINGER.md)) | done |
 
-Until step 4, statistics.mv keeps being served by Cloudflare Pages.
+statistics.mv is served by Cloudflare Pages until you move it: [HOSTINGER.md](HOSTINGER.md) sets up Hostinger,
+first at a trial address.
 
 ## How it works
 
@@ -121,6 +122,11 @@ The settings come from `.env`. Besides Laravel's own, the site reads these (see 
 | `GITHUB_DATA_TOKEN` | the portal's Data imports: a fine-grained token, this repository only, Contents and Actions read and write |
 | `STATS_ADMIN_FILES` | the portal's data files, if not `storage/data/admin` |
 | `SESSION_SECURE_COOKIE` | `true` on the live site |
+| `NOINDEX` | `1` on a trial copy: hidden from search engines, but complete, admin portal included |
+| `TRUSTED_PROXIES` | only behind a proxy such as Cloudflare: its IP ranges, comma-separated |
+
+On Hostinger the deploy writes all of these into the server's `.env` from GitHub secrets and variables
+(`deploy/settings.py`, `deploy/remote.sh`); see [HOSTINGER.md](HOSTINGER.md).
 
 ## Checks
 

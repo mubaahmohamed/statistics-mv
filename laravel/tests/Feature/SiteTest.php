@@ -83,4 +83,21 @@ class SiteTest extends TestCase
         $this->get('/robots.txt')->assertSee("Disallow: /\n", false)->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get('/')->assertSee('<b>Test version</b>', false);
     }
+
+    public function test_noindex_mode_keeps_the_admin(): void
+    {
+        config(['stats.noindex' => true]);
+        $this->get('/robots.txt')->assertSee("Disallow: /\n", false)->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/')->assertDontSee('<b>Test version</b>', false);
+        $this->get('http://admin.statistics.mv/login')->assertOk();
+    }
+
+    public function test_trusted_proxies(): void
+    {
+        $fwd = ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_FOR' => '203.0.113.9'];
+        \Illuminate\Support\Facades\Route::get('/__ip', fn () => request()->ip());
+        $this->call('GET', '/__ip', [], [], [], $fwd)->assertSee('10.0.0.5');          // not trusted: the proxy's own
+        config(['stats.trusted_proxies' => '10.0.0.0/8']);
+        $this->call('GET', '/__ip', [], [], [], $fwd)->assertSee('203.0.113.9');
+    }
 }

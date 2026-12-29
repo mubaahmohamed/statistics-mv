@@ -1,0 +1,77 @@
+# Puts the latest data on the Hostinger site: builds the database, the warehouse downloads and the admin portal's
+# data files exactly as for Cloudflare (scripts/build_site.py), uploads them as a new data folder, switches to it
+# and rebuilds the cached pages (laravel/deploy/remote.sh data). Set-up: laravel/HOSTINGER.md.
+name: Deploy data (Hostinger)
+
+on:
+  workflow_run:                 # data commits made by these workflows do not trigger "push"
+    workflows: ["Sync MMA data", "Sync MBS Yearbook", "Sync API sources", "Import data", "Assign series IDs"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["public/data/**", "scripts/**", ".github/workflows/deploy-data.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: hostinger              # one deploy at a time, app or data
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      HAVE_SETTINGS: ${{ secrets.HOSTINGER_SSH_HOST != '' && secrets.HOSTINGER_SSH_KEY != '' && vars.HOSTINGER_KNOWN_HOSTS != '' }}
+    steps:
+      - name: Settings present?
+        if: env.HAVE_SETTINGS != 'true'
+        run: echo "::notice::Hostinger is not set up yet (see laravel/HOSTINGER.md), so nothing was deployed."
+
+      - uses: actions/checkout@v4
+        if: env.HAVE_SETTINGS == 'true'
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        if: env.HAVE_SETTINGS == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Build the data
+        if: env.HAVE_SETTINGS == 'true'
+        run: |
+          set -euo pipefail
+          pip install -r requirements.txt
+          python3 scripts/build_site.py
+          pkg="$RUNNER_TEMP/data"
+          mkdir -p "$pkg"
+          gunzip -c dist/db/statistics.db.gz > "$pkg/statistics.db"
+          python3 scripts/site_extras.py --db "$pkg/statistics.db" --out "$pkg/extras.json"
+          cp -r dist/admin "$pkg/admin"
+          cp -r dist/db "$pkg/db"
+          if [ -d dist/warehouse ]; then cp -r dist/warehouse "$pkg/warehouse"; else mkdir "$pkg/warehouse"; fi
+          du -sh "$pkg"
+
+      - name: Upload and go live
+        if: env.HAVE_SETTINGS == 'true'
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.HOSTINGER_KNOWN_HOSTS }}
+          HOSTINGER_PHP: ${{ vars.HOSTINGER_PHP }}
+        run: |
+          set -euo pipefail
+          case "$HOSTINGER_PHP" in *[!A-Za-z0-9_./-]*) echo "::error::HOSTINGER_PHP: a path only"; exit 1;; esac
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh_() { ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$@"; }
+          id="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          tar -C "$RUNNER_TEMP/data" -czf - . | ssh_ "mkdir -p statistics-mv/shared/data/$id.new && tar xzf - -C statistics-mv/shared/data/$id.new"
+          ssh_ "HOSTINGER_PHP=${HOSTINGER_PHP:-php} bash statistics-mv/current/deploy/remote.sh data $id"

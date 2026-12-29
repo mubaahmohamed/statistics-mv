@@ -818,7 +818,7 @@ HTML;
 
     public static function robots(): string
     {
-        if (config('stats.test_site')) {
+        if (config('stats.test_site') || config('stats.noindex')) {
             return "User-agent: *\nDisallow: /\n";
         }
         if (config('stats.coming_soon')) {

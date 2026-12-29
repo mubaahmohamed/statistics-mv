@@ -16,6 +16,11 @@ return [
     'turnstile_sitekey' => env('TURNSTILE_SITEKEY', ''),
     // the test copy of the site: a "Test version" strip on every page
     'test_site' => (bool) env('TEST_SITE', false),
+    // a trial copy (the first Hostinger address): hidden from search engines, but complete, with its admin portal
+    'noindex' => (bool) env('NOINDEX', false),
+    // when the site is reached through a proxy such as Cloudflare: its address ranges, comma-separated, so the rate
+    // limits see each visitor's own address. Empty: every request is taken as direct.
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
     // the secret Cloudflare Turnstile key of the report and suggestion forms
     'turnstile_secret' => env('TURNSTILE_SECRET', ''),
     // the admin portal's own address

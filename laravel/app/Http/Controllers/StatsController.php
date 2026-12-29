@@ -47,7 +47,7 @@ class StatsController extends Controller
     {
         // the settings that change the pages (the test strip, the report form's key) are part of the key too, and so
         // is the reports' version: approving or answering a report in the admin portal shows on the pages at once
-        $mode = substr(md5(json_encode([config('stats.test_site'), config('stats.turnstile_sitekey'), Reports::version()])), 0, 6);
+        $mode = substr(md5(json_encode([config('stats.test_site'), config('stats.noindex'), config('stats.turnstile_sitekey'), Reports::version()])), 0, 6);
         return Cache::rememberForever('stats:' . Catalog::version() . ":$mode:" . $key, $make);
     }
 
