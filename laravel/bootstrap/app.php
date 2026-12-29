@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        // behind a proxy (TRUSTED_PROXIES: its address ranges), the visitor's address comes from X-Forwarded-For
+        $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, \App\Http\Middleware\TrustConfiguredProxies::class);
         // the admin API's changes, and signing out from the portal page, are checked by their Origin header instead
         // (AdminSignedIn, AuthController::logout), as before
         $middleware->validateCsrfTokens(except: ['api/admin/*', 'logout']);

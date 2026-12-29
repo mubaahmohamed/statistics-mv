@@ -29,7 +29,7 @@ class SecurityHeaders
                 $response->headers->set($k, $v);
             }
         }
-        if (config('stats.test_site')) {
+        if (config('stats.test_site') || config('stats.noindex')) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
         return $response;
