@@ -156,20 +156,27 @@ Run **Deploy Laravel (Hostinger)** with "Also bring the error reports kept as Gi
 - Reporters' emails were kept by Cloudflare and are not brought over.
 
 ## 8. Moving statistics.mv (only when you decide)
-1. In hPanel, add `admin` as a subdomain. Point the main website (`statistics.mv`, folder
-   `domains/statistics.mv/public_html`) and `admin` at the site the same way, and install SSL for both.
+1. In hPanel, add `admin` as a subdomain (its folder is `domains/statistics.mv/public_html/admin`).
+   - The subdomain folders sit inside the main one, so statistics.mv/admin/ would reach them. The app sends
+     statistics.mv/admin/ to admin.statistics.mv, answers 404 for any other folder, and sends www.statistics.mv
+     to statistics.mv (`app/Http/Middleware/CanonicalHost.php`).
 2. **Variables:**
    - `SITE_HOST` = `statistics.mv`, `ADMIN_HOST` = `admin.statistics.mv`;
-   - `HOSTINGER_DOCROOTS` = the folders of statistics.mv and admin;
+   - `HOSTINGER_DOCROOTS` = `domains/statistics.mv/public_html,domains/statistics.mv/public_html/admin`;
    - delete `NOINDEX`;
-   - keep `COMING_SOON=1` while the coming soon page should stay.
-3. Run both deploy workflows.
-4. **Cloudflare DNS:** point `statistics.mv`, `www` and `admin` at the Hostinger IP, in place of Cloudflare Pages.
-   Then add the hostnames to Turnstile.
-5. Check the site.
-   - **Going back:** point the DNS records at Cloudflare Pages again. Nothing there was changed.
-6. Later, when you are sure: retire the Cloudflare Pages project and the `functions/` folder. Remove the trial
-   subdomains too.
+   - set `COMING_SOON` = `1` while the coming soon page should stay.
+3. Run "Deploy Laravel", then "Deploy data". The log ends with "live in" for both folders.
+4. **Cloudflare Pages:** remove the custom domain `statistics.mv` (and `www`, if listed) from the Pages project.
+   The `*.pages.dev` address keeps working.
+5. **Cloudflare DNS:** `statistics.mv`, `www` and `admin` become A records to the Hostinger IP, **DNS only**. Leave
+   the MX, TXT and mail records as they are. Turnstile's hostname `statistics.mv` already covers the subdomains.
+6. **hPanel → SSL:** wait until statistics.mv and admin.statistics.mv are "Active" (usually minutes; until then the
+   browser may warn about the certificate).
+7. Check the site: the coming soon page, www and /admin/ redirecting, /privacy/, and signing in to the admin portal.
+   - **Going back:** add the custom domain to Pages again. Nothing there was changed.
+8. **Launching later:** delete `COMING_SOON` and run "Deploy Laravel".
+9. When you are sure: delete the trial subdomains (`new`, `admin-new`) in hPanel and their two DNS records. Later,
+   retire the Cloudflare Pages project and the `functions/` folder.
 
 ## How a deploy works
 - **The app:** `~/statistics-mv/releases/<commit>-<run>/`. The last 3 are kept; to go back, re-run an older

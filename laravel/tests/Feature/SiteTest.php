@@ -100,4 +100,22 @@ class SiteTest extends TestCase
         config(['stats.trusted_proxies' => '10.0.0.0/8']);
         $this->call('GET', '/__ip', [], [], [], $fwd)->assertSee('203.0.113.9');
     }
+
+    public function test_www_goes_to_the_site_address(): void
+    {
+        config(['app.url' => 'https://statistics.mv']);
+        $this->get('https://www.statistics.mv/privacy/?a=1')->assertStatus(301)->assertRedirect('https://statistics.mv/privacy/?a=1');
+        $this->get('https://statistics.mv/privacy/')->assertOk();
+    }
+
+    public function test_nested_web_folders_are_not_a_second_site(): void
+    {
+        config(['app.url' => 'https://statistics.mv', 'stats.admin_host' => 'admin.statistics.mv']);
+        // Hostinger: public_html/admin is the admin subdomain's folder, so statistics.mv/admin/ reaches its index.php
+        $via = fn (string $dir) => ['SCRIPT_NAME' => "/$dir/index.php", 'SCRIPT_FILENAME' => "/home/x/public_html/$dir/index.php", 'PHP_SELF' => "/$dir/index.php"];
+        $this->call('GET', 'https://statistics.mv/admin/login', [], [], [], $via('admin'))->assertStatus(301)->assertRedirect('https://admin.statistics.mv/');
+        $this->call('GET', 'https://statistics.mv/new/', [], [], [], $via('new'))->assertNotFound();
+        $this->call('GET', 'https://statistics.mv/admin-new/series/', [], [], [], $via('admin-new'))->assertNotFound();
+        $this->get('https://statistics.mv/about/')->assertOk();
+    }
 }
