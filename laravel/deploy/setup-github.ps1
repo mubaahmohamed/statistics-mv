@@ -104,7 +104,7 @@ SetSecret 'DB_DATABASE' $dbName
 SetSecret 'DB_USERNAME' $dbUser
 SetSecret 'DB_PASSWORD' $dbPass
 SetSecret 'TURNSTILE_SECRET' $turnstile
-SetSecret 'GITHUB_DATA_TOKEN' $dataToken
+SetSecret 'DATA_IMPORT_TOKEN' $dataToken
 SetVar 'HOSTINGER_KNOWN_HOSTS' $known
 SetVar 'HOSTINGER_DOCROOTS' $docroots
 SetVar 'SITE_HOST' $siteHost
