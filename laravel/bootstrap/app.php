@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\StatsController;
+use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SiteMode;
 use App\Http\Middleware\TrailingSlash;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(CanonicalHost::class);     // www and nested web folders: one address per page
         $middleware->append(SecurityHeaders::class);
         // behind a proxy (TRUSTED_PROXIES: its address ranges), the visitor's address comes from X-Forwarded-For
         $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, \App\Http\Middleware\TrustConfiguredProxies::class);
