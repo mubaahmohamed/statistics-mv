@@ -68,7 +68,7 @@ jobs:
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
-          GITHUB_DATA_TOKEN: ${{ secrets.GITHUB_DATA_TOKEN }}
+          GITHUB_DATA_TOKEN: ${{ secrets.DATA_IMPORT_TOKEN }}   # GitHub forbids secret names starting with GITHUB_
           TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY || secrets.TURNSTILE_SITEKEY }}
           SITE_HOST: ${{ vars.SITE_HOST }}
           ADMIN_HOST: ${{ vars.ADMIN_HOST }}

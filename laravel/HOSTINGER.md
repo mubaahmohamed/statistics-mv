@@ -89,9 +89,9 @@ echo "base64:$(openssl rand -base64 32)"
 | `APP_KEY` | the `base64:...` line from step 2 |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | from 1.4 |
 | `TURNSTILE_SECRET` | the Turnstile widget's secret key |
-| `GITHUB_DATA_TOKEN` | the admin portal's Data imports: see below |
+| `DATA_IMPORT_TOKEN` | the admin portal's Data imports: see below |
 
-`GITHUB_DATA_TOKEN` is made at GitHub → Settings → Developer settings → Fine-grained tokens:
+`DATA_IMPORT_TOKEN` is made at GitHub → Settings → Developer settings → Fine-grained tokens:
 - this repository only;
 - Contents read and write, and Actions read and write;
 - set a reminder before it expires.
