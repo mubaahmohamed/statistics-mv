@@ -80,9 +80,11 @@ jobs:
           IMPORT_REPORTS: ${{ inputs.import_reports && '1' || '0' }}
         run: |
           set -euo pipefail
+          # a value saved from Windows may end in a line break
+          SSH_HOST=$(printf %s "$SSH_HOST" | tr -d '\r\n '); SSH_PORT=$(printf %s "$SSH_PORT" | tr -d '\r\n '); SSH_USER=$(printf %s "$SSH_USER" | tr -d '\r\n ')
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           ssh_() { ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$@"; }
           id="${GITHUB_SHA::12}-${GITHUB_RUN_ID}"
           ssh_ "mkdir -p statistics-mv/releases/$id.new && tar xzf - -C statistics-mv/releases/$id.new" < "$RUNNER_TEMP/release.tgz"
