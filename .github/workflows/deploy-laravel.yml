@@ -1,11 +1,13 @@
 # Deploys the Laravel site (laravel/) to Hostinger over SSH: tests, then a new release that goes live only once its
 # migration and caches are ready (laravel/deploy/remote.sh). The data comes separately (deploy-data.yml).
 # Set-up, secrets and variables: laravel/HOSTINGER.md. The Cloudflare Pages sites are not touched.
+# The "test" branch deploys the same way to the test copy: new.statistics.mv (TEST_SITE_HOST), in ~/statistics-mv-test,
+# with a "Test version" strip, hidden from search, no admin portal, its own SQLite app database and the live data.
 name: Deploy Laravel (Hostinger)
 
 on:
   push:
-    branches: [main]
+    branches: [main, test]
     paths: ["laravel/**", "public/assets/**", "site/**", ".github/workflows/deploy-laravel.yml"]
   workflow_dispatch:
     inputs:
@@ -15,7 +17,7 @@ on:
         default: false
 
 concurrency:
-  group: hostinger              # one deploy at a time, app or data
+  group: hostinger${{ github.ref_name == 'test' && '-test' || '' }}    # one deploy at a time, app or data
   cancel-in-progress: false
 
 permissions:
@@ -26,6 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
+      TARGET: ${{ github.ref_name == 'test' && 'test' || 'live' }}
       HAVE_SETTINGS: ${{ secrets.HOSTINGER_SSH_HOST != '' && secrets.HOSTINGER_SSH_KEY != '' && vars.HOSTINGER_KNOWN_HOSTS != '' }}
     steps:
       - uses: actions/checkout@v4
@@ -70,17 +73,18 @@ jobs:
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
           GITHUB_DATA_TOKEN: ${{ secrets.DATA_IMPORT_TOKEN }}   # GitHub forbids secret names starting with GITHUB_
           TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY || secrets.TURNSTILE_SITEKEY }}
-          SITE_HOST: ${{ vars.SITE_HOST }}
-          ADMIN_HOST: ${{ vars.ADMIN_HOST }}
-          NOINDEX: ${{ vars.NOINDEX }}
-          COMING_SOON: ${{ vars.COMING_SOON }}
+          DEPLOY_TARGET: ${{ env.TARGET }}
+          SITE_HOST: ${{ env.TARGET == 'test' && (vars.TEST_SITE_HOST || 'new.statistics.mv') || vars.SITE_HOST }}
+          ADMIN_HOST: ${{ env.TARGET == 'test' && (vars.TEST_ADMIN_HOST || 'admin-new.statistics.mv') || vars.ADMIN_HOST }}
+          NOINDEX: ${{ env.TARGET == 'test' && '1' || vars.NOINDEX }}
+          COMING_SOON: ${{ env.TARGET == 'test' && '' || vars.COMING_SOON }}
           TRUSTED_PROXIES: ${{ vars.TRUSTED_PROXIES }}
           MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}       # the account that emails sign-in codes, e.g. a Gmail address
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}       # for Gmail: a Google app password
           MAIL_HOST: ${{ vars.MAIL_HOST }}
           MAIL_PORT: ${{ vars.MAIL_PORT }}
           MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS }}
-          DOCROOTS: ${{ vars.HOSTINGER_DOCROOTS }}
+          DOCROOTS: ${{ env.TARGET == 'test' && (vars.TEST_DOCROOTS || 'domains/statistics.mv/public_html/new,domains/statistics.mv/public_html/admin-new') || vars.HOSTINGER_DOCROOTS }}
           HOSTINGER_PHP: ${{ vars.HOSTINGER_PHP }}
           IMPORT_REPORTS: ${{ inputs.import_reports && '1' || '0' }}
         run: |
@@ -92,6 +96,8 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           ssh_() { ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$@"; }
           id="${GITHUB_SHA::12}-${GITHUB_RUN_ID}"
-          ssh_ "mkdir -p statistics-mv/releases/$id.new && tar xzf - -C statistics-mv/releases/$id.new" < "$RUNNER_TEMP/release.tgz"
+          dir=statistics-mv; [ "$TARGET" != test ] || dir=statistics-mv-test
+          echo "Deploying to the $TARGET site, ~/$dir"
+          ssh_ "mkdir -p $dir/releases/$id.new && tar xzf - -C $dir/releases/$id.new" < "$RUNNER_TEMP/release.tgz"
           # the settings go on stdin, never on a command line
-          python3 laravel/deploy/settings.py | ssh_ "bash statistics-mv/releases/$id.new/deploy/remote.sh release $id"
+          python3 laravel/deploy/settings.py | ssh_ "STATS_HOME=\$HOME/$dir bash $dir/releases/$id.new/deploy/remote.sh release $id"
