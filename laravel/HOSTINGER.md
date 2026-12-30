@@ -166,14 +166,16 @@ Run **Deploy Laravel (Hostinger)** with "Also bring the error reports kept as Gi
    - delete `NOINDEX`;
    - set `COMING_SOON` = `1` while the coming soon page should stay.
 3. Run "Deploy Laravel", then "Deploy data". The log ends with "live in" for both folders.
-4. **Cloudflare Pages:** remove the custom domain `statistics.mv` (and `www`, if listed) from the Pages project.
-   The `*.pages.dev` address keeps working.
-5. **Cloudflare DNS:** `statistics.mv`, `www` and `admin` become A records to the Hostinger IP, **DNS only**. Leave
-   the MX, TXT and mail records as they are. Turnstile's hostname `statistics.mv` already covers the subdomains.
+4. **Cloudflare DNS → Add record**, all type A to the Hostinger IP, **DNS only**: `admin` and `www` first (they
+   don't touch the live site), then wait in hPanel → SSL until admin.statistics.mv is "Active".
+5. **Switch statistics.mv:** in Workers & Pages, open the Worker or Pages project that serves statistics.mv today →
+   Settings → Domains & Routes (Pages: Custom domains), and remove `statistics.mv`. Then add the A record `@` to the
+   Hostinger IP, DNS only. Leave the MX, TXT and mail records as they are. Turnstile's hostname `statistics.mv`
+   already covers the subdomains.
 6. **hPanel → SSL:** wait until statistics.mv and admin.statistics.mv are "Active" (usually minutes; until then the
    browser may warn about the certificate).
 7. Check the site: the coming soon page, www and /admin/ redirecting, /privacy/, and signing in to the admin portal.
-   - **Going back:** add the custom domain to Pages again. Nothing there was changed.
+   - **Going back:** delete the `@` A record and add the custom domain to the Worker (or Pages) again.
 8. **Launching later:** delete `COMING_SOON` and run "Deploy Laravel".
 9. When you are sure: delete the trial subdomains (`new`, `admin-new`) in hPanel and their two DNS records. Later,
    retire the Cloudflare Pages project and the `functions/` folder.
