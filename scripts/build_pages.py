@@ -554,7 +554,25 @@ Series IDs never change, so a series is always at <code>/series/</code> and its 
 </div></div></section>"""
 
 
-def page(title, body, desc, path, built, extra_head="", scripts=()):
+_VERSIONS = {}
+
+
+def versioned(html):
+    """the site's own scripts and stylesheets get ?v=<a hash of the file>, so a browser fetches them again after a
+    deploy that changed them (as Pages::versioned() in the Laravel app)"""
+    def tag(m):
+        f = ROOT / "public" / "assets" / m.group(2)
+        if f not in _VERSIONS:
+            _VERSIONS[f] = hashlib.md5(f.read_bytes()).hexdigest()[:10] if f.is_file() else ""
+        return f'{m.group(1)}="/assets/{m.group(2)}?v={_VERSIONS[f]}"' if _VERSIONS[f] else m.group(0)
+    return re.sub(r'(src|href)="/assets/([\w./-]+\.(?:js|css))"', tag, html)
+
+
+def page(*args, **kwargs):
+    return versioned(_page(*args, **kwargs))
+
+
+def _page(title, body, desc, path, built, extra_head="", scripts=()):
     js = "".join(f'<script src="{s}" defer></script>' for s in scripts)
     return f"""<!DOCTYPE html>
 <html lang="en">

@@ -119,7 +119,7 @@ final class Pages
         $ts = self::tsMeta();
         $bar = self::testBar();
         $foot = self::footer();
-        return <<<HTML
+        return self::versioned(<<<HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -163,7 +163,21 @@ if(q&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,t
 </body>
 </html>
 
-HTML;
+HTML);
+    }
+
+    /**
+     * The site's own scripts and stylesheets get ?v=<a hash of the file>, so a browser fetches them again after a
+     * deploy that changed them, in place of an older copy it kept (as versioned() in scripts/build_pages.py).
+     */
+    public static function versioned(string $html): string
+    {
+        static $v = [];
+        return preg_replace_callback('~(src|href)="/assets/([\w./-]+\.(?:js|css))"~', function ($m) use (&$v) {
+            $f = rtrim((string) config('stats.assets'), '/') . '/' . $m[2];
+            $v[$f] ??= is_file($f) ? substr(md5_file($f), 0, 10) : '';
+            return $v[$f] === '' ? $m[0] : "{$m[1]}=\"/assets/{$m[2]}?v={$v[$f]}\"";
+        }, $html);
     }
 
     // ------------------------------------------------------------------ pieces
