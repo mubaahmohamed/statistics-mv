@@ -55,11 +55,14 @@
             `<span class="kp-tx"><b>${esc(k.name)}</b>${k.hint ? `<small>${esc(k.hint)}</small>` : ''}</span><i aria-hidden="true">${on ? '✓' : ''}</i></div>`;
         }).join('') + (o.search ? '<div class="kp-none" hidden>Nothing matches</div>' : '');
       (select.closest('dialog') || document.body).append(pop);       // a modal dialog is the only part that takes clicks
-      const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12;
-      const up = below < 260 && above > below, w = Math.min(Math.max(r.width, o.minWidth || 0), innerWidth - 24);
-      pop.style.width = w + 'px'; pop.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
+      // in the page's own pixels: the page may be shown zoomed (site.css), and rects are in screen pixels
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, br = btn.getBoundingClientRect();
+      const r = {top: br.top / z, bottom: br.bottom / z, left: br.left / z, width: br.width / z}, vw = innerWidth / z, vh = innerHeight / z;
+      const below = vh - r.bottom - 12, above = r.top - 12;
+      const up = below < 260 && above > below, w = Math.min(Math.max(r.width, o.minWidth || 0), vw - 24);
+      pop.style.width = w + 'px'; pop.style.left = Math.max(12, Math.min(r.left, vw - w - 12)) + 'px';
       pop.style.maxHeight = Math.max(160, Math.min(440, up ? above : below) - 6) + 'px';
-      if (up) { pop.classList.add('up'); pop.style.bottom = (innerHeight - r.top + 6) + 'px'; } else pop.style.top = (r.bottom + 6) + 'px';
+      if (up) { pop.classList.add('up'); pop.style.bottom = (vh - r.top + 6) + 'px'; } else pop.style.top = (r.bottom + 6) + 'px';
       wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-controls', id);
       const all = [...pop.querySelectorAll('.kp-o')], q = pop.querySelector('.kp-q');
       let list = all;

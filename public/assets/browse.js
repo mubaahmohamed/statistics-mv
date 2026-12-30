@@ -81,7 +81,7 @@ function init() {
 
   // ---- the sector tree: a topic narrows the cards; another sector opens its own page
   const ct = nav.querySelector('.sn-t.cur');
-  if (ct && nav.scrollHeight > nav.clientHeight) nav.scrollTop += ct.getBoundingClientRect().top - nav.getBoundingClientRect().top - 4;
+  if (ct && nav.scrollHeight > nav.clientHeight) nav.scrollTop += (ct.getBoundingClientRect().top - nav.getBoundingClientRect().top) / (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) - 4;
   nav.querySelectorAll('.sn-t.cur .sn-c').forEach(d => d.addEventListener('toggle', () => {
     if (d.open) {
       nav.querySelectorAll('.sn-t.cur .sn-c[open]').forEach(o => { if (o !== d) o.open = false; });
