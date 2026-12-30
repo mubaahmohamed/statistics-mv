@@ -219,9 +219,9 @@ def table_id(name):
 
 def clean_title(t):
     t = text(t)
-    t = re.sub(r"^\s*(table|tab\.?)\s*[\d.]+[a-z]?\s*[:.\-–]?\s*", "", t, flags=re.I)
-    t = re.sub(r"^\s*\d{1,2}\.\d{1,3}[a-z]?\s*[:.\-–]?\s+", "", t)
-    return t.strip(" :-–")
+    t = re.sub(r"^\s*(table|tab\.?)\s*[\d.]+[a-z]?\s*[:.,\-–]?\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*\d{1,2}\.\d{1,3}[a-z]?\s*[:.,\-–]?\s+", "", t)
+    return t.strip(" :,-–")
 
 
 # ----------------------------------------------------------------------------- network
@@ -280,6 +280,11 @@ class LinkText(HTMLParser):
         (self._lt if self._href else self._text).append(d)
 
 
+# The 2010 and 2011 editions list their tables in a script tree, not as links:
+#   d.add(4, 1, 'Table 1.3, Wind direction and speed by month, 2009', 'yearbook/1_geography/1.3.htm');
+DTREE = re.compile(r"\.add\(\s*-?\d+\s*,\s*-?\d+\s*,\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'")
+
+
 def edition_root(url):
     p = urllib.parse.urlparse(url)
     path = p.path if p.path.endswith("/") else p.path.rsplit("/", 1)[0] + "/"
@@ -317,6 +322,7 @@ def find_tables(url, max_pages=120):
             p.feed(body)
         except Exception:
             continue
+        p.items += [(href, text(name), []) for name, href in DTREE.findall(body) if href]
         for href, lt, before in p.items:
             if not href or href.startswith(("mailto:", "javascript:", "#", "tel:")):
                 continue
