@@ -5,7 +5,7 @@
 #                            lines for .env, and DEPLOY_* lines for this script), never on the command line
 #   remote.sh data <id>      puts the data uploaded to shared/data/<id>.new live and refreshes the pages
 #
-# Layout (STATS_HOME, by default ~/statistics-mv; see laravel/HOSTINGER.md):
+# Layout (STATS_HOME, by default ~/statistics-mv; the test copy uses ~/statistics-mv-test; see laravel/HOSTINGER.md):
 #   releases/<id>/              the app; current -> releases/<id> (for artisan)
 #   shared/.env                 written here from the settings (mode 600)
 #   shared/storage/             logs, cache, sessions, advert pictures, kept across releases
@@ -84,13 +84,21 @@ if [ "$mode" = release ]; then
       echo "STATS_EXTRAS=\"$SHARED/data/current/extras.json\""
       echo "STATS_ADMIN_FILES=\"$SHARED/data/current/admin\""
       echo "STATS_ASSETS=\"$REL/public/assets\""
+      if grep -qE '^DB_CONNECTION="?sqlite' "$settings"; then echo "DB_DATABASE=\"$SHARED/app.sqlite\""; fi
     } > "$SHARED/.env.tmp.$$"
+    if grep -qE '^DB_CONNECTION="?sqlite' "$settings"; then touch "$SHARED/app.sqlite"; fi
     chmod 600 "$SHARED/.env.tmp.$$"
     mv -f "$SHARED/.env.tmp.$$" "$SHARED/.env"
     [ ! -e "$REL/storage" ] || rm -r -- "$REL/storage"
     ln -s "$SHARED/storage" "$REL/storage"
     ln -sfn "$SHARED/.env" "$REL/.env"
     mkdir -p "$REL/bootstrap/cache"
+    # the test copy reads the live site's data: its data/current follows the live one (a link to that link)
+    from=$(get DEPLOY_DATA_FROM)
+    if [ -n "$from" ]; then
+        [[ "$from" = /* ]] || from=$HOME/$from
+        swap_link "$from" "$SHARED/data/current"
+    fi
 
     cd "$REL"
     say "PHP $("$PHP" -r 'echo PHP_VERSION;')"
