@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-21T09:35:42+00:00",
+ "generated_at": "2026-12-30T16:43:15+00:00",
  "editions": {
   "2026": {
-   "tables": 239,
-   "downloaded": 0
+   "tables": 275,
+   "downloaded": 43
   },
   "2025": {
    "tables": 228,
@@ -62,12 +62,12 @@
    "note": "cached"
   },
   "2011": {
-   "tables": 0,
-   "downloaded": 0
+   "tables": 223,
+   "downloaded": 221
   },
   "2010": {
-   "tables": 0,
-   "downloaded": 0
+   "tables": 218,
+   "downloaded": 216
   },
   "2009": {
    "tables": 163,
@@ -99,8 +99,8 @@
    "edition": 2025
   }
  },
- "parsed": 3383,
- "changed": 2202,
+ "parsed": 3692,
+ "changed": 12624,
  "failed": [
   {
    "edition": 2026,
@@ -125,6 +125,26 @@
   {
    "edition": 2025,
    "table": "16.17",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2011,
+   "table": "18.10",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2011,
+   "table": "6.22",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2010,
+   "table": "6.21",
+   "reason": "download failed or not a table"
+  },
+  {
+   "edition": 2010,
+   "table": "9.18",
    "reason": "download failed or not a table"
   },
   {
@@ -460,6 +480,801 @@
   {
    "edition": 2009,
    "table": "9.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "1.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "1.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "1.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "10.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "10.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "10.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "10.9",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "11.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "11.19",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "11.20",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "12.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "12.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "13.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "13.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "13.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "13.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "13.8",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "13.9",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "15.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "15.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "15.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "16.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "16.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "16.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "16.4",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "17.2",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2010,
+   "table": "17.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "17.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "18.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "18.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "18.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "18.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "18.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "18.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "19.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.10",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "19.11",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.12",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.6",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "19.8",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "19.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "2.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "2.2",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "2.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "2.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "2.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "2.8",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "20.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "20.2",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "20.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "3.14",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "3.2",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "3.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2010,
+   "table": "3.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "3.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "3.6",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "3.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "3.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "4.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "5.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "5.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "5.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "5.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "6.12",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "6.6",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "7.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "7.13",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "7.15",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "7.18",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "7.19",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "7.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "7.20",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "7.21",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "7.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "8.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "8.10",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "8.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "8.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "8.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "9.10",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2010,
+   "table": "9.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "9.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2010,
+   "table": "9.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "1.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "1.2",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "1.5",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "1.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "10.11",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "10.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "10.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "10.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "11.17",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "11.18",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "11.2",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "12.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "12.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "12.6",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "13.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "13.12",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "13.13",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "13.14",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "13.9",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "15.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "15.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "15.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "16.7",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "17.2",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2011,
+   "table": "17.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "17.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "18.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "2.1",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "2.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "2.6",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "2.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "2.8",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "3.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "3.11",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "3.14",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "3.2",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "3.3",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2011,
+   "table": "3.4",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "3.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "3.6",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "3.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "3.9",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "4.5",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "4.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "5.10",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "5.14",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "5.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "5.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "5.8",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "5.9",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "6.13",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "6.3",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "6.7",
+   "reason": "no data found (years-down)"
+  },
+  {
+   "edition": 2011,
+   "table": "7.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "7.13",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "7.14",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "7.18",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "7.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "7.20",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "7.7",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "8.1",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "8.10",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2011,
+   "table": "8.14f",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "8.2",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "8.3",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "8.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "8.7",
+   "reason": "no data found (single-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "9.3f",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "9.4f",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "9.5",
+   "reason": "no data found ()"
+  },
+  {
+   "edition": 2011,
+   "table": "9.7",
+   "reason": "no data found (no-year)"
+  },
+  {
+   "edition": 2011,
+   "table": "9.8",
    "reason": "no data found (no-year)"
   },
   {
@@ -2614,6 +3429,11 @@
   },
   {
    "edition": 2026,
+   "table": "3.26",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2026,
    "table": "3.3",
    "reason": "no data found (too-large)"
   },
@@ -2676,6 +3496,26 @@
    "edition": 2026,
    "table": "8.19",
    "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2026,
+   "table": "8.30",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2026,
+   "table": "8.31",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2026,
+   "table": "8.34",
+   "reason": "no data found (too-large)"
+  },
+  {
+   "edition": 2026,
+   "table": "8.63",
+   "reason": "no data found (single-year)"
   },
   {
    "edition": "a2025",
@@ -2978,20 +3818,20 @@
    "reason": "no data found (single-year)"
   }
  ],
- "year_headings_dropped": 253,
+ "year_headings_dropped": 260,
  "layouts": {
-  "single-year": 1981,
-  "no-year": 96,
-  "years-across": 1279,
-  "years-down": 324,
-  "too-large": 251,
+  "single-year": 2200,
+  "no-year": 147,
+  "years-across": 1374,
+  "years-down": 337,
+  "too-large": 261,
   "empty": 4
  },
- "archive_series": 3275,
- "series": 69373,
- "multi_edition_series": 59502,
+ "archive_series": 3268,
+ "series": 73713,
+ "multi_edition_series": 63436,
  "failed_by_reason": {
-  "download failed or not a table": 5,
-  "no data found": 570
+  "download failed or not a table": 9,
+  "no data found": 734
  }
 }
