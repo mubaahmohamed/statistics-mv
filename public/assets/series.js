@@ -14,6 +14,9 @@ const ONE = {D: 'day', M: 'month', Q: 'quarter'};
 const PERIOD = {A: 1, F: 1, Q: 0.25, M: 1 / 12, D: 1 / 365};     // length of a period in years
 const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)', 'var(--c8)'];
 const MAX_LINES = 5;
+// the page's CSS zoom (site.css shows it at 90% on wider screens): mouse and box positions are in screen pixels,
+// sizes and style.left/top in the page's own pixels, so screen pixels are divided by it
+const ZOOM = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
 const NS = 'http://www.w3.org/2000/svg';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 // Title Case for line labels and table headings: the same rule as title_case() in scripts/build_pages.py
@@ -92,7 +95,7 @@ function dress(select, multi) {
     wrap.append(pop); wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
     ddOpen = {wrap, btn};
     const r = btn.getBoundingClientRect();
-    if (r.bottom + 330 > innerHeight && r.top > 330) pop.classList.add('up');
+    if (r.bottom + 330 * ZOOM() > innerHeight && r.top > 330 * ZOOM()) pop.classList.add('up');
     const items = () => [...pop.querySelectorAll('.dd-o:not(.off):not([hidden])')];
     const re = ddReopen && ddReopen.k === wrap.dataset.k ? ddReopen : null;
     ddReopen = null;
@@ -267,8 +270,8 @@ class Chart {
     this.clamp(); this.draw();
   }
   frac(clientX) {
-    const r = this.box.getBoundingClientRect(), p = this.pad || {l: 50, r: 18};
-    return Math.min(1, Math.max(0, (clientX - r.left - p.l) / Math.max(1, r.width - p.l - p.r)));
+    const r = this.box.getBoundingClientRect(), p = this.pad || {l: 50, r: 18}, z = ZOOM();
+    return Math.min(1, Math.max(0, ((clientX - r.left) / z - p.l) / Math.max(1, r.width / z - p.l - p.r)));
   }
   zoomUI() {
     const tb = this.tb = document.createElement('div');
@@ -319,8 +322,8 @@ class Chart {
       if (!dr) return;
       if (!dr.moved && Math.abs(e.clientX - dr.x) < 4) return;
       if (!dr.moved) { dr.moved = true; this.dragged = true; box.setPointerCapture(e.pointerId); box.classList.add('dragging'); this.unhover(); }
-      const [a, b] = dr.win, iw = this.iw || 1;
-      this.win = [a - (e.clientX - dr.x) / iw * (b - a), b - (e.clientX - dr.x) / iw * (b - a)];
+      const [a, b] = dr.win, iw = this.iw || 1, dx = (e.clientX - dr.x) / ZOOM();
+      this.win = [a - dx / iw * (b - a), b - dx / iw * (b - a)];
       this.clamp(); this.draw();
     });
     const up = e => { pts.delete(e.pointerId); if (pts.size < 2) this.pinch = null; if (!pts.size) { this.drag = null; box.classList.remove('dragging'); } };
@@ -329,7 +332,7 @@ class Chart {
     let od = null;                        // dragging the overview window
     ov.addEventListener('pointerdown', e => {
       if (!this.full || !this.ovX) return;
-      const r = ov.getBoundingClientRect(), x = e.clientX - r.left, [a, b] = this.view();
+      const r = ov.getBoundingClientRect(), x = (e.clientX - r.left) / ZOOM(), [a, b] = this.view();
       if (x < this.ovX(a) || x > this.ovX(b)) {        // a click outside the window centres it there
         const t = this.ovT(x), w = b - a;
         this.win = [t - w / 2, t + w / 2]; this.clamp(); this.draw();
@@ -339,7 +342,7 @@ class Chart {
     });
     ov.addEventListener('pointermove', e => {
       if (!od) return;
-      const [a, b] = od.win, dt = this.ovT(e.clientX - ov.getBoundingClientRect().left) - this.ovT(od.x - ov.getBoundingClientRect().left);
+      const [a, b] = od.win, l = ov.getBoundingClientRect().left, z = ZOOM(), dt = this.ovT((e.clientX - l) / z) - this.ovT((od.x - l) / z);
       if (!this.win) return;
       this.win = [a + dt, b + dt]; this.clamp(); this.draw();
     });
@@ -488,7 +491,7 @@ class Chart {
   }
   hover(e) {
     if (!this.xs) return;
-    const x = e.clientX - this.box.getBoundingClientRect().left;
+    const x = (e.clientX - this.box.getBoundingClientRect().left) / ZOOM();
     let best = 0, bd = Infinity;
     this.xs.forEach((t, i) => { const dd = Math.abs(this.X(t) - x); if (dd < bd) { bd = dd; best = i; } });
     this.mark(best, e);
@@ -525,9 +528,9 @@ class Chart {
     if (!this.tip) return;
     this.tip.innerHTML = `<div style="opacity:.8">${esc(plabel(code))}</div>${items}<div style="opacity:.7;font-size:12px">${esc(this.unit)}</div>`;
     this.tip.style.opacity = 1;
-    const br = this.box.getBoundingClientRect();
-    const cx = e ? e.clientX : br.left + this.X(t), cy = e ? e.clientY : br.top + this.pad.t + 40;
-    this.tip.style.left = Math.max(8, Math.min(cx + 14, innerWidth - this.tip.offsetWidth - 8)) + 'px';
+    const br = this.box.getBoundingClientRect(), z = ZOOM();       // in the page's own pixels
+    const cx = e ? e.clientX / z : br.left / z + this.X(t), cy = e ? e.clientY / z : br.top / z + this.pad.t + 40;
+    this.tip.style.left = Math.max(8, Math.min(cx + 14, innerWidth / z - this.tip.offsetWidth - 8)) + 'px';
     this.tip.style.top = Math.max(8, cy - this.tip.offsetHeight - 12) + 'px';
   }
   unhover() {
@@ -935,7 +938,7 @@ class Viz {
       if (!e.target.matches('.gjump')) return;
       const w = this.root.querySelector('.dtw.wide'), th = w && w.querySelector(`th[data-y="${e.target.value}"]`);
       // from where the year's column is now, measured in the table's own box (offsetLeft counts from the page)
-      if (th) w.scrollLeft += th.getBoundingClientRect().left - w.getBoundingClientRect().left - w.querySelector('th.s').offsetWidth;
+      if (th) w.scrollLeft += (th.getBoundingClientRect().left - w.getBoundingClientRect().left) / ZOOM() - w.querySelector('th.s').offsetWidth;
     });
   }
   setF(f) { this.f = f; this.setRange(false); this.lvl = null; this.tx = null; this.chart.win = null; }
