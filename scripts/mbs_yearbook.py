@@ -598,6 +598,61 @@ def table_source(grid):
     return None
 
 
+def months_across(grid, title):
+    """Tables with a section in the first column, an item in the second and Jan ... Dec across, one block per year,
+    each under its own "Table 2.7: ..., 2025" line (Monthly waste collected, Greater Male' Area). Returns
+    [(label, {"YYYY-MM": value})], or None when the grid is not laid out this way. A month in which every item of a
+    section is 0 or blank is an empty column and is left out, as is an item that is 0 all year; a row with no item
+    name is left out rather than guessed, and two rows under one merged item name are added together."""
+    year, out = title_year(title), []
+    i, found = 0, False
+    while i < len(grid):
+        r = grid[i]
+        cells = [text(v) for v in r]
+        t = next((c for c in cells if c), "")
+        if re.match(r"(?i)^\s*table\b", t) and title_year(t):
+            year = title_year(t)
+        mcols = {j: month_of(c) for j, c in enumerate(cells) if month_of(c) and as_num(c) is None}
+        if len(set(mcols.values())) < 12 or not year:
+            i += 1
+            continue
+        found, first = True, min(mcols)
+        sections, order = {}, []
+        i += 1
+        while i < len(grid):
+            cells = [text(v) for v in grid[i]]
+            t = next((c for c in cells if c), "")
+            if re.match(r"(?i)^\s*(table\b|sources?\s*[:：\-–])", t) or (
+                    sum(1 for c in cells if month_of(c) and as_num(c) is None) >= 12):
+                break
+            labels = [c for c in cells[:first] if c and as_num(c) is None]
+            sec, item = (labels[0], labels[1]) if len(labels) >= 2 else (labels[0] if labels else "", "")
+            vals = {m: as_num(grid[i][j]) for j, m in mcols.items()}
+            vals = {m: v for m, v in vals.items() if v is not None}
+            i += 1
+            if not vals:
+                continue
+            if not item or not good_label(item) or not good_label(sec):
+                continue
+            if sec not in sections:
+                sections[sec] = []
+                order.append(sec)
+            same = next((v for it, v in sections[sec] if it == item), None)
+            if same is not None:                 # one item name merged over two rows: the source groups them, so add
+                for m, v in vals.items():
+                    same[m] = round(same.get(m, 0) + v, 6)
+            else:
+                sections[sec].append((item, vals))
+        for sec in order:
+            rows = sections[sec]
+            empty = {m for m in range(1, 13) if all(not v.get(m) for _, v in rows)}
+            for item, vals in rows:
+                vals = {f"{year}-{m:02d}": v for m, v in vals.items() if m not in empty}
+                if any(vals.values()):
+                    out.append((f"{sec} › {item}", vals))
+    return out if found else None
+
+
 def extract(grid, title):
     """Return (layout, [(label, {period: value})])."""
     grid = [list(r) for r in grid if r is not None]
@@ -606,6 +661,10 @@ def extract(grid, title):
     width = max(len(r) for r in grid)
     grid = [r + [None] * (width - len(r)) for r in grid]
     n = len(grid)
+    if re.search(r"(?i)monthly waste collected", title or ""):
+        got = months_across(grid, title)
+        if got:
+            return "months-across", got
 
     # header rows with years across
     hrows = []

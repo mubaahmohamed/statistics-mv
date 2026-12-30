@@ -129,6 +129,10 @@ ORIGIN = [(r"domestic", "Malé (domestic)"), (r"industrial", "Malé (industrial)
           (r"^male'?$|^malé$", "Malé"), (r"^total$", "All origins")]
 WASTE_TYPES = r"glass|debris|organic|plastic|iron|wood|saw ?dust|oil"
 ENV_ABOUT = "As published in the Statistical Yearbook of the Maldives Bureau of Statistics."
+GM_TYPE_ORDER = ["Bulky waste", "Expired goods", "Medical and hazardous waste", "Wet waste",
+                 "Dry waste", "General waste, plastic, wood, sawdust and leaves", "Plastic",
+                 "Wood, sawdust and leaves", "Sand and construction waste", "Metal", "Mixed waste",
+                 "Paper and cardboard", "Sludge and sewage", "Glass", "Used oil"]
 ENV_SERIES = {
     "incidents": dict(name="Disaster incidents", unit="incidents", category="Natural disasters", dim="Type of incident",
                       year_value="total"),
@@ -147,7 +151,26 @@ ENV_SERIES = {
     "trees": dict(name="Protected trees", unit="trees", category="Protected areas and species"),
     "erosion": dict(name="Islands reporting severe erosion", unit="islands", category="Environmental issues"),
     "wmc": dict(name="Islands with waste management centres", unit="islands", category="Waste"),
+    "waste_gm_type": dict(name="Waste collected in Greater Malé by type", unit="tonnes", category="Waste",
+                          dim="Type of waste", year_value="total", year_from_months=True,
+                          order=["All types"] + GM_TYPE_ORDER),
+    "waste_gm_collector": dict(name="Waste collected in Greater Malé by collector", unit="tonnes", category="Waste",
+                               dim="Collector", year_value="total", year_from_months=True,
+                               order=["All collectors", "WAMCO", "Private collectors", "Malé City Council",
+                                      "Government and state-owned enterprises"]),
+    "waste_gm_household": dict(name="Household waste collected in Greater Malé by zone", unit="tonnes",
+                               category="Waste", dim="Zone", year_value="total", year_from_months=True,
+                               order=[f"Zone {i}" for i in range(1, 7)]),
 }
+# Monthly waste collected, Greater Male' Area (table 2.7): the source's names, in plain words
+GM_TYPES = [(r"general", "General waste, plastic, wood, sawdust and leaves"), (r"bulky", "Bulky waste"),
+            (r"expired", "Expired goods"), (r"medical|hazard", "Medical and hazardous waste"), (r"wet", "Wet waste"),
+            (r"dry", "Dry waste"), (r"plastic", "Plastic"), (r"wood|saw ?dust", "Wood, sawdust and leaves"),
+            (r"sand|cnd|c ?& ?d", "Sand and construction waste"), (r"metal", "Metal"), (r"mixed", "Mixed waste"),
+            (r"paper|card", "Paper and cardboard"), (r"sludge|sewage", "Sludge and sewage"), (r"glass", "Glass"),
+            (r"oil", "Used oil"), (r"^total$", "All types")]
+GM_COLLECTORS = [(r"wamco", "WAMCO"), (r"private", "Private collectors"), (r"city council", "Malé City Council"),
+                 (r"government|soe", "Government and state-owned enterprises"), (r"^total$", "All collectors")]
 
 
 def incident_type(t):
@@ -226,7 +249,17 @@ def environment(docs, put, report):
             else:
                 report["skipped"]["unknown atoll"] += 1
         elif "monthly waste collected" in title or "greater male" in title:
-            report["skipped"]["Greater Malé monthly waste (table 2.7: column headings not readable)"] += 1
+            sec, l = (parts[0].lower() if parts else ""), last.lower().strip()
+            if d.get("frequency") != "Monthly" or len(parts) < 2:
+                report["skipped"]["Greater Malé monthly waste: not a month row"] += 1
+            elif "type of waste" in sec and next((n for pat, n in GM_TYPES if re.search(pat, l)), None):
+                put("waste_gm_type", d, "M", None, next(n for pat, n in GM_TYPES if re.search(pat, l)))
+            elif "tonnage" in sec and next((n for pat, n in GM_COLLECTORS if re.search(pat, l)), None):
+                put("waste_gm_collector", d, "M", None, next(n for pat, n in GM_COLLECTORS if re.search(pat, l)))
+            elif "household" in sec and re.search(r"zone\s*(\d+)", l):
+                put("waste_gm_household", d, "M", None, "Zone " + re.search(r"zone\s*(\d+)", l).group(1))
+            else:
+                report["skipped"]["Greater Malé monthly waste: unknown row"] += 1
         else:
             report["skipped"]["not a known table"] += 1
     return {k: dict(v, about=ENV_ABOUT) for k, v in ENV_SERIES.items()}, None
@@ -3453,7 +3486,7 @@ def curate(theme, docs):
             yrs = sorted({o[0] for o in made})
             word = "average" if s["year_value"] == "average" else "total"
             s["about"] = (s.get("about") or "") + (f" Yearly {word}s for {', '.join(yrs)} are worked out here from the "
-                                                   f"12 monthly figures, as the source does for its other years.")
+                                                   f"12 monthly figures.")
             report["years_from_months"].append(f"{s['name']}: {', '.join(yrs)}")
 
     # a total of 0 deaths (or a 0 rate) for a whole year is an empty column read as zeros: drop that year
