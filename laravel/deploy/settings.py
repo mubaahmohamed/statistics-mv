@@ -33,15 +33,20 @@ php = e("HOSTINGER_PHP", "").strip()
 if php and not re.fullmatch(r"[A-Za-z0-9_./-]+", php):
     sys.exit("::error::HOSTINGER_PHP: a path such as /opt/alt/php83/usr/bin/php")
 flag = lambda k: "true" if e(k, "").strip() not in ("", "0", "false") else "false"
+# the test copy (the "test" branch, at new.statistics.mv): its own app database, a SQLite file that remote.sh puts in
+# its shared folder, so its forms and migrations never touch the live MySQL; the live site's data; no admin portal
+test = e("DEPLOY_TARGET") == "test"
 
 env = {
     "APP_NAME": "statistics.mv", "APP_ENV": "production", "APP_DEBUG": "false", "APP_KEY": need("APP_KEY"),
     "APP_URL": f"https://{site}", "LOG_CHANNEL": "daily", "LOG_DAILY_DAYS": "14", "LOG_LEVEL": "warning",
-    "DB_CONNECTION": "mysql", "DB_HOST": e("DB_HOST", "") or "localhost", "DB_PORT": "3306",
-    "DB_DATABASE": need("DB_DATABASE"), "DB_USERNAME": need("DB_USERNAME"), "DB_PASSWORD": need("DB_PASSWORD"),
+    **({"DB_CONNECTION": "sqlite"} if test else {
+        "DB_CONNECTION": "mysql", "DB_HOST": e("DB_HOST", "") or "localhost", "DB_PORT": "3306",
+        "DB_DATABASE": need("DB_DATABASE"), "DB_USERNAME": need("DB_USERNAME"), "DB_PASSWORD": need("DB_PASSWORD")}),
     "SESSION_DRIVER": "database", "SESSION_SECURE_COOKIE": "true", "CACHE_STORE": "file", "QUEUE_CONNECTION": "sync",
     "ADMIN_HOST": admin, "TURNSTILE_SITEKEY": e("TURNSTILE_SITEKEY", ""), "TURNSTILE_SECRET": e("TURNSTILE_SECRET", ""),
     "GITHUB_DATA_TOKEN": e("GITHUB_DATA_TOKEN", ""), "NOINDEX": flag("NOINDEX"), "COMING_SOON": flag("COMING_SOON"),
+    "TEST_SITE": "true" if test else "false",
     "TRUSTED_PROXIES": e("TRUSTED_PROXIES", ""),
 }
 # sign-in codes are emailed (Admin\AuthController); with no MAIL_USERNAME the site says mail is not set up
@@ -62,4 +67,6 @@ for k, v in env.items():
     print(f"{k}={q(v)}")
 print(f"DEPLOY_DOCROOTS={docroots}")
 print(f"DEPLOY_PHP={php}")
-print(f"DEPLOY_IMPORT_REPORTS={'1' if e('IMPORT_REPORTS') == '1' else '0'}")
+print(f"DEPLOY_IMPORT_REPORTS={'1' if e('IMPORT_REPORTS') == '1' and not test else '0'}")
+if test:
+    print("DEPLOY_DATA_FROM=statistics-mv/shared/data/current")     # the live site's data, from your home folder
