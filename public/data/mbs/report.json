@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-30T16:43:15+00:00",
+ "generated_at": "2026-12-30T17:33:35+00:00",
  "editions": {
   "2026": {
    "tables": 275,
-   "downloaded": 43
+   "downloaded": 0
   },
   "2025": {
    "tables": 228,
@@ -63,11 +63,11 @@
   },
   "2011": {
    "tables": 223,
-   "downloaded": 221
+   "note": "cached"
   },
   "2010": {
    "tables": 218,
-   "downloaded": 216
+   "note": "cached"
   },
   "2009": {
    "tables": 163,
@@ -100,7 +100,7 @@
   }
  },
  "parsed": 3692,
- "changed": 12624,
+ "changed": 162,
  "failed": [
   {
    "edition": 2026,
@@ -125,26 +125,6 @@
   {
    "edition": 2025,
    "table": "16.17",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2011,
-   "table": "18.10",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2011,
-   "table": "6.22",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2010,
-   "table": "6.21",
-   "reason": "download failed or not a table"
-  },
-  {
-   "edition": 2010,
-   "table": "9.18",
    "reason": "download failed or not a table"
   },
   {
@@ -3820,18 +3800,19 @@
  ],
  "year_headings_dropped": 260,
  "layouts": {
-  "single-year": 2200,
+  "single-year": 2198,
   "no-year": 147,
   "years-across": 1374,
   "years-down": 337,
   "too-large": 261,
-  "empty": 4
+  "empty": 4,
+  "months-across": 2
  },
  "archive_series": 3268,
- "series": 73713,
- "multi_edition_series": 63436,
+ "series": 73605,
+ "multi_edition_series": 63326,
  "failed_by_reason": {
-  "download failed or not a table": 9,
+  "download failed or not a table": 5,
   "no data found": 734
  }
 }

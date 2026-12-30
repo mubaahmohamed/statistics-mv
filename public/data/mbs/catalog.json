@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T16:57:42+00:00",
+ "generated_at": "2026-12-30T17:40:00+00:00",
  "series": [
   {
    "id": "d39506396f",
@@ -21170,2160 +21170,430 @@
    ]
   },
   {
-   "id": "66d4c3f4c3",
+   "id": "7d7c91853f",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 1 › Column 15",
+   "label": "HOUSEHOLD COLLECTION › HH Zone 1",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-01",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "7d81c29d22",
+   "id": "40808f4770",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 1 › Column 3",
+   "label": "HOUSEHOLD COLLECTION › HH Zone 2",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-01",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "2cebcf7914",
+   "id": "4a77a38150",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 2 › Column 15",
+   "label": "HOUSEHOLD COLLECTION › HH Zone 3",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-01",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "5b452d1e41",
+   "id": "872ba094c0",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 2 › Column 3",
+   "label": "HOUSEHOLD COLLECTION › HH Zone 4",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-01",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "2d3b5081ce",
+   "id": "1ac23d020e",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 3 › Column 15",
+   "label": "HOUSEHOLD COLLECTION › HH Zone 5",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-01",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "c6acfbcb69",
+   "id": "77646124af",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 3 › Column 3",
+   "label": "HOUSEHOLD COLLECTION › HH Zone 6",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-01",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "b9e3813f5d",
+   "id": "e8b9a84e73",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 4 › Column 15",
+   "label": "TYPE OF WASTE (TONNES) › Bulky Waste",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "6d06a23a4b",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 4 › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "4c83a899a5",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 5 › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "685e8db182",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 5 › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "45f58e69d6",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 6 › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "689ec56f91",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "HOUSEHOLD COLLECTION HH Zone 6 › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "e4f38dcec8",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "798e9cb6ea",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "48ae2e25e4",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "8bbc743110",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "500c3f9917",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "7f328d9b3c",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "ad109e4782",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "552332f65a",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "d9bbc926cb",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "aca525bce5",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "11af08400b",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 7",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "21b8b4e827",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 8",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "261d7faa69",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Glass › Column 9",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "de7af31e6e",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "2aa5c0609c",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "e447628eeb",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "650aaa30ba",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "6e438ed30f",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "6ac281e9a0",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "221da0185f",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "e09dacaf80",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "b306d75c98",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "882a49513b",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "3ccc20ac56",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 7",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "b26ee5a535",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 8",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "c032217005",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Mixed Waste › Column 9",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "f50a42cbf7",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "5563876bd8",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "e1fc392ce3",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "25aa640667",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "3099eccd77",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "a728a675b8",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "f65557e44c",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "b20975ece2",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "cc045ddc29",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "9746dc218d",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "a159df0b4d",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 7",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "6a7a3e9b2e",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 8",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "c1da989587",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Paper/Cardboard › Column 9",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "f54c4606bf",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "72f5f99d47",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "210124b372",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "94e4491383",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "9ea9638021",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "430b7ec21a",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "2927a40c5d",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "f13b026e99",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "cb4d108e58",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "06588c8990",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "609aeede80",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 7",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "b39a5e0858",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 8",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "8711be49f3",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Sludge/ Sewage › Column 9",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "667a34f576",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "5993a4dc79",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "efd4b25449",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "14b8266cc9",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "859ab73c9f",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "34541fde2f",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "096b939b67",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "8f97e2ff25",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "58f8939916",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "991ed72203",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "37c55c2002",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 7",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "82ce818ef9",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 8",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "e9be433143",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Total › Column 9",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "4854fe80df",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "08c4bb6bc1",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "96b979d040",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "9aa85e7bb1",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "6a4e8c5a71",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "da82e6f13a",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "b20cd9857d",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "fc2050805d",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "1f05116720",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "9b648390a1",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "598428f554",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 7",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "d77698b96d",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 8",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "c2aab2de7e",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "TYPE OF WASTE (TONNES) Used Oil › Column 9",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "f8f490199d",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Government/SOE ( State-Owned Enterprises) › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "715eda1229",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Government/SOE ( State-Owned Enterprises) › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "d5cac4a3ee",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Government/SOE ( State-Owned Enterprises) › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "bd61a57805",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Male' City Council › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "bde22e81f6",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Male' City Council › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "35244ee967",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Male' City Council › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "281e327c8e",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Male' City Council › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "59397011c7",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Male' City Council › Column 6",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "b963b7900c",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "e1c43224bf",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "ccc37ae1aa",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "f4f74a13d2",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "cedfa13db0",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "98a49f2bce",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 15",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "e8e55f65c5",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 3",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "eac3e6a45c",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 4",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "4d5fe146b2",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 5",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "2223f455e6",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 7",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "78e57ccb7e",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 8",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "16ee90cc18",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Private › Column 9",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "236699e8ec",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 10",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "75c4dd3c39",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 11",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "9965dc9501",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 12",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "4cdff3a71b",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 13",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "77654612df",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 14",
-   "table": "2.7",
-   "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
-   "editions": [
-    2024,
-    2026
-   ]
-  },
-  {
-   "id": "fdb2e105f7",
-   "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 15",
+   "id": "3d56d53ff3",
+   "title": "Monthly waste collected, Greater Male' Area, 2023",
+   "label": "TYPE OF WASTE (TONNES) › Dry Waste",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
-   "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "frequency": "Monthly",
+   "latest_edition": 2024,
+   "first": "2023-01",
+   "last": "2023-12",
+   "n": 12,
    "editions": [
-    2024,
-    2026
+    2024
    ]
   },
   {
-   "id": "48d99fa4be",
+   "id": "ba973c8b8d",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 3",
+   "label": "TYPE OF WASTE (TONNES) › Expired waste",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "39a175e42e",
+   "id": "c649b503c4",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 4",
+   "label": "TYPE OF WASTE (TONNES) › General Waste / Plastic / Wood / SawDust / Leaves",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2025-01",
+   "last": "2025-12",
+   "n": 12,
    "editions": [
-    2024,
     2026
    ]
   },
   {
-   "id": "156cf93cb7",
+   "id": "ef53a81aca",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 5",
+   "label": "TYPE OF WASTE (TONNES) › Glass",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "3ae338cc91",
+   "id": "74faedb38f",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 6",
+   "label": "TYPE OF WASTE (TONNES) › Medical/Hazardous",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "b560357a81",
+   "id": "14b8012be3",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 7",
+   "label": "TYPE OF WASTE (TONNES) › Metal",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "7f48fdf66a",
+   "id": "43878b4b4b",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 8",
+   "label": "TYPE OF WASTE (TONNES) › Mixed Waste",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "60e7a4a8be",
+   "id": "35c482e13a",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE Total › Column 9",
+   "label": "TYPE OF WASTE (TONNES) › Paper/Cardboard",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "d6abf681fa",
+   "id": "c6d5a197c9",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 10",
+   "label": "TYPE OF WASTE (TONNES) › Plastic",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2024-12",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "c729edfcc6",
+   "id": "9c72f5fa72",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 11",
+   "label": "TYPE OF WASTE (TONNES) › Sand/ CnD",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "615e09ee35",
+   "id": "d428fd960b",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 12",
+   "label": "TYPE OF WASTE (TONNES) › Sludge/ Sewage",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "a9571d804d",
+   "id": "fe401e11cc",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 13",
+   "label": "TYPE OF WASTE (TONNES) › Total",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "3bf1099583",
+   "id": "97de49a5e0",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 14",
+   "label": "TYPE OF WASTE (TONNES) › Used Oil",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "ad5d0c490a",
+   "id": "87ee637736",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 15",
+   "label": "TYPE OF WASTE (TONNES) › Wet waste",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 36,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "38237f65a2",
+   "id": "0e4bb3e920",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 3",
+   "label": "TYPE OF WASTE (TONNES) › Wood/ Sawdust/Leaves",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2024-12",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "0c8448b8cf",
+   "id": "da5462c690",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 4",
+   "label": "WASTE TONNAGE › Government/SOE ( State-Owned Enterprises)",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-03",
+   "last": "2025-03",
+   "n": 24,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "66c398cb8e",
+   "id": "fe786643c4",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 5",
+   "label": "WASTE TONNAGE › Male' City Council",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-03",
+   "n": 26,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "fca9478013",
+   "id": "680e4f5cbe",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 7",
+   "label": "WASTE TONNAGE › Private",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 34,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "803b73904c",
+   "id": "65bf558d4a",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 8",
+   "label": "WASTE TONNAGE › Total",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 34,
    "editions": [
     2024,
     2026
    ]
   },
   {
-   "id": "2a0d9e6395",
+   "id": "0cce994263",
    "title": "Monthly waste collected, Greater Male' Area, 2025",
-   "label": "WASTE TONNAGE WAMCO › Column 9",
+   "label": "WASTE TONNAGE › WAMCO",
    "table": "2.7",
    "chapter": "2",
-   "frequency": "Annual",
+   "frequency": "Monthly",
    "latest_edition": 2026,
-   "first": "2023",
-   "last": "2025",
-   "n": 2,
+   "first": "2023-01",
+   "last": "2025-12",
+   "n": 34,
    "editions": [
     2024,
     2026
