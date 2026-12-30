@@ -112,7 +112,7 @@ def geography(docs, put, report):
         else:
             report["skipped"]["unreadable column"] += 1
             continue
-        defs[key] = dict(name=name, unit=unit, year_value=agg, category="Climate", about=GEO_ABOUT)
+        defs[key] = dict(name=name, unit=unit, year_value=agg, category="Climate", about=GEO_ABOUT, year_from_months=True)
         put(key, d, kind, place, None)
     return {k: defs[k] for k, *_ in GEO_SERIES if k in defs}, "Maldives Meteorological Service"
 
@@ -3429,6 +3429,32 @@ def curate(theme, docs):
         if not s.get("order2"):
             s["order2"] = natural_order(list(first_seen[(key, 2)]), first_seen[(key, 2)])
         out.append(s)
+
+    # a yearly value the source left blank while printing all 12 months (the weather tables for 2018 and 2019) is
+    # worked out from the months as the source does for its other years: their mean, or their sum for a total
+    report["years_from_months"] = []
+    for s in out:
+        if not s.get("year_from_months") or s.get("year_value") not in ("average", "total"):
+            continue
+        have = {(o[1], o[2], o[3], o[4], o[0]) for o in s["obs"] if len(o[0]) == 4}
+        months = defaultdict(list)
+        for o in s["obs"]:
+            if re.fullmatch(r"\d{4}-\d\d", o[0]):
+                months[(o[1], o[2], o[3], o[4], o[0][:4])].append(o)
+        made = []
+        for (a, i, m1, m2, y), ms in months.items():
+            if (a, i, m1, m2, y) in have or len({o[0] for o in ms}) != 12:
+                continue
+            v = sum(o[5] for o in ms)
+            made.append((y, a, i, m1, m2, round(v / 12 if s["year_value"] == "average" else v, 6),
+                         max(o[6] or 0 for o in ms) or None))
+        if made:
+            s["obs"] = sorted(s["obs"] + made, key=lambda o: (o[1] or "", o[2] or "", o[3] or "", o[4] or "", o[0]))
+            yrs = sorted({o[0] for o in made})
+            word = "average" if s["year_value"] == "average" else "total"
+            s["about"] = (s.get("about") or "") + (f" Yearly {word}s for {', '.join(yrs)} are worked out here from the "
+                                                   f"12 monthly figures, as the source does for its other years.")
+            report["years_from_months"].append(f"{s['name']}: {', '.join(yrs)}")
 
     # a total of 0 deaths (or a 0 rate) for a whole year is an empty column read as zeros: drop that year
     report["zero_years_dropped"] = []
