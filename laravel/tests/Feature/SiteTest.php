@@ -26,6 +26,22 @@ class SiteTest extends TestCase
         $soon->assertSee("script-src 'self' 'sha256-", false);
     }
 
+    public function test_google_tag(): void
+    {
+        $this->get('/about/')->assertOk()->assertDontSee('googletagmanager', false);   // no ID: no tag
+        config(['stats.ga_id' => 'G-TEST1234']);
+        $about = $this->get('/about/')->assertOk();
+        $about->assertSee('<meta name="ga-id" content="G-TEST1234">', false);
+        $about->assertSee('https://www.googletagmanager.com/gtag/js?id=G-TEST1234', false);
+        $about->assertSee('/assets/ga.js', false);
+        $soon = $this->get('/coming-soon/')->assertOk();
+        $soon->assertSee('gtag/js?id=G-TEST1234', false);
+        $soon->assertSee("connect-src 'self' https://www.googletagmanager.com", false);
+        $this->assertStringNotContainsString('googletagmanager', \App\Stats\Pages::adminPage());
+        config(['stats.ga_id' => 'G-x"><script>']);                                  // not an ID: ignored
+        $this->get('/about/')->assertOk()->assertDontSee('googletagmanager', false);
+    }
+
     public function test_search_and_places_data(): void
     {
         $s = $this->get('/search.json')->assertOk()->json();

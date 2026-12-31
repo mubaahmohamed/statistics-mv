@@ -416,6 +416,14 @@ ERR_PREFIX = "Data error: "
 # form says reporting is unavailable and asks for an email instead.
 TS_META = (f'<meta name="ts-sitekey" content="{e(os.environ["TURNSTILE_SITEKEY"])}">\n'
            if os.environ.get("TURNSTILE_SITEKEY") else "")
+# Google Analytics 4 (the Google tag): its public measurement ID (G-…), a GitHub variable. Without it, no tag. Not on
+# the admin portal. ga.js reads the ID from the meta, so the pages need no inline script for it.
+GA_ID = os.environ.get("GA_MEASUREMENT_ID", "").strip()
+if GA_ID and not re.fullmatch(r"G-[A-Z0-9]{4,20}", GA_ID):
+    sys.exit(f"GA_MEASUREMENT_ID should look like G-XXXXXXXXXX, not {GA_ID!r}")
+GA_HEAD = (f'<meta name="ga-id" content="{GA_ID}">\n<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}">'
+           f'</script>\n<script src="/assets/ga.js" defer></script>\n' if GA_ID else "")
+GA_CSP = "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com"
 # the test copy of the site (test.statistics.mv, built with TEST_SITE set): a strip under the menu on every page
 TEST_BAR = ('<div class="testbar" role="note"><b>Test version</b> of statistics.mv. Things may change.</div>\n' if os.environ.get("TEST_SITE", "").strip() else "")
 
@@ -589,7 +597,7 @@ def _page(title, body, desc, path, built, extra_head="", scripts=()):
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-{TS_META}{extra_head}<script src="/assets/picker.js" defer></script><script src="/assets/promo.js" defer></script>{js}<script src="/assets/report.js" defer></script><script src="/assets/suggest.js" defer></script>
+{"" if path.startswith("/admin") else GA_HEAD}{TS_META}{extra_head}<script src="/assets/picker.js" defer></script><script src="/assets/promo.js" defer></script>{js}<script src="/assets/report.js" defer></script><script src="/assets/suggest.js" defer></script>
 </head>
 <body>
 <nav id="nav"><div class="wrap"><a class="logo" href="/">{LOGO}<span>statistics<span style="color:#19c2b4">.mv</span></span></a>
@@ -1569,13 +1577,15 @@ verification, and Stripe for payments.</div>
 def strict_csp(doc):
     """A page that stands alone (the coming soon page): add a Content-Security-Policy that lets only its own inline
     scripts (by their SHA-256, computed here so it always matches) and the site's own files run. Styles may be inline
-    (the chart's bars), fonts come from Google Fonts (fonts.googleapis.com, fonts.gstatic.com); promo.js asks /api/promo, on the same site."""
+    (the chart's bars), fonts come from Google Fonts (fonts.googleapis.com, fonts.gstatic.com); with GA_MEASUREMENT_ID, the Google tag may load and report; promo.js asks /api/promo, on the same site."""
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(m.encode("utf-8")).digest()).decode() + "'"
                       for m in re.findall(r"<script>(.*?)</script>", doc, re.S))
-    policy = ("default-src 'self'; script-src 'self' " + hashes + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-              "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
-              "object-src 'none'; form-action 'self'")
-    return doc.replace("<head>", f'<head>\n<meta http-equiv="Content-Security-Policy" content="{policy}">', 1)
+    ga = " " + GA_CSP if GA_ID else ""
+    policy = ("default-src 'self'; script-src 'self' " + hashes + (" https://www.googletagmanager.com" if GA_ID else "")
+              + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+              "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:" + ga + "; connect-src 'self'" + ga
+              + "; base-uri 'self'; object-src 'none'; form-action 'self'")
+    return doc.replace("<head>", f'<head>\n<meta http-equiv="Content-Security-Policy" content="{policy}">\n{GA_HEAD}', 1)
 
 
 def build(db_path, out, data):

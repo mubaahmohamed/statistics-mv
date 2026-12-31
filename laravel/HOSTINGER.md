@@ -107,6 +107,7 @@ echo "base64:$(openssl rand -base64 32)"
 | `NOINDEX` | `1` (the trial is hidden from search engines) |
 | `TURNSTILE_SITEKEY` | already there for the test site |
 | `COMING_SOON` | optional: `1` shows only the coming soon page |
+| `GA_MEASUREMENT_ID` | optional: the Google Analytics 4 measurement ID (`G-…`); adds the Google tag to the live site (never the test copy or admin) |
 | `HOSTINGER_PHP` | optional: only if the deploy says the command-line PHP is too old, e.g. `/opt/alt/php83/usr/bin/php` |
 | `DB_HOST` | optional: only if hPanel names a host other than `localhost` |
 | `TRUSTED_PROXIES` | optional: only if the site is proxied through Cloudflare (orange cloud): Cloudflare's IP ranges, comma-separated |
