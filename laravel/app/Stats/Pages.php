@@ -482,8 +482,7 @@ HTML);
         $meta = implode(' · ', array_filter([$s->unit ?? '', $years ? $years[0] . '–' . end($years) : '']));
         $credit = '';
         if ($s->usesMma()) {
-            $credit = ($s->sourceName() === 'Maldives Monetary Authority' ? ' Statistics Database' : ' · via the Maldives Monetary Authority Statistics Database')
-                . ' (<a href="' . Site::MMA_TERMS . '" rel="noopener">terms</a>)';
+            $credit = ($s->sourceName() === 'Maldives Monetary Authority' ? ' Statistics Database' : ' · via the Maldives Monetary Authority Statistics Database');
         }
         $body = "<section class=\"band\"><div class=\"wrap sgrid\">\n" . $this->seriesNav($s->row) . "<div class=\"smain sxpage\">\n"
             . $this->seriesShell($s, $th, $meta, $head, $trs, $credit) . "\n</div></div></section>";

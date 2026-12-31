@@ -39,8 +39,8 @@ class StatsPagesTest extends TestCase
         $r = $this->get('/series/TOU.24.003/');
         $r->assertOk();
         $r->assertSee('<h1 class="sxh">Tourist Arrivals</h1>', false);
-        $r->assertSee('via the Maldives Monetary Authority Statistics Database', false);   // the MMA credit and terms
-        $r->assertSee('database.mma.gov.mv/api/terms', false);
+        $r->assertSee('via the Maldives Monetary Authority Statistics Database', false);   // the MMA credit
+        $r->assertDontSee('database.mma.gov.mv/api/terms', false);                         // no terms link
         $r->assertSee('<td>Dec 2025</td><td class="n">146,000</td>', false);               // the total, newest first
         $this->get('/series/TOU.24.010/')->assertNotFound();                                 // no figures
         $this->get('/series/NOT.00.000/')->assertNotFound();
