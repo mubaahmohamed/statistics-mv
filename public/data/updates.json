@@ -1,1402 +1,1402 @@
 [
  {
-  "id": 2249,
-  "name": "Net foreign assets",
-  "category": "Other Depository Corporation Survey",
+  "id": 104,
+  "name": "Total tourist arrivals",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2250,
-  "name": "Claims on nonresidents",
-  "category": "Other Depository Corporation Survey",
+  "id": 105,
+  "name": "Tourist arrivals from Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2251,
-  "name": "Liabilities to nonresidents",
-  "category": "Other Depository Corporation Survey",
+  "id": 106,
+  "name": "Tourist arrivals from Central / Eastern Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2252,
-  "name": "Net domestic assets",
-  "category": "Other Depository Corporation Survey",
+  "id": 107,
+  "name": "Tourist arrivals from Belarus",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2253,
-  "name": "Domestic claims",
-  "category": "Other Depository Corporation Survey",
+  "id": 108,
+  "name": "Tourist arrivals from Bulgaria",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2254,
-  "name": "Claims on central bank",
-  "category": "Other Depository Corporation Survey",
+  "id": 109,
+  "name": "Tourist arrivals from Czech Republic",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2255,
-  "name": "Currency",
-  "category": "Other Depository Corporation Survey",
+  "id": 110,
+  "name": "Tourist arrivals from Hungary",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2256,
-  "name": "Deposits",
-  "category": "Other Depository Corporation Survey",
+  "id": 111,
+  "name": "Tourist arrivals from Kazakhstan",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2257,
-  "name": "Securities other than shares",
-  "category": "Other Depository Corporation Survey",
+  "id": 112,
+  "name": "Tourist arrivals from Latvia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2258,
-  "name": "Other claims",
-  "category": "Other Depository Corporation Survey",
+  "id": 113,
+  "name": "Tourist arrivals from Lithuania",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2259,
-  "name": "Net claims on central government",
-  "category": "Other Depository Corporation Survey",
+  "id": 114,
+  "name": "Tourist arrivals from Poland",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2260,
-  "name": "Claims on central government",
-  "category": "Other Depository Corporation Survey",
+  "id": 115,
+  "name": "Tourist arrivals from Romania",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2261,
-  "name": "Liabilities to central government",
-  "category": "Other Depository Corporation Survey",
+  "id": 116,
+  "name": "Tourist arrivals from Russia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2262,
-  "name": "Claims on other sectors",
-  "category": "Other Depository Corporation Survey",
+  "id": 117,
+  "name": "Tourist arrivals from Slovakia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2263,
-  "name": "Claims on other financial corporations",
-  "category": "Other Depository Corporation Survey",
+  "id": 118,
+  "name": "Tourist arrivals from Ukraine",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2264,
-  "name": "Claims on public nonfinancial corporations",
-  "category": "Other Depository Corporation Survey",
+  "id": 119,
+  "name": "Tourist arrivals from Uzbekistan",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2265,
-  "name": "Claims on private sector",
-  "category": "Other Depository Corporation Survey",
+  "id": 120,
+  "name": "Tourist arrivals from Other Central / Eastern Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2266,
-  "name": "Other items (net)",
-  "category": "Other Depository Corporation Survey",
+  "id": 121,
+  "name": "Tourist arrivals from Northern Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2267,
-  "name": "Liabilities to central bank",
-  "category": "Other Depository Corporation Survey",
+  "id": 122,
+  "name": "Tourist arrivals from Denmark",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2268,
-  "name": "Deposits excluded from broad money",
-  "category": "Other Depository Corporation Survey",
+  "id": 123,
+  "name": "Tourist arrivals from Finland",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2269,
-  "name": "Securities other than shares excluded from broad money",
-  "category": "Other Depository Corporation Survey",
+  "id": 124,
+  "name": "Tourist arrivals from Ireland",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2270,
-  "name": "Loans",
-  "category": "Other Depository Corporation Survey",
+  "id": 125,
+  "name": "Tourist arrivals from Norway",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2271,
-  "name": "Shares and other equity",
-  "category": "Other Depository Corporation Survey",
+  "id": 126,
+  "name": "Tourist arrivals from Sweden",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2272,
-  "name": "Others (net)",
-  "category": "Other Depository Corporation Survey",
+  "id": 127,
+  "name": "Tourist arrivals from United Kingdom",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2273,
-  "name": "Transferable deposits included in broad money",
-  "category": "Other Depository Corporation Survey",
+  "id": 128,
+  "name": "Tourist arrivals from Other Northern Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2274,
-  "name": "Other deposits included in broad money",
-  "category": "Other Depository Corporation Survey",
+  "id": 129,
+  "name": "Tourist arrivals from Southern Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2275,
-  "name": "Securities other than shares included in broad money",
-  "category": "Other Depository Corporation Survey",
+  "id": 130,
+  "name": "Tourist arrivals from Croatia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:32"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2277,
-  "name": "Net foreign assets",
-  "category": "Depository Corporations Survey",
+  "id": 131,
+  "name": "Tourist arrivals from Greece",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2278,
-  "name": "Central bank",
-  "category": "Depository Corporations Survey",
+  "id": 132,
+  "name": "Tourist arrivals from Italy",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2279,
-  "name": "Claims on nonresidents",
-  "category": "Depository Corporations Survey",
+  "id": 133,
+  "name": "Tourist arrivals from Portugal",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2280,
-  "name": "Liabilities to nonresidents",
-  "category": "Depository Corporations Survey",
+  "id": 134,
+  "name": "Tourist arrivals from Serbia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2281,
-  "name": "Other depository corporations",
-  "category": "Depository Corporations Survey",
+  "id": 135,
+  "name": "Tourist arrivals from Slovenia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2282,
-  "name": "Claims on nonresidents",
-  "category": "Depository Corporations Survey",
+  "id": 136,
+  "name": "Tourist arrivals from Spain",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2283,
-  "name": "Liabilities to nonresidents",
-  "category": "Depository Corporations Survey",
+  "id": 137,
+  "name": "Tourist arrivals from Other Southern Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2284,
-  "name": "Net domestic assets",
-  "category": "Depository Corporations Survey",
+  "id": 138,
+  "name": "Tourist arrivals from Western Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2285,
-  "name": "Domestic claims",
-  "category": "Depository Corporations Survey",
+  "id": 139,
+  "name": "Tourist arrivals from Austria",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2286,
-  "name": "Net claims on central government",
-  "category": "Depository Corporations Survey",
+  "id": 140,
+  "name": "Tourist arrivals from Belgium",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2287,
-  "name": "Claims on central government",
-  "category": "Depository Corporations Survey",
+  "id": 141,
+  "name": "Tourist arrivals from France",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2288,
-  "name": "Liabilities to central government",
-  "category": "Depository Corporations Survey",
+  "id": 142,
+  "name": "Tourist arrivals from Germany",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2289,
-  "name": "Claims on other sectors",
-  "category": "Depository Corporations Survey",
+  "id": 143,
+  "name": "Tourist arrivals from Netherlands / Holland",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2290,
-  "name": "Claims on other financial corporations",
-  "category": "Depository Corporations Survey",
+  "id": 144,
+  "name": "Tourist arrivals from Switzerland",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2291,
-  "name": "Claims on public nonfinancial corporations",
-  "category": "Depository Corporations Survey",
+  "id": 145,
+  "name": "Tourist arrivals from Other Western Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2292,
-  "name": "Claims on private sectors",
-  "category": "Depository Corporations Survey",
+  "id": 146,
+  "name": "Tourist arrivals from East Mediterranean Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2293,
-  "name": "Other items (net)",
-  "category": "Depository Corporations Survey",
+  "id": 148,
+  "name": "Tourist arrivals from Turkey",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2294,
-  "name": "Deposits excluded from broad money",
-  "category": "Depository Corporations Survey",
+  "id": 149,
+  "name": "Tourist arrivals from Other East Mediterranean Europe",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2295,
-  "name": "Securities other than shares excluded from broad money",
-  "category": "Depository Corporations Survey",
+  "id": 151,
+  "name": "Tourist arrivals from Asia and The Pacific",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2296,
-  "name": "Loans",
-  "category": "Depository Corporations Survey",
+  "id": 152,
+  "name": "Tourist arrivals from North East Asia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2297,
-  "name": "Shares and other equity",
-  "category": "Depository Corporations Survey",
+  "id": 153,
+  "name": "Tourist arrivals from China",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2298,
-  "name": "Others (net)",
-  "category": "Depository Corporations Survey",
+  "id": 154,
+  "name": "Tourist arrivals from Japan",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2299,
-  "name": "Broad money",
-  "category": "Depository Corporations Survey",
+  "id": 155,
+  "name": "Tourist arrivals from Korea",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2300,
-  "name": "Narrow money",
-  "category": "Depository Corporations Survey",
+  "id": 157,
+  "name": "Tourist arrivals from Other North East Asia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2301,
-  "name": "Currency outside depository corporations",
-  "category": "Depository Corporations Survey",
+  "id": 158,
+  "name": "Tourist arrivals from South East Asia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2302,
-  "name": "Transferable deposits",
-  "category": "Depository Corporations Survey",
+  "id": 159,
+  "name": "Tourist arrivals from Indonesia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2303,
-  "name": "Quasi money",
-  "category": "Depository Corporations Survey",
+  "id": 160,
+  "name": "Tourist arrivals from Malaysia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2304,
-  "name": "In national currency",
-  "category": "Depository Corporations Survey",
+  "id": 161,
+  "name": "Tourist arrivals from Myanmar",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2305,
-  "name": "In foreign currency",
-  "category": "Depository Corporations Survey",
+  "id": 162,
+  "name": "Tourist arrivals from Philippines",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2306,
-  "name": "Securities other than shares included in broad money",
-  "category": "Depository Corporations Survey",
+  "id": 163,
+  "name": "Tourist arrivals from Singapore",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:41"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2307,
-  "name": "Dollarization ratio",
-  "category": "Depository Corporations Survey",
+  "id": 164,
+  "name": "Tourist arrivals from Thailand",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:49"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2395,
-  "name": "Assets",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 165,
+  "name": "Tourist arrivals from Vietnam",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2396,
-  "name": "Foreign assets",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 166,
+  "name": "Tourist arrivals from Other South East Asia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2397,
-  "name": "Cash",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 167,
+  "name": "Tourist arrivals from South Asia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2398,
-  "name": "Deposits with central bank",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 168,
+  "name": "Tourist arrivals from Bangladesh",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2399,
-  "name": "Securities other than shares",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 169,
+  "name": "Tourist arrivals from India",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2400,
-  "name": "Loans and advances",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 170,
+  "name": "Tourist arrivals from Iran",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2401,
-  "name": "Central bank",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 171,
+  "name": "Tourist arrivals from Pakistan",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2402,
-  "name": "Central government",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 172,
+  "name": "Tourist arrivals from Sri lanka",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2403,
-  "name": "Other financial corporations",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 173,
+  "name": "Tourist arrivals from Other South Asia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2404,
-  "name": "Public nonfinancial corporations",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 174,
+  "name": "Tourist arrivals from Oceania",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2405,
-  "name": "Private sector",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 175,
+  "name": "Tourist arrivals from Australia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2406,
-  "name": "Shares and other equity",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 176,
+  "name": "Tourist arrivals from New Zealand",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2407,
-  "name": "Other assets",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 177,
+  "name": "Tourist arrivals from Other Oceania",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2408,
-  "name": "Non-financial assets",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 179,
+  "name": "Tourist arrivals from Americas",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2409,
-  "name": "Fixed assets",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 180,
+  "name": "Tourist arrivals from Argentina",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2410,
-  "name": "Other nonfinancial assets",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 181,
+  "name": "Tourist arrivals from Brazil",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2411,
-  "name": "Liabilities",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 182,
+  "name": "Tourist arrivals from Canada",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2412,
-  "name": "Foreign liabilities",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 183,
+  "name": "Tourist arrivals from Mexico",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2413,
-  "name": "Deposits",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 184,
+  "name": "Tourist arrivals from U.S.A.",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2414,
-  "name": "Transferable deposits",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 185,
+  "name": "Tourist arrivals from Other Americas",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2415,
-  "name": "Local currency",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 186,
+  "name": "Tourist arrivals from Middle East",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2416,
-  "name": "Foreign currency",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 187,
+  "name": "Tourist arrivals from Egypt",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2417,
-  "name": "Other deposits",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 188,
+  "name": "Tourist arrivals from Jordan",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2418,
-  "name": "Local currency",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 189,
+  "name": "Tourist arrivals from Kuwait",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2419,
-  "name": "Foreign currency",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 190,
+  "name": "Tourist arrivals from Lebanon",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2420,
-  "name": "Central government liabilities",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 191,
+  "name": "Tourist arrivals from Oman",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2421,
-  "name": "Credit from central bank",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 192,
+  "name": "Tourist arrivals from Qatar",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2422,
-  "name": "Securities other than shares",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 193,
+  "name": "Tourist arrivals from Saudi Arabia",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2423,
-  "name": "Loans",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 194,
+  "name": "Tourist arrivals from Syria",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2424,
-  "name": "Other liabilities",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 195,
+  "name": "Tourist arrivals from United Arab Emirates",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2425,
-  "name": "Shares and other equity",
-  "category": "Assets And Liabilities of Other Depository Corporations",
+  "id": 196,
+  "name": "Tourist arrivals from Other Middle East",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:15:56"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2605,
-  "name": "Total loans and advances",
-  "category": "Loans and Advances",
+  "id": 197,
+  "name": "Tourist arrivals from Africa",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2606,
-  "name": "Agriculture",
-  "category": "Loans and Advances",
+  "id": 198,
+  "name": "Tourist arrivals from Algeria",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2607,
-  "name": "Crops cultivations",
-  "category": "Loans and Advances",
+  "id": 199,
+  "name": "Tourist arrivals from Morocco",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2608,
-  "name": "Others",
-  "category": "Loans and Advances",
+  "id": 200,
+  "name": "Tourist arrivals from South Africa",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2609,
-  "name": "Fishing",
-  "category": "Loans and Advances",
+  "id": 201,
+  "name": "Tourist arrivals from Other Africa",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2610,
-  "name": "Building of fishing vessels",
-  "category": "Loans and Advances",
+  "id": 202,
+  "name": "Tourist arrivals from UN passport holders",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2611,
-  "name": "Mechanization of fishing vessels",
-  "category": "Loans and Advances",
+  "id": 203,
+  "name": "Tourist arrivals from Stateless/not stated",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2612,
-  "name": "Repair / refurbishment fishing vessels",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 205,
+  "name": "Tourist bednights ",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 12 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2613,
-  "name": "Purchase of fishing gear",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 206,
+  "name": "Tourist bednights from Guest houses",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 13 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2614,
-  "name": "Fish processing and preservation",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 207,
+  "name": "Tourist bednights from Hotels",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 8 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2615,
-  "name": "Other fishing activities",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 208,
+  "name": "Tourist bednights from Resorts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 12 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2616,
-  "name": "Manufacturing",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 209,
+  "name": "Tourist bednights from Safari vessels",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 3 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2617,
-  "name": "Food and beverages",
-  "category": "Loans and Advances",
+  "id": 210,
+  "name": "Average stay",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2618,
-  "name": "Textiles and clothing",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 211,
+  "name": "Bednight capacity",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 10 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2619,
-  "name": "Wood, wood products and furniture",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 212,
+  "name": "Bednight capacity of Guest houses",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 5 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2620,
-  "name": "Electrical and electronic productions",
-  "category": "Loans and Advances",
+  "id": 213,
+  "name": "Bednight capacity of Hotels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2621,
-  "name": "Printing and publishing",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 214,
+  "name": "Bednight capacity of Resorts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2622,
-  "name": "Basic metal industries",
-  "category": "Loans and Advances",
+  "id": 215,
+  "name": "Bednight capacity of Safari vessels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2623,
-  "name": "Boat building and construction",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 216,
+  "name": "Occupancy rate",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 17 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2624,
-  "name": "Others",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 217,
+  "name": "Occupancy rate for Guest houses",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 15 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2625,
-  "name": "Construction",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 218,
+  "name": "Occupancy rate for Hotels",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 11 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2626,
-  "name": "Residential / housing",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 219,
+  "name": "Occupancy rate for Resorts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 11 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2627,
-  "name": "Commercial building",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 220,
+  "name": "Occupancy rate for Safari vessels",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 10 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2628,
-  "name": "Property development",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 221,
+  "name": "Registered bed capacity",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 5 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2629,
-  "name": "Other",
-  "category": "Loans and Advances",
+  "id": 222,
+  "name": "Registered bed capacity of Guest houses",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2630,
-  "name": "Real estate",
-  "category": "Loans and Advances",
+  "id": 223,
+  "name": "Registered bed capacity of Hotels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2631,
-  "name": "Residential / housing",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 224,
+  "name": "Registered bed capacity of Resorts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2632,
-  "name": "Commercial building",
-  "category": "Loans and Advances",
+  "id": 225,
+  "name": "Registered bed capacity of Safari vessels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2633,
-  "name": "Other",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 226,
+  "name": "Operational bed capacity",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 7 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2634,
-  "name": "Tourism",
-  "category": "Loans and Advances",
+  "id": 227,
+  "name": "Operational bed capacity of Guest houses",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2635,
-  "name": "New resort development",
-  "category": "Loans and Advances",
+  "id": 228,
+  "name": "Operational bed capacity of Hotels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2636,
-  "name": "Renovation of resorts",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 229,
+  "name": "Operational bed capacity of Resorts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2637,
-  "name": "Yacht safari building",
-  "category": "Loans and Advances",
+  "id": 230,
+  "name": "Operational bed capacity of Safari vessels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2638,
-  "name": "Working capital",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 231,
+  "name": "Registered number of tourist establishments",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2639,
-  "name": "Guest house",
-  "category": "Loans and Advances",
+  "id": 232,
+  "name": "Registered number of Guest houses",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2640,
-  "name": "Commerce",
-  "category": "Loans and Advances",
+  "id": 233,
+  "name": "Registered number of Hotels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2641,
-  "name": "Wholesale and retail",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 234,
+  "name": "Registered number of Resorts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2642,
-  "name": "Restaurants and cafes",
-  "category": "Loans and Advances",
+  "id": 235,
+  "name": "Registered number of Safari vessels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2643,
-  "name": "Transport and communication",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 236,
+  "name": "Operational number of tourist establishments",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2644,
-  "name": "Transport",
-  "category": "Loans and Advances",
+  "id": 237,
+  "name": "Operational number of Guest houses",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2645,
-  "name": "Communication",
-  "category": "Loans and Advances",
+  "id": 238,
+  "name": "Operational number of Hotels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2646,
-  "name": "Electricity, gas, water and sanitary services",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 239,
+  "name": "Operational number of Resorts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2647,
-  "name": "Electricity, lighting and power",
-  "category": "Loans and Advances",
+  "id": 240,
+  "name": "Operational number of Safari vessels",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2648,
-  "name": "Water, waterworks and supply",
-  "category": "Loans and Advances",
+  "id": 242,
+  "name": "Total number of arrival flights",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2649,
-  "name": "Personal loans",
-  "category": "Loans and Advances",
+  "id": 243,
+  "name": "Total number of scheduled flights",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2650,
-  "name": "Credit cards and consumer durables",
-  "category": "Loans and Advances",
+  "id": 244,
+  "name": "Total number of general flights",
+  "category": "Tourism",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "at": "2026-12-23 10:05:27"
  },
  {
-  "id": 2651,
-  "name": "Educational loans",
-  "category": "Loans and Advances",
-  "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
+  "id": 246,
+  "name": "Travel receipts",
+  "category": "Tourism",
+  "change": "1 new period (latest 2026-10-31), 13 values revised",
+  "at": "2026-12-30 08:37:40"
  },
  {
-  "id": 2652,
-  "name": "Other loans and loans not adequately described",
-  "category": "Loans and Advances",
+  "id": 253,
+  "name": "Fresh fish purchases",
+  "category": "Fisheries",
   "change": "1 new period (latest 2026-11-30)",
-  "at": "2026-12-21 10:16:04"
- },
- {
-  "id": 4943,
-  "name": "GDP at market price",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
+  "at": "2026-12-24 09:45:43"
  },
  {
-  "id": 4944,
-  "name": "Taxes less subsidies",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
- },
- {
-  "id": 4945,
-  "name": "Total GVA at basic prices",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
- },
- {
-  "id": 4946,
-  "name": "Primary",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
- },
- {
-  "id": 4947,
-  "name": "Agriculture",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
- },
- {
-  "id": 4948,
-  "name": "Fisheries",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-17 13:44:58"
- },
- {
-  "id": 4949,
-  "name": "Secondary",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 254,
+  "name": "Purchases of skipjack tuna",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-24 09:45:43"
  },
  {
-  "id": 4950,
-  "name": "Manufacturing",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 255,
+  "name": "Purchases of yellowfin tuna",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-24 09:45:43"
  },
  {
-  "id": 4951,
-  "name": "Electricity, water and waste management",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-17 13:44:58"
+  "id": 256,
+  "name": "Purchases of other fish",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-24 09:45:43"
  },
  {
-  "id": 4952,
-  "name": "Construction",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 2 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 259,
+  "name": "Local Company Prices for Iced skipjack tuna",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-24 09:45:43"
  },
  {
-  "id": 4953,
-  "name": "Tertiary",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 261,
+  "name": "Local Company Prices for Yellowfin tuna",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-24 09:45:43"
  },
  {
-  "id": 4954,
-  "name": "Wholesale and retail trade",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 7 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 264,
+  "name": "International Market Prices for Skipjack tuna",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-24 09:45:43"
  },
  {
-  "id": 4955,
-  "name": "Tourism",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 267,
+  "name": "Fish exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4956,
-  "name": "Transportation and communication",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 45 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 268,
+  "name": "Fresh, chilled or frozen tuna exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4957,
-  "name": "Financial services",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-17 13:44:58"
+  "id": 269,
+  "name": "Skipjack tuna exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4958,
-  "name": "Real estate activities",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-17 13:44:58"
+  "id": 270,
+  "name": "Yellowfin tuna exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30), 1 value revised",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4959,
-  "name": "Professional, scientific and technical activities",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 7 values revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 271,
+  "name": "Other tuna exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4960,
-  "name": "Public administration and defence; compulsory social security",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-17 13:44:58"
+  "id": 272,
+  "name": "Fresh, chilled or frozen fish (excluding tuna) exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4961,
-  "name": "Education",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-17 13:44:58"
+  "id": 273,
+  "name": "Canned or pouched fish exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4962,
-  "name": "Human health and social work activities",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-17 13:44:58"
+  "id": 274,
+  "name": "Processed fish exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 4963,
-  "name": "Arts, entertainment and recreation & Other service activities",
-  "category": "Monthly Gross Domestic Product (Constant Prices)",
-  "change": "1 new period (latest 2026-10-31), 1 value revised",
-  "at": "2026-12-17 13:44:58"
+  "id": 275,
+  "name": "Processed tuna exports",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
-  "id": 5221,
-  "name": "Quarterly Nominal GDP at market price (USD)",
-  "category": "Quarterly National Accounts",
-  "change": "50 values revised",
-  "at": "2026-12-17 15:14:43"
+  "id": 276,
+  "name": "Exports of processed fish (excluding tuna)",
+  "category": "Fisheries",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-29 13:56:55"
  },
  {
   "id": 280,
   "name": "Total index",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 281,
   "name": "Food and beverages",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 282,
   "name": "Food",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 283,
   "name": "Cereals and cereal products (ND)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 284,
   "name": "Cereals (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 285,
   "name": "Flour of cereals (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 286,
   "name": "Bread and bakery products (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 287,
   "name": "Breakfast cereals (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 288,
   "name": "Macaroni, noodles, couscous and similar pasta products (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 289,
   "name": "Other cereal and grain mill products (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 290,
   "name": "Meat (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 291,
   "name": "Meat, fresh, chilled or frozen (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 292,
   "name": "Meat, offal, blood and other parts of slaughtered animals' preparations (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 293,
   "name": "Fish (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 294,
   "name": "Fish, live, fresh, chilled or frozen (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 295,
   "name": "Fish, dried, salted, in brine or smoked (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 296,
   "name": "Fish preparations (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 297,
   "name": "Milk, other dairy products and eggs (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 300,
   "name": "Other milk and cream (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 301,
   "name": "Cheese (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 302,
   "name": "Yoghurt and similar products (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 303,
   "name": "Milk-based dessert and beverages (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 304,
   "name": "Eggs (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 305,
   "name": "Oils and fats (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 306,
   "name": "Vegetable oils (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 307,
   "name": "Butter and other fats and oils derived from milk (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 308,
   "name": "Fruit (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 309,
   "name": "Dates, figs and tropical fruits, fresh (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 310,
   "name": "Citrus fruits, fresh (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 311,
   "name": "Stone fruits and pome fruits, fresh (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 312,
   "name": "Other fruits, fresh (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 313,
   "name": "Fruit, dried and dehydrated (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 315,
   "name": "Vegetables(nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 316,
   "name": "Leafy or stem vegetables, fresh or chilled (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 317,
   "name": "Fruit-bearing vegetables, fresh or chilled (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 318,
   "name": "Green leguminous vegetables, fresh or chilled (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 319,
   "name": "Other vegetables, fresh or chilled (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 320,
   "name": "Tubers, plantains and cooking bananas (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 321,
   "name": "Pulses (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 322,
   "name": "Vegetables, tubers, plantains, cooking bananas and pulses ground and other preparations (nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  },
  {
   "id": 323,
   "name": "Sugar, jam, honey, chocolate and confectionery(nd)",
   "category": "Prices",
-  "change": "1 new period (latest 2026-10-31)",
-  "at": "2026-12-01 15:10:59"
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
+ },
+ {
+  "id": 324,
+  "name": "Cane and beet sugar (nd)",
+  "category": "Prices",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
+ },
+ {
+  "id": 325,
+  "name": "Jams, fruit jellies, marmalades, fruit purée and pastes, honey (nd)",
+  "category": "Prices",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
+ },
+ {
+  "id": 326,
+  "name": "Nut purée, nut butter and nut pastes (nd)",
+  "category": "Prices",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
+ },
+ {
+  "id": 327,
+  "name": "Chocolate, cocoa, and cocoa-based food products (nd)",
+  "category": "Prices",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
+ },
+ {
+  "id": 328,
+  "name": "Ice, ice cream and sorbet (nd)",
+  "category": "Prices",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
+ },
+ {
+  "id": 329,
+  "name": "Food products n.e.c (nd)",
+  "category": "Prices",
+  "change": "1 new period (latest 2026-11-30)",
+  "at": "2026-12-30 14:24:08"
  }
 ]
