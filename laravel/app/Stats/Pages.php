@@ -35,6 +35,21 @@ final class Pages
         return $k !== '' ? '<meta name="ts-sitekey" content="' . F::e($k) . "\">\n" : '';
     }
 
+    /** Google Analytics 4 (the Google tag), when a measurement ID is set: ga.js reads the ID from the meta */
+    public static function gaId(): string
+    {
+        $id = trim((string) config('stats.ga_id'));
+        return preg_match('/^G-[A-Z0-9]{4,20}$/', $id) ? $id : '';
+    }
+
+    public static function gaHead(): string
+    {
+        $id = self::gaId();
+        return $id === '' ? '' : "<meta name=\"ga-id\" content=\"$id\">\n"
+            . "<script async src=\"https://www.googletagmanager.com/gtag/js?id=$id\"></script>\n"
+            . "<script src=\"/assets/ga.js\" defer></script>\n";
+    }
+
     public static function testBar(): string
     {
         return config('stats.test_site')
@@ -116,7 +131,7 @@ final class Pages
         $hs = $path === '/' ? '' : self::hsearch();
         $moon = Site::MOON;
         $menu = Site::MENU_I;
-        $ts = self::tsMeta();
+        $ts = (str_starts_with($path, '/admin') ? '' : self::gaHead()) . self::tsMeta();
         $bar = self::testBar();
         $foot = self::footer();
         return self::versioned(<<<HTML
@@ -797,11 +812,13 @@ HTML;
     {
         preg_match_all('/<script>(.*?)<\/script>/s', $doc, $m);
         $hashes = implode(' ', array_map(fn ($x) => "'sha256-" . base64_encode(hash('sha256', $x, true)) . "'", $m[1]));
-        $policy = "default-src 'self'; script-src 'self' $hashes; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            . "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
+        $ga = self::gaId() === '' ? '' : ' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
+        $gs = self::gaId() === '' ? '' : ' https://www.googletagmanager.com';
+        $policy = "default-src 'self'; script-src 'self' $hashes$gs; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            . "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:$ga; connect-src 'self'$ga; base-uri 'self'; "
             . "object-src 'none'; form-action 'self'";
         $i = strpos($doc, '<head>');
-        return $i === false ? $doc : substr_replace($doc, "<head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"$policy\">", $i, 6);
+        return $i === false ? $doc : substr_replace($doc, "<head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"$policy\">\n" . self::gaHead(), $i, 6);
     }
 
     /** the coming soon page; at /coming-soon/ it is hidden from search engines, in coming soon mode it is the site */

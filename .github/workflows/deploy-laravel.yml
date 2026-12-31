@@ -73,6 +73,7 @@ jobs:
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
           GITHUB_DATA_TOKEN: ${{ secrets.DATA_IMPORT_TOKEN }}   # GitHub forbids secret names starting with GITHUB_
           TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY || secrets.TURNSTILE_SITEKEY }}
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}   # Google Analytics 4; left out on the test copy (settings.py)
           DEPLOY_TARGET: ${{ env.TARGET }}
           SITE_HOST: ${{ env.TARGET == 'test' && (vars.TEST_SITE_HOST || 'new.statistics.mv') || vars.SITE_HOST }}
           ADMIN_HOST: ${{ env.TARGET == 'test' && (vars.TEST_ADMIN_HOST || 'admin-new.statistics.mv') || vars.ADMIN_HOST }}

@@ -47,6 +47,7 @@ env = {
     "ADMIN_HOST": admin, "TURNSTILE_SITEKEY": e("TURNSTILE_SITEKEY", ""), "TURNSTILE_SECRET": e("TURNSTILE_SECRET", ""),
     "GITHUB_DATA_TOKEN": e("GITHUB_DATA_TOKEN", ""), "NOINDEX": flag("NOINDEX"), "COMING_SOON": flag("COMING_SOON"),
     "TEST_SITE": "true" if test else "false",
+    "GA_MEASUREMENT_ID": "" if test else e("GA_MEASUREMENT_ID", "").strip(),   # the test copy stays out of the figures
     "TRUSTED_PROXIES": e("TRUSTED_PROXIES", ""),
 }
 # sign-in codes are emailed (Admin\AuthController); with no MAIL_USERNAME the site says mail is not set up

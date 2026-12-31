@@ -14,6 +14,8 @@ return [
     'assets' => env('STATS_ASSETS', public_path('assets')),
     // the public Cloudflare Turnstile site key of the error report form
     'turnstile_sitekey' => env('TURNSTILE_SITEKEY', ''),
+    // Google Analytics 4: the public measurement ID (G-…). Empty: no Google tag. Never set on the test copy.
+    'ga_id' => env('GA_MEASUREMENT_ID', ''),
     // the test copy of the site: a "Test version" strip on every page
     'test_site' => (bool) env('TEST_SITE', false),
     // a trial copy (the first Hostinger address): hidden from search engines, but complete, with its admin portal
