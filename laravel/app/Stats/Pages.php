@@ -130,9 +130,9 @@ final class Pages
 <meta name="description" content="$d">
 <link rel="canonical" href="$url$path">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link href="/assets/fonts/fonts.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="$t"><meta property="og:description" content="$d">
 $ts$extraHead<script src="/assets/picker.js" defer></script><script src="/assets/promo.js" defer></script>$js<script src="/assets/report.js" defer></script><script src="/assets/suggest.js" defer></script>
@@ -797,8 +797,8 @@ HTML;
     {
         preg_match_all('/<script>(.*?)<\/script>/s', $doc, $m);
         $hashes = implode(' ', array_map(fn ($x) => "'sha256-" . base64_encode(hash('sha256', $x, true)) . "'", $m[1]));
-        $policy = "default-src 'self'; script-src 'self' $hashes; style-src 'self' 'unsafe-inline'; "
-            . "font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
+        $policy = "default-src 'self'; script-src 'self' $hashes; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            . "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; "
             . "object-src 'none'; form-action 'self'";
         $i = strpos($doc, '<head>');
         return $i === false ? $doc : substr_replace($doc, "<head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"$policy\">", $i, 6);
