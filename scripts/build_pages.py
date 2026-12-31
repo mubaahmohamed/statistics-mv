@@ -34,7 +34,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://statistics.mv"
 ADMIN_URL = "https://admin.statistics.mv"           # the admin portal's own address (functions/_middleware.js)
-MMA_TERMS = "https://database.mma.gov.mv/api/terms"
 THEME_ABOUT = {
     "GEO": "Sunshine, rainfall, temperature, wind; land area and population density by island.",
     "ENV": "Incidents and disaster-related cases by atoll; waste collected in Greater Malé.",
@@ -394,8 +393,7 @@ def describe_sources(codes, data):
     if mma:
         mma.sort()
         shown = "; ".join(f"{e(n)} (series {i})" for i, n in mma[:6]) + (f"; and {len(mma) - 6} more" if len(mma) > 6 else "")
-        lines.append(f'Maldives Monetary Authority Statistics Database: {shown}. '
-                     f'<a href="{MMA_TERMS}" rel="noopener">Terms of use</a>')
+        lines.append(f'Maldives Monetary Authority Statistics Database: {shown}.')
     for src in sorted(set(manual)):
         lines.append(f"Entered by hand from: {e(src)}")
     return lines, bool(mma), bool(yb or portal)
@@ -704,7 +702,7 @@ def series_page(s, data, built, side=""):
     head = e(s.name) + (" · " + e(title_case(" · ".join(lab))) if lab else "") + (f" ({e(s.unit)})" if s.unit else "")
     taken = []                                         # where the figures were taken from (the Source line names only the agency)
     if uses_mma:
-        taken.append(f'the Maldives Monetary Authority Statistics Database (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')
+        taken.append('the Maldives Monetary Authority Statistics Database')
     if uses_mbs and source_name(s) != "Maldives Bureau of Statistics":
         taken.append("the Statistical Yearbook of the Maldives Bureau of Statistics")
     desc = (f"{s.name}, Maldives: {fmt(lt['value'])} {s.unit or ''} ({plabel(lt['period'])}). " if lt else f"{s.name}, Maldives. ") + \
@@ -721,7 +719,7 @@ def series_page(s, data, built, side=""):
 {side}<div class="smain sxpage">
 {series_shell(s, th, meta, head, trs, "" if SHOW_SOURCES or not uses_mma else
                (" Statistics Database" if source_name(s) == "Maldives Monetary Authority" else
-                " · via the Maldives Monetary Authority Statistics Database") + f' (<a href="{MMA_TERMS}" rel="noopener">terms</a>)')}
+                " · via the Maldives Monetary Authority Statistics Database"))}
 """
     if not SHOW_SOURCES:                              # the Sources and Downloads section, hidden for now
         body += "</div></div></section>"
